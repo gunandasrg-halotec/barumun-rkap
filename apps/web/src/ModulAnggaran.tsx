@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { api } from './api'
 import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Konteks, type Unit } from './anggaranBersama'
+import { ProduksiVsRealisasi } from './Laporan'
 
 type Bilangan = number | string
 const refJalur=(k:Konteks)=>`/versi/${k.versi}/unit/${k.unit.id}`
@@ -44,6 +45,7 @@ function Produksi(k:Konteks) {
         <h3 className="mt-4 font-bold">Histori produksi (kg)</h3>{!data.histori?.length ? <p>Belum ada histori.</p> : <ul>{data.histori.map(h=><li key={`${h.tahun}:${h.bulan}`}>{h.tahun} {h.bulan ? bulan[h.bulan-1] : ''}: {angka(h.kg)} kg</li>)}</ul>}
       </section>
     </div>
+    <ProduksiVsRealisasi {...k} />
   </>
 }
 

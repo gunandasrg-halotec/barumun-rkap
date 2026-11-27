@@ -7,7 +7,7 @@ export type Unit = { id: string; code: string; name: string; is_active: boolean 
 export type Referensi = { unit: Unit[]; kebun: { id: string; code: string; name: string; units: Unit[] }[] }
 export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'].includes(peran)
 
-export function useData<T>(jalur: string | null, { sesi, kedaluwarsa }: Konteks) {
+export function useData<T>(jalur: string | null, { sesi, kedaluwarsa }: { sesi: Pick<Sesi, 'token'>; kedaluwarsa: () => void }) {
   const [versi, ubahVersi] = useState(0)
   const kunci = `${jalur}:${versi}`
   const [hasil, aturHasil] = useState<{ kunci: string; data?: T; sumberBasi?: SumberBasi; galat?: string }>()

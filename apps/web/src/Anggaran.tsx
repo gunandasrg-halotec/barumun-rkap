@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { api, GalatApi } from './api'
 import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Angka, type Konteks, type PropsAnggaran, type Unit } from './anggaranBersama'
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
+import { TombolEkspor } from './Ekspor'
 
 type Daftar = { versi: { id: string; kode: string; status: string; tahun: number }; unit: Unit[]; total: Unit }
 
@@ -42,6 +43,8 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     <nav aria-label="Unit anggaran" className="tab-anggaran">
       {unitTampil.map(u => <a key={u.id} aria-current={u.id === unit.id ? 'page' : undefined} href={`#/${rute}/${encodeURIComponent(u.unit_kode)}`}>{u.unit_kode}</a>)}
     </nav>
+    {rute === 'unit' && unit.jenis === 'kebun' && <TombolEkspor key={unit.id} laporan="rkap-unit"
+      parameter={{ tahun: Number(tahun), versi: data.versi.id, unit: unit.unit_kode }} token={sesi.token} kedaluwarsa={kedaluwarsa} />}
     {rute === 'unit' ? unit.jenis === 'proyek' ? <PanelWbd key={unit.id} {...konteks} /> : <PanelPohon key={unit.id} {...konteks} />
       : <PanelModul key={`${rute}:${unit.id}`} rute={rute} {...konteks} />}
   </div>

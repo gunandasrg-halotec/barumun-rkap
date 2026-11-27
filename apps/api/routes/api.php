@@ -45,6 +45,9 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
     require __DIR__.'/modul_anggaran.php';
     require __DIR__.'/impor.php';
     require __DIR__.'/persetujuan.php';
+    require __DIR__.'/laporan.php';
+    require __DIR__.'/ekspor.php';
+    require __DIR__.'/realisasi.php';
     Route::post('/versi/{versi}/revisi', [RevisiRkapController::class, 'buat']);
     Route::get('/versi/{a}/banding/{b}', [RevisiRkapController::class, 'banding']);
 });

@@ -1,6 +1,8 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { PanelAnggaran } from './Anggaran'
 import { PanelImpor } from './Impor'
+import { PanelDasbor, PanelSerapan } from './Laporan'
+import { PanelArusKas } from './ArusKas'
 import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
 import { Galat, useDataAnggaran } from './anggaranBersama'
 import { PanelAreal } from './DataDasar'
@@ -153,6 +155,12 @@ export function App() {
           )}
           {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : aktif.id === 'dasbor' ? (
+            <PanelDasbor key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : aktif.id === 'bulanan' ? (
+            <PanelArusKas key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : aktif.id === 'serapan' ? (
+            <PanelSerapan key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
           ) : tampilVersi && !daftar.data ? (
             <section className="kartu">{daftar.galat ? <Galat pesan={daftar.galat} /> : <p role="status">Memuat versi RKAP…</p>}</section>
           ) : aktif.id === 'persetujuan' ? (

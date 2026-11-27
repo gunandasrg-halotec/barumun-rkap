@@ -30,11 +30,23 @@ final class McpClient
     {
         $boleh = match ($tool) {
             'list_units', 'list_estates' => $argumen === [],
+            'budget_usage' => count($argumen) === 4
+                && is_int($argumen['year'] ?? null) && $argumen['year'] >= 1900 && $argumen['year'] <= 9999
+                && is_array($argumen['units'] ?? null) && array_is_list($argumen['units'])
+                && count($argumen['units']) >= 1 && count($argumen['units']) <= 100
+                && array_all($argumen['units'], fn ($unit) => is_string($unit) && Str::isUuid($unit))
+                && is_int($argumen['month_from'] ?? null) && is_int($argumen['month_to'] ?? null)
+                && $argumen['month_from'] >= 1 && $argumen['month_to'] <= 12 && $argumen['month_from'] <= $argumen['month_to'],
             'list_subcategories' => $argumen === [] || (count($argumen) === 1 && is_bool($argumen['include_inactive'] ?? null)),
             default => false,
         };
         if (! $boleh) {
             throw new InvalidArgumentException('Tool atau argumen MCP tidak diizinkan.');
+        }
+
+        if ($tool === 'budget_usage') {
+            $argumen['units'] = array_values(array_unique($argumen['units']));
+            sort($argumen['units']);
         }
 
         return $this->panggilServer(self::SERVER, $tool, $argumen, $paksa);
@@ -67,7 +79,7 @@ final class McpClient
         $kunci = implode(':', ['rkap', $server, $tool, $fake ? 'fake' : 'http', hash('sha256', json_encode((object) $argumen))]);
         $tersimpan = $tool === 'get_wbd' ? null : Cache::get($kunci);
         if (! $paksa && $tersimpan && ($tersimpan['batas'] > now()->timestamp)) {
-            return ['data' => $tersimpan['data'], 'sumber_basi' => null];
+            return ['data' => $tersimpan['data'], 'sumber_basi' => null, ...($tool === 'budget_usage' ? ['diambil_pada' => $tersimpan['tersimpan_pada']] : [])];
         }
 
         $mulai = hrtime(true);
@@ -77,13 +89,17 @@ final class McpClient
             $data = $transport->panggil($server, $tool, $argumen, config($paksa ? 'mcp.timeout' : 'mcp.timeout_layar'));
             $data = $this->validasi($tool, $data, $argumen);
             $waktu = now();
-            $ttl = $tool === 'list_hari_libur' ? 86400 : 3600;
+            $ttl = match ($tool) {
+                'list_hari_libur' => 86400,
+                'budget_usage' => 600,
+                default => 3600,
+            };
             // TTL berlaku untuk kesegaran, bukan cadangan saat gangguan.
             if ($tool !== 'get_wbd') {
                 Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + $ttl]);
             }
 
-            return ['data' => $data, 'sumber_basi' => null];
+            return ['data' => $data, 'sumber_basi' => null, ...($tool === 'budget_usage' ? ['diambil_pada' => $waktu->toISOString()] : [])];
         } catch (GalatMcp $e) {
             $galat = $e;
             if (! $tersimpan) {
@@ -121,6 +137,10 @@ final class McpClient
         }
         if (! is_array($data) || ! array_is_list($data)) {
             throw new GalatMcp(502);
+        }
+
+        if ($tool === 'budget_usage') {
+            return ValidasiRealisasi::pdo($data, $argumen);
         }
 
         return array_map(function (mixed $item) use ($tool, $argumen): array {

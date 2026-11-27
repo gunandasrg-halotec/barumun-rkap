@@ -1,0 +1,315 @@
+<?php
+
+namespace App\Services;
+
+use App\Domain\Hitung\ArusKas;
+use App\Domain\Hitung\MesinAnggaran;
+use App\Integrasi\GalatMcp;
+use App\Integrasi\McpClient;
+use Brick\Math\BigDecimal;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+// API-60..64, SRS-30/31; semua anggaran laporan memakai RKAP Berlaku.
+final class LaporanRkap
+{
+    public function __construct(private PenyusunanRkap $anggaran, private RealisasiRkap $realisasi, private McpClient $mcp) {}
+
+    public function dasbor(Request $request, int $tahun): array
+    {
+        $versi = PublikasiRkap::berlaku($tahun);
+
+        return $versi ? $this->anggaran->daftar($request, $versi->id)
+            : ['versi' => null, 'unit' => [], 'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'hpp' => null, 'profit_loss' => null]];
+    }
+
+    public function serapan(Request $request, int $tahun, ?string $unit, int $bulan): array
+    {
+        [$versi, $units] = $this->cakupan($request, $tahun, $unit);
+        $hasil = $this->realisasi->ambil($tahun, $units->all(), $bulan, ['pdo']);
+        $ref = $this->unitPdo($units);
+        $nama = array_column($this->subkategori(), 'name', 'id');
+        $rows = [];
+        if ($versi) {
+            foreach (DB::table('pagu')->where('rkap_versi_id', $versi->id)->whereIn('unit_ref', array_keys($ref))->get() as $b) {
+                $rows[$b->unit_ref][$b->subkategori_ref][$b->bulan]['anggaran'] = $b->nilai;
+                $nama[$b->subkategori_ref] ??= $b->subkategori_nama;
+            }
+        }
+        foreach ($hasil['pdo'] as $b) {
+            if (! isset($ref[$b['unit_ref']])) {
+                continue;
+            }
+            $data = &$rows[$b['unit_ref']][$b['subkategori_ref']][$b['bulan']];
+            $data['pengajuan'] = $b['pengajuan'];
+            $data['realisasi'] = $b['realisasi'];
+            unset($data);
+        }
+        $baris = [];
+        foreach ($rows as $id => $kategori) {
+            foreach ($kategori as $sub => $r) {
+                $bulanData = array_map(fn ($i) => ($r[$i] ?? []) + ['anggaran' => $versi ? 0 : null,
+                    'pengajuan' => null, 'realisasi' => null], range(1, 12));
+                $total = [];
+                foreach (['anggaran', 'pengajuan', 'realisasi'] as $kunci) {
+                    $total[$kunci] = ArusKas::jumlah(array_column(array_slice($bulanData, 0, $bulan), $kunci));
+                }
+                $total['anggaran_setahun'] = ArusKas::jumlah(array_column($bulanData, 'anggaran'));
+                $total['serapan'] = $total['realisasi'] !== null && $total['anggaran'] !== null
+                    ? MesinAnggaran::rasio((string) BigDecimal::of($total['realisasi'])->multipliedBy(100), $total['anggaran']) : null;
+                $baris[] = ['unit_kode' => $ref[$id], 'subcategory_id' => $sub, 'subcategory_name' => $nama[$sub] ?? null,
+                    'bulan' => $bulanData, 'total' => $total];
+            }
+        }
+
+        return ['versi' => $versi, 'bulan_sd' => $bulan, 'baris' => $baris, 'meta' => $hasil['meta']];
+    }
+
+    public function produksi(Request $request, int $tahun, string $unit): array
+    {
+        [$versi, $units] = $this->cakupan($request, $tahun, $unit);
+        $u = $units->first();
+        if (! $versi) {
+            return ['versi' => null, 'unit' => null, 'bulan' => [], 'meta' => []];
+        }
+        abort_unless($u?->jenis === 'kebun', 404);
+        $rencana = DB::table('produksi_rencana')->where('rkap_unit_id', $u->id)->get()->keyBy('bulan');
+        $hasil = $this->realisasi->ambil($tahun, [$u], 12, ['panen']);
+        $aktual = array_column($hasil['panen'], null, 'bulan');
+        $kunci = array_flip(['kg', 'tandan', 'bjr', 'hari_panen', 'harga_tbs']);
+
+        return ['versi' => $versi, 'unit' => ['unit_kode' => $u->unit_kode],
+            'bulan' => array_map(fn ($i) => ['bulan' => $i,
+                'anggaran' => isset($rencana[$i]) ? array_intersect_key((array) $rencana[$i], $kunci) : null,
+                'realisasi' => isset($aktual[$i]) ? array_intersect_key($aktual[$i], $kunci) : null], range(1, 12)),
+            'meta' => $hasil['meta']];
+    }
+
+    public function konsolidasi(Request $request, int $tahun, string $tingkat): array
+    {
+        [$versi, $units] = $this->cakupan($request, $tahun);
+        $hasil = [];
+        if ($tingkat === 'pusat') {
+            foreach ($units as $u) {
+                foreach ($this->anggaran->pohon($u)['pusat_biaya'] as $p) {
+                    $kode = $p['kode'];
+                    $hasil[$kode] ??= ['kode' => $kode, 'nama' => $p['nama'], 'total' => '0', 'bulan' => array_fill(0, 12, 0)];
+                    $hasil[$kode]['total'] = ArusKas::jumlah([$hasil[$kode]['total'], $p['total']]);
+                    $hasil[$kode]['bulan'] = array_map(fn ($a, $b) => $a + $b, $hasil[$kode]['bulan'], $p['bulan']);
+                }
+            }
+        } elseif ($versi) {
+            $nama = $this->subkategori();
+            foreach (DB::table('pagu')->where('rkap_versi_id', $versi->id)->whereIn('unit_ref', array_keys($this->unitPdo($units)))->get() as $b) {
+                $sub = $nama[$b->subkategori_ref] ?? [];
+                $kategori = $sub['category'] ?? [];
+                $kode = $tingkat === 'kategori' ? ($kategori['id'] ?? 'belum_dipetakan') : $b->subkategori_ref;
+                $label = $tingkat === 'kategori' ? ($kategori['name'] ?? 'Kategori belum dipetakan') : ($b->subkategori_nama ?? $sub['name'] ?? $kode);
+                $hasil[$kode] ??= ['kode' => $kode, 'nama' => $label, 'total' => '0', 'bulan' => array_fill(0, 12, 0)];
+                $hasil[$kode]['total'] = ArusKas::jumlah([$hasil[$kode]['total'], $b->nilai]);
+                $hasil[$kode]['bulan'][$b->bulan - 1] += $b->nilai;
+            }
+        }
+
+        return ['versi' => $versi, 'tingkat' => $tingkat, 'baris' => array_values($hasil)];
+    }
+
+    public function arusKas(Request $request, int $tahun, string $filter, int $bulan, bool $rinci): array
+    {
+        [$versi, $units] = $this->cakupan($request, $tahun, filter: $filter);
+        $ho = $filter === 'ho' || ($units->isNotEmpty() && $units->every(fn ($u) => $u->jenis === 'ho'));
+        $hasil = $this->realisasi->ambil($tahun, $units->all(), $bulan, $ho ? ['pdo', 'mekari'] : ['pdo', 'panen', 'pmo', 'mekari']);
+        $nol = array_fill(0, 12, 0);
+        $kosong = array_fill(0, 12, null);
+        $anggaranBiaya = $rilBiaya = $anggaranKg = $anggaranPend = $rilKg = $rilSp = $rilTransfer = $pusat = $peta = $perUnit = [];
+        $pdoUnit = $this->unitPdo($units);
+        $proyekRef = [];
+        foreach ($units as $u) {
+            $uid = $u->unit_kode;
+            $ref = $u->jenis === 'proyek' ? $u->unit_pdo_pengendali_ref : $u->unit_ref;
+            if ($u->jenis === 'proyek' && $ref) {
+                $proyekRef[$ref] = true;
+                $peta[$ref]['*']['INV'] = true;
+            }
+            foreach ($this->anggaran->pohon($u)['pusat_biaya'] as $p) {
+                $kode = $p['kode'];
+                $pusat[$kode][$uid]['anggaran'] = $p['bulan'];
+                foreach ($p['kelompok'] as $g) {
+                    foreach ($g['baris'] as $r) {
+                        if ($ref && ($r['subkategori_ref'] ?? null)) {
+                            $peta[$ref][$r['subkategori_ref']][$kode] = true;
+                        }
+                    }
+                }
+                foreach ($p['bulan'] as $i => $n) {
+                    $anggaranBiaya[$i][] = $n;
+                }
+            }
+            if ($u->jenis !== 'kebun') {
+                continue;
+            }
+            $kg = DB::table('produksi_rencana')->where('rkap_unit_id', $u->id)->pluck('kg', 'bulan');
+            $harga = DB::table('asumsi_tahunan')->where('kebun_kode', $u->kebun_kode)->where('kunci', 'harga_tbs')
+                ->where('ref_tidak_ditemukan', false)->where('tahun_anggaran_id',
+                    DB::table('tahun_anggaran')->where('tahun', $tahun)->value('id'))->value('nilai');
+            $perUnit = array_map(fn ($i) => $kg[$i] ?? 0, range(1, 12));
+            $pend = MesinAnggaran::pendapatan($perUnit, $harga);
+            foreach ($perUnit as $i => $n) {
+                $anggaranKg[$i][] = $n;
+                $anggaranPend[$i][] = $pend[$i] ?? ($n == 0 ? 0 : null);
+            }
+        }
+        $tanpaPusat = false;
+        foreach ($hasil['pdo'] as $r) {
+            $ref = $r['unit_ref'];
+            if (! isset($pdoUnit[$ref]) || ($hasil['rpl_sumber'] === 'pmo' && isset($proyekRef[$ref]))) {
+                continue;
+            }
+            $i = $r['bulan'] - 1;
+            if ($i >= $bulan || $r['realisasi'] === null) {
+                continue;
+            }
+            $rilBiaya[$i][] = $r['realisasi'];
+            $opsi = array_keys($peta[$ref][$r['subkategori_ref']] ?? $peta[$ref]['*'] ?? []);
+            if (count($opsi) === 1) {
+                $pusat[$opsi[0]][$pdoUnit[$ref]]['realisasi'][$i][] = $r['realisasi'];
+            } else {
+                $tanpaPusat = true;
+                $pusat['TANPA_PUSAT'][$pdoUnit[$ref]]['realisasi'][$i][] = $r['realisasi'];
+            }
+        }
+        if ($hasil['rpl_sumber'] === 'pmo') {
+            $kodeProyek = $units->where('jenis', 'proyek')->pluck('unit_kode', 'id');
+            foreach ($hasil['pmo'] as $r) {
+                $uid = $kodeProyek[$r['rkap_unit_id']] ?? null;
+                $i = $r['bulan'] - 1;
+                if ($uid !== null && $i < $bulan && $r['nilai'] !== null) {
+                    $rilBiaya[$i][] = $r['nilai'];
+                    $pusat['INV'][$uid]['realisasi'][$i][] = $r['nilai'];
+                }
+            }
+        }
+        foreach ($hasil['panen'] as $r) {
+            $i = $r['bulan'] - 1;
+            if (! $ho && $i < $bulan) {
+                $rilKg[$i][] = $r['kg'] ?? null;
+                $rilSp[$i][] = $r['pendapatan_sp'] ?? null;
+            }
+        }
+
+        $seri = fn ($v) => array_map(fn ($i) => ArusKas::jumlah($v[$i] ?? []), range(0, 11));
+        $aBiaya = $versi ? array_map(fn ($n) => $n ?? 0, $seri($anggaranBiaya)) : $kosong;
+        $rBiaya = $seri($rilBiaya);
+        $barisBiaya = [];
+        foreach ($pusat as $kode => $us) {
+            $label = PenyusunanRkap::PUSAT[$kode] ?? 'Pusat biaya belum terpetakan';
+            $aPusat = $rPusat = [];
+            foreach ($us as $u => $data) {
+                foreach ($data['anggaran'] ?? [] as $i => $n) {
+                    $aPusat[$i][] = $n;
+                }
+                foreach ($data['realisasi'] ?? [] as $i => $rr) {
+                    $rPusat[$i] = [...($rPusat[$i] ?? []), ...$rr];
+                }
+            }
+            $barisBiaya[] = ArusKas::baris($kode, $label, $versi ? array_map(fn ($n) => $n ?? 0, $seri($aPusat)) : $kosong, $seri($rPusat), $bulan);
+            if ($rinci) {
+                foreach ($us as $u => $data) {
+                    $barisBiaya[] = ArusKas::baris($kode.'_'.$u, '↳ '.$u, $data['anggaran'] ?? ($versi ? $nol : $kosong), $seri($data['realisasi'] ?? []), $bulan);
+                }
+            }
+        }
+        $biaya = ArusKas::baris('total_biaya', 'Total biaya', $aBiaya, $rBiaya, $bulan);
+        $bagian = ['biaya' => ['kode' => 'biaya', 'nama' => 'Biaya', 'baris' => [...$barisBiaya, $biaya]]];
+        $kartu = [ArusKas::kartu('biaya', 'Biaya', $biaya, true)];
+        $data = ['versi' => $versi, 'filter' => $filter, 'bulan_sd' => $bulan, 'meta' => [
+            ...$hasil['meta'], 'pusat_tidak_terpetakan' => $tanpaPusat,
+        ]];
+        if ($ho) {
+            $kartu[] = ['kode' => 'selisih_biaya', 'nama' => 'Selisih biaya', ...$biaya['total'], 'capaian' => null, 'status' => $kartu[0]['status']];
+            $kartu[] = ['kode' => 'sisa_anggaran', 'nama' => 'Sisa anggaran setahun', 'anggaran' => $biaya['setahun'],
+                'realisasi' => ArusKas::beda($biaya['setahun'], $biaya['total']['realisasi']), 'selisih' => null, 'capaian' => null, 'status' => null];
+
+            return [...$data, 'anggaran_kosong' => (float) $biaya['setahun'] === 0.0, 'kartu' => $kartu, 'bagian' => array_values($bagian)];
+        }
+
+        $aPend = $versi ? array_map(fn ($i) => in_array(null, $anggaranPend[$i] ?? [], true) ? null
+            : (ArusKas::jumlah($anggaranPend[$i] ?? []) ?? 0), range(0, 11)) : $kosong;
+        $ton = fn ($n) => $n === null ? null : MesinAnggaran::rasio($n, 1000, 3);
+        $aKg = $versi ? array_map(fn ($n) => $ton($n ?? 0), $seri($anggaranKg)) : $kosong;
+        $rKg = array_map($ton, $seri($rilKg));
+        $sp = $seri($rilSp);
+        // IS-11: transfer tidak diperkirakan dari SP.
+        $transfer = $seri($rilTransfer);
+        $pend = ArusKas::baris('total_pendapatan', 'Total pendapatan (Mekari)', $aPend, $transfer, $bulan);
+        $bagian['pendapatan'] = ['kode' => 'pendapatan', 'nama' => 'Pendapatan', 'baris' => [
+            ArusKas::baris('produksi', 'Produksi TBS', $aKg, $rKg, $bulan, 'ton'),
+            ArusKas::baris('pendapatan_sp', 'Pendapatan — SP', $aPend, $sp, $bulan),
+            ArusKas::baris('pendapatan_mekari', 'Pendapatan — Mekari', $aPend, $transfer, $bulan),
+            ArusKas::baris('selisih_sp', 'Selisih Mekari − SP', $kosong, array_map(ArusKas::beda(...), $transfer, $sp), $bulan),
+            $pend,
+        ]];
+        $aCash = array_map(ArusKas::beda(...), $aPend, $aBiaya);
+        $rCash = array_map(ArusKas::beda(...), $transfer, $rBiaya);
+        $cash = ArusKas::baris('cash_bulan', 'Posisi cash bulan berjalan', $aCash, $rCash, $bulan);
+        $bagian['posisi_cash'] = ['kode' => 'posisi_cash', 'nama' => 'Posisi cash', 'baris' => [
+            $cash, ArusKas::baris('cash_kumulatif', 'Posisi cash kumulatif', ArusKas::kumulatif($aCash), ArusKas::kumulatif($rCash), $bulan, kumulatif: true),
+        ]];
+
+        return [...$data, 'anggaran_kosong' => false, 'pendapatan_mekari_status' => 'belum dipetakan',
+            'kartu' => [ArusKas::kartu('pendapatan', 'Pendapatan (transfer)', $pend), $kartu[0], ArusKas::kartu('surplus', 'Surplus / Minus', $cash)],
+            'bagian' => [$bagian['pendapatan'], $bagian['biaya'], $bagian['posisi_cash']]];
+    }
+
+    private function cakupan(Request $request, int $tahun, ?string $unit = null, string $filter = 'semua'): array
+    {
+        $versi = PublikasiRkap::berlaku($tahun);
+        if (! $versi) {
+            return [null, collect()];
+        }
+        $q = DB::table('rkap_unit as u')->leftJoin('proyek_tanam_ulang as p', 'p.rkap_unit_id', '=', 'u.id')
+            ->where('u.rkap_versi_id', $versi->id)->select('u.*', 'p.unit_pdo_pengendali_ref', 'p.pmo_proyek_sumber_ref');
+        if (! $request->user()->punyaAksesSemuaUnit()) {
+            $q->whereIn('u.unit_ref', $request->user()->unit_refs ?? []);
+        }
+        if ($unit !== null) {
+            if (Str::isUuid($unit)) {
+                $q->where('u.unit_ref', strtolower($unit))->where('u.jenis', '!=', 'proyek');
+            } else {
+                $q->where('u.unit_kode', strtoupper($unit));
+            }
+        }
+        if ($filter === 'ho') {
+            $q->where('u.jenis', 'ho');
+        } elseif (str_starts_with($filter, 'kebun:')) {
+            $q->where('u.jenis', '!=', 'ho')->where('u.kebun_kode', strtoupper(substr($filter, 6)));
+        }
+        $rows = $q->orderBy('u.unit_kode')->get();
+        abort_if($unit !== null && $rows->isEmpty(), 404);
+
+        return [$versi, $rows];
+    }
+
+    private function unitPdo(Collection $units): array
+    {
+        return $units->reduce(function (array $peta, object $u): array {
+            $ref = $u->jenis === 'proyek' ? $u->unit_pdo_pengendali_ref : $u->unit_ref;
+            if ($ref) {
+                $peta[$ref] ??= $u->unit_kode;
+            }
+
+            return $peta;
+        }, []);
+    }
+
+    private function subkategori(): array
+    {
+        try {
+            return array_column($this->mcp->panggil('list_subcategories', ['include_inactive' => true])['data'], null, 'id');
+        } catch (GalatMcp) {
+            return [];
+        }
+    }
+}
