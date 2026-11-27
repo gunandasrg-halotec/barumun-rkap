@@ -1,0 +1,43 @@
+# CURRENT — Versi Dokumen yang Berlaku
+
+Daftar ini adalah acuan tunggal versi dokumen Aplikasi RKAP Barumun. Berkas yang tidak tercantum di
+sini tidak berlaku untuk implementasi.
+
+| Dokumen | Berkas berlaku | Versi | Status | Tanggal |
+| :--- | :--- | :--- | :--- | :--- |
+| PRD | `product/PRD_Barumun_RKAP_v1.0.md` | 1.0 | BASELINE — ditetapkan pemilik produk | 2026-11-27 |
+| Mockup | `design/mockup/index.html` (satu berkas HTML) | 0.1 | Acuan PRD v1.0 | 2026-11-27 |
+| SRS RKAP | `specs/SRS_Barumun_RKAP_v1.0.md` | 1.0 | BASELINE — turunan PRD v1.0 | 2026-11-27 |
+| SRS Penyempurnaan PDO | `specs/SRS_Penyempurnaan_PDO_v1.0.md` | 1.0 | BASELINE — turunan PRD v1.0 | 2026-11-27 |
+| Dataset | lihat `data/README.md` | — | — | — |
+
+## Keputusan yang berlaku
+
+| Berkas | Isi |
+| :--- | :--- |
+| `decisions/Catatan_Keputusan_Arah_Produk_RKAP.md` | K-01–K-05: aplikasi terpisah tanpa data ganda, cakupan lengkap, kontrol per sub-kategori, perapian master PDO, 2 level anggaran + penyusun/penyetuju. K-06–K-12: rumus seragam, harga termahal per kebun, JM lokasi ke-2 Binanga, data blok/harga milik RKAP, RKH di AppSheet, impor Excel, templat untuk bagian yang belum ada. K-13: aturan pagu PDO kumulatif (peringatan / blokir). K-14: JM unit anggaran terpisah dalam Kebun Binanga; entitas kebun milik PDO. K-15: persetujuan direktur paralel. K-16: versi dokumen hanya naik atas instruksi pemilik produk. K-17: tanam ulang = proyek berpindah lokasi (SS-RPL 2026 di Sosa, berikutnya JM). K-18: harga TBS satu angka setahun per kebun. K-19: realisasi pendapatan & produksi terjual dari Mekari, produksi lapangan dari Aplikasi Panen. K-20: pengambilan data lewat MCP. K-21: MCP di AWS satu server. K-22: blok, hari libur, tarif upah milik Aplikasi Panen; target produksi milik RKAP. K-23: pendapatan dua versi (SP Panen & transfer Mekari). K-24: WBD tanam ulang dari PMO sebagai templat, diimpor kembali oleh PMO. K-25: Head Office hanya dikendalikan dari sisi biaya (tanpa pendapatan & selisih pendapatan − biaya). K-26: templat gaji staf & biaya umum kebun (nominal per bulan, 15 kelompok). K-27: templat berlaku untuk semua kebun; PRD ditetapkan v1.0 |
+
+## Riwayat
+
+| Tanggal | Perubahan |
+| :--- | :--- |
+| 2026-11-27 | **Baseline v1.0** atas instruksi pemilik produk (K-27): PRD v0.2 → `archive/product/`, PRD v1.0 terbit; SRS RKAP v1.0 dan SRS Penyempurnaan PDO v1.0 terbit pertama. Permintaan perubahan Aplikasi Panen & PMO ada di Lampiran B SRS RKAP. Mockup v0.1 tetap, kini mengacu PRD v1.0. |
+| 2026-11-27 | K-24: WBD tanam ulang — struktur awal dari PMO (Tanam Ulang Sosa 2026, 93 item), dapat ditambah/dihapus, diimpor PMO dari RKAP setelah disahkan. PRD v0.2 (FR-RKP-10, FR-RKP-14, §10, IS-12) & mockup v0.1 (layar Proyek Tanam Ulang) disunting di tempat. |
+| 2026-11-27 | K-21 MCP di AWS satu server dengan RKAP; K-22 blok/hari libur/tarif upah milik Aplikasi Panen, target produksi milik RKAP (IS-13 & IS-07 ditutup); K-23 dua versi realisasi pendapatan (SP Panen vs transfer Mekari, BR-PND-02). PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | K-20: pengambilan data lewat MCP (PDO, Panen, Mekari; RKAP menyediakan `barumun-rkap`). PRD v0.2 §10 ditulis ulang per tool MCP, NFR-10, IS-13 (tumpang tindih data dasar dengan Aplikasi Panen). Aturan ditambahkan ke CLAUDE.md. |
+| 2026-11-27 | K-26: templat RKAP Biaya Umum diterima dan disimpan di `data/`. PRD v0.2: FR-RKP-11, BR-HIT-08 baru, BR-FAS-01 (e), FR-IMP-01, IS-08, IS-14 baru (sub-kategori PDO yang belum ada), Lampiran A. Mockup v0.1: layar baru Gaji & Biaya Umum (`#/umum/KP`), pohon anggaran & daftar templat impor diperbarui. Disunting di tempat. |
+| 2026-11-27 | K-25 / BR-HO-01: Head Office hanya biaya. Anggaran & Realisasi filter HO: kartu biaya, selisih biaya, sisa anggaran; tabel hanya bagian biaya. Layar RKAP: kolom pendapatan, Rp/kg, HPP, Profit/Loss kosong untuk HO. Produksi & Pendapatan: HO dan proyek tidak ada di pilihan unit. PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | FR-LAP-07: kartu Surplus/Minus (posisi cash) kini memuat anggaran, capaian %, bilah capaian, selisih, dan status sesuai/di bawah anggaran. PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | Dasbor: kartu diurutkan Produksi, Pendapatan, Biaya, HPP, Profit/Loss; HPP kini gabungan KP+BN+JM (sebelumnya hanya KP). Layar RKAP 2027: kolom ton/ha, Rp/kg, HPP, Profit/Loss + baris total. BR-HIT-07 (Profit/Loss) ditambahkan; BR-HIT-06, FR-RKP-01, FR-LAP-01 diperbarui. PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | FR-RKP-01: layar RKAP 2027 menambah kolom Pendapatan (produksi kg × harga TBS kebun) setelah kolom Produksi. PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | FR-LAP-07 tata letak: ringkasan per bulan dalam format arus kas — Pendapatan (produksi, SP, Mekari, selisih), Biaya per pusat biaya, Posisi cash bulan berjalan & kumulatif; bulan sebagai kolom berisi Anggaran/Realisasi/Selisih + total s.d. & anggaran setahun. Matriks pusat biaya terpisah dilebur ke tabel ini. PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | FR-LAP-07 diperluas: anggaran & realisasi per bulan (produksi, pendapatan, biaya, surplus). K-19 sumber realisasi: Mekari Jurnal (pendapatan & produksi terjual), Aplikasi Panen (produksi lapangan), PDO (biaya). IS-11 (pemetaan Mekari per unit), IS-12 (biaya di luar PDO). PRD v0.2 & mockup v0.1 disunting di tempat. |
+| 2026-11-27 | FR-LAP-07 laporan biaya per bulan (filter Kebun & HO) ditambahkan di PRD v0.2 dan layar "Biaya per Bulan" di mockup v0.1 (disunting di tempat). |
+| 2026-11-27 | K-18: harga TBS satu angka setahun per kebun — PRD v0.2 (BR-PND-01, FR-DAT-09) dan mockup v0.1 disunting di tempat. |
+| 2026-11-27 | Mockup v0.1 (13 layar + drawer rincian Level 2) diterbitkan; peta layar ↔ kode PRD ada di layar "Peta Layar ↔ PRD". |
+| 2026-11-27 | PRD v0.2 disunting di tempat: proyek tanam ulang berpindah lokasi (K-17, IS-10). |
+| 2026-11-27 | PRD v0.2 disunting di tempat: IS-02 ditutup (K-15, persetujuan paralel). Aturan K-16: versi hanya naik atas instruksi pemilik produk. |
+| 2026-11-27 | PRD v0.2: IS-01 dan IS-06 ditutup (K-13, K-14). v0.1 dipindah ke `archive/product/`. |
+| 2026-11-26 | PRD v0.1 (draf) diterbitkan; keputusan K-06–K-12 ditambahkan. |
+| 2026-11-26 | Keputusan arah produk K-01–K-05 dicatat; `specs/` memuat dua SRS (RKAP + Penyempurnaan PDO); analisis Excel RKAP kebun 2027 dan konteks PDO ditambahkan di `handover/`. |
+| 2026-11-26 | Struktur folder `DOCS/` dibuat mengikuti standar `SAH_Docs`. |

@@ -1,0 +1,135 @@
+# Catatan Keputusan — Arah Produk Aplikasi RKAP
+
+**Tanggal** : 2026-11-26 · **Diputuskan oleh** : Gunanda Siregar (PM / pemilik produk, PT Halotec)
+**Menutup** : pertanyaan pembuka di `handover/Konteks_Aplikasi_PDO_untuk_RKAP_2026-11-26.md` §6
+**Berdampak pada** : PRD v0.1 (belum terbit) · SRS v0.1 (belum terbit) · SRS Penyempurnaan PDO v0.1 (belum terbit)
+
+## Konteks
+Pengajuan dana operasional bulanan di aplikasi PDO seharusnya mengacu ke anggaran tahunan (RKAP), tetapi
+aplikasi penyusunan dan pengelolaan RKAP belum ada. Lima keputusan dasar diperlukan sebelum PRD disusun.
+
+## Keputusan
+
+**K-01 — Aplikasi & repositori terpisah, tanpa struktur data ganda.**
+RKAP adalah aplikasi web dan repositori tersendiri. Data yang sudah ada di PDO (unit kebun, pengguna/peran,
+master biaya, transaksi PDO) **tidak boleh diduplikasi** di RKAP. RKAP mengambilnya lewat API PDO. Endpoint
+yang belum ada ditulis sebagai kebutuhan perubahan di dokumen terpisah **SRS Penyempurnaan PDO**.
+
+**K-02 — Cakupan RKAP lengkap.**
+Produksi TBS dan pendapatan, biaya (pemeliharaan TM/TBM, panen, angkutan, bibitan, ternak, umum),
+investasi/tanam ulang, dan Head Office.
+
+**K-03 — Pengendalian PDO terhadap RKAP sampai level sub-kategori.**
+Supaya tidak terlalu kaku, pengecekan PDO terhadap anggaran dilakukan per sub-kategori biaya, bukan per item.
+
+**K-04 — Master biaya PDO boleh dirapikan.**
+Usulan perapian master (dan perubahan lain di PDO) ditulis di SRS Penyempurnaan PDO, tidak dikerjakan
+langsung di kode PDO tanpa dokumen.
+
+**K-05 — Dua level tampilan anggaran; penyusun & penyetuju.**
+- Level 1: nominal. Level 2 (opsional, bila pengguna ingin melihat): rincian perhitungan nominal
+  (volume × dosis → kebutuhan × tarif × rotasi).
+- **Penyusun:** Manajer Kebun dan Manajer Keuangan.
+- **Penyetuju:** Direktur Operasional dan Direktur Keuangan.
+
+## Keputusan lanjutan (2026-11-26, setelah analisis Excel RKAP 2027)
+
+**K-06 — Rumus perhitungan diseragamkan.** Semua baris rincian memakai satu rumus baku (PRD §6). Hasil impor
+Excel dihitung ulang dengan rumus ini; selisih terhadap angka Excel dilaporkan.
+
+**K-07 — Harga bahan seragam per kebun, boleh berbeda antar kebun.** Bahan yang sama boleh berharga beda
+antar kebun (lokasi). Di dalam satu kebun harga diseragamkan; bila sumber berbeda, dipakai **harga termahal**.
+
+**K-08 — Janji Matogu adalah lokasi ke-2 Kebun Binanga.** JM dikelola tim Binanga. Unit PDO tetap JM, tetapi
+untuk keperluan harga dan penyusunan, JM satu kebun dengan BN. Konsekuensinya ada pengelompokan
+**Kebun → Unit/Lokasi**: Kota Pinang = {KP}, Binanga = {BN, JM}, Sosa = {SS, SS-RPL}, Head Office = {HO}.
+
+**K-09 — Data blok, areal statemen, harga satuan, norma dimiliki RKAP.** Data ini belum ada di PDO dan tidak
+dipakai PDO, jadi RKAP menjadi pemiliknya tanpa melanggar K-01.
+
+**K-10 — RKH di luar cakupan.** Rencana kerja harian dan laporan panen/perawatan harian dikelola aplikasi
+panen & perawatan (AppSheet). RKAP berhenti di level bulanan (RKB).
+
+**K-11 — RKAP diisi lewat impor Excel** agar tidak terjadi salah input. Templat Excel baku disediakan; impor
+memvalidasi struktur, menghitung ulang (K-06), menyeragamkan harga (K-07), lalu menampilkan pratinjau.
+
+**K-12 — Bagian yang belum ada di Excel** (pendapatan/harga TBS, gaji staf, biaya umum, traksi, investasi &
+tanam ulang, Sosa, Sosa-Replanting, HO) dirancang strukturnya di aplikasi dan templat; Excel-nya menyusul.
+
+## Keputusan lanjutan (2026-11-27, tinjauan PRD v0.1)
+
+**K-13 — Aturan pagu PDO (menutup IS-01).** Usulan PRD v0.1 disetujui: pengecekan kumulatif s.d. bulan
+pengajuan per unit × sub-kategori; melampaui pagu s.d. bulan → peringatan + justifikasi wajib yang terlihat di
+setiap tahap approval; melampaui anggaran setahun → diblokir sampai ada revisi RKAP. → PRD v0.2 BR-PGU-01–04.
+
+**K-14 — Janji Matogu (menutup IS-06).** PDO JM dikelola Kerani Binanga di bawah pengawasan Asisten Binanga,
+tetapi secara anggaran dan biaya JM adalah unit kebun terpisah. → Anggaran, pagu, dan laporan tetap per unit
+(JM ≠ BN); pengelompokan Kebun Binanga = {BN, JM} dipakai untuk harga satuan (K-07) dan tim penyusun.
+Pengelompokan kebun adalah fakta organisasi atas unit, sehingga dicatat sebagai data **milik PDO** (entitas
+kebun baru, bukan `linked_unit_id` yang juga memperluas akses) dan dibaca RKAP — usulan rinci di SRS
+Penyempurnaan PDO.
+
+**K-15 — Persetujuan dua direktur paralel (menutup IS-02).** Direktur Operasional dan Direktur Keuangan
+menyetujui tanpa urutan; RKAP disahkan setelah keduanya setuju. → PRD BR-APR-02.
+
+**K-16 — Nomor versi hanya naik atas instruksi pemilik produk.** Untuk membatasi jumlah versi, PRD (dan
+dokumen normatif lain) disunting di tempat pada versi yang berlaku; perubahan dicatat di tabel Riwayat
+dokumen. Versi baru diterbitkan hanya bila Gunanda memintanya.
+
+**K-17 — Tanam ulang adalah proyek berpindah lokasi.** Unit PDO `SS-RPL` adalah PDO untuk proyek replanting
+yang tahun 2026 dikerjakan di Sosa; tahun berikutnya kemungkinan di Janji Matogu. → Di RKAP, tanam ulang
+dimodelkan sebagai **proyek tanam ulang** per tahun anggaran dengan lokasi (kebun, unit induk, blok, luas),
+bukan sebagai unit tetap. Cara PDO mewakili proyek di lokasi baru (unit RPL baru per lokasi atau satu unit
+RPL yang dipindah) menjadi isu terbuka IS-10 untuk SRS Penyempurnaan PDO.
+
+**K-18 — Harga TBS per kebun, satu angka setahun.** Asumsi harga TBS ditetapkan untuk satu tahun anggaran dan
+berbeda per kebun (bukan per bulan). → PRD BR-PND-01, FR-DAT-09.
+
+**K-19 — Sumber realisasi produksi & pendapatan.** Produksi TBS tercatat di Aplikasi Panen dan di Mekari;
+pendapatan tercatat di Mekari, yang sudah tersedia lewat MCP/API. → RKAP membaca realisasi pendapatan dan
+produksi terjual dari Mekari Jurnal (sumber utama, sejalan dengan pendapatan) dan produksi panen lapangan dari
+Aplikasi Panen sebagai pembanding. Data tetap milik sistem sumbernya. Pemetaan per unit di Mekari = IS-11.
+
+**K-20 — Pengambilan data lewat MCP.** Mekanisme pengambilan data RKAP dari aplikasi lain (PDO, Panen, Mekari)
+menggunakan MCP milik aplikasi sumber; SRS wajib merinci tool MCP yang dipakai, dan kebutuhan tool baru ditulis
+di SRS perubahan aplikasi pemiliknya. Menyempurnakan K-01 ("endpoint" dibaca sebagai tool MCP). Catatan: produksi
+TBS tercatat di Aplikasi Panen (MCP `barumun-panen` tersedia 2026-11-27) dan Mekari.
+
+**K-21 — Lokasi MCP.** Semua MCP (PDO, Panen, Mekari) di-host di AWS, di server yang sama dengan tempat aplikasi
+RKAP akan di-deploy. → NFR-10.
+
+**K-22 — Data dasar bersama Aplikasi Panen (menutup IS-13, menyempurnakan K-09).** Blok, hari libur, dan tarif upah
+pekerjaan milik Aplikasi Panen; RKAP membacanya lewat MCP. Target produksi milik RKAP; Aplikasi Panen membacanya dari
+RKAP. Data dasar di Aplikasi Panen akan disesuaikan dengan data di file Excel RKAP.
+
+**K-23 — Dua versi realisasi pendapatan.** Pendapatan versi Aplikasi Panen (surat pengantar TBS) dan versi Mekari
+(nilai riil yang ditransfer pabrik) dicatat terpisah agar keduanya dapat dibandingkan. → PRD BR-PND-02.
+
+**K-24 — WBD tanam ulang: dari PMO sebagai templat, kembali ke PMO sebagai baseline.** Struktur data anggaran
+replanting diambil dari aplikasi PMO lewat MCP (saat ini hanya satu proyek: Tanam Ulang Sosa 2026) sebagai
+struktur awal. Penyusun RKAP dapat menambah dan menghapus item pekerjaan. Setelah RKAP disahkan, WBD di aplikasi PMO
+diimpor dari RKAP, sehingga anggaran yang sudah ditetapkan tidak perlu diunggah atau diinput ulang. → PRD FR-RKP-10,
+FR-RKP-14.
+
+**K-25 — Head Office hanya dikendalikan dari sisi biaya.** HO bukan unit penghasil pendapatan. Di semua halaman,
+saat menampilkan rincian HO, informasi pendapatan (produksi, pendapatan, Rp/kg, HPP) dan selisih pendapatan − biaya
+(surplus/minus, posisi cash, profit/loss) tidak ditampilkan; yang dijaga hanya anggaran vs realisasi biaya. Pada
+tampilan konsolidasi (Semua/Dasbor), biaya HO tetap ikut dikurangkan dari pendapatan perusahaan. → PRD BR-HO-01,
+BR-HIT-07, FR-LAP-07.
+
+**K-26 — Templat gaji staf & biaya umum kebun.** Templat resmi = `data/RENCANA_ANGGARAN_BIAYA_UMUM_BPN_TAHUN_2027.xlsx`
+(15 kelompok, item per baris, bulan sebagai kolom). Item diisi nominal per bulan — tidak memakai volume × tarif —
+sehingga THR, bonus, dan PBB diisi di bulan jatuhnya. Kelompok 1–2 = pusat biaya Gaji staf & karyawan kebun, 3–15 =
+Biaya umum. Kelompok yang belum punya sub-kategori PDO yang tepat dirapikan lewat SRS Penyempurnaan PDO. → PRD
+FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, Lampiran A, IS-14.
+
+**K-27 — Templat biaya umum berlaku untuk semua kebun; PRD ditetapkan v1.0 (2026-11-27).** Templat K-26 dipakai
+KP, BN, JM, dan SS. Pemilik produk menetapkan PRD sebagai baseline v1.0 dan meminta SRS RKAP serta SRS
+Penyempurnaan PDO disusun dari baseline itu.
+
+## Konsekuensi
+- Struktur `DOCS/specs/` memuat dua SRS: SRS RKAP dan SRS Penyempurnaan PDO (lihat `README.md`).
+- Peran **Direktur Operasional** belum ada di PDO (`roles` hanya `DIREKTUR_KEUANGAN`). Karena peran/pengguna
+  dimiliki PDO (K-01), penambahan peran ini masuk SRS Penyempurnaan PDO.
+- Sub-kategori PDO harus bisa dipetakan ke struktur kegiatan RKAP; karena itu perapian master (K-04) menjadi
+  prasyarat pengendalian (K-03).

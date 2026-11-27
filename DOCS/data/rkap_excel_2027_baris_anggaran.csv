@@ -1,0 +1,674 @@
+file,unit,rkap,sheet,baris,kelompok_no,kelompok,uraian,satuan,volume,dosis,kebutuhan,satuan_kebutuhan,tarif,rotasi,total_biaya,keterangan
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,7,1,Gaji,Gaji,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,8,1,Gaji,Mandor Pemeliharaan,Hk,1,,1,Orang,13123.000000000002,12,157476.00000000003,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,9,1,Gaji,Insentip iuran BPJS,HK,1,,1,Orang,700,12,8400,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,10,1,Gaji,Tunjangan Kenderaan,HK,1,,1,Orang,500,12,6000,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,11,1,Gaji,Lembur,HK,1,,1,Orang,2222.22,12,26666.64,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,12,1,Gaji,THR Mandor Pemeliharaan,HK,1,,1,Orang,18034.5,12,216414,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,14,2,Pemeliharaan Di Bibitan Pre Nurseri,Pemeliharaan Di Bibitan Pre Nurseri,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,16,2,Pemeliharaan Di Bibitan Pre Nurseri,HK Pemel di PN,HK,1,,90,Hk,65000,,5850000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,17,2,Pemeliharaan Di Bibitan Pre Nurseri,Pemupukan NPK 15-15-6-4,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,18,2,Pemeliharaan Di Bibitan Pre Nurseri,Bahan NPK 15-15-6-4,Babybag,9000,,1.8,Kg,12600,,22680,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,19,2,Pemeliharaan Di Bibitan Pre Nurseri,Bahan Bay folant,Babybag,9000,,1.8,Liter,65000,,117000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,20,2,Pemeliharaan Di Bibitan Pre Nurseri,Bahan insektisida Decis,Kep,1,,0.24,Liter,50000,,12000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,21,2,Pemeliharaan Di Bibitan Pre Nurseri,Bahan Fungisida Antrcol,Kep,1,,0.24,Liter,60000,,14400,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,23,3,Persiapan di bibitan Main Nurseri,Persiapan di bibitan Main Nurseri,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,24,3,Persiapan di bibitan Main Nurseri,Pembelian Tanah Untuk Bibitan Main Nurseri,Truk,5,,5,Truk,750000,,3750000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,25,3,Persiapan di bibitan Main Nurseri,Isi Polibag,Polibag,9000,,9000,Polibag,1000,,9000000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,26,3,Persiapan di bibitan Main Nurseri,"Langsir, Susun Polibag",Polibag,9000,,9000,Polibag,1000,,9000000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,27,3,Persiapan di bibitan Main Nurseri,Tambah Tanah,Polibag,9000,,9000,Polibag,250,,2250000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,28,3,Persiapan di bibitan Main Nurseri,Langsir Bibit dari PN ke MN dan Tanam ke polibag,Polibag,9000,,9000,Polibag,650,,5850000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,29,3,Persiapan di bibitan Main Nurseri,Isi serat fiber,Polibag,9000,,9000,Polibag,250,,2250000,januari-Februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,31,4,HK Pekerja Bibitan MN,HK Pekerja Bibitan MN,Hk,3,,90,HK,65000,10,58500000,Maret-oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,33,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Pemupukan NPK 15-15-6-4 Di Main Nursery,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,34,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,umur 2 minggu,Pokok,9000,0.002,0.018,Kg,12600,,226.79999999999998,Maret-April
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,35,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,umur 4 minggu,Pokok,9000,0.003,0.027,Kg,12600,,340.2,Maret-April
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,36,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,umur 6 minggu,Pokok,9000,0.005,0.045,Kg,12600,,567,Maret-April
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,37,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,umur 8 minggu,Pokok,9000,0.0075,0.0675,Kg,12600,,850.5,Maret-April
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,38,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Pemupukan NPK 12-12-17-2 Di Main Nursery,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,39,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 10 minggu,Pokok,9000,0.0075,0.0675,Kg,12600,,850.5,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,40,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 12 minggu,Pokok,9000,0.0075,0.0675,Kg,12600,,850.5,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,41,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 14 minggu,Pokok,9000,0.01,0.09,Kg,12600,,1134,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,42,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 16 minggu,Pokok,9000,0.01,0.09,Kg,12600,,1134,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,43,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 18 minggu,Pokok,9000,0.015,0.135,Kg,12600,,1701,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,44,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 20 minggu,Pokok,9000,0.01,0.09,Kg,12600,,1134,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,45,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 22 minggu,Pokok,9000,0.015,0.135,Kg,12600,,1701,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,46,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 24 minggu,Pokok,9000,0.01,0.09,Kg,12600,,1134,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,47,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 26 minggu,Pokok,9000,0.02,0.18,Kg,12600,,2268,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,48,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 28 minggu,Pokok,9000,0.02,0.18,Kg,12600,,2268,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,49,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 30 minggu,Pokok,9000,0.02,0.18,Kg,12600,,2268,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,50,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 32 minggu,Pokok,9000,0.02,0.18,Kg,12600,,2268,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,51,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Pemupukan Kieserit Di Main Nursery,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,52,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 10 minggu,Pokok,9000,0.004,0.036,Kg,12600,,453.59999999999997,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,53,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 12 minggu,Pokok,9000,0.004,0.036,Kg,12600,,453.59999999999997,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,54,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 14 minggu,Pokok,9000,0.005,0.045,Kg,12600,,567,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,55,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 16 minggu,Pokok,9000,0.005,0.045,Kg,12600,,567,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,56,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 18 minggu,Pokok,9000,0.075,0.675,Kg,12600,,8505,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,57,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 20 minggu,,,,,,,,,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,58,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 22 minggu,Pokok,9000,0.075,0.675,Kg,12600,,8505,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,59,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 24 minggu,,,,,,,,,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,60,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 26 minggu,Pokok,9000,0.075,0.675,Kg,12600,,8505,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,61,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 28 minggu,Pokok,9000,0.075,0.675,Kg,12600,,8505,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,62,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 30 minggu,Pokok,9000,0.075,0.675,Kg,12600,,8505,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,63,5,Pemupukan NPK 15-15-6-4 Di Main Nursery,Umur 32 minggu,Pokok,9000,0.075,0.675,Kg,12600,,8505,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,65,6,Semprot Insektisida Decis,Semprot Insektisida Decis,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,66,6,Semprot Insektisida Decis,Umur 10 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,67,6,Semprot Insektisida Decis,Umur 12 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,68,6,Semprot Insektisida Decis,Umur 14 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,69,6,Semprot Insektisida Decis,Umur 16 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,70,6,Semprot Insektisida Decis,Umur 18 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,71,6,Semprot Insektisida Decis,Umur 20 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,72,6,Semprot Insektisida Decis,Umur 22 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,73,6,Semprot Insektisida Decis,Umur 24 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,74,6,Semprot Insektisida Decis,Umur 26 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,75,6,Semprot Insektisida Decis,Umur 28 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,76,6,Semprot Insektisida Decis,Umur 30 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,77,6,Semprot Insektisida Decis,Umur 32 minggu,Pokok,9000,30,0.675,Liter,60000,,40500,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,78,6,Semprot Insektisida Decis,Semprot Fungisida Dithane 45,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,79,6,Semprot Insektisida Decis,Umur 10 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,80,6,Semprot Insektisida Decis,Umur 12 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,81,6,Semprot Insektisida Decis,Umur 14 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,82,6,Semprot Insektisida Decis,Umur 16 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,83,6,Semprot Insektisida Decis,Umur 18 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,84,6,Semprot Insektisida Decis,Umur 20 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,85,6,Semprot Insektisida Decis,Umur 22 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,86,6,Semprot Insektisida Decis,Umur 24 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,87,6,Semprot Insektisida Decis,Umur 26 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,88,6,Semprot Insektisida Decis,Umur 28 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,89,6,Semprot Insektisida Decis,Umur 30 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,90,6,Semprot Insektisida Decis,Umur 32 minggu,Pokok,9000,30,0.675,Kg,120000,,81000,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,91,6,Semprot Insektisida Decis,Semprot pupuk daun Bayfolant,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,92,6,Semprot Insektisida Decis,Umur 10 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,93,6,Semprot Insektisida Decis,Umur 12 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Mei
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,94,6,Semprot Insektisida Decis,Umur 14 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,95,6,Semprot Insektisida Decis,Umur 16 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Juni
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,96,6,Semprot Insektisida Decis,Umur 18 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,97,6,Semprot Insektisida Decis,Umur 20 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Juli
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,98,6,Semprot Insektisida Decis,Umur 22 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,99,6,Semprot Insektisida Decis,Umur 24 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Agustus
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,100,6,Semprot Insektisida Decis,Umur 26 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,101,6,Semprot Insektisida Decis,Umur 28 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,September
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,102,6,Semprot Insektisida Decis,Umur 30 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,103,6,Semprot Insektisida Decis,Umur 32 minggu,Pokok,9000,30,0.675,Liter,180000,,121500.00000000001,Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,105,7,Merumput manual gawangan polibag,Merumput manual gawangan polibag,Pokok,9000,,90,Hk,65000,,5850000,Maret-Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,107,8,Lain - Lain,Lain - Lain,,,,,,,,,
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,108,8,Lain - Lain,Bahan Bakar Mesin Air Bibitan,Liter,8,,2400,Liter,6800,,16320000,Maret-Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,109,8,Lain - Lain,Kep Solo Elektrik,Unit,1,,1,Unit,600000,,600000,februari
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,110,8,Lain - Lain,Upah Service Mesin Air Bibitan,Orang,1,,1,Hk,300000,10,3000000,Maret-Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,111,8,Lain - Lain,Oli Mesin Air Bibitan,Liter,3.5,,35,Liter,60000,,2100000,Maret-Oktober
+RKAP BIBITAN KP Tahun  2027 (2).xlsx,KP,BIBITAN KP,RKAP BIBITAN,112,8,Lain - Lain,Selang irigasi,Set,20,,20,Set,150000,,3000000,Februari
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,7,1,Gaji,Gaji,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,8,1,Gaji,Mandor Pemeliharaan,Hk,1,,,,1159176.2471837786,12,13910114.966205344,"2.124.000 di akli 110% * 30,83/62,14"
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,9,1,Gaji,Insentip iuran BPJS,Hk,1,,1,Orang,24000,12,288000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,10,1,Gaji,Tunjangan Kenderaan,Hk,1,,1,Orang,100000,12,1200000,untuk 2 areal TM dan TBM kebun binanga
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,11,1,Gaji,Lembur,Hk,1,,1,Orang,444444,12,5333328,tarif lembur 8.547/jam
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,12,1,Gaji,THR Mandor Pemeliharaan,Hk,1,,1,Orang,1500000,1,1500000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,14,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan Parit,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,16,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan parit manual,Meter,5184,,288,Hk,65000,1,18720000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,17,2,Pemeliharaan Jalan dan Parit,Bahan : Sertu,M3,5,,60,M3,150000,1,9000000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,20,3,Pemeliharaan Tanaman,Pemeliharaan Tanaman,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,22,3,Pemeliharaan Tanaman,Sisip Pokok Mati,Persen,1%,,46,Pokok,10000,1,460000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,24,3,Pemeliharaan Tanaman,Imas anak kayu,hektar,15.415,,77.07499999999999,hk,65000,2,10019749.999999998,50% dari luasan Areal
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,26,3,Pemeliharaan Tanaman,Cabut Anak Kayu,hektar,15.415,,77.07499999999999,hk,65000,2,10019749.999999998,50% dari luasan Areal
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,28,3,Pemeliharaan Tanaman,Semprot Anak Kayu,pokok,4571,,761.8333333333334,kep,8000,2,12189333.333333334,untuk 6 pokok/keft
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,29,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,30,3,Pemeliharaan Tanaman,- Gramoxone,kep,762,80,60.96,liter,60000,2,7315200,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,31,3,Pemeliharaan Tanaman,- Metsul,kep,762,4,3.048,kg,45000,2,274320,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,32,3,Pemeliharaan Tanaman,- Mantab,kep,762,12,9.144,liter,15000,2,274320,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,34,3,Pemeliharaan Tanaman,Semprot Lalang,pokok,4571,,152.36666666666667,kep,8000,2,2437866.666666667,untuk 30 pokok/keft
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,35,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,36,3,Pemeliharaan Tanaman,- Round up,kep,152,80,12.16,,60000,2,1459200,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,37,3,Pemeliharaan Tanaman,- Mantab,kep,152,12,1.824,,15000,2,54720,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,39,3,Pemeliharaan Tanaman,Premi Poding Semprot,kep,914.2,,9.142000000000001,Premi,30000,2,548520.0000000001,Prestasi ( 30.000 untuk 100 keft/orang )
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,41,3,Pemeliharaan Tanaman,- Buka Piringan Manual,hektar,30.83,,4571,pokok,2000,3,27426000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,43,3,Pemeliharaan Tanaman,- Kastrasi,hektar,30.83,,4571,pokok,500,12,27426000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,45,3,Pemeliharaan Tanaman,Alat dan Bahan,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,46,3,Pemeliharaan Tanaman,Dodos,Pcs,2,,2,Pcs,200000,1,400000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,47,3,Pemeliharaan Tanaman,Gancu,Pcs,2,,2,Pcs,50000,1,100000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,50,4,Pemupukan Kelapa Sawit,Pemupukan Kelapa Sawit,pokok,4571,2.75,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,52,4,Pemupukan Kelapa Sawit,- Memupuk Umur 16 Bulan,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,53,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 0.75 Kg/Pk),Kg,3428.25,0.75,68.565,Sak,20000,1,1371300,Untuk upah
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,54,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,kg,3428.25,0.75,68.565,sak,43000,1,2948295,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,55,4,Pemupukan Kelapa Sawit,- Memupuk RP Dosis ( 0.75 Kg/Pk),Kg,3428.25,0.75,68.565,Sak,20000,1,1371300,Untuk upah
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,56,4,Pemupukan Kelapa Sawit,Bahan : RP,kg,3428.25,0.75,68.565,sak,147500,1,10113337.5,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,57,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (0.5 Kg/Pk),Kg,2285.5,0.5,45.71,sak,20000,1,914200,Untuk upah
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,58,4,Pemupukan Kelapa Sawit,Bahan : Urea,kg,2285.5,0.5,45.71,sak,472500,1,21597975,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,59,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 0.75 Kg/Pk),Kg,2571.1875,0.75,51.42375,Sak,20000,1,1028475,Untuk upah
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,60,4,Pemupukan Kelapa Sawit,Bahan : MOP,kg,3428.25,0.75,68.565,sak,430000,1,29482950,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,62,4,Pemupukan Kelapa Sawit,- Memupuk Umur 20 Bulan,kg,10284.75,2.25,205.695,sak,20000,1,4113900,untuk upah
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,63,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,64,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,kg,3428.25,0.75,68.565,sak,43000,1,2948295,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,65,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,66,4,Pemupukan Kelapa Sawit,Bahan : Urea,kg,3428.25,0.75,68.565,sak,472500,1,32396962.5,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,67,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,68,4,Pemupukan Kelapa Sawit,Bahan : MOP,kg,3428.25,0.75,68.565,sak,430000,1,29482950,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,70,4,Pemupukan Kelapa Sawit,- Memupuk Umur 24 Bulan,kg,13713,3,274.26,sak,20000,1,5485200,untuk upah
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,71,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,72,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,kg,3428.25,0.75,68.565,sak,43000,1,2948295,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,73,4,Pemupukan Kelapa Sawit,- Memupuk RP Dosis ( 0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,74,4,Pemupukan Kelapa Sawit,Bahan : RP,kg,3428.25,0.75,68.565,sak,147500,1,10113337.5,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,75,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,76,4,Pemupukan Kelapa Sawit,Bahan : Urea,kg,3428.25,0.75,68.565,sak,472500,1,32396962.5,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,77,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 0.75 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,78,4,Pemupukan Kelapa Sawit,Bahan : MOP,kg,3428.25,0.75,68.565,sak,430000,1,29482950,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,79,4,Pemupukan Kelapa Sawit,- Memupuk Borate Dosis ( 0.050 Kg/Pk),,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,80,4,Pemupukan Kelapa Sawit,Bahan : Borate,kg,228.55,0.05,9.142000000000001,sak,1125000,1,10284750.000000002,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,82,4,Pemupukan Kelapa Sawit,Bongkar muat pupuk dari Sosa ke kebun,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,83,4,Pemupukan Kelapa Sawit,Bongkar muat pupuk dari gudang ke lapangan,Sak,479.955,,731,sak,2000,1,1462000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,85,4,Pemupukan Kelapa Sawit,Bahan dan Alat,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,86,4,Pemupukan Kelapa Sawit,Ember,Pcs,5,,5,Pcs,15000,1,75000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,87,4,Pemupukan Kelapa Sawit,Mangkok,Pcs,5,,5,Pcs,5000,1,25000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,90,5,Pemberantasan Hama Kumbang Tanduk,Pemberantasan Hama Kumbang Tanduk,Pokok,4571,,457.1,kep,8000,2,7313600,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,91,5,Pemberantasan Hama Kumbang Tanduk,Bahan : Pastop,Liter,13.713,30,14,liter,225000,2,6300000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,92,5,Pemberantasan Hama Kumbang Tanduk,Pemberantasan Hama Ulat Api,Pokok,4571,,457.1,kep,8000,2,7313600,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,93,5,Pemberantasan Hama Kumbang Tanduk,Bahan : Decis,Kg,13.713,30,14,Kg,290000,2,8120000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,95,6,Janjangan Kosong (Jangkos),Janjangan Kosong (Jangkos),Ton,308.29999999999995,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,96,6,Janjangan Kosong (Jangkos),- Serak Jangkos,kg,308000,,308000,kg,20,1,6160000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,97,6,Janjangan Kosong (Jangkos),- Angkutan Jangkos,kg,308000,,308000,kg,50,1,15400000,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,100,7,Lain Lain,Lain Lain,,,,,,,,,
+RKAP TBM II  BINANGA Tahun  2027.xlsx,BN,TBM II  BINANGA,RKAP Pemel  TBM II,101,7,Lain Lain,Analisa Tanah dan Daun,Unit,1,,1,Unit,5000000,1,5000000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,8,1,Gaji,Gaji,,,,,,,,,200
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,9,1,Gaji,Mandor Pemeliharaan,Hk,1,,1,Orang,71520.35,12,858244.2000000001,2.386.000 110% * 31.68/200
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,10,1,Gaji,Insentip iuran BPJS,HK,1,,1,Orang,3815,12,45780,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,11,1,Gaji,Tunjangan Kenderaan,HK,1,,1,Orang,2725,12,32700,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,12,1,Gaji,Lembur,HK,1,,1,Orang,12111.099000000002,12,145333.18800000002,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,13,1,Gaji,THR Mandor Pemeliharaan,HK,1,,1,Orang,98288.025,1,98288.025,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,15,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan Parit,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,17,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan Manual,Hk,1,,24,Hk,65000,12,18720000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,19,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Titi dan Jembatan,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,20,2,Pemeliharaan Jalan dan Parit,Upah Buat Jembatan,Unit,1,,1,Unit,10000000,,10000000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,22,3,Pemeliharaan Tanaman,Pemeliharaan Tanaman,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,24,3,Pemeliharaan Tanaman,Upah Sisip Pokok Mati,Pokok,5,,27.25,Pokok,7000,,190750,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,26,3,Pemeliharaan Tanaman,Babat Gawangan,Ha,5.45,,5.45,Ha,250000,3,750000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,28,3,Pemeliharaan Tanaman,Buka Piringan Manual,Pokok,789,,789,Pokok,2000,6,9468000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,30,3,Pemeliharaan Tanaman,Semprot Anak Kayu,pokok,789,,98.625,kep,8000,3,2367000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,31,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,32,3,Pemeliharaan Tanaman,- Gramoxone,kep,99,80,7.92,liter,60000,2,950400,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,33,3,Pemeliharaan Tanaman,- Metsul,kep,99,4,0.396,kg,45000,2,35640,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,34,3,Pemeliharaan Tanaman,- Mantab/Perekat,kep,99,12,1.188,liter,15000,2,35640,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,36,3,Pemeliharaan Tanaman,Semprot Lalang,pokok,789,,26.3,kep,8000,2,420800,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,37,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,38,3,Pemeliharaan Tanaman,- Round up,kep,26,80,2.08,Liter,60000,2,249600,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,39,3,Pemeliharaan Tanaman,- Mantab/Perekat,kep,26,12,0.312,Liter,15000,2,9360,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,41,3,Pemeliharaan Tanaman,Semprot Mukuna di pokok,Pokok,789,,31.560000000000002,Kep,8000,6,1514880.0000000002,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,42,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,43,3,Pemeliharaan Tanaman,- Sterine,Kep,31.560000000000002,20,3.7872000000000003,Liter,350000,,1325520.0000000002,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,45,3,Pemeliharaan Tanaman,- Kastrasi,Pokok,789,,789,Pokok,500,12,4734000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,48,4,Pemupukan Kelapa Sawit,Pemupukan Kelapa Sawit,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,50,4,Pemupukan Kelapa Sawit,- Memupuk Umur 16 Bulan,Pokok,789,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,51,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,52,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,Pokok,789,0.75,11.835,sak,34500,1,408307.50000000006,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,53,4,Pemupukan Kelapa Sawit,- Memupuk RP Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,54,4,Pemupukan Kelapa Sawit,Bahan : RP,Pokok,789,0.75,11.835,sak,125000,1,1479375,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,55,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (0.5 Kg/Pk),Pokok,789,0.5,7.89,Sak,20000,1,157800,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,56,4,Pemupukan Kelapa Sawit,Bahan : Urea,Pokok,789,0.5,7.89,sak,615000,1,4852350,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,57,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 0.75Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,58,4,Pemupukan Kelapa Sawit,Bahan : MOP,Pokok,789,0.75,11.835,sak,475000,1,5621625,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,60,4,Pemupukan Kelapa Sawit,- Memupuk Umur 20 Bulan,Pokok,789,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,61,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,62,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,Pokok,789,0.75,11.835,sak,34500,1,408307.50000000006,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,63,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,64,4,Pemupukan Kelapa Sawit,Bahan : Urea,Pokok,789,0.75,11.835,sak,615000,1,7278525.000000001,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,65,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,66,4,Pemupukan Kelapa Sawit,Bahan : MOP,Pokok,789,0.75,11.835,sak,475000,1,5621625,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,68,4,Pemupukan Kelapa Sawit,- Memupuk Umur 24 Bulan,Pokok,789,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,69,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,70,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,Pokok,789,0.75,11.835,sak,34500,1,408307.50000000006,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,71,4,Pemupukan Kelapa Sawit,- Memupuk RP Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,72,4,Pemupukan Kelapa Sawit,Bahan : RP,Pokok,789,0.75,11.835,sak,125000,1,1479375,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,73,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,74,4,Pemupukan Kelapa Sawit,Bahan : Urea,Pokok,789,0.75,11.835,sak,615000,1,7278525.000000001,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,75,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 0.75 Kg/Pk),Pokok,789,0.75,11.835,Sak,20000,1,236700.00000000003,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,76,4,Pemupukan Kelapa Sawit,Bahan : MOP,Pokok,789,0.75,11.835,sak,475000,1,5621625,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,77,4,Pemupukan Kelapa Sawit,- Memupuk Borate Dosis ( 0.050 Kg/Pk),Pokok,789,0.05,3.6333333333333333,Hk,65000,1,236166.66666666666,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,78,4,Pemupukan Kelapa Sawit,Bahan : Borate,Pokok,789,0.05,1.578,sak,1325000,1,2090850,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,81,4,Pemupukan Kelapa Sawit,Bongkar muat pupuk dari Kota pinang ke kebun,Sak,127.81800000000004,,128,Sak,2500,,320000,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,84,5,Pemberantasan Hama Dan Penyakit,Pemberantasan Hama Dan Penyakit,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,85,5,Pemberantasan Hama Dan Penyakit,Pemberantasan Hama Kumbang Tanduk,Pokok,789,,9.468,kep,65000,12,7385040,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,86,5,Pemberantasan Hama Dan Penyakit,Bahan : Pastop,Liter,3,30,3.4084800000000004,liter,225000,1,766908.0000000001,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,87,5,Pemberantasan Hama Dan Penyakit,Pemberantasan Hama Ulat Api,Pokok,789,,31.56,kep,8000,12,3029760,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,88,5,Pemberantasan Hama Dan Penyakit,Bahan : Decis,Liter,0.9468,30,0.9468,Liter,290000,12,3294864,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,90,6,Lain Lain,Lain Lain,,,,,,,,,
+RKAP TBM II  KP Tahun  2027 (3).xlsx,KP,TBM II  KP,RKAP Pemel  TBM II,91,6,Lain Lain,Analisa Tanah dan Daun,Unit,1,,1,Unit,5000000,1,5000000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,7,1,Gaji,Gaji,,,,,,,,,200
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,8,1,Gaji,Mandor Pemeliharaan,Hk,1,,1,Orang,415736.64,12,4988839.68,2.386.000 110% * 31.68/200
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,9,1,Gaji,Insentip iuran BPJS,HK,1,,1,Orang,22176,12,266112,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,10,1,Gaji,Tunjangan Kenderaan,HK,1,,1,Orang,15840,12,190080,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,11,1,Gaji,Lembur,HK,1,,1,Orang,70399.9296,12,844799.1552,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,12,1,Gaji,THR Mandor Pemeliharaan,HK,1,,1,Orang,571332.96,1,571332.96,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,14,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan Parit,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,16,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan Manual,Hk,1,,24,Hk,65000,12,18720000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,17,2,Pemeliharaan Jalan dan Parit,Bahan : Batu Padas,Trip,2,,2,Trip,1300000,2,5200000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,19,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Parit,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,20,2,Pemeliharaan Jalan dan Parit,- Cuci Parit Mekanis 1Mx1Mx1M,Meter,500,,500,Meter,20000,1,10000000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,22,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Titi dan Jembatan,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,23,2,Pemeliharaan Jalan dan Parit,Upah Buat Jembatan,Unit,1,,1,Unit,10000000,,10000000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,25,3,Pemeliharaan Tanaman,Pemeliharaan Tanaman,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,27,3,Pemeliharaan Tanaman,Upah Sisip Pokok Mati,Pokok,2,,63.36,Pokok,7000,,443520,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,29,3,Pemeliharaan Tanaman,Babat Gawangan,Ha,31.68,,31.68,Ha,250000,3,750000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,31,3,Pemeliharaan Tanaman,Buka Piringan Manual,Pokok,4549,,4549,Pokok,2000,6,54588000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,33,3,Pemeliharaan Tanaman,Semprot Anak Kayu,pokok,4549,,568.625,kep,8000,3,13647000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,34,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,35,3,Pemeliharaan Tanaman,- Gramoxone,kep,568.625,80,45.49,liter,60000,2,5458800,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,36,3,Pemeliharaan Tanaman,- Metsul,kep,568.625,4,2.2745,kg,45000,2,204705.00000000003,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,37,3,Pemeliharaan Tanaman,- Mantab/Perekat,kep,568.625,12,6.8235,liter,15000,2,204705,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,39,3,Pemeliharaan Tanaman,Semprot Lalang,pokok,4549,,181.96,kep,8000,2,2911360,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,40,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,41,3,Pemeliharaan Tanaman,- Round up,kep,181.96,80,14.5568,,60000,2,1746816,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,42,3,Pemeliharaan Tanaman,- Mantab/Perekat,kep,181.96,12,2.18352,,15000,2,65505.600000000006,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,44,3,Pemeliharaan Tanaman,Semprot Mukuna di pokok,Pokok,4549,,454.9,Kep,8000,6,21835200,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,45,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,46,3,Pemeliharaan Tanaman,- Sterine,Kep,454.9,20,54.588,Liter,350000,,19105800,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,48,3,Pemeliharaan Tanaman,- Kastrasi,Pokok,4549,,4549,Pokok,500,12,27294000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,51,4,Pemupukan Kelapa Sawit,Pemupukan Kelapa Sawit,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,53,4,Pemupukan Kelapa Sawit,- Memupuk Umur 28 Bulan,Pokok,4549,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,54,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 1 Kg/Pk),Pokok,4549,1,90.98,Sak,20000,1,1819600,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,55,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,Pokok,4549,1,90.98,sak,34500,1,3138810,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,56,4,Pemupukan Kelapa Sawit,- Memupuk RP Dosis ( 1.5 Kg/Pk),Pokok,4549,1.5,136.47,Sak,20000,1,2729400,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,57,4,Pemupukan Kelapa Sawit,Bahan : RP,Pokok,4549,1.5,136.47,sak,125000,1,17058750,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,58,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (1 Kg/Pk),Pokok,4549,1,90.98,Sak,20000,1,1819600,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,59,4,Pemupukan Kelapa Sawit,Bahan : Urea,Pokok,4549,1,90.98,sak,615000,1,55952700,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,60,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 1 Kg/Pk),Pokok,4549,1,90.98,Sak,20000,1,1819600,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,61,4,Pemupukan Kelapa Sawit,Bahan : MOP,Pokok,4549,1,90.98,sak,475000,1,43215500,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,63,4,Pemupukan Kelapa Sawit,- Memupuk Umur 32 Bulan,Pokok,4549,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,64,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 1.25 Kg/Pk),Pokok,4549,1.25,113.725,Sak,20000,1,2274500,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,65,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,Pokok,4549,1.25,113.725,sak,34500,1,3923512.5,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,66,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (1 Kg/Pk),Pokok,4549,1,90.98,Sak,20000,1,1819600,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,67,4,Pemupukan Kelapa Sawit,Bahan : Urea,Pokok,4549,1,90.98,sak,615000,1,55952700,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,68,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 1.25 Kg/Pk),Pokok,4549,1.25,113.725,Sak,20000,1,2274500,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,69,4,Pemupukan Kelapa Sawit,Bahan : MOP,Pokok,4549,1.25,113.725,sak,475000,1,54019375,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,70,4,Pemupukan Kelapa Sawit,- Memupuk Borate Dosis ( 0.075 Kg/Pk),Pokok,4549,0.075,21.12,Hk,65000,1,1372800,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,71,4,Pemupukan Kelapa Sawit,Bahan : Borate,Pokok,4549,0.075,13.647,sak,1325000,1,18082275,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,73,4,Pemupukan Kelapa Sawit,- Memupuk Umur 36 Bulan,Pokok,4549,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,74,4,Pemupukan Kelapa Sawit,- Memupuk Dolomit Dosis ( 1.25 Kg/Pk),Pokok,4549,1.25,113.725,Sak,20000,1,2274500,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,75,4,Pemupukan Kelapa Sawit,Bahan : Dolomit,Pokok,4549,1.25,113.725,sak,34500,1,3923512.5,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,76,4,Pemupukan Kelapa Sawit,- Memupuk RP Dosis ( 1.5 Kg/Pk),Pokok,4549,1.5,136.47,Sak,20000,1,2729400,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,77,4,Pemupukan Kelapa Sawit,Bahan : RP,Pokok,4549,1.5,136.47,sak,125000,1,17058750,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,78,4,Pemupukan Kelapa Sawit,- Memupuk Urea Dosis (1.25 Kg/Pk),Pokok,4549,1.25,113.725,Sak,20000,1,2274500,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,79,4,Pemupukan Kelapa Sawit,Bahan : Urea,Pokok,4549,1.25,113.725,sak,615000,1,69940875,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,80,4,Pemupukan Kelapa Sawit,- Memupuk MOP Dosis ( 1.5 Kg/Pk),Pokok,4549,1.5,136.47,Sak,20000,1,2729400,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,81,4,Pemupukan Kelapa Sawit,Bahan : MOP,Pokok,4549,1.5,136.47,sak,475000,1,64823250,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,83,4,Pemupukan Kelapa Sawit,Bongkar muat pupuk dari Kota pinang ke kebun,Sak,1241.8770000000002,,1242,Sak,2500,,3105000,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,86,5,Pemberantasan Hama Dan Penyakit,Pemberantasan Hama Dan Penyakit,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,87,5,Pemberantasan Hama Dan Penyakit,Pemberantasan Hama Kumbang Tanduk,Pokok,4549,,27.294000000000004,kep,65000,12,21289320.000000004,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,88,5,Pemberantasan Hama Dan Penyakit,Bahan : Pastop,Liter,0.8188200000000002,30,1.6376400000000004,liter,225000,12,4421628.000000001,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,89,5,Pemberantasan Hama Dan Penyakit,Pemberantasan Hama Ulat Api,Pokok,4549,,181.96,kep,8000,12,17468160,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,90,5,Pemberantasan Hama Dan Penyakit,Bahan : Decis,Liter,5.4588,30,5.4588,Liter,290000,12,18996624,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,92,6,Lain Lain,Lain Lain,,,,,,,,,
+RKAP TBM III  KP Tahun  2027 (1).xlsx,KP,TBM III  KP,RKAP Pemel  TBM III,93,6,Lain Lain,Analisa Tanah dan Daun,Unit,1,,1,Unit,5000000,1,5000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,8,1,Gaji,Gaji,,,,,,,,,200
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,9,1,Gaji,Mandor Pemeliharaan,Hk,1,,,,1177223.7528162214,12,14126685.033794656,"2.124.000 di akli 110% * 31,31/62,14"
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,10,1,Gaji,Insentip iuran BPJS,Hk,1,,1,Orang,24000,12,288000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,11,1,Gaji,Tunjangan Kenderaan,Hk,1,,1,Orang,100000,12,1200000,untuk 2 areal Binanga dan janji matogu
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,12,1,Gaji,Lembur,Hk,1,,1,Orang,444444,12,5333328,tarif lembur 8.547/jam
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,13,1,Gaji,THR Mandor Pemeliharaan,Hk,1,,1,Orang,1500000,1,1500000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,15,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan Parit,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,17,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan Manual,Hk,1,,24,Hk,65000,12,18720000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,18,2,Pemeliharaan Jalan dan Parit,Bahan : Sertu,M3,5,,60,M3,150000,1,9000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,19,2,Pemeliharaan Jalan dan Parit,Bahan : Batu Padas,M3,5,,15,M3,150000,1,2250000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,21,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Parit,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,22,2,Pemeliharaan Jalan dan Parit,- Cuci Parit Manual,Hk,1,,24,Hk,65000,12,18720000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,23,2,Pemeliharaan Jalan dan Parit,- Cuci Parit Mekanis (3x2x2),Meter,2000,,2000,Meter,35000,1,70000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,25,3,Pemeliharaan Tanaman,Pemeliharaan Tanaman,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,27,3,Pemeliharaan Tanaman,Babat Gawangan,Ha,31.31,,31.31,Ha,250000,2,15655000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,29,3,Pemeliharaan Tanaman,Semprot Anak Kayu + Pasar pikul + piringan TPH,Pokok,4778,,597.25,keft,8000,2,9556000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,30,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,31,3,Pemeliharaan Tanaman,- Gramoxon,Liter/Ha,1.5260300223570744,80,47.78,Liter,60000,2,5733600,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,32,3,Pemeliharaan Tanaman,- Mantab,Liter/Ha,0.22890450335356116,12,7.167,Liter,15000,2,215010,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,33,3,Pemeliharaan Tanaman,- Metsul,Kg/Ha,0.07630150111785372,4,2.389,Liter,45000,2,215009.99999999997,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,35,3,Pemeliharaan Tanaman,Semprot Lalang,Pokok,4778,,191.12,keft,8000,2,3057920,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,36,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,37,3,Pemeliharaan Tanaman,- Roundup,Liter/Ha,0.4883296071542638,80,15.2896,Liter,60000,2,1834752,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,38,3,Pemeliharaan Tanaman,- Mantab,Liter/Ha,0.07324944107313958,12,2.29344,Liter,15000,2,68803.2,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,40,3,Pemeliharaan Tanaman,Premi Poding,Keft,788.37,,7.8837,Keft,30000,2,473022,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,42,3,Pemeliharaan Tanaman,Alat - Alat,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,43,3,Pemeliharaan Tanaman,'- Kefft Solo,Pcs,5,,5,Pcs,600000,1,3000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,44,3,Pemeliharaan Tanaman,'- Nozel (SFA kuningan),Pcs,5,,5,Pcs,15000,2,150000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,47,4,Pemupukan SM I,Pemupukan SM I,Pokok,4778,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,48,4,Pemupukan SM I,- Memupuk Dolomit (Dosis 1.25 kg/ Pk),Kg,5972.5,1.25,119.45,sak,12000,1,1433400,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,49,4,Pemupukan SM I,Bahan : Dolomit,Kg,5972.5,,119.45,sak,43000,1,5136350,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,50,4,Pemupukan SM I,- Memupuk Rock Phospat (Dosis 1.5 kg/ Pk),Kg,7167,1.5,143.34,sak,12000,1,1720080,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,51,4,Pemupukan SM I,Bahan : Rock phosphate,Kg,7167,,143.34,sak,147500,1,21142650,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,52,4,Pemupukan SM I,- Memupuk Urea (Dosis 1.75 kg/ Pk),Kg,8361.5,1.75,167.23,sak,12000,1,2006759.9999999998,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,53,4,Pemupukan SM I,Bahan : Urea,Kg,8361.5,,167.23,sak,472500,1,79016175,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,54,4,Pemupukan SM I,- Memupuk KCL (Dosis 1.75 kg/ Pk),Kg,8361.5,1.75,167.23,sak,12000,1,2006759.9999999998,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,55,4,Pemupukan SM I,Bahan : KCL,Kg,8361.5,,167.23,sak,430000,1,71908900,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,56,4,Pemupukan SM I,- Memupuk Borate (Dosis 0.1 kg/ Pk),Ha,31.31,0.1,31.31,Hk,65000,1,2035150,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,57,4,Pemupukan SM I,Bahan : Borate,Kg,477.8,,19.112000000000002,sak,1125000,1,21501000.000000004,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,59,4,Pemupukan SM I,Pemupukan SM II,Pokok,4778,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,60,4,Pemupukan SM I,- Memupuk Dolomit (Dosis 0.75 kg/ Pk),Kg,3583.5,0.75,71.67,sak,12000,1,860040,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,61,4,Pemupukan SM I,Bahan : Dolomit,Kg,3583.5,,71.67,sak,43000,1,10272700,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,62,4,Pemupukan SM I,- Memupuk Rock Phospat (Dosis 1 kg/ Pk),Kg,4778,1,95.56,sak,12000,1,1146720,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,63,4,Pemupukan SM I,Bahan : Dolomit,Kg,4778,,95.56,sak,147500,1,10272700,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,64,4,Pemupukan SM I,- Memupuk Urea (Dosis 1 kg/ Pk),Kg,4778,1,95.56,sak,12000,1,1146720,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,65,4,Pemupukan SM I,Bahan : Urea,Kg,4778,,95.56,sak,472500,1,45152100,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,66,4,Pemupukan SM I,- Memupuk KCL (Dosis 1 kg/ Pk),Kg,4778,1,95.56,sak,12000,1,1146720,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,67,4,Pemupukan SM I,Bahan : KCL,Kg,4778,,95.56,sak,430000,1,41090800,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,70,4,Pemupukan SM I,Bongkar muat pupuk dari Binanga ke kebun,Sak,975,,975,Sak,2000,1,1950000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,71,4,Pemupukan SM I,Bongkar muat pupuk dari gudang ke lapangan,Sak,975,,975,Sak,1500,1,1462500,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,74,5,Janjangan Kosong (Jangkos),Janjangan Kosong (Jangkos),Ton,939.3,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,75,5,Janjangan Kosong (Jangkos),- Serak Jangkos,kg,939000,,939000,kg,15,1,14085000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,76,5,Janjangan Kosong (Jangkos),- Angkutan Jangkos (dari luar),kg,939000,,939000,kg,50,1,46950000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,78,6,Tunas Pokok,Tunas Pokok,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,79,6,Tunas Pokok,Upah,Pokok,4778,,4470,Pokok,5000,1,22350000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,81,7,Lain-lain,Lain-lain,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,82,7,Lain-lain,Pengambilan Sampel Tanah dan Daun,Unit,1,,1,Unit,5000000,1,5000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,83,7,Lain-lain,Sensus Pokok,Ha,31.31,,15.655,Hk,65000,1,1017575,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,84,7,Lain-lain,"Sensus Bunga, Buah Semester 1 dan 2",Ha,31.31,,15.655,Hk,65000,2,2035150,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Pemel  TM,92,7,Lain-lain,78250,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,8,1,Biaya Panen,Biaya Panen,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,9,1,Biaya Panen,Mandor Panen,Hk,1,,,,2336400,12,28036800,naik 110% dari 2.124.000
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,10,1,Biaya Panen,Lembur Mandor Panen,Hk,1,,,,444444,12,5333328,tarif lembur 8.547/jam
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,11,1,Biaya Panen,THR Mandor Panen,Hk,1,,,,1500000,1,1500000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,12,1,Biaya Panen,Pemanen,Hk,3,,40719.69140355308,tandan,2200,1,89583321.08781677,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,13,1,Biaya Panen,Premi Brondolan,,,,31947.5,kg,1000,,31947500,5% dari total produksi panen
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,14,1,Biaya Panen,Langsir Manual,,,,8000,kg,30,12,2880000,2 ton/rotasi panen
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,15,1,Biaya Panen,THR pemanen,Hk,3,,3,orang,2800000,1,8400000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,16,1,Biaya Panen,Biaya Natura Pemanen,Hk,3,,3,orang,697500,12,25110000,"46,5 kg untuk K3"
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,17,1,Biaya Panen,Puding Pemanen,Hk,3,,3,orang,60000,12,2160000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,19,2,Alat Panen,Alat Panen,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,20,2,Alat Panen,Fiber,Pcs,3,,6,Batang,500000,1,3000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,21,2,Alat Panen,Egrek,Pcs,3,,3,Pcs,450000,2,2700000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,22,2,Alat Panen,Klem Fiber,Pcs,3,,6,Pcs,25000,2,300000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,23,2,Alat Panen,sarung egrek,Pcs,3,,3,Pcs,25000,1,75000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,24,2,Alat Panen,Gancu,Pcs,3,,3,Pcs,50000,1,150000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,25,2,Alat Panen,Kampak,Pcs,3,,3,Pcs,70000,2,420000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,26,2,Alat Panen,APD ( sepatu HP),Pcs,3,,3,Pcs,120000,1,360000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,27,2,Alat Panen,Angkong,Pcs,3,,3,Pcs,700000,1,2100000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,28,2,Alat Panen,Ban,Pcs,3,,3,Pcs,30000,2,180000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,29,2,Alat Panen,Lahar,Pcs,3,,4,Pcs,20000,2,160000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,30,2,Alat Panen,Dodos,Pcs,2,,2,Pcs,200000,1,400000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Panen,31,2,Alat Panen,Batu gosok,Pcs,3,,3,Pcs,60000,2,360000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,9,,,Biaya Angkutan Panen,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,10,,,Supir Truk,Hk,1,,1,Orang,1589000,12,19068000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,11,,,Supir Taft,Hk,1,,1,Orang,1589000,12,19068000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,12,,,Premi Supir Truk,Hk,1,,154,trip,30000,1,4620000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,13,,,Upah Muat TBS,Kg,638950,,638950,kg,40,1,25558000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,14,,,Upah Langsir TBS (passing),Kg,8000,,8000,kg,40,12,3840000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,15,,,Uang Kawal,Trip,154,,154,Trip,15000,1,2310000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,16,,,Uang Jalan,Trip,154,,154,Trip,30000,1,4620000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,17,,,Konsumsi Muat TBS Sore,Trip,77,,77,Trip,50000,1,3850000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,18,,,THR Supir Truk,Hk,1,,1,Orang,2800000,1,2800000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,19,,,THR Supir Taft,Hk,1,,1,Orang,2800000,1,2800000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,20,,,THR Pemuat,Hk,3,,3,orang,1050000,1,3150000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,22,,,Pemeliharaan Truk,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,23,,,Ban Truk,pcs,1,,6,pcs,1250000,2,15000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,24,,,"Oli, Servis bulanan Truk",Unit,1,,1,unit,1000000,12,12000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,25,,,Oli gardang,Unit,1,,5,liter,60000,3,900000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,26,,,Per Truk,Unit,1,,4,pcs,300000,2,2400000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,27,,,Kampas Rem,Unit,1,,4,Bulan,250000,1,1000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,28,,,Minyak Rem,Unit,1,,1,Botol,80000,12,960000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,29,,,Minyak Solar Truk,Unit,1,,154,Trip,100000,1,15400000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,30,,,Upah Mekanik,Hk,1,,12,Bulan,1000000,1,12000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,31,,,Silang empat,Unit,1,,3,Pcs,250000,1,750000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,32,,,As pikul,Unit,1,,1,Pcs,1500000,1,1500000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,34,,,Pemeliharaan Taft,,,,,,,,,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,35,,,Ban Taft Badak,pcs,1,,4,pcs,1000000,2,8000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,36,,,"Oli, Servis bulanan Taft",Unit,1,,1,unit,700000,12,8400000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,37,,,Oli gardang,Unit,1,,4,liter,60000,4,960000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,38,,,Per Taft,Unit,1,,4,pcs,300000,2,2400000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,39,,,Kampas Rem,Unit,1,,4,Bulan,250000,1,1000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,40,,,Minyak Rem,Unit,1,,1,Botol,80000,12,960000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,41,,,Minyak Solar Taft,Unit,1,,77,Trip,50000,1,3850000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,42,,,Upah Mekanik,Hk,1,,12,Bulan,500000,1,6000000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,43,,,Silang empat,Unit,1,,4,Pcs,150000,1,600000,
+RKAP TM Binanga Tahun  2027.xlsx,BN,TM Binanga,RKAP Angkutan,44,,,As pikul,Unit,1,,1,Pcs,1200000,1,1200000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,8,1,Gaji,Gaji,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,9,1,Gaji,Mandor Pemeliharaan,Hk,1,,,,1177223.7528162214,12,14126685.033794656,"2.124.000 di akli 110% * 31,92/62,14"
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,10,1,Gaji,Insentip iuran BPJS,Hk,1,,1,Orang,24000,12,288000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,11,1,Gaji,Tunjangan Kenderaan,Hk,1,,1,Orang,100000,12,1200000,untuk 2 areal Binanga dan janji matogu
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,12,1,Gaji,Lembur,Hk,1,,1,Orang,444444,12,5333328,tarif lembur 8.547/jam
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,13,1,Gaji,THR Mandor Pemeliharaan,Hk,1,,1,Orang,1500000,1,1500000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,15,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan Parit,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,18,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan Manual,Hk,1,,24,Hk,65000,12,18720000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,19,2,Pemeliharaan Jalan dan Parit,Bahan : Sertu,Trip,5,,100,M3,150000,1,15000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,20,2,Pemeliharaan Jalan dan Parit,Bahan : Batu Padas,Trip,5,,100,M3,150000,1,15000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,21,2,Pemeliharaan Jalan dan Parit,Pemeliharaan jalan mekanis (exavator),Unit,1,,20,jam mesin,500000,1,10000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,23,3,Pemeliharaan Tanaman,Pemeliharaan Tanaman,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,25,3,Pemeliharaan Tanaman,Babat Gawangan,Ha,31.92,,31.92,Ha,250000,2,15960000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,27,3,Pemeliharaan Tanaman,Semprot Anak Kayu + Pasar pikul + piringan TPH,Pokok,4210,,526.25,keft,8000,2,8420000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,28,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,29,3,Pemeliharaan Tanaman,- Gramoxon,Liter/Ha,1.3446183328010222,80,42.1,Liter,60000,2,5052000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,30,3,Pemeliharaan Tanaman,- Mantab,Liter/Ha,0.20169274992015332,12,6.315,Liter,15000,2,189450,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,31,3,Pemeliharaan Tanaman,- Metsul,Kg/Ha,0.0672309166400511,4,2.105,Liter,45000,2,189450,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,33,3,Pemeliharaan Tanaman,Semprot Lalang,Pokok,4210,,421,keft,8000,2,6736000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,34,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,35,3,Pemeliharaan Tanaman,- Roundup,Liter/Ha,1.0756946662408176,80,33.68,Liter,60000,2,4041600,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,36,3,Pemeliharaan Tanaman,- Mantab,Liter/Ha,0.16135419993612263,12,5.052,Liter,15000,2,151560,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,38,3,Pemeliharaan Tanaman,Premi Poding,kep,947.25,,9.4725,Premi,30000,2,568350,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,40,3,Pemeliharaan Tanaman,Alat - Alat,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,41,3,Pemeliharaan Tanaman,'- Kefft Solo,Pcs,5,,5,Pcs,600000,1,3000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,42,3,Pemeliharaan Tanaman,'- Nozel (SFA kuningan),Pcs,5,,5,Pcs,15000,2,150000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,45,4,Pemupukan SM I,Pemupukan SM I,Pokok,4210,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,46,4,Pemupukan SM I,- Memupuk Dolomit (Dosis 1.25 kg/ Pk),Kg,5262.5,1.25,105.25,sak,12000,1,1263000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,47,4,Pemupukan SM I,Bahan : Dolomit,Kg,5262.5,,105.25,sak,43000,1,4525750,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,48,4,Pemupukan SM I,- Memupuk Rock Phospat (Dosis 1.5 kg/ Pk),Kg,6315,1.5,126.3,sak,12000,1,1515600,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,49,4,Pemupukan SM I,Bahan : Rock phosphate,Kg,6315,,126.3,sak,147500,1,18629250,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,50,4,Pemupukan SM I,- Memupuk Urea (Dosis 1.25 kg/ Pk),Kg,5262.5,1.25,105.25,sak,12000,1,1263000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,51,4,Pemupukan SM I,Bahan : Urea,Kg,5262.5,,105.25,sak,472500,1,49730625,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,52,4,Pemupukan SM I,- Memupuk KCL (Dosis 1.5 kg/ Pk),Kg,6315,1.5,126.3,sak,12000,1,1515600,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,53,4,Pemupukan SM I,Bahan : KCL,Kg,6315,,126.3,sak,430000,1,54309000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,54,4,Pemupukan SM I,- Memupuk Borate (Dosis 0.1 kg/ Pk),Ha,31.92,0.1,31.92,Hk,65000,1,2074800,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,55,4,Pemupukan SM I,Bahan : Borate,Kg,421,,16.84,sak,1125000,1,18945000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,57,4,Pemupukan SM I,Pemupukan SM II,Pokok,4210,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,58,4,Pemupukan SM I,- Memupuk Dolomit (Dosis 0.75 kg/ Pk),Kg,3157.5,0.75,63.15,sak,12000,1,757800,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,59,4,Pemupukan SM I,Bahan : Dolomit,Kg,3157.5,,63.15,sak,43000,1,10272700,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,60,4,Pemupukan SM I,- Memupuk Rock Phospat (Dosis 1 kg/ Pk),Kg,4210,1,84.2,sak,12000,1,1010400,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,61,4,Pemupukan SM I,Bahan : Dolomit,Kg,4210,,84.2,sak,147500,1,10272700,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,62,4,Pemupukan SM I,- Memupuk Urea (Dosis 1 kg/ Pk),Kg,4210,1,84.2,sak,12000,1,1010400,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,63,4,Pemupukan SM I,Bahan : Urea,Kg,4210,,84.2,sak,472500,1,39784500,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,64,4,Pemupukan SM I,- Memupuk KCL (Dosis 1 kg/ Pk),Kg,4210,1,84.2,sak,12000,1,1010400,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,65,4,Pemupukan SM I,Bahan : KCL,Kg,4210,,84.2,sak,430000,1,36206000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,68,4,Pemupukan SM I,Bongkar muat pupuk dari Binanga ke kebun,Sak,796,,796,Sak,2000,1,1592000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,69,4,Pemupukan SM I,Bongkar muat pupuk dari gudang ke lapangan,Sak,796,,796,Sak,1500,1,1194000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,72,5,Janjangan Kosong (Jangkos),Janjangan Kosong (Jangkos),Ton,159.60000000000002,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,73,5,Janjangan Kosong (Jangkos),- Serak Jangkos,kg,160000,,160000,kg,20,1,3200000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,74,5,Janjangan Kosong (Jangkos),- Angkutan Jangkos (dari luar),kg,160000,,160000,kg,150,1,24000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,76,6,Tunas Pokok,Tunas Pokok,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,77,6,Tunas Pokok,Upah,Pokok,4210,,3700,Pokok,4000,1,14800000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,79,7,Lain-lain,Lain-lain,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,80,7,Lain-lain,Pengambilan Sampel Tanah dan Daun,Unit,1,,1,Unit,5000000,1,5000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,81,7,Lain-lain,Sensus Pokok,Ha,31.92,,15.96,Hk,65000,1,1037400,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Pemel  TM,82,7,Lain-lain,"Sensus Bunga, Buah Semester 1 dan 2",Ha,31.92,,15.96,Hk,65000,2,2074800,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,8,1,Biaya Panen,Biaya Panen,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,9,1,Biaya Panen,Mandor Panen,Hk,1,,,,2336400,12,28036800,naik 110% dari 2.124.000
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,10,1,Biaya Panen,Lembur Mandor Panen,Hk,1,,,,444444,12,5333328,tarif lembur 8.547/jam
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,11,1,Biaya Panen,THR Mandor Panen,Hk,1,,,,1500000,1,1500000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,12,1,Biaya Panen,Pemanen,Hk,3,,30719,tandan,2000,1,61438000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,13,1,Biaya Panen,Premi Brondolan,,,,8460,kg,1000,,8460000,3% dari total produksi panen
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,14,1,Biaya Panen,Langsir Manual,,,,94000,kg,30,1,2820000,3 dari 282.000
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,15,1,Biaya Panen,THR pemanen,Hk,3,,3,orang,2800000,1,8400000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,16,1,Biaya Panen,Biaya Natura Pemanen,Hk,3,,3,orang,697500,12,25110000,"46,5 kg untuk K3"
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,17,1,Biaya Panen,Puding Pemanen,Hk,3,,3,orang,50000,12,1800000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,19,2,Alat Panen,Alat Panen,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,20,2,Alat Panen,Fiber,Pcs,2,,4,Batang,500000,1,2000000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,21,2,Alat Panen,Egrek,Pcs,2,,2,Pcs,450000,1,900000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,22,2,Alat Panen,Klem Fiber,Pcs,2,,4,Pcs,25000,2,200000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,23,2,Alat Panen,sarung egrek,Pcs,2,,2,Pcs,25000,1,50000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,24,2,Alat Panen,Gancu,Pcs,2,,2,Pcs,50000,1,100000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,25,2,Alat Panen,Kampak,Pcs,2,,2,Pcs,70000,2,280000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,26,2,Alat Panen,APD ( sepatu HP),Pcs,2,,2,Pcs,120000,1,240000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,27,2,Alat Panen,Angkong,Pcs,2,,2,Pcs,700000,1,1400000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,28,2,Alat Panen,Ban,Pcs,2,,2,Pcs,30000,2,120000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,29,2,Alat Panen,Lahar,Pcs,2,,4,Pcs,20000,2,160000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,30,2,Alat Panen,Dodos,Pcs,1,,1,Pcs,200000,1,200000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Panen,31,2,Alat Panen,Batu gosok,Pcs,2,,2,Pcs,60000,2,240000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,9,,,Biaya Angkutan Panen,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,10,,,Supir Truk,Hk,1,,1,Orang,,12,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,11,,,Supir Taft,Hk,1,,1,Orang,,12,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,12,,,Premi Supir Truk,Hk,1,,158,trip,50000,1,7900000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,13,,,Upah Muat TBS,Kg,282000,,282000,kg,50,1,14100000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,14,,,Upah Langsir TBS (passing),Kg,141000,,94000,kg,30,1,4230000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,15,,,Uang Kawal,Trip,158,,158,Trip,15000,1,2370000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,16,,,Uang Jalan,Trip,158,,158,Trip,30000,1,4740000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,17,,,Konsumsi Muat TBS Sore,Trip,79,,79,Trip,30000,1,2370000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,18,,,THR Supir Truk,Hk,1,,1,Orang,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,19,,,THR Supir Taft,Hk,1,,1,Orang,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,20,,,THR Pemuat,Hk,2,,2,orang,1050000,1,2100000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,22,,,Pemeliharaan Truk,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,23,,,Ban Truk,pcs,1,,6,pcs,,2,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,24,,,"Oli, Servis bulanan Truk",Unit,1,,1,unit,,12,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,25,,,Oli gardang,Unit,1,,5,liter,,3,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,26,,,Per Truk,Unit,1,,4,pcs,,2,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,27,,,Kampas Rem,Unit,1,,4,Bulan,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,28,,,Minyak Rem,Unit,1,,1,Botol,,12,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,29,,,Minyak Solar Truk,Unit,1,,158,Trip,100000,1,15800000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,30,,,Upah Mekanik,Hk,1,,12,Bulan,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,31,,,Silang empat,Unit,1,,3,Pcs,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,32,,,As pikul,Unit,1,,1,Pcs,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,34,,,Pemeliharaan Taft,,,,,,,,,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,35,,,Ban Taft Badak,pcs,1,,4,pcs,,2,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,36,,,"Oli, Servis bulanan Taft",Unit,1,,1,unit,,12,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,37,,,Oli gardang,Unit,1,,4,liter,,4,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,38,,,Per Taft,Unit,1,,4,pcs,,2,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,39,,,Kampas Rem,Unit,1,,4,Bulan,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,40,,,Minyak Rem,Unit,1,,1,Botol,,12,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,41,,,Minyak Solar Taft (Untuk TBS),Unit,1,,158,Trip,100000,1,15800000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,42,,,Minyak Solar Taft (antar jemput BHL),Unit,1,,144,Trip,70000,1,10080000,
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,43,,,Upah Mekanik,Hk,1,,12,Bulan,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,44,,,Silang empat,Unit,1,,4,Pcs,,1,0,Biaya dari Binanga
+RKAP TM JM Tahun  2027.xlsx,JM,TM JM,RKAP Angkutan,45,,,As pikul,Unit,1,,1,Pcs,,1,0,Biaya dari Binanga
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,7,1,Gaji,Gaji,,,,,,,,,"TM 162.87, TBM III 31.68, Tbm 5.45"
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,8,1,Gaji,Mandor Pemeliharaan,HK,1,,1,Orang,2137343.0100000002,12,25648116.120000005,Tarif 162.87/200*2386000*110%
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,9,1,Gaji,Insentip iuran BPJS,HK,1,,1,Orang,114009,12,1368108,K2
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,10,1,Gaji,Tunjangan Kenderaan,HK,1,,1,Orang,81435,12,977220,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,11,1,Gaji,Lembur,HK,1,,1,Orang,361932.9714,12,4343195.6568,tarif lembur 2 jam per/hari 8.547/jam
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,12,1,Gaji,THR Mandor Pemeliharaan,HK,1,,1,Orang,2937279.015,1,2937279.015,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,14,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan dan Parit,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,16,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Jalan Manual,Mtr,19018,,52,HK,65000,12,40560000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,17,2,Pemeliharaan Jalan dan Parit,Bahan : Batu Padas,Trip,4,,48,Trip,1300000,,62400000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,19,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Parit,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,20,2,Pemeliharaan Jalan dan Parit,- Cuci Parit Manual,HK,1,,24,HK,65000,12,18720000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,21,2,Pemeliharaan Jalan dan Parit,- Cuci Parit Mekanis,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,22,2,Pemeliharaan Jalan dan Parit,'- Cuci Parit 3x2x2,Meter,1700,,,,40000,,68000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,24,2,Pemeliharaan Jalan dan Parit,Pemeliharaan Titi dan Jembatan,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,25,2,Pemeliharaan Jalan dan Parit,Upah pemasangan Gorong gorong,HK,6,,36,HK,65000,,2340000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,26,2,Pemeliharaan Jalan dan Parit,Bahan gorong gorong,Titi,6,,24,Unit,120000,,2880000,4 gorong-gorong/1 titik
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,28,3,Pemeliharaan Tanaman,Pemeliharaan Tanaman,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,30,3,Pemeliharaan Tanaman,Babat gawangan,Ha,162.87,,162.87,Ha,250000,2,81435000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,32,3,Pemeliharaan Tanaman,Semprot Anak Kayu + Pasar pikul + piringan TPH,Pokok,19412,,2426.5,keft,8000,2,38824000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,33,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,34,3,Pemeliharaan Tanaman,- Gramoxon,Liter/Ha,1.1918708172161847,80,194.12,Liter,60000,2,9600000,1100000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,35,3,Pemeliharaan Tanaman,- Mantab/Perekat,Liter/Ha,0.1787806225824277,12,29.118,Liter,15000,2,360000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,36,3,Pemeliharaan Tanaman,- Metsulindo,Kg/Ha,0.05959354086080923,4,9.706,Kg,45000,2,360000,45000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,38,3,Pemeliharaan Tanaman,Semprot Lalang,Ha,162.87,,1279.0666666666666,Keft,8000,2,20465066.666666664,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,39,3,Pemeliharaan Tanaman,Bahan :,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,40,3,Pemeliharaan Tanaman,- Roundup,Keft,1279.0666666666666,80,102.32533333333333,Ltr,60000,2,9600000,1575000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,42,3,Pemeliharaan Tanaman,Premi Poding,Keft,3705.5666666666666,,37,Keft,30000,,1110000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,44,3,Pemeliharaan Tanaman,Alat - Alat,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,45,3,Pemeliharaan Tanaman,'- Nozel,Bh,8,,8,Bh,15000,2,240000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,47,3,Pemeliharaan Tanaman,Pemeliharaan TPH Manual,Tph,615,,41,Hk,65000,2,5330000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,51,4,Pemupukan SM I,Pemupukan SM I,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,52,4,Pemupukan SM I,- Memupuk Dolomit ( Dosis 2 kg/Pk),Pkk,19186,2,767.44,Sak,13000,,9976720,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,53,4,Pemupukan SM I,Bahan : Dolomit,Kg,38372,,767.44,Sak,34500,,26476680.000000004,34500
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,54,4,Pemupukan SM I,- Memupuk NPK 13-6-27-4 (Dosis 3.25 kg/pk),Pkk,19186,3.25,1247.09,Sak,13000,,16212169.999999998,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,55,4,Pemupukan SM I,Bahan : NPK 13-6-27-4,Kg,62354.5,,1247.09,Sak,495000,,617309550,495000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,56,4,Pemupukan SM I,Memupuk Extra Lokasi 2 HA ( SD ),HK,2,,2,Hk,65000,3,390000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,57,4,Pemupukan SM I,Bahan : NPK 16.16.16,Pkk,226,,1,Sak,850000,3,2550000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,58,4,Pemupukan SM I,Bahan : Micin,Kg,2.5,,2.5,Kg,24000,3,180000,25 kg 589941
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,59,4,Pemupukan SM I,Bahan: Cucian Beras,Liter,301.3333333333333,,15.066666666666666,Jrg,15000,3,678000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,60,4,Pemupukan SM I,Memupuk Extra Lokasi 2 HA ( SD ),Sak,5,,5,Sak,15000,1,75000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,61,4,Pemupukan SM I,Bahan : MOP/KCL,Pkk,226,,5,Sak,475000,1,2375000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,63,4,Pemupukan SM I,Pemupukan SM II,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,64,4,Pemupukan SM I,- Memupuk NPK 13-6-27-4 (Dosis 2.25 Kg/Pk),Pkk,19186,2.25,863.37,Sak,13000,,11223810,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,65,4,Pemupukan SM I,Bahan : NPK 13-6-27-4,Kg,43168.5,,863.37,Sak,495000,,427368150,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,66,4,Pemupukan SM I,- Memupuk Urea (Dosis 1 kg/pk),Pkk,19186,1,383.72,Sak,13000,,4988360,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,67,4,Pemupukan SM I,Bahan : Urea,Kg,19186,,383.72,Sak,472500,,181307700,472500
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,68,4,Pemupukan SM I,- Memupuk Borate (Dosis 0.075 kg/pk),Ha,162.87,,108.58,HK,65000,,7057700,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,69,4,Pemupukan SM I,Bahan : Borate,Kg,1438.95,0.075,57.558,Sak,1325000,,76264350,1325000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,71,4,Pemupukan SM I,Memupuk Extra Lokasi 2 HA ( SD ),HK,2,,2,Hk,65000,3,390000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,72,4,Pemupukan SM I,Bahan : NPK 16.16.16,Pkk,226,,1,Sak,850000,3,2550000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,73,4,Pemupukan SM I,Bahan : Micin,Kg,2.5,,2.5,Kg,24000,3,180000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,74,4,Pemupukan SM I,Bahan: Cucian Beras,Liter,301.3333333333333,,15.066666666666666,Jrg,15000,3,678000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,75,4,Pemupukan SM I,Memupuk Extra Lokasi 2 HA ( SD ),Sak,5,,5,Sak,15000,1,75000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,76,4,Pemupukan SM I,Bahan : MOP/KCL,Pkk,226,,5,Sak,475000,1,2375000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,79,4,Pemupukan SM I,Bongkar muat pupuk dari Kota pinang ke kebun,Kg,164519.95,,3319.178,Sak,2500,,8297945,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,81,4,Pemupukan SM I,Bahan dan Alat,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,82,4,Pemupukan SM I,Ember,Bh,15,,15,Bh,15000,,225000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,83,4,Pemupukan SM I,Mangkok,Bh,15,,15,Bh,5000,,75000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,84,4,Pemupukan SM I,Sarung Tangan,Bh,15,,15,Bh,10000,,150000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,86,5,Janjangan Kosong (Jangkos),Janjangan Kosong (Jangkos),,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,87,5,Janjangan Kosong (Jangkos),- Serak Jangkos,Ha,162.87,30,4886100,Kg,15,,73291500,Kebutuhan 30 ton/Ha
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,88,5,Janjangan Kosong (Jangkos),- Angkutan Jangkos,Trip,814.35,0,0,0,0,,0,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,89,5,Janjangan Kosong (Jangkos),Upah Supir dan Muat Loader (Angkutan Sendiri),Trip,192,,192,Trip,65000,,12480000,4 trip 1 minggu x 4 minggu x 12 Bulan
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,90,5,Janjangan Kosong (Jangkos),Upah Supir dan Muat Loader (Angkutan Luar),Trip,622.35,,3734100,Kg,60,,224046000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,92,6,Tunas Pokok,Tunas Pokok,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,93,6,Tunas Pokok,Upah,Pkk,19412,,19412,Pkk,4500,,87354000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,95,7,Lain-lain,Lain-lain,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,96,7,Lain-lain,Pengambilan Sampel Tanah dan Daun,Unit,1,,1,unit,5000000,,5000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,97,7,Lain-lain,Sensus Pokok,Hk,1,,162.87,HK,15000,,2443050,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Pemel  TM,98,7,Lain-lain,"Sensus Bunga, Buah Semester I dan II",Ha,162.87,,12,HK,65000,2,1560000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,7,1,Biaya Panen,Biaya Panen,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,8,1,Biaya Panen,Mandor Panen,Hk,1,,1,Orang,2844600,12,34135200,naik 110% dari 2586000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,9,1,Biaya Panen,Lembur Mandor Panen,Hk,1,,1,Orang,444444,12,5333328,1 hari 2 jam tarif lembur 8.547/jam
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,10,1,Biaya Panen,THR Mandor Panen,Hk,1,,1,Orang,3779000,1,3779000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,11,1,Biaya Panen,Pemanen,Hk,10,,163438.36886005563,Tandan,3000,1,490315106.5801669,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,12,1,Biaya Panen,Premi Brondolan,Hk,4,,104,HK,65000,12,27040000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,13,1,Biaya Panen,Langsir Manual,Tdn,1500,,1500,Tandan,300,12,5400000,"1500 tandan/bulan,Rata rata 62 tandan/hari"
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,14,1,Biaya Panen,THR pemanen,HK,10,,10,Orang,3600000,1,36000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,15,1,Biaya Panen,Biaya Natura Pemanen,Kg,390,,,Kg,15000,12,70200000,berdasarkan kandungan
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,16,1,Biaya Panen,Puding Pemanen,Orang,10,,10,Orang,50000,12,6000000,500.000/bulanx12 bulan
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,17,1,Biaya Panen,Insentif Prestasi Pemanen Terbaik,Orang,2,,2,Orang,225000,12,5400000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,18,1,Biaya Panen,Insentif Panen Areal SD,Hk,4,,48,Hk,20000,1,960000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,20,2,Alat Panen,Alat Panen,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,21,2,Alat Panen,Fiber,Pc,10,,10,Orang,700000,2,14000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,22,2,Alat Panen,Egrek,pc,10,,10,Orang,300000,2,6000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,23,2,Alat Panen,Klem Fiber,Pc,10,,10,Orang,20000,12,2400000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,24,2,Alat Panen,APD ( sepatu HP),Pc,10,,10,Orang,130000,1,1300000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Panen,25,2,Alat Panen,Lahar,Kotak,1,,1,Kotak,220000,12,2640000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,8,1,Biaya Angkutan Panen,Biaya Angkutan Panen,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,9,1,Biaya Angkutan Panen,Supir Truk BK 8715 fs,Hk,1,,1,Orang,2199000,12,26388000,supir truk a/n Nasib
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,10,1,Biaya Angkutan Panen,Supir Truk BD 8371 N,Hk,1,,1,Orang,2066000,12,24792000,supir truk a/n Eko
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,11,1,Biaya Angkutan Panen,Premi Supir Angkutan TBS,Hk,2,,52,Trip,25000,12,15600000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,12,1,Biaya Angkutan Panen,Premi Supir Angkutan Jangkos,Hk,2,,52,Trip,25000,12,15600000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,13,1,Biaya Angkutan Panen,Premi Harian Supir Truck,Hk,2,,596,Hari,8000,,4768000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,14,1,Biaya Angkutan Panen,Lembur supir truck,Jam,2,,208,Jam,7770,12,19393920,4 jam/hari
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,15,1,Biaya Angkutan Panen,Puding supir truck,Hk,2,,2,Orang,50000,12,1200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,16,1,Biaya Angkutan Panen,Upah Muat TBS,Kg,3527000,,3527000,kg,40,,141080000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,17,1,Biaya Angkutan Panen,Poding Muat TBS,Hk,2,,2,Orang,50000,12,1200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,18,1,Biaya Angkutan Panen,Catu Beras Pemuat,Kg,60,,60,Kg,15000,12,10800000,60 kg/bulan
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,19,1,Biaya Angkutan Panen,Premi Petak,Hk,2,,596,Trip,10000,,5960000,1 hari 2 trip x 298 hari kerja
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,20,1,Biaya Angkutan Panen,Kawal dan Konsumsi,Trip,596,,596,Trip,45000,,26820000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,21,1,Biaya Angkutan Panen,Uang Jalan,Trip,596,,596,Trip,30000,,17880000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,22,1,Biaya Angkutan Panen,Uang Loder angkut jangkos,Trip,596,,596,Trip,10000,,5960000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,23,1,Biaya Angkutan Panen,Uang Jalan angkut jangkos,Trip,596,,596,Trip,35000,,20860000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,24,1,Biaya Angkutan Panen,konsumsi muat sore,Bulan,1,,1,Bulan,1000000,12,12000000,1 hari 50.000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,25,1,Biaya Angkutan Panen,THR Supir,Hk,2,,2,Orang,2844000,1,5688000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,26,1,Biaya Angkutan Panen,THR Pemuat TBS,Hk,2,,2,orang,1850000,1,3700000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,28,2,Pemeliharaan Truk,Pemeliharaan Truk,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,29,2,Pemeliharaan Truk,Ban Luar Truk Angkutan TBS,PC,12,,12,Pc,1500000,2,36000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,30,2,Pemeliharaan Truk,Ban Dalam Truk Angkutan TBS,PC,12,,12,Pc,175000,2,4200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,31,2,Pemeliharaan Truk,Servis Truk Rutin,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,32,2,Pemeliharaan Truk,- Ganti Oil,Unit,2,,2,Unit,1200000,12,28800000,10 liter 1X service
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,33,2,Pemeliharaan Truk,- Filter Solar Atas,Pc,2,,2,Pc,50000,12,1200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,34,2,Pemeliharaan Truk,-Filter Solar Bawah,Pc,2,,2,Pc,20000,12,480000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,35,2,Pemeliharaan Truk,- Filter Oil,Pc,2,,2,Pc,75000,12,1800000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,36,2,Pemeliharaan Truk,- Saringan Hawa,Pc,2,,2,Pc,210000,12,5040000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,37,2,Pemeliharaan Truk,- Minyak rem,Pc,2,,2,Botol,80000,12,1920000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,38,2,Pemeliharaan Truk,- Oli Gerdang,Unit,2,,10,liter,60000,4,2400000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,39,2,Pemeliharaan Truk,Perbaikan Truk,,,,,,,,,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,40,2,Pemeliharaan Truk,Upah Mekanik,Hk,1,,12,Bulan,2000000,,24000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,41,2,Pemeliharaan Truk,Per Truk,Unit,2,,2,Unit,8100000,2,32400000,1 Set per depan dan belakang 8100000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,42,2,Pemeliharaan Truk,Kampas Rem,Pc,2,,8,pc,250000,2,4000000,4 Pc/Unit
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,43,2,Pemeliharaan Truk,Minyak Gemuk,File,1,,20,Kg,2100000,2,4200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,44,2,Pemeliharaan Truk,Silang empat,Unit,2,,4,Pcs,250000,,1000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,45,2,Pemeliharaan Truk,As pikul,Unit,2,,4,Pcs,1500000,,6000000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,46,2,Pemeliharaan Truk,Sumbu Nakata,Unit,2,,4,Pcs,800000,,3200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,47,2,Pemeliharaan Truk,Tambal Ban + Selendang,Unit,2,,4,Pcs,260000,12,3120000,tambal ban 35.000+selendang 30.000
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,48,2,Pemeliharaan Truk,BPKB Truk,Unit,2,,2,Unit,3600000,1,7200000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,49,2,Pemeliharaan Truk,Pengurusan Speksi,Unit,2,,2,Unit,650000,1,1300000,
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,50,2,Pemeliharaan Truk,BBM Truk,Liter,11920,,11920,Liter,6800,,81056000,"40 liter/hari,298 hari kerja per tahun"
+RKAP TM KP Tahun  2027 (2).xlsx,KP,TM KP,RKAP Angkutan,51,2,Pemeliharaan Truk,Doorsmeer,TRUK,2,,2,Unit,100000,12,2400000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,7,1,Gaji,Gaji,,,,,,,,,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,8,1,Gaji,Upah Anak Kandang,Orang,2,,2,Hk,2100000,12,50400000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,9,1,Gaji,Upah Petugas Balai Peternakan,Orang,1,,1,Hk,10000000,12,120000000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,10,1,Gaji,THR Anak Kandang,Orang,2,,2,Hk,2100000,,4200000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,11,1,Gaji,THR Petugas Balai Peternakan,Orang,1,,1,Hk,5000000,,5000000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,13,2,Pemeliharaan Ternak 82 Ekor,Pemeliharaan Ternak 82 Ekor,,,,,,,,,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,14,2,Pemeliharaan Ternak 82 Ekor,Suntik/Vaksin Ternak,Ekor,82,,82,Ekor,100000,4,32800000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,15,2,Pemeliharaan Ternak 82 Ekor,Garam (Bal),Goni,1,,1,Goni,250000,12,3000000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,16,2,Pemeliharaan Ternak 82 Ekor,Molase/ Tetes Tebu (Ltr),Liter,2,,60,Liter,30000,12,21600000,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,17,2,Pemeliharaan Ternak 82 Ekor,Solid,Kg,36000,,72,Trip,65000,1,4680000,6000 Kg/5 hari
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,20,3,Lain - Lain,Lain - Lain,,,,,,,,,
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,21,3,Lain - Lain,Buat Kandang Karantina,Kandang,1,,1,Kandang,15000000,,15000000,Ukuran kandang karantina 3x12 Meter
+RKAP ternak KP Tahun  2027 (1).xlsx,KP,ternak KP,Ternak,22,3,Lain - Lain,Piket Lebaran Jaga Ternak,Orang,2,,2,Orang,500000,,1000000,Selama 7 Hari Lebaran

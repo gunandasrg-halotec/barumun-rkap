@@ -1,0 +1,648 @@
+# SRS — Aplikasi RKAP PT Barumun Palma Nauli
+
+| | |
+| :--- | :--- |
+| **Versi** | 1.0 (BASELINE — turunan PRD v1.0) |
+| **Tanggal** | 2026-11-27 |
+| **Pemilik dokumen** | Arsitek / BA — PT Halotec Indonesia |
+| **Dasar** | `product/PRD_Barumun_RKAP_v1.0.md`, `design/mockup/index.html` (v0.1), `decisions/Catatan_Keputusan_Arah_Produk_RKAP.md` (K-01 s.d. K-27) |
+| **Dokumen pasangan** | `specs/SRS_Penyempurnaan_PDO_v1.0.md` — perubahan yang harus dikerjakan di aplikasi PDO |
+| **Pembaca** | Tim backend (Laravel), tim web (React), tim MCP, QA, tim PDO/Panen/PMO untuk bagian integrasi |
+
+> **Konvensi kode.** `SRS-<nn>` ketentuan umum, `ENT-<nn>` entitas, `API-<nn>` endpoint REST, `MCP-<nn>` pemakaian
+> tool MCP aplikasi lain, `RKT-<nn>` tool MCP yang disediakan RKAP (`barumun-rkap`), `CALC-<nn>` algoritma mesin hitung,
+> `ERR-<GRUP>-<nn>` kode galat, `JOB-<nn>` tugas latar. Kode PRD (`FR-`, `BR-`, `NFR-`, `IS-`, `K-`) dirujuk apa adanya.
+> Kode tidak dinomori ulang di revisi berikutnya (README §3 butir 8).
+>
+> **Aturan keselarasan (NFR-09).** Kode program merujuk kode `FR-/BR-/CALC-/API-` yang diimplementasikan (komentar atau
+> nama test). Perilaku yang tidak tertulis di PRD/SRS tidak boleh dibuat di kode; temuan ditulis di `issues/` lebih dulu.
+
+---
+
+## 1. Pendahuluan
+
+### 1.1 Tujuan
+Dokumen ini menerjemahkan PRD v1.0 dan mockup v0.1 menjadi spesifikasi teknis yang dapat langsung
+diimplementasikan: arsitektur, model data, mesin hitung, API, integrasi MCP, impor Excel, alur persetujuan,
+laporan, dan kriteria penerimaan.
+
+### 1.2 Cakupan
+Aplikasi web RKAP (repositori terpisah — K-01) beserta MCP server `barumun-rkap`. Perubahan yang harus dikerjakan
+di aplikasi PDO ada di SRS Penyempurnaan PDO. Perubahan kecil yang dibutuhkan dari Aplikasi Panen dan Aplikasi PMO
+dicantumkan di **Lampiran B** sebagai permintaan perubahan (tidak ada SRS terpisah untuk keduanya — README §2).
+
+### 1.3 Di luar cakupan
+Sesuai PRD §3: RKH, transaksi PDO, akuntansi, penggajian, manajemen pengguna. RKAP tidak menulis data ke
+aplikasi lain; satu-satunya arah keluar adalah tool baca `barumun-rkap` yang dipanggil PDO, Panen, dan PMO.
+
+---
+
+## 2. Arsitektur
+
+### 2.1 Komponen
+
+```
+                     ┌──────────────── Server AWS (satu host, K-21 / NFR-10) ────────────────┐
+ Browser ── HTTPS ──▶│ reverse proxy (TLS)                                                    │
+                     │   ├─ rkap-web   React 19 + Vite + TypeScript + Tailwind (statis)       │
+                     │   ├─ rkap-api   Laravel 13 / PHP 8.4  ── PostgreSQL 15 (db rkap)       │
+                     │   │               │  Redis (cache, antrean)   S3 (berkas impor/ekspor) │
+                     │   │               └─ McpClient ──▶ mcp-pdo / mcp-panen / mcp-pmo /     │
+                     │   │                                 mcp-mekari   (Streamable HTTP)      │
+                     │   └─ mcp-rkap   Node/TypeScript, MCP Streamable HTTP ──▶ rkap-api       │
+                     └────────────────────────────────────────────────────────────────────────┘
+```
+
+**SRS-01 — Tumpukan teknologi (NFR-01).** Sama dengan PDO: Laravel 13 (PHP 8.4), React 19 + Vite + TypeScript +
+Tailwind, PostgreSQL 15, Redis, S3, Laravel Sanctum, GitHub Actions → AWS. Monorepo `apps/api`, `apps/web`,
+`apps/mcp` mengikuti struktur repo PDO.
+
+**SRS-02 — Pola kode.** Controller tipis → Service (logika bisnis) → Model; Form Request untuk validasi; satu
+`AuditLog::append()`; respons standar `{ "success": true, "data": …, "message": … }` dan
+`{ "success": false, "error": { "code": "ERR-…", "message": "…", "details": … } }` — identik dengan PDO.
+
+**SRS-03 — Satu mesin hitung (NFR-05).** Seluruh perhitungan (CALC-*) berada di satu paket PHP
+`App\Domain\Hitung` yang dipakai oleh API layar, laporan, ekspor, impor, dan `barumun-rkap`. Web tidak
+menghitung ulang angka anggaran; web hanya menampilkan angka dari API (kecuali pratinjau ketikan sel pada layar
+biaya umum, yang dikirim ulang ke API saat disimpan dan memakai hasil API).
+
+**SRS-04 — Tema & tampilan.** Mengikuti PDO: hijau `#0f6b45`, sidebar `#0c3d2c`, latar `#f5f7f3`, font Inter,
+radius kartu 18 px. Format angka Indonesia (titik ribuan, koma desimal), Rupiah tanpa desimal (NFR-02). Mockup
+v0.1 adalah acuan normatif tata letak; Lampiran A memetakan layar ↔ endpoint.
+
+### 2.2 Autentikasi dan otorisasi
+
+**SRS-05 — Login lewat PDO (K-01, PRD §4).** Pengguna dan peran dimiliki PDO. Alur:
+1. Web mengirim email & kata sandi ke `API-01 POST /api/v1/auth/login`.
+2. `rkap-api` meneruskan ke endpoint login PDO yang ada (`POST {PDO}/api/v1/auth/login`), lalu memanggil
+   `GET {PDO}/api/v1/integration/whoami` dengan token PDO yang diterima (endpoint baru — SRS PDO `PDO-API-01`).
+3. Bila peran pengguna termasuk daftar peran RKAP (SRS-06), `rkap-api` menyimpan/memperbarui cermin sesi
+   `ENT-02 pengguna_sesi` dan menerbitkan token Sanctum RKAP (masa berlaku 8 jam, perpanjangan bergulir).
+   Token PDO tidak disimpan setelah langkah 2.
+4. Peran dan cakupan unit dibaca ulang dari PDO setiap login dan setiap 60 menit (JOB-03).
+
+Pengecualian K-20: autentikasi per pengguna tidak dapat lewat MCP (MCP PDO memakai satu akun baca bersama),
+sehingga login memakai REST PDO. Semua **pengambilan data** tetap lewat MCP.
+
+**SRS-06 — Matriks peran.**
+
+| Peran (kode PDO) | Baca | Susun unit | Data dasar & asumsi | Impor | Ajukan RKAP | Setujui/tolak | Revisi | Admin |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `MANAJER_KEBUN` | unit dalam cakupan | ✓ (unit cakupan) | areal, RKB, norma | ✓ | — | — | usul | — |
+| `MANAJER_KEUANGAN` | semua | ✓ (semua unit) | harga, asumsi, HO, biaya umum, investasi | ✓ | ✓ | — | ✓ | — |
+| `DIREKTUR_OPERASIONAL` | semua | — | — | — | — | ✓ | — | — |
+| `DIREKTUR_KEUANGAN` | semua | — | — | — | — | ✓ | — | — |
+| `ADMIN` | semua | — | satuan, templat, pengaturan | — | — | — | — | ✓ |
+| `ASISTEN_KEBUN`, `KERANI` | unit cakupan | — (IS-03) | — | — | — | — | — | — |
+| `STAFF_KEUANGAN`, `STAFF_PURCHASING` | semua | — | — | — | — | — | — | — |
+
+**SRS-07 — Cakupan unit (NFR-03).** Cakupan unit = unit yang dikembalikan `whoami` PDO (termasuk unit tertaut
+`linked_unit_id` dan, setelah SRS PDO diterapkan, unit dalam kebun yang sama bila PDO mengizinkannya). Diterapkan
+sebagai Global Scope `unit_access` pada semua model berkolom `unit_id`, sama dengan pola `EnsureUnitAccess` PDO.
+
+**SRS-08 — Larangan menyetujui sendiri (BR-APR-04).** Pengguna yang mengajukan versi RKAP tidak dapat menyetujui
+versi tersebut walau memegang peran penyetuju.
+
+---
+
+## 3. Model data
+
+Semua tabel: kunci `uuid` (ordered UUID), `created_at`, `updated_at`, `created_by`, `updated_by` (id pengguna PDO).
+Referensi ke data milik aplikasi lain disimpan sebagai **ID eksternal + snapshot nama** (kolom `*_ref` dan
+`*_nama`), tanpa foreign key lintas database dan tanpa menyalin tabel sumber (K-01, README §3 butir 9).
+
+### 3.1 Referensi eksternal (tidak dimiliki RKAP)
+
+| Referensi | Sumber | Disimpan di RKAP sebagai |
+| :--- | :--- | :--- |
+| Unit kebun | PDO `plantation_units` | `unit_ref` (uuid PDO) + `unit_kode` |
+| Kebun | PDO `estates` (baru, SRS PDO) | `kebun_ref` + `kebun_kode` |
+| Sub-kategori biaya | PDO `expense_subcategories` | `subkategori_ref` + `subkategori_nama` (snapshot) |
+| Blok | Aplikasi Panen `Blok` | `blok_ref` (ID Panen) + `blok_kode` |
+| Proyek & item WBD sumber | Aplikasi PMO | `pmo_proyek_ref`, `pmo_item_ref` |
+
+Snapshot nama diperbarui oleh JOB-02 (sinkron referensi); bila referensi hilang di sumber, baris ditandai
+`ref_tidak_ditemukan = true` dan muncul sebagai galat validasi FR-VAL-01.
+
+### 3.2 Entitas
+
+| Kode | Tabel | Kolom penting | Rujukan |
+| :--- | :--- | :--- | :--- |
+| ENT-01 | `tahun_anggaran` | `tahun` (unik), `status` (`dibuka`,`ditutup`), `dibuka_pada` | FR-RKP-01 |
+| ENT-02 | `pengguna_sesi` | `pdo_user_id`, `nama`, `email`, `peran`, `unit_refs[]`, `diperbarui_pada` | SRS-05 |
+| ENT-03 | `rkap_versi` | `tahun_anggaran_id`, `kode` (`v0`,`R1`,…), `status` (§7), `alasan_revisi`, `diajukan_oleh/pada`, `disahkan_pada`, `induk_versi_id` | BR-APR-*, BR-REV-01 |
+| ENT-04 | `rkap_unit` | `rkap_versi_id`, `unit_ref`, `unit_kode`, `kebun_kode`, `jenis` (`kebun`,`proyek`,`ho`), `status_siap` (`belum`,`draf`,`siap`), `hasil_validasi` (jsonb) | FR-RKP-01, FR-VAL-01 |
+| ENT-05 | `pusat_biaya` | `rkap_unit_id`, `kode` (lihat SRS-09), `nama`, `fase` (TBM I/II/III bila ada), `basis` (ha/pokok/ekor/kg), `nilai_basis` | FR-RKP-02, BR-HIT-05 |
+| ENT-06 | `kelompok_kegiatan` | `pusat_biaya_id`, `no`, `nama`, `urutan`, `templat_kelompok_kode` (untuk biaya umum) | FR-RKP-02 |
+| ENT-07 | `baris_rincian` | `kelompok_id`, `jenis` (`hitung`,`nominal_bulanan`), `uraian`, `kegiatan_id`, `bahan_id`, `satuan_kode`, `volume`, `sumber_volume` (`areal`,`produksi`,`manual`), `dosis`, `konversi`, `rotasi`, `tarif`, `tarif_ditimpa` (bool), `alasan_tarif`, `faktor_alokasi`, `total` (dihitung), `metode_fasing` (`rkb`,`rata`,`bulan_tertentu`,`produksi`,`langsung`), `bulan_tertentu[]`, `subkategori_ref`, `subkategori_nama`, `induk_upah_id` (baris bahan → baris upah, BR-HIT-02), `sumber` (`impor`,`layar`), `impor_baris_id` | BR-HIT-01..04/08, FR-RKP-03..06 |
+| ENT-08 | `baris_bulan` | `baris_id`, `bulan` (1–12), `nilai` (bigint Rupiah) — 12 baris per `baris_rincian` | BR-FAS-01, BR-HIT-08 |
+| ENT-09 | `kegiatan` | `kode`, `nama`, `pusat_biaya_kode`, `satuan_basis`, `subkategori_ref_default`, `aktif` | FR-DAT-04 |
+| ENT-10 | `bahan` | `kode`, `nama`, `jenis`, `satuan_kode`, `isi_kemasan`, `subkategori_ref_default`, `sinonim[]` | FR-DAT-05, BR-HRG-03 |
+| ENT-11 | `satuan` | `kode`, `nama`, `sinonim[]` (Pkk=Pokok, Pc=Pcs=Bh, Ltr=Liter, …) | FR-DAT-05 |
+| ENT-12 | `harga_satuan` | `tahun_anggaran_id`, `kebun_kode`, `bahan_id`, `satuan_kode`, `harga`, `sumber` (`manual`,`impor_termahal`), `catatan` — unik (`tahun`,`kebun`,`bahan`) | BR-HRG-01/02 |
+| ENT-13 | `norma_dosis` | `tahun_anggaran_id`, `unit_ref`, `blok_ref` (opsional), `bahan_id`/`kegiatan_id`, `semester`, `dosis`, `satuan`, `sumber` (`PPKS`,`norma`) | BR-HRG-04, FR-DAT-07 |
+| ENT-14 | `asumsi_tahunan` | `tahun_anggaran_id`, `kunci` (`harga_tbs`, `kenaikan_upah`, `umk`, `faktor_upah_mandor`, …), `kebun_kode` (untuk `harga_tbs`), `nilai`, `satuan` | FR-DAT-09, BR-PND-01 |
+| ENT-15 | `areal_statemen` | `tahun_anggaran_id`, `unit_ref`, `blok_ref`, `blok_kode`, `fase` (`TM`,`TBM1`,`TBM2`,`TBM3`,`BIBITAN`,`TANAM_ULANG`), `luas_ha` (snapshot Panen), `pokok` (snapshot Panen), `snapshot_pada` | FR-DAT-03, K-22 |
+| ENT-16 | `luas_non_tanaman` | `tahun_anggaran_id`, `unit_ref`, `jenis` (`kantor`,`perumahan`,`bibitan`,`jalan`,`lain`), `luas_ha` | FR-DAT-03 |
+| ENT-17 | `rkb` | `rkap_unit_id`, `kegiatan_id`, `blok_ref`, `bulan`, `volume` | FR-RKP-07 |
+| ENT-18 | `produksi_rencana` | `rkap_unit_id`, `bulan`, `sebaran_persen`, `kg`, `tandan`, `hari_panen`; header: `target_kg_ha`, `bjr`, `luas_tm` | FR-RKP-08, BR-PRD-01/02 |
+| ENT-19 | `produksi_histori` | `unit_ref`, `tahun`, `bulan`, `kg`, `sumber` (`impor_excel`,`panen`) | FR-RKP-08 |
+| ENT-20 | `proyek_tanam_ulang` | `rkap_versi_id`, `rkap_unit_id` (jenis `proyek`), `nama`, `unit_induk_ref`, `unit_pdo_pengendali_ref` (IS-10), `blok_refs[]`, `luas_ha`, `pmo_proyek_sumber_ref`, `belanja_modal` (true) | FR-RKP-10, K-17 |
+| ENT-21 | `wbd_kelompok` | `proyek_id`, `kode` (I, II, …), `nama`, `urutan`, `sumber` (`pmo`,`baru`) | FR-RKP-10, K-24 |
+| ENT-22 | `wbd_item` | `wbd_kelompok_id`, `kode` (stabil antar versi — FR-RKP-14), `uraian`, `satuan`, `volume`, `tarif`, `biaya`, `rencana_mulai`, `rencana_selesai`, `pmo_item_ref`, `subkategori_ref`, `dihapus` (soft) | FR-RKP-10/14 |
+| ENT-23 | `templat_biaya_umum` | `kode_templat` (`BU-2027`), `kelompok_no`, `kelompok_nama`, `pusat_biaya_kode` (`GSK`/`BUM`), `jabatan`, `item`, `urutan`, `subkategori_ref_default` | FR-RKP-11, K-26/27 |
+| ENT-24 | `impor_batch` | `rkap_unit_id`, `jenis_templat`, `berkas_s3_key`, `berkas_hash`, `status` (`diunggah`,`divalidasi`,`disimpan`,`dibatalkan`), `ringkasan` (jsonb), `oleh/pada` | FR-IMP-06/07 |
+| ENT-25 | `impor_baris` | `batch_id`, `lembar`, `baris_excel`, `data_mentah` (jsonb), `hasil_pemetaan` (jsonb), `total_excel`, `total_hitung`, `selisih` | FR-IMP-04 |
+| ENT-26 | `impor_temuan` | `batch_id`, `impor_baris_id`, `tingkat` (`galat`,`peringatan`), `kode` (ERR-IMP-*), `pesan`, `dikonfirmasi_oleh/pada` | FR-IMP-03/06 |
+| ENT-27 | `persetujuan_log` | `rkap_versi_id`, `aksi` (`ajukan`,`setujui`,`tolak`,`sahkan`,`arsipkan`), `peran`, `pengguna_id`, `alasan`, `pada` — append-only | FR-APR-03 |
+| ENT-28 | `komentar` | `objek_jenis` (`baris`,`kelompok`,`unit`), `objek_id`, `isi`, `oleh/pada`, `selesai` | FR-RKP-13 |
+| ENT-29 | `pagu` | `rkap_versi_id`, `unit_ref`, `subkategori_ref`, `bulan`, `nilai` — dimaterialisasi saat versi *Disahkan* | FR-PDO-01, BR-PGU-* |
+| ENT-30 | `realisasi_snapshot` | `unit_ref`, `tahun`, `bulan`, `jenis` (`produksi_kg`,`pendapatan_sp`,`pendapatan_transfer`,`biaya_pdo`,`biaya_pmo`,`biaya_mekari`), `subkategori_ref` (opsional), `nilai`, `sumber_tool`, `diambil_pada`, `final` (bool — bulan ditutup) | BR-PND-02, FR-LAP-02/03/07, NFR-10 |
+| ENT-31 | `mcp_call_log` | `server`, `tool`, `argumen` (jsonb, tanpa rahasia), `durasi_ms`, `status` (`ok`,`timeout`,`galat`), `pesan_galat`, `pada` | NFR-10 |
+| ENT-32 | `mekari_pemetaan` | `unit_ref`, `jenis` (`pendapatan_tbs`,`biaya`), `pembeda` (`tag`,`produk`,`gudang`,`pelanggan`,`akun`), `nilai_pembeda` | IS-11, IS-12 |
+| ENT-33 | `pengaturan` | `kunci`, `nilai` — mis. `kewajaran_ambang_persen` (FR-VAL-02), `rpl_sumber_realisasi` (IS-12) | FR-VAL-02 |
+| ENT-34 | `audit_log` | `objek_jenis`, `objek_id`, `aksi`, `sebelum` (jsonb), `sesudah` (jsonb), `oleh`, `pada`, `ip` — append-only | NFR-04 |
+
+**SRS-09 — Kode pusat biaya.** `TM` Pemeliharaan TM · `TBM1/TBM2/TBM3` Pemeliharaan TBM per fase · `BIB` Bibitan ·
+`PNN` Panen · `ANG` Angkutan TBS · `TRK` Traksi & kendaraan · `TRN` Ternak · `GSK` Gaji staf & karyawan kebun ·
+`BUM` Biaya umum · `INV` Investasi & tanam ulang · `HGS` Head Office — gaji staf · `HBU` Head Office — biaya umum.
+Unit `ho` hanya boleh memiliki `HGS`/`HBU`; unit `proyek` hanya `INV`; unit `kebun` tidak boleh memiliki `HGS`/`HBU`/`INV`.
+
+**SRS-10 — Uang dan pembulatan (BR-HIT-04).** Kolom antara (`volume`, `dosis`, `konversi`, `rotasi`, `tarif`,
+`faktor_alokasi`) bertipe `numeric(20,6)`. `total` disimpan `numeric(20,2)`; `baris_bulan.nilai` dan `pagu.nilai`
+bertipe `bigint` Rupiah penuh. Pembulatan ke Rupiah hanya terjadi saat fasing (CALC-05) — sehingga Σ bulan = total
+dibulatkan, tanpa selisih.
+
+**SRS-11 — Penguncian.** Seluruh baris milik `rkap_versi` berstatus selain `draf`/`dikembalikan` bersifat baca-saja
+(BR-APR-05). Penguncian ditegakkan di Service (bukan hanya di UI) dan menghasilkan `ERR-RKP-01`.
+
+---
+
+## 4. Mesin hitung (`App\Domain\Hitung`)
+
+**CALC-01 — Baris jenis `hitung` (BR-HIT-01).**
+```
+kebutuhan_per_rotasi = volume × dosis ÷ konversi          (dosis default 1, konversi default 1; konversi = 0 → ERR-HIT-01)
+kebutuhan_setahun    = kebutuhan_per_rotasi × rotasi      (rotasi default 1)
+total                = kebutuhan_setahun × tarif × faktor_alokasi   (faktor default 1; 0 < faktor ≤ 1, selain itu ERR-HIT-02)
+```
+- `volume` dengan `sumber_volume = areal` = Σ `luas_ha` atau Σ `pokok` blok berfase sesuai pusat biaya di
+  `areal_statemen` unit (dipilih oleh satuan basis kegiatan: `ha` → luas, `pokok` → pokok).
+- `volume` dengan `sumber_volume = produksi` = Σ `produksi_rencana.kg` (satuan `kg`) atau Σ `tandan`.
+- `tarif` default = `harga_satuan` (kebun unit, tahun, bahan) untuk baris bahan/alat; untuk baris upah = tarif
+  pekerjaan unit dari Aplikasi Panen (MCP-07). Bila `tarif_ditimpa = true`, `alasan_tarif` wajib (ERR-HIT-03).
+- Baris bahan yang punya `induk_upah_id` memakai `volume` induknya kecuali diubah (BR-HIT-02).
+
+**CALC-02 — Baris jenis `nominal_bulanan` (BR-HIT-08).** `total = Σ baris_bulan.nilai`; tidak ada volume/tarif.
+Hanya diizinkan pada pusat biaya `GSK`, `BUM`, `HGS`, `HBU`. Nilai bulan ≥ 0 (ERR-HIT-04).
+
+**CALC-03 — Agregasi Level 1 (BR-HIT-03, FR-RKP-02).** Total kelompok = Σ total baris; total pusat biaya = Σ kelompok;
+total unit = Σ pusat biaya. Tidak ada kolom nominal yang dapat diisi langsung pada level 1.
+
+**CALC-04 — Ringkasan (BR-HIT-05/06/07, FR-RKP-01/12).**
+- Rp/ha = total pusat biaya ÷ luas fase (TM/TBM); Rp/pokok (BIB) = total ÷ jumlah bibit; Rp/ekor (TRN);
+  Rp/kg = total (TM, PNN, ANG) ÷ kg produksi unit.
+- HPP unit = (TM + PNN + ANG) ÷ kg unit. HPP gabungan = Σ (TM + PNN + ANG) unit ÷ Σ kg unit berproduksi.
+- Ton/ha unit = kg ÷ 1000 ÷ luas TM areal statemen.
+- Pendapatan unit = Σ bulan (kg bulan × harga TBS kebun) (CALC-07). Rp/kg = harga TBS kebun.
+- Profit/Loss unit = pendapatan − total biaya unit. Untuk unit `ho`: **tidak dihitung dan tidak dikirim** oleh API
+  (field `null`) — BR-HO-01. Total RKAP = Σ pendapatan − Σ biaya semua unit, termasuk HO.
+
+**CALC-05 — Fasing (BR-FAS-01).** Menghasilkan 12 nilai bigint dengan Σ = `round(total)`:
+| Metode | Bobot bulan *i* |
+| :--- | :--- |
+| `rkb` (a) | volume RKB kegiatan baris pada bulan *i* (ENT-17); bila Σ RKB = 0 → ERR-FAS-01 |
+| `rata` (b) | 1 untuk semua bulan |
+| `bulan_tertentu` (c) | 1 untuk bulan yang dipilih, 0 lainnya; minimal satu bulan (ERR-FAS-02) |
+| `produksi` (d) | `produksi_rencana.kg` bulan *i* |
+| `langsung` (e) | nilai bulan diisi pengguna; tidak dialokasikan ulang (khusus `nominal_bulanan`) |
+
+Alokasi (a–d): `nilai_i = floor(T × w_i ÷ Σw)`, lalu sisa `T − Σ nilai_i` dibagikan 1 Rupiah per bulan ke bulan
+dengan pecahan terbesar (metode sisa terbesar; seri → bulan lebih awal). `T = round(total)`.
+
+**CALC-06 — Produksi (BR-PRD-01/02).** `kg_setahun = target_kg_ha × luas_tm`; `kg_bulan = kg_setahun × sebaran_i ÷ 100`
+dibulatkan dengan metode sisa terbesar agar Σ = kg_setahun; Σ sebaran harus 100,00 (ERR-PRD-01);
+`tandan = kg ÷ bjr`; `hari_panen_i = hari kalender − Minggu − hari libur (MCP-06)`. Sebaran default = proporsi
+`produksi_histori` tahun sebelumnya.
+
+**CALC-07 — Pendapatan (BR-PND-01).** `pendapatan_bulan = kg_bulan × harga_tbs(kebun, tahun)`. Bila harga TBS
+kebun belum ada di `asumsi_tahunan`, pendapatan = `null` dan unit diberi peringatan `ERR-PND-01` (bukan galat
+pemblokir pada draf; pemblokir saat pengajuan — BR-APR-01).
+
+**CALC-08 — Pagu (FR-PDO-01).** Saat versi *Disahkan* (§7) sistem mengisi ENT-29:
+`pagu(unit, subkategori, bulan) = Σ baris_bulan.nilai` seluruh baris unit dengan `subkategori_ref` itu.
+Untuk unit `proyek`, pagu ditulis ke `unit_pdo_pengendali_ref` proyek (IS-10). Pagu setahun = Σ 12 bulan.
+
+**CALC-09 — Perbandingan versi (BR-REV-02).** Selisih per baris (dicocokkan lewat `baris_rincian.id` asal yang
+disalin saat revisi, kolom `asal_baris_id`), kelompok, pusat biaya, sub-kategori PDO: nilai lama, nilai baru, selisih, %.
+
+**SRS-12 — Uji acuan mesin hitung.** Paket uji wajib memuat kasus dari Excel RKAP 2027 (`data/rkap_excel_2027_baris_anggaran.csv`):
+setiap baris impor dihitung ulang dan dibandingkan dengan nilai yang diharapkan di berkas uji. Kasus khusus yang wajib ada:
+semprot Gramoxone/Roundup, babat TBM, Rock Phosphate tertulis "Dolomit" di BN/JM, gaji mandor dengan faktor alokasi
+162,87 ÷ 200, baris nominal bulanan THR di satu bulan.
+
+---
+
+## 5. API REST (`rkap-api`, prefiks `/api/v1`)
+
+Semua endpoint selain `API-01` memerlukan `Authorization: Bearer <token RKAP>`. Parameter tahun default = tahun
+anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk laporan, versi *Berlaku*.
+
+### 5.1 Autentikasi & referensi
+
+| Kode | Metode & path | Fungsi | Peran | Rujukan |
+| :--- | :--- | :--- | :--- | :--- |
+| API-01 | `POST /auth/login` | Login lewat PDO (SRS-05) → `{token, pengguna, peran, unit}` | semua | SRS-05 |
+| API-02 | `POST /auth/logout` | Cabut token RKAP | semua | |
+| API-03 | `GET /me` | Profil, peran, unit cakupan | semua | SRS-07 |
+| API-04 | `GET /referensi/unit` | Unit & kebun (dari MCP-01/02, cache) | semua | FR-DAT-01 |
+| API-05 | `GET /referensi/subkategori` | Kategori › sub-kategori PDO (MCP-03) | semua | FR-RKP-05 |
+| API-06 | `GET /integrasi/status` | Status tiap MCP: terakhir sukses, galat terakhir | ADMIN, MANAJER_KEUANGAN | NFR-10 |
+
+### 5.2 Data dasar
+
+| Kode | Metode & path | Fungsi | Rujukan |
+| :--- | :--- | :--- | :--- |
+| API-10 | `GET /tahun/{tahun}/areal?unit=` | Areal statemen + blok Panen (MCP-05) beserta fase tahun anggaran | FR-DAT-02/03 |
+| API-11 | `PUT /tahun/{tahun}/areal/{unit}` | Simpan fase per blok dan luas non-tanaman; `POST …/salin-dari/{tahunLalu}` menyalin fase | FR-DAT-03 |
+| API-12 | `GET/POST/PUT/DELETE /kegiatan`, `/bahan`, `/satuan` | Master kegiatan, bahan, satuan & sinonim | FR-DAT-04/05 |
+| API-13 | `GET/PUT /tahun/{tahun}/harga?kebun=` | Daftar harga per kebun; riwayat perubahan | FR-DAT-06, BR-HRG-01 |
+| API-14 | `GET/PUT /tahun/{tahun}/norma` | Norma & dosis | FR-DAT-07 |
+| API-15 | `GET /tahun/{tahun}/kalender?unit=` | Hari libur (MCP-06) + hari efektif per bulan | FR-DAT-08 |
+| API-16 | `GET/PUT /tahun/{tahun}/asumsi` | Asumsi tahunan; `harga_tbs` per kebun hanya oleh MANAJER_KEUANGAN | FR-DAT-09, BR-PND-01 |
+
+### 5.3 Penyusunan
+
+| Kode | Metode & path | Fungsi | Rujukan |
+| :--- | :--- | :--- | :--- |
+| API-20 | `POST /tahun` | Buka tahun anggaran + versi `v0` (kosong / salin tahun lalu) | FR-RKP-01 |
+| API-21 | `GET /versi/{versi}/unit` | Daftar unit: status, kelengkapan, kg, ton/ha, pendapatan, Rp/kg, biaya, HPP, P/L (CALC-04; HO tanpa kolom pendapatan) + total | FR-RKP-01, layar RKAP 2027 |
+| API-22 | `GET /versi/{versi}/unit/{unit}/pohon?bulan=1` | Pohon Level 1: pusat biaya → kelompok, total & 12 bulan | FR-RKP-02 |
+| API-23 | `GET /baris/{id}` | Level 2: baris + rumus terurai + sumber tiap angka | FR-RKP-03 |
+| API-24 | `POST /kelompok/{id}/baris`, `PUT /baris/{id}`, `DELETE /baris/{id}` | CRUD baris `hitung` (dihitung ulang server) | FR-RKP-04/05/06 |
+| API-25 | `GET/PUT /versi/{versi}/unit/{unit}/biaya-umum` | Grid templat biaya umum: kelompok → (jabatan) → item × 12 bulan; PUT menerima daftar sel `{item_id, bulan, nilai}`; menambah item di dalam kelompok | FR-RKP-11, BR-HIT-08, layar `#/umum` |
+| API-26 | `GET/PUT /versi/{versi}/unit/{unit}/produksi` | RKAP produksi: target kg/ha, BJR, sebaran, histori | FR-RKP-08, BR-PRD-01 |
+| API-27 | `GET/PUT /versi/{versi}/unit/{unit}/rkb` | RKB per kegiatan × blok × bulan | FR-RKP-07 |
+| API-28 | `POST /versi/{versi}/proyek` | Buat proyek tanam ulang; opsi `salin_dari_pmo` → MCP-10 | FR-RKP-10 |
+| API-29 | `GET/PUT /proyek/{id}/wbd` | WBD: kelompok & item (tambah, hapus, ubah volume/tarif; kode item baru = maks + 1 di kelompok) | FR-RKP-10, K-24 |
+| API-30 | `GET /versi/{versi}/unit/{unit}/validasi` | Jalankan FR-VAL-01/02, kembalikan daftar temuan | FR-VAL-01/02 |
+| API-31 | `POST/GET /komentar` | Komentar baris/kelompok/unit | FR-RKP-13 |
+
+### 5.4 Impor
+
+| Kode | Metode & path | Fungsi | Rujukan |
+| :--- | :--- | :--- | :--- |
+| API-40 | `GET /templat/{jenis}` | Unduh templat baku (`.xlsx`) | FR-IMP-01 |
+| API-41 | `POST /versi/{versi}/unit/{unit}/impor` (multipart) | Unggah berkas → `impor_batch` (status `diunggah`), validasi dijalankan di antrean (JOB-01) | FR-IMP-01/02 |
+| API-42 | `GET /impor/{batch}` | Pratinjau: ringkasan per pusat biaya, galat, peringatan, selisih hitung ulang, daftar penyeragaman harga | FR-IMP-03..06 |
+| API-43 | `POST /impor/{batch}/konfirmasi` | Konfirmasi peringatan (per temuan), ubah pemetaan bahan/sub-kategori | FR-IMP-06, BR-HRG-03 |
+| API-44 | `POST /impor/{batch}/simpan` | Tulis ke baris rincian (mengganti isi pusat biaya yang sama dari impor sebelumnya); ditolak bila masih ada galat (ERR-IMP-00) | FR-IMP-06/07 |
+
+### 5.5 Persetujuan & revisi
+
+| Kode | Metode & path | Fungsi | Rujukan |
+| :--- | :--- | :--- | :--- |
+| API-50 | `POST /versi/{versi}/ajukan` | MANAJER_KEUANGAN; cek BR-APR-01 | FR-APR-01 |
+| API-51 | `POST /versi/{versi}/setujui` | DIREKTUR_OPERASIONAL / DIREKTUR_KEUANGAN; BR-APR-02/04 | FR-APR-02 |
+| API-52 | `POST /versi/{versi}/tolak` `{alasan}` | BR-APR-03 | FR-APR-02 |
+| API-53 | `GET /versi/{versi}/riwayat` | Log persetujuan | FR-APR-03 |
+| API-54 | `POST /versi/{versi}/revisi` `{alasan}` | Salin versi berlaku → draf `Rn` | BR-REV-01 |
+| API-55 | `GET /versi/{a}/banding/{b}?tingkat=baris|kelompok|pusat|subkategori` | CALC-09 | BR-REV-02, FR-LAP-06 |
+
+### 5.6 Laporan & ekspor
+
+| Kode | Metode & path | Fungsi | Rujukan |
+| :--- | :--- | :--- | :--- |
+| API-60 | `GET /laporan/dasbor?tahun=` | Kartu Produksi, Pendapatan, Biaya, HPP, P/L + rincian unit + status | FR-LAP-01 |
+| API-61 | `GET /laporan/serapan?tahun=&unit=&bulan_sd=` | Anggaran vs pengajuan vs realisasi PDO per unit × sub-kategori × bulan | FR-LAP-02 |
+| API-62 | `GET /laporan/produksi?tahun=&unit=` | Produksi RKAP vs realisasi (kg, janjang, BJR, hari panen) | FR-LAP-03 |
+| API-63 | `GET /laporan/arus-kas?tahun=&filter=semua|kebun:<kode>|ho&bulan_sd=&rinci_unit=` | Anggaran & realisasi per bulan format arus kas (SRS-30) | FR-LAP-07 |
+| API-64 | `GET /laporan/konsolidasi?tahun=&tingkat=pusat|kategori|subkategori` | Rekap konsolidasi | FR-LAP-05 |
+| API-65 | `POST /ekspor` `{laporan, parameter, format: xlsx|pdf}` | Ekspor via antrean (JOB-04); hasil di S3, tautan unduh 24 jam | FR-LAP-04 |
+
+---
+
+## 6. Integrasi MCP
+
+### 6.1 Klien MCP di `rkap-api`
+
+**SRS-20 — McpClient.** Satu kelas `App\Integrasi\McpClient` memanggil MCP server lain dengan JSON-RPC 2.0 lewat
+Streamable HTTP (`POST {MCP_URL}` dengan `{"jsonrpc":"2.0","method":"tools/call","params":{"name":…,"arguments":…}}`).
+- Konfigurasi per server di `.env`: `MCP_<SERVER>_URL`, `MCP_<SERVER>_TOKEN` (Bearer), batas waktu
+  (default 8 detik; 3 detik untuk tool yang dipanggil saat memuat layar).
+- **Daftar putih tool**: hanya tool di tabel SRS-21 yang boleh dipanggil; tool SQL bebas (mis. `barumun-panen.query`)
+  ditolak oleh McpClient (K-20).
+- Setiap panggilan dicatat di ENT-31 (tanpa token/kata sandi).
+- Hasil disimpan di cache Redis sesuai TTL; data realisasi juga ditulis ke ENT-30. Bila panggilan gagal, layanan
+  memakai nilai terakhir dari ENT-30/cache dan mengembalikan `meta.sumber_basi = {server, terakhir_sukses_pada}`
+  agar UI menampilkan "data per <waktu>" (NFR-10).
+- Akun di balik setiap MCP adalah akun baca bersama lintas unit; pembatasan per unit tetap diterapkan RKAP (SRS-07).
+
+**SRS-21 — Pemakaian tool (MCP-xx).** Status: *ada* = sudah tersedia hari ini; *baru* = harus dibuat di aplikasi pemilik.
+
+| Kode | Data | Server.tool | Status | Argumen pokok | TTL | Dipakai oleh |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| MCP-01 | Unit kebun | `barumun-pdo.list_units` | ada | — | 1 jam | API-04, JOB-02 |
+| MCP-02 | Kebun & anggotanya | `barumun-pdo.list_estates` | baru (SRS PDO `PDO-MCP-01`) | — | 1 jam | API-04 |
+| MCP-03 | Kategori › sub-kategori | `barumun-pdo.list_subcategories` | baru (`PDO-MCP-02`) | `include_inactive` | 1 jam | API-05, impor |
+| MCP-04 | Pengajuan & realisasi per unit × sub-kategori × bulan | `barumun-pdo.budget_usage` | baru (`PDO-MCP-03`) | `year`, `units[]`, `month_from`, `month_to` | 10 menit | API-61, API-63 |
+| MCP-05 | Blok | `barumun-panen.list_blok` | baru (Lampiran B-1) | `unit`, `tahun` | 1 jam | API-10 |
+| MCP-06 | Hari libur | `barumun-panen.list_hari_libur` | baru (B-2) | `tahun` | 1 hari | API-15, CALC-06 |
+| MCP-07 | Tarif upah pekerjaan | `barumun-panen.list_tarif_pekerjaan` | baru (B-3) | `unit`, `tahun` | 1 jam | CALC-01 |
+| MCP-08 | Realisasi produksi & pendapatan versi SP | `barumun-panen.get_production_summary`, `get_production_trend`, `get_production_vs_target`, `get_production_by_blok` | ada | unit, periode | 10 menit | API-62, API-63 |
+| MCP-09 | Realisasi harga TBS | `barumun-panen.get_harga_tbs_trend` | ada | unit, periode | 1 jam | API-62 |
+| MCP-10 | Struktur WBD proyek | `barumun-pmo.get_wbd` | baru (B-5) | `project`, `baseline` | — (sekali saat salin) | API-28 |
+| MCP-11 | Realisasi biaya & progres tanam ulang | `barumun-pmo.budget_vs_realization`, `project_dashboard` | ada | `project` | 10 menit | API-63 (IS-12) |
+| MCP-12 | Realisasi pemeliharaan vs rencana | `barumun-panen.get_pemeliharaan_vs_rencana` | ada | unit, periode | 1 jam | FR-RKP-07 (kolom realisasi RKB) |
+| MCP-13 | Pendapatan TBS versi transfer | `mekari-jurnal.sales_invoices_list` / `receive_payments_list` / `sales_by_product_get_api_v1_sales_by_products` + pemetaan ENT-32 | ada; pemetaan **IS-11** | periode, filter tag/produk | 10 menit | API-63 |
+| MCP-14 | Biaya di luar PDO | `mekari-jurnal.profit_loss_list` / `journal_entries_list` + ENT-32 | ada; pemetaan **IS-12** | periode, akun/tag | 1 jam | API-63 |
+
+Argumen tool *ada* mengikuti skema masing-masing server saat ini; uji integrasi (SRS-50) memastikan nama
+argumen sebelum rilis. Selama IS-11 belum ditutup, MCP-13 tidak dipanggil dan kolom "Pendapatan — Mekari"
+menampilkan "belum dipetakan".
+
+### 6.2 MCP server `barumun-rkap` (disediakan RKAP)
+
+**SRS-22 — Bentuk server.** `apps/mcp` di repo RKAP, TypeScript, pola identik `barumun-pdo` MCP: hanya baca,
+memanggil `rkap-api` dengan akun layanan, mode `http` (Streamable HTTP) di belakang reverse proxy, Bearer token
+per klien (`MCP_AUTH_TOKEN_PDO`, `MCP_AUTH_TOKEN_PANEN`, `MCP_AUTH_TOKEN_PMO`), `/healthz`. Endpoint internal
+yang dipanggilnya: `GET /api/v1/internal/pagu`, `/internal/target-produksi`, `/internal/wbd` (hanya dapat diakses
+token layanan, tidak dari browser).
+
+| Kode | Tool | Argumen | Keluaran | Pemanggil | Rujukan |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| RKT-01 | `get_pagu` | `unit` (kode/uuid PDO, wajib), `year` (wajib), `month` (1–12, opsional), `subcategories[]` (uuid PDO, opsional) | `{ versi: {id, kode, disahkan_pada}, unit, tahun, baris: [{subcategory_id, subcategory_name, bulan: [12 × Rp], pagu_sd_bulan, pagu_setahun}] }`; bila tidak ada versi *Berlaku* → `{versi: null}` | PDO (form PDO, PDO Tambahan) | FR-PDO-01, BR-PGU-01/04 |
+| RKT-02 | `get_target_produksi` | `unit`, `year` | `{ versi, unit, tahun, bulan: [{bulan, kg, tandan, hari_panen}], kg_setahun, target_kg_ha, bjr }` | Aplikasi Panen (pengganti TargetProduksi manual) | K-22, PRD §10 |
+| RKT-03 | `get_wbd_proyek` | `project` (id/nama proyek RKAP), `version` (opsional; default *Berlaku*) | `{ proyek, versi, kelompok: [{kode, nama, item: [{kode, uraian, satuan, volume, tarif, biaya, rencana_mulai, rencana_selesai, pmo_item_ref}]}], total }` | Aplikasi PMO | FR-RKP-14, K-24 |
+| RKT-04 | `list_versions` | `year` | daftar versi + status + tanggal sah | semua | BR-REV-01 |
+
+**SRS-23 — Kinerja `get_pagu` (NFR-06).** Dibaca dari ENT-29 (bukan dihitung ulang) dengan cache Redis per
+(versi, unit) — invalidasi saat versi baru *Disahkan*. Target p95 < 300 ms di `rkap-api`, < 500 ms ujung ke ujung.
+
+**SRS-24 — Hanya versi Berlaku.** RKT-01/02/03 tanpa argumen versi selalu memakai versi berstatus `disahkan`
+(Berlaku) tahun itu. Draf dan revisi yang sedang diproses tidak pernah terlihat oleh aplikasi lain (BR-REV-01).
+
+---
+
+## 7. Siklus versi dan persetujuan
+
+**SRS-25 — Mesin status `rkap_versi`.**
+
+| Dari | Aksi (API) | Ke | Syarat | Efek |
+| :--- | :--- | :--- | :--- | :--- |
+| — | API-20 / API-54 | `draf` | — | versi baru, salinan baris (revisi) |
+| `draf` | ajukan (API-50) | `diajukan` | semua `rkap_unit.status_siap = siap` (FR-VAL-01), harga TBS tiap kebun berproduksi ada, Σ fasing = total tiap baris; peran MANAJER_KEUANGAN | kunci (SRS-11), notifikasi WA ke dua direktur |
+| `diajukan` | setujui oleh satu direktur | `disetujui_sebagian` | BR-APR-04 | log |
+| `disetujui_sebagian` | setujui oleh direktur lainnya | `disahkan` | peran berbeda dari persetujuan pertama | CALC-08 (pagu), versi `disahkan` sebelumnya → `diarsipkan`, invalidasi cache RKT, notifikasi |
+| `diajukan` / `disetujui_sebagian` | tolak (API-52) | `dikembalikan` | alasan wajib | persetujuan yang ada gugur (BR-APR-03), buka kunci, notifikasi |
+| `dikembalikan` | ubah lalu ajukan | `diajukan` | sama dengan baris kedua | |
+
+Status ditampilkan di UI: Draf, Diajukan, Disetujui Sebagian, Disahkan (= Berlaku), Dikembalikan, Diarsipkan.
+Hanya satu versi `disahkan` per tahun (indeks unik parsial). Transisi dijalankan dalam satu transaksi database
+dengan kunci baris pada `rkap_versi`.
+
+**SRS-26 — Notifikasi (FR-APR-02).** WhatsApp lewat gateway yang sama dengan PDO (pengaturan gateway dibaca dari
+konfigurasi RKAP sendiri, bukan dari database PDO). Templat: diajukan, disetujui sebagian, disahkan, dikembalikan.
+Kegagalan kirim tidak membatalkan transisi; dicatat dan dicoba ulang (JOB-05).
+
+---
+
+## 8. Impor Excel (FR-IMP)
+
+**SRS-27 — Jenis templat.** `areal`, `produksi`, `tm`, `tbm`, `bibitan`, `panen`, `angkutan`, `traksi`, `ternak`,
+`biaya_umum`, `investasi`, `ho`, `rkb`, serta `excel_kebun_2027` (format lama, FR-IMP-02).
+
+**SRS-28 — Pembacaan templat Biaya Umum (K-26/27).** Berkas acuan `data/RENCANA_ANGGARAN_BIAYA_UMUM_BPN_TAHUN_2027.xlsx`:
+- Judul baris 2–3; kepala tabel baris 5–6: `C`=NO, `D`=URAIAN (kelompok), `E`=jabatan (kelompok 1), `F`=item,
+  `G..R`=JAN..DES, `S`=JLH. Data mulai baris 8; baris kosong adalah pemisah.
+- Baris dengan nilai di `C` membuka kelompok baru (`C`=nomor, `D`=nama kelompok; `D` baris berikutnya tanpa `C`
+  adalah lanjutan nama, mis. "(JALAN UTAMA, DILUAR JALAN PRODUKSI)").
+- Nilai di `E` membuka sub-kelompok jabatan (kelompok 1–2). Nilai di `F` adalah item dan bulan-bulannya.
+- Item dicocokkan ke ENT-23 berdasarkan (kelompok_no, jabatan, nama item ternormalisasi: huruf besar, spasi
+  tunggal, perbaikan ejaan terdaftar — mis. KETENAGAKERAJAAN → KETENAGAKERJAAN, VOODING, PEMBELIN → PEMBELIAN).
+  Item yang tidak cocok menjadi item baru di kelompok tersebut dengan peringatan `ERR-IMP-21`.
+- `S` (JLH) dibandingkan dengan Σ G..R; beda > Rp 1 → peringatan `ERR-IMP-22`. Sel non-angka → galat `ERR-IMP-23`.
+- Setiap item menjadi satu `baris_rincian` jenis `nominal_bulanan` di pusat biaya `GSK` (kelompok 1–2) atau `BUM` (3–15).
+
+**SRS-29 — Pembacaan Excel kebun 2027 (FR-IMP-02).** Pemetaan kolom mengikuti hasil analisis
+(`handover/Analisis_Excel_RKAP_Kebun_2027_2026-11-26.md`) dan ekstrak `data/rkap_excel_2027_baris_anggaran.csv`:
+kelompok_no, kelompok, uraian, satuan, volume, dosis, kebutuhan, satuan_kebutuhan, tarif, rotasi, total. Lembar yang
+dibaca per berkas didaftarkan di konfigurasi impor. Langkah: (1) baca, (2) normalisasi satuan via sinonim, (3) cocokkan
+bahan (BR-HRG-03), (4) penyeragaman harga termahal per kebun (BR-HRG-02) — perubahan dicatat sebagai peringatan
+`ERR-IMP-12`, (5) hitung ulang CALC-01 dan catat selisih (FR-IMP-04), (6) isi sub-kategori PDO default dari kegiatan/bahan.
+
+**Kode temuan impor.**
+
+| Kode | Tingkat | Arti |
+| :--- | :--- | :--- |
+| ERR-IMP-00 | galat | Masih ada galat — simpan ditolak |
+| ERR-IMP-01 | galat | Struktur berkas/lembar tidak dikenali |
+| ERR-IMP-02 | galat | Kolom wajib kosong |
+| ERR-IMP-03 | galat | Satuan tidak dikenal |
+| ERR-IMP-10 | peringatan | Bahan tidak cocok ke master — pilih bahan |
+| ERR-IMP-11 | peringatan | Harga menyimpang > ambang dari bahan sama di kebun lain (kasus "Dolomit" Rp 147.500) |
+| ERR-IMP-12 | peringatan | Harga diseragamkan ke harga termahal kebun |
+| ERR-IMP-13 | peringatan | Selisih hitung ulang vs Excel ≠ 0 |
+| ERR-IMP-14 | galat | Sub-kategori PDO tidak dapat ditentukan |
+| ERR-IMP-21..23 | peringatan/galat | Templat biaya umum (SRS-28) |
+
+Impor satu unit (± 700 baris) selesai < 30 detik (NFR-07); dijalankan di antrean (JOB-01) dengan status yang dapat
+dipantau web.
+
+---
+
+## 9. Laporan
+
+**SRS-30 — Laporan arus kas bulanan (FR-LAP-07, API-63).**
+- Kolom: 12 bulan × {Anggaran, Realisasi, Selisih = Realisasi − Anggaran}, lalu Total s.d. bulan terakhir
+  (anggaran s.d., realisasi s.d., selisih) dan Anggaran setahun.
+- Baris: PENDAPATAN (produksi ton; pendapatan SP; pendapatan Mekari; selisih Mekari − SP; total pendapatan versi
+  Mekari) — BIAYA (per pusat biaya; opsi rinci per unit; total) — POSISI CASH (bulan berjalan = pendapatan − biaya;
+  kumulatif s.d. bulan). Kumulatif kolom total = nilai bulan terakhir.
+- Filter `ho`: hanya bagian BIAYA dan kartu biaya/selisih biaya/sisa anggaran setahun (BR-HO-01); API tidak
+  mengirim bagian pendapatan dan posisi cash. Bila anggaran HO = 0, API mengirim `anggaran_kosong: true`.
+- Kartu: pendapatan (versi transfer), biaya, surplus/minus — masing-masing realisasi s.d., anggaran s.d., capaian %,
+  status (`sesuai_atau_di_atas` / `di_bawah` untuk pendapatan & surplus; `dalam` / `melebihi` untuk biaya).
+  Capaian % = `null` bila anggaran ≤ 0.
+- Sumber realisasi: produksi & pendapatan SP = MCP-08; pendapatan Mekari = MCP-13; biaya = MCP-04 (realisasi PDO)
+  ditambah MCP-11 untuk proyek tanam ulang dan MCP-14 untuk biaya di luar PDO. Aturan anti hitung ganda tanam ulang
+  dikendalikan `pengaturan.rpl_sumber_realisasi` (`pmo` = pakai PMO dan kecualikan unit RPL dari realisasi PDO;
+  `pdo` = sebaliknya). **Nilai awal `pmo` sesuai usulan IS-12; menunggu keputusan pemilik produk.**
+- Bulan yang belum memiliki realisasi: sel realisasi & selisih kosong (`null`), bukan 0.
+- Snapshot bulan ditutup (BR-PND-02): JOB-06 menandai ENT-30 `final = true` untuk bulan sebelumnya pada tanggal 10
+  bulan berjalan; nilai final tidak berubah walau sumber berubah, kecuali dibuka ulang oleh MANAJER_KEUANGAN (diaudit).
+
+**SRS-31 — Serapan (FR-LAP-02, API-61).** Per unit × sub-kategori × bulan: anggaran (ENT-29 atau baris versi berlaku),
+pengajuan (status diajukan s.d. final, bulanan + Tambahan), realisasi, serapan % = realisasi ÷ anggaran s.d. bulan.
+Semua angka PDO dari MCP-04.
+
+**SRS-32 — Ekspor (FR-LAP-04).** Excel dan PDF dengan susunan lembar kebun (Areal Statemen, Produksi, Pemel. TM, Panen,
+Angkutan, HPP, RKB, Biaya Umum — format templat SRS-28). Dibuat dari data yang sama dengan API (SRS-03).
+
+---
+
+## 10. Validasi unit (FR-VAL)
+
+**SRS-33 — Aturan siap (FR-VAL-01).** Unit `kebun` *siap* bila: (1) areal statemen tahun anggaran ada; (2) unit dengan
+luas TM > 0 memiliki produksi rencana dengan Σ sebaran 100%; (3) semua baris memiliki `subkategori_ref` yang masih
+aktif di PDO; (4) Σ `baris_bulan` = round(total) setiap baris; (5) tidak ada galat impor terbuka; (6) tidak ada
+`ref_tidak_ditemukan`. Unit `ho`: (3)–(6). Unit `proyek`: (3)–(6) + unit PDO pengendali terisi (IS-10).
+
+**SRS-34 — Kewajaran (FR-VAL-02).** Peringatan (tidak memblokir) bila Rp/ha atau Rp/kg menyimpang lebih dari
+`pengaturan.kewajaran_ambang_persen` (default 20%) dari tahun lalu atau rata-rata unit sejenis; harga ditimpa; dosis
+berbeda dari norma.
+
+---
+
+## 11. Tugas latar
+
+| Kode | Tugas | Jadwal |
+| :--- | :--- | :--- |
+| JOB-01 | Proses impor (validasi, hitung ulang, pratinjau) | antrean, saat unggah |
+| JOB-02 | Sinkron referensi PDO (unit, kebun, sub-kategori) & tandai referensi hilang | tiap jam |
+| JOB-03 | Segarkan peran & cakupan pengguna aktif dari PDO | tiap 60 menit |
+| JOB-04 | Ekspor laporan | antrean |
+| JOB-05 | Kirim ulang notifikasi WA gagal | tiap 5 menit, maks. 5 kali |
+| JOB-06 | Tarik realisasi bulan berjalan & tutup snapshot bulan lalu (ENT-30) | tiap jam; tutup tanggal 10 |
+
+---
+
+## 12. Kode galat (selain ERR-IMP)
+
+| Kode | HTTP | Arti |
+| :--- | :--- | :--- |
+| ERR-AUTH-01 | 401 | Email/kata sandi PDO salah |
+| ERR-AUTH-02 | 403 | Peran PDO tidak memiliki akses RKAP |
+| ERR-AUTH-03 | 403 | Unit di luar cakupan pengguna |
+| ERR-RKP-01 | 409 | Versi terkunci (bukan draf/dikembalikan) |
+| ERR-RKP-02 | 422 | Jenis pusat biaya tidak sesuai jenis unit (SRS-09) |
+| ERR-RKP-03 | 422 | Baris `nominal_bulanan` di pusat biaya yang tidak mengizinkannya |
+| ERR-HIT-01 | 422 | Konversi = 0 |
+| ERR-HIT-02 | 422 | Faktor alokasi di luar (0, 1] |
+| ERR-HIT-03 | 422 | Tarif ditimpa tanpa alasan |
+| ERR-HIT-04 | 422 | Nilai bulan negatif |
+| ERR-FAS-01 | 422 | Fasing RKB tanpa volume RKB |
+| ERR-FAS-02 | 422 | Fasing bulan tertentu tanpa bulan |
+| ERR-PRD-01 | 422 | Σ sebaran produksi ≠ 100% |
+| ERR-PND-01 | 200 (peringatan) / 422 saat ajukan | Harga TBS kebun belum ditetapkan |
+| ERR-APR-01 | 422 | Ada unit belum siap saat pengajuan |
+| ERR-APR-02 | 403 | Menyetujui versi yang diajukan sendiri |
+| ERR-APR-03 | 409 | Peran ini sudah menyetujui versi tersebut |
+| ERR-APR-04 | 422 | Penolakan tanpa alasan |
+| ERR-MCP-01 | 503 | MCP sumber tidak tersedia dan tidak ada data terakhir |
+| ERR-MCP-02 | 502 | Jawaban MCP tidak sesuai skema |
+
+---
+
+## 13. Kebutuhan non-fungsional — penerapan
+
+| NFR | Penerapan |
+| :--- | :--- |
+| NFR-01 | SRS-01, repo `barumun-rkap` (monorepo api/web/mcp) |
+| NFR-02 | Utilitas format tunggal di web (`formatRupiah`, `formatAngka`), locale `id-ID` |
+| NFR-03 | SRS-06/07 |
+| NFR-04 | ENT-34 untuk data dasar, baris, impor, persetujuan; ENT-27 untuk persetujuan |
+| NFR-05 | SRS-03 |
+| NFR-06 | SRS-23; di sisi PDO: batas waktu & mode "anggaran tidak tersedia" (SRS PDO) |
+| NFR-07 | SRS-29, JOB-01 |
+| NFR-08 | Tata letak mockup; tabel lebar dengan kolom pertama lengket dan gulir horizontal |
+| NFR-09 | Aturan keselarasan di kepala dokumen; PR wajib mencantumkan kode FR/BR/API yang diubah |
+| NFR-10 | SRS-20/22, ENT-31, `meta.sumber_basi` |
+
+**SRS-35 — Keamanan.** HTTPS saja; token MCP & kredensial akun layanan hanya di `.env` server; rate limit login
+(5 percobaan/menit/IP); berkas impor disimpan di S3 privat dengan URL bertanda tangan; CORS hanya domain web RKAP.
+
+**SRS-36 — Cadangan.** Backup PostgreSQL harian (retensi 30 hari) dan point-in-time recovery 7 hari, sama dengan PDO.
+
+---
+
+## 14. Uji & kriteria penerimaan
+
+**SRS-50 — Uji integrasi MCP.** Untuk setiap baris SRS-21 berstatus *ada*: uji kontrak yang memanggil tool di
+lingkungan staging dan memvalidasi skema jawaban. Untuk status *baru*: uji kontrak ditulis bersama tim pemilik
+sebelum tool dirilis.
+
+**SRS-51 — Kriteria penerimaan utama.**
+1. Impor 11 berkas Excel RKAP 2027 + templat biaya umum menghasilkan pratinjau dengan selisih hitung ulang terlapor
+   per baris; total setelah penyeragaman harga dapat dijelaskan baris per baris.
+2. Total, ringkasan, dan pagu identik di layar, ekspor, dan `get_pagu` (NFR-05).
+3. Alur persetujuan paralel lengkap: satu setuju → Disetujui Sebagian; tolak → Dikembalikan dan persetujuan gugur;
+   dua setuju → Disahkan dan pagu tersedia di `get_pagu` < 1 menit.
+4. Laporan arus kas per filter (Semua, tiap kebun, HO) sesuai SRS-30; filter HO tanpa pendapatan.
+5. Saat salah satu MCP dimatikan, layar tetap terbuka dengan label "data per <waktu>".
+6. Proyek tanam ulang disalin dari PMO (93 item, Rp 993.135.930 untuk proyek Sosa 2026), item dapat ditambah/dihapus,
+   dan `get_wbd_proyek` mengembalikan versi Berlaku dengan kode item stabil.
+
+---
+
+## 15. Isu terbuka yang memengaruhi implementasi
+
+| Isu PRD | Dampak di SRS | Perlakuan sementara |
+| :--- | :--- | :--- |
+| IS-03 | SRS-06 (Asisten/Kerani mengisi draf?) | Baca saja |
+| IS-04 | ENT-07 tidak punya `blok_ref` | Anggaran per unit; volume per blok hanya di RKB |
+| IS-05 | CALC-01 tanpa pembulatan kemasan | Tidak dibulatkan |
+| IS-08 | SRS-27 templat traksi, investasi, HO, pendapatan | Templat menyusul; impor jenis itu dinonaktifkan |
+| IS-09 | PHD tidak punya pusat biaya | Tidak dianggarkan di v1.0; sub-kategori PHD tidak diberi pagu |
+| IS-10 | ENT-20 `unit_pdo_pengendali_ref` | Wajib diisi sebelum siap (SRS-33) |
+| IS-11 | MCP-13 | Kolom Mekari "belum dipetakan" |
+| IS-12 | SRS-30 `rpl_sumber_realisasi` | Default `pmo` |
+| IS-14 | Baris biaya umum tanpa sub-kategori PDO yang tepat | Dipetakan ke sub-kategori terdekat dan ditandai; pagu sub-kategori baru setelah SRS PDO `PDO-MST` diterapkan |
+
+---
+
+## Lampiran A — Ketertelusuran PRD → SRS → layar mockup
+
+| PRD | SRS | Layar mockup (`index.html#/…`) |
+| :--- | :--- | :--- |
+| FR-DAT-01 | API-04, MCP-01/02 | Blok & Areal Statemen |
+| FR-DAT-02/03 | API-10/11, MCP-05, ENT-15/16 | `areal` |
+| FR-DAT-04/05 | API-12, ENT-09/10/11 | `kegiatan` |
+| FR-DAT-06, BR-HRG-01/02 | API-13, ENT-12, MCP-07 | `harga` |
+| FR-DAT-07, BR-HRG-04 | API-14, ENT-13 | `kegiatan` |
+| FR-DAT-08, BR-PRD-02 | API-15, MCP-06, CALC-06 | `kalender` |
+| FR-DAT-09, BR-PND-01 | API-16, ENT-14, CALC-07 | `kalender`, `produksi` |
+| FR-IMP-01..07, BR-HRG-03 | API-40..44, SRS-27..29, ENT-24..26, JOB-01 | `impor` |
+| FR-RKP-01 | API-20/21, CALC-04 | `rkap` |
+| FR-RKP-02..06 | API-22..24, CALC-01/03/05 | `unit/KP` + drawer Level 2 |
+| FR-RKP-07 | API-27, ENT-17, MCP-12 | `unit/KP` (fasing RKB) |
+| FR-RKP-08/09, BR-PRD-01 | API-26, CALC-06/07 | `produksi` |
+| FR-RKP-10/14, K-24 | API-28/29, ENT-20..22, MCP-10, RKT-03 | `unit/RPL-27` |
+| FR-RKP-11, BR-HIT-08, K-26/27 | API-25, ENT-23, CALC-02, SRS-28 | `umum/KP` |
+| FR-RKP-12, BR-HIT-05/06/07 | CALC-04 | `dasbor`, `rkap`, `unit/KP` |
+| FR-RKP-13 | API-31, ENT-28 | drawer Level 2 |
+| FR-VAL-01/02 | API-30, SRS-33/34 | `rkap` (status), `unit/KP` |
+| FR-APR-01..04, BR-APR-*, BR-REV-* | API-50..55, SRS-25/26, ENT-27, CALC-09 | `persetujuan` |
+| FR-PDO-01, BR-PGU-04 | CALC-08, ENT-29, RKT-01, SRS-23/24 | `pdo` (sisi PDO) |
+| FR-PDO-02 | MCP-04 | `serapan` |
+| FR-PDO-03..05, BR-PGU-01..03 | SRS PDO | `pdo` |
+| FR-LAP-01 | API-60 | `dasbor` |
+| FR-LAP-02 | API-61, SRS-31 | `serapan` |
+| FR-LAP-03 | API-62, MCP-08/09 | `produksi` |
+| FR-LAP-04 | API-65, SRS-32, JOB-04 | tombol Ekspor |
+| FR-LAP-05/06 | API-64/55 | — |
+| FR-LAP-07, BR-PND-02, BR-HO-01 | API-63, SRS-30, ENT-30, JOB-06, MCP-04/08/11/13/14 | `bulanan` |
+| NFR-01..10 | §13 | — |
+
+## Lampiran B — Permintaan perubahan ke Aplikasi Panen dan Aplikasi PMO
+
+Dokumen tata kelola menetapkan dua jenis SRS (RKAP dan Penyempurnaan PDO). Kebutuhan dari Aplikasi Panen dan PMO
+cukup kecil sehingga dicantumkan di sini dan diserahkan ke tim masing-masing. Semua tool: hanya baca, mengikuti
+pola server MCP aplikasi tersebut.
+
+| Kode | Aplikasi | Perubahan | Keluaran minimum |
+| :--- | :--- | :--- | :--- |
+| B-1 | Panen | Tool `list_blok(unit, tahun?)` | `[{id, kode_blok, unit, tahun_tanam, luas_ha, pokok, status (TM/TBM/…), aktif}]`; komposisi pokok (produktif, sisipan, jantan, mati) bila tersedia (FR-DAT-02) |
+| B-2 | Panen | Tool `list_hari_libur(tahun)` | `[{tanggal, nama, jenis}]` |
+| B-3 | Panen | Tool `list_tarif_pekerjaan(unit, tahun?)` | `[{kode_pekerjaan, nama, satuan, tarif, berlaku_mulai}]` |
+| B-4 | Panen | Target produksi dibaca dari `barumun-rkap.get_target_produksi` (RKT-02); tabel TargetProduksi tidak diisi manual setelah RKAP 2027 Disahkan | — |
+| B-5 | PMO | Tool `get_wbd(project, baseline?)` | `{proyek, baseline, kelompok: [{kode, nama, item: [{id, kode, uraian, satuan, volume, tarif, biaya, mulai, selesai}]}]}` — memuat satuan & volume yang belum ada di tool `find_tasks` |
+| B-6 | PMO | Impor WBD dari `barumun-rkap.get_wbd_proyek` (RKT-03) sebagai baseline proyek; kode item dipertahankan; impor ulang untuk revisi menghasilkan baseline baru | — |
+| B-7 | PMO | Perbaikan data proyek Tanam Ulang Sosa 2026: kode "1.6" → "I.6", kode I.3 dipakai dua item, kelompok IV kosong | — |
+| B-8 | Panen | Penyesuaian data dasar dengan Excel RKAP 2027 (blok BN/JM, luas/pokok KP II A & II C, nama blok TBM KP) — IS-13/K-22 | — |
+
+## Riwayat dokumen
+
+| Versi | Tanggal | Perubahan |
+| :--- | :--- | :--- |
+| 1.0 | 2026-11-27 | Terbit pertama, diturunkan dari PRD v1.0 dan mockup v0.1 atas instruksi pemilik produk. |
