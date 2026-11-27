@@ -1,0 +1,93 @@
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, it, vi } from 'vitest'
+import { PanelAreal } from './DataDasar'
+import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
+
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+const unit = { id: 'unit-bn', code: 'BN', name: 'Binanga', is_active: true }
+const kebun = { id: 'kebun-bn', code: 'BINANGA', name: 'Kebun Binanga', units: [unit] }
+const sesi = (peran: string) => ({ peran, unit: [unit.id], token: 'uji', pengguna: { id: 'uji', nama: 'Uji', email: 'uji@example.test' } })
+const konteks = (peran: string) => ({ sesi: sesi(peran), tahun: '2027', kedaluwarsa: vi.fn() })
+
+function siapkanApi(hasil: Record<string, unknown>) {
+  const calls = vi.fn(async (jalur: string, opsi: RequestInit) => {
+    const kode = `${opsi.method ?? 'GET'} ${jalur.replace('/api/v1', '')}`
+    const data = hasil[kode]
+    if (data === undefined) throw new Error(`Permintaan tak terduga: ${kode}`)
+    return Response.json({ success: true, data })
+  })
+  vi.stubGlobal('fetch', calls)
+  return calls
+}
+
+const referensi = { unit: [unit], kebun: [kebun] }
+const areal = { blok: [{ id: 'blok-bn', kode_blok: 'BN-I', tahun_tanam: 2022, luas_ha: 12.4, pokok: 1600, status: 'TBM', aktif: true, fase: 'TBM3' }], luas_non_tanaman: [] }
+
+it('API-10/11: fase dan luas non-tanaman disimpan, data dasar Panen tidak ikut dikirim', async () => {
+  const calls = siapkanApi({
+    'GET /referensi/unit': referensi, 'GET /tahun/2027/areal?unit=unit-bn': areal, 'PUT /tahun/2027/areal/unit-bn': null,
+  })
+  render(<PanelAreal {...konteks('MANAJER_KEBUN')} />)
+  const pengguna = userEvent.setup()
+  await pengguna.selectOptions(await screen.findByLabelText('Fase BN-I'), 'TM')
+  await pengguna.type(screen.getByLabelText('Kantor (ha)'), '0.5')
+  await pengguna.click(screen.getByRole('button', { name: 'Simpan areal' }))
+  expect(calls).toHaveBeenCalledWith('/api/v1/tahun/2027/areal/unit-bn', expect.objectContaining({
+    method: 'PUT', body: JSON.stringify({ blok: [{ blok_ref: 'blok-bn', fase: 'TM' }], luas_non_tanaman: [{ jenis: 'kantor', luas_ha: '0.5' }] }),
+  }))
+})
+
+it('API-12: Admin menambah satuan dengan sinonim terpisah', async () => {
+  const calls = siapkanApi({
+    'GET /referensi/unit': { unit: [], kebun: [] }, 'GET /kegiatan': [], 'GET /bahan': [], 'GET /satuan': [],
+    'GET /referensi/subkategori': [], 'POST /satuan': null,
+  })
+  render(<PanelKegiatan {...konteks('ADMIN')} />)
+  const pengguna = userEvent.setup()
+  const satuan = screen.getByRole('heading', { name: 'Satuan baku' }).closest('section')!
+  await pengguna.click(within(satuan).getByRole('button', { name: 'Tambah' }))
+  await pengguna.type(within(satuan).getByLabelText('Kode'), 'kg')
+  await pengguna.type(within(satuan).getByLabelText('Nama'), 'Kilogram')
+  await pengguna.type(within(satuan).getByLabelText('Sinonim, pisahkan dengan koma'), 'kgs, kilo')
+  await pengguna.click(within(satuan).getByRole('button', { name: 'Simpan' }))
+  expect(calls).toHaveBeenCalledWith('/api/v1/satuan', expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ kode: 'kg', nama: 'Kilogram', sinonim: ['kgs', 'kilo'] }),
+  }))
+})
+
+it('API-13: pembaca memilih unit tarif Panen tanpa aksi ubah harga', async () => {
+  siapkanApi({
+    'GET /referensi/unit': referensi, 'GET /bahan': [], 'GET /satuan': [],
+    'GET /tahun/2027/harga?kebun=BINANGA': { harga: [], riwayat: [], tarif_upah: [] },
+    'GET /tahun/2027/harga?kebun=BINANGA&unit=unit-bn': { harga: [], riwayat: [], tarif_upah: [{ kode_pekerjaan: 'HK', nama: 'Upah HK', satuan: 'HK', tarif: '66000', berlaku_mulai: '2027-01-01' }] },
+  })
+  render(<PanelHarga {...konteks('KERANI')} />)
+  await userEvent.setup().selectOptions(await screen.findByLabelText('Unit upah'), unit.id)
+  expect(await screen.findByText('Upah HK')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: '+ Harga' })).toBeNull()
+})
+
+it('API-15/16: menampilkan hari efektif dari server dan menyimpan harga TBS per kebun', async () => {
+  const calls = siapkanApi({
+    'GET /referensi/unit': referensi, 'GET /tahun/2027/asumsi': [], 'PUT /tahun/2027/asumsi': null,
+    'GET /tahun/2027/kalender': { hari_libur: [], bulan: [] },
+    'GET /tahun/2027/kalender?unit=unit-bn': {
+      hari_libur: [{ tanggal: '2027-01-01', nama: 'Tahun Baru', jenis: 'nasional' }],
+      bulan: [{ bulan: 1, hari_kalender: 31, minggu: 5, hari_libur: 1, hari_efektif: 25 }],
+    },
+  })
+  render(<PanelKalender {...konteks('MANAJER_KEUANGAN')} />)
+  const pengguna = userEvent.setup()
+  expect(await screen.findByText('1 · Tahun Baru')).toBeTruthy()
+  expect(screen.getByText('25')).toBeTruthy()
+  await pengguna.type(screen.getByLabelText('Harga TBS Kebun Binanga'), '2900')
+  await pengguna.click(screen.getByRole('button', { name: 'Simpan Harga TBS Kebun Binanga' }))
+  expect(calls).toHaveBeenCalledWith('/api/v1/tahun/2027/asumsi', expect.objectContaining({
+    method: 'PUT', body: JSON.stringify({ kunci: 'harga_tbs', kebun_kode: 'BINANGA', nilai: '2900', satuan: 'Rp/kg' }),
+  }))
+})

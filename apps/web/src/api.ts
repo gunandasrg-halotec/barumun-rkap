@@ -19,7 +19,10 @@ export class GalatApi extends Error {
   }
 }
 
-export async function api<T>(jalur: string, opsi: { metode?: 'POST'; token?: string; data?: object; signal?: AbortSignal } = {}) {
+type OpsiApi = { metode?: 'POST' | 'PUT' | 'DELETE'; token?: string; data?: object; signal?: AbortSignal }
+export type SumberBasi = { server: string; terakhir_sukses_pada: string }
+
+export async function apiDenganMeta<T>(jalur: string, opsi: OpsiApi = {}) {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (opsi.token) headers.Authorization = `Bearer ${opsi.token}`
   if (opsi.data) headers['Content-Type'] = 'application/json'
@@ -37,5 +40,9 @@ export async function api<T>(jalur: string, opsi: { metode?: 'POST'; token?: str
   if (!respons.ok || isi?.success !== true) {
     throw new GalatApi(respons.status, isi?.error?.message || 'Layanan RKAP tidak tersedia.')
   }
-  return isi.data as T
+  return { data: isi.data as T, sumberBasi: isi.meta?.sumber_basi as SumberBasi | undefined }
+}
+
+export async function api<T>(jalur: string, opsi?: OpsiApi) {
+  return (await apiDenganMeta<T>(jalur, opsi)).data
 }

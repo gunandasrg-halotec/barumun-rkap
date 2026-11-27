@@ -16,6 +16,7 @@ php artisan migrate
 # Untuk demo lokal, set AUTH_DRIVER=fake, MCP_FAKE=true, dan AUTH_FAKE_PASSWORD
 # (12–72 byte) di .env, lalu jalankan:
 php artisan rkap:seed-auth
+php artisan rkap:seed-tahun-demo
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
@@ -26,6 +27,8 @@ php artisan serve --host=127.0.0.1 --port=8000
 Akun demo: `admin@rkap.test`, `manajer.keuangan@rkap.test`, dan
 `manajer.kebun@rkap.test` (cakupan BN dan JM). Mode PDO membutuhkan `PDO_URL`,
 `MCP_PDO_URL`, dan `MCP_PDO_TOKEN`. Jangan simpan kredensial di Git.
+Data dasar Panen memerlukan `MCP_PANEN_URL` dan `MCP_PANEN_TOKEN` di mode nyata.
+Seeder tahun hanya untuk lingkungan lokal/tes; pembukaan tahun melalui API menyusul Fase 3.
 
 Jalankan `php artisan schedule:work` di terminal lain untuk JOB-02/03 lokal.
 Sesi PDO meminta login ulang setelah 60 menit sampai kontrak penyegaran tersedia.

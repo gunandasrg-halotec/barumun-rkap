@@ -1,0 +1,4 @@
+[
+  {"kode_pekerjaan":"PANEN-DEMO","nama":"Panen (demo)","satuan":"ton","tarif":170000,"berlaku_mulai":"2026-01-01"},
+  {"kode_pekerjaan":"PEMELIHARAAN-DEMO","nama":"Pemeliharaan (demo)","satuan":"HK","tarif":115000,"berlaku_mulai":"2026-01-01"}
+]

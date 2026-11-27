@@ -113,3 +113,27 @@ h1 { font-size: 19px; font-weight: 850; }
   .sidebar, .top { position: static; height: auto; }
   .profil { margin-top: 14px; }
 }
+
+/* SRS-04, FR-DAT-02..09 */
+.tumpuk-data { display: grid; gap: 14px; }
+.grid-data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
+.grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; }
+.grid-kpi b { font-size: 22px; color: var(--hijau); }
+.catatan-data { border: 1px solid #cfe1fb; border-radius: 12px; background: #eef6ff; color: #234877; padding: 10px 14px; }
+.bar-data { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tab-data { display: flex; flex-wrap: wrap; gap: 5px; }
+.tab-data button, .tombol-data { padding: 6px 10px; border: 1px solid var(--garis); border-radius: 9px; background: #fff; font-weight: 650; cursor: pointer; }
+.tab-data button[aria-pressed="true"] { background: var(--mint); color: var(--hijau); border-color: #a8d4be; }
+.tombol-data:disabled { opacity: .6; cursor: default; }
+.tabel-data { margin-top: 10px; overflow: auto; max-height: 60vh; border: 1px solid var(--garis); border-radius: 10px; }
+.tabel-data table { width: 100%; font-size: 13px; }
+.tabel-data th, .tabel-data td { padding: 7px 9px; text-align: start; border-bottom: 1px solid var(--garis); vertical-align: top; }
+.tabel-data thead { position: sticky; top: 0; background: #f5f8f5; }
+.tabel-data thead th { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.tabel-data th:first-child { position: sticky; left: 0; background: #f8faf8; }
+.tabel-data tbody tr:last-child > * { border-bottom: 0; }
+.bidang-data { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+.bidang-data label { display: grid; gap: 4px; font-weight: 600; }
+.tumpuk-data input, .tumpuk-data select { border: 1px solid var(--garis); border-radius: 8px; padding: 6px; min-width: 0; background: #fff; }
+@media (max-width: 1100px) { .grid-data { grid-template-columns: minmax(0, 1fr); } }
+.editor-data { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--garis); }

@@ -12,14 +12,16 @@ final class IntegrasiController
 {
     public function status(): JsonResponse
     {
-        $log = McpCallLog::where('server', McpClient::SERVER);
-        $ok = (clone $log)->where('status', 'ok')->latest('pada')->first();
-        $galat = $log->whereIn('status', ['galat', 'timeout'])->latest('pada')->first();
+        return ApiResponse::success(array_map(static function (string $server): array {
+            $log = McpCallLog::where('server', $server);
+            $ok = (clone $log)->where('status', 'ok')->latest('pada')->first();
+            $galat = $log->whereIn('status', ['galat', 'timeout'])->latest('pada')->first();
 
-        return ApiResponse::success([[
-            'server' => McpClient::SERVER,
-            'terakhir_sukses_pada' => $ok?->pada->toISOString(),
-            'galat_terakhir' => $galat?->pesan_galat,
-        ]]);
+            return [
+                'server' => $server,
+                'terakhir_sukses_pada' => $ok?->pada->toISOString(),
+                'galat_terakhir' => $galat?->pesan_galat,
+            ];
+        }, [McpClient::SERVER, McpClient::SERVER_PANEN]));
     }
 }

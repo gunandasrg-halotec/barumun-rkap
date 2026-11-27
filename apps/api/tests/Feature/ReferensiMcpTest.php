@@ -68,6 +68,7 @@ final class ReferensiMcpTest extends TestCase
             $this->getJson('/api/v1/integrasi/status', $this->token($role))
                 ->assertOk()
                 ->assertJsonPath('data.0.server', 'barumun-pdo')
+                ->assertJsonPath('data.1.server', 'barumun-panen')
                 ->assertJsonPath('data.0.terakhir_sukses_pada', null);
         }
     }

@@ -7,10 +7,12 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
-// SRS-20/21, ENT-31, MCP-01..03
+// SRS-20/21, ENT-31, MCP-01..03, MCP-05..07
 final class McpClient
 {
     public const SERVER = 'barumun-pdo';
+
+    public const SERVER_PANEN = 'barumun-panen';
 
     public function panggil(string $tool, array $argumen = [], bool $paksa = false): array
     {
@@ -23,8 +25,34 @@ final class McpClient
             throw new InvalidArgumentException('Tool atau argumen MCP tidak diizinkan.');
         }
 
+        return $this->panggilServer(self::SERVER, $tool, $argumen, $paksa);
+    }
+
+    // MCP-05..07; pemanggil wajib memeriksa akses unit sebelum meminta data Panen.
+    public function panggilPanen(string $tool, array $argumen, bool $paksa = false): array
+    {
+        $unit = $argumen['unit'] ?? null;
+        $tahun = $argumen['tahun'] ?? null;
+        $tahunValid = is_int($tahun) && $tahun >= 1900 && $tahun <= 9999;
+        $boleh = match ($tool) {
+            'list_blok', 'list_tarif_pekerjaan' => is_string($unit) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $unit)
+                && (count($argumen) === 1 || (count($argumen) === 2 && $tahunValid)),
+            'list_hari_libur' => count($argumen) === 1 && $tahunValid,
+            default => false,
+        };
+        if (! $boleh) {
+            throw new InvalidArgumentException('Tool atau argumen MCP tidak diizinkan.');
+        }
+
+        ksort($argumen);
+
+        return $this->panggilServer(self::SERVER_PANEN, $tool, $argumen, $paksa);
+    }
+
+    private function panggilServer(string $server, string $tool, array $argumen, bool $paksa): array
+    {
         $fake = config('mcp.fake') && app()->environment('local', 'testing');
-        $kunci = implode(':', ['rkap', self::SERVER, $tool, $fake ? 'fake' : 'http', hash('sha256', json_encode((object) $argumen))]);
+        $kunci = implode(':', ['rkap', $server, $tool, $fake ? 'fake' : 'http', hash('sha256', json_encode((object) $argumen))]);
         $tersimpan = Cache::get($kunci);
         if (! $paksa && $tersimpan && ($tersimpan['batas'] > now()->timestamp)) {
             return ['data' => $tersimpan['data'], 'sumber_basi' => null];
@@ -34,11 +62,12 @@ final class McpClient
         $galat = null;
         try {
             $transport = $fake ? app(FakeMcp::class) : app(HttpMcp::class);
-            $data = $transport->panggil($tool, $argumen, config($paksa ? 'mcp.timeout' : 'mcp.timeout_layar'));
-            $data = $this->validasi($tool, $data);
+            $data = $transport->panggil($server, $tool, $argumen, config($paksa ? 'mcp.timeout' : 'mcp.timeout_layar'));
+            $data = $this->validasi($tool, $data, $argumen);
             $waktu = now();
-            // Simpan satu sukses terakhir; TTL satu jam berlaku untuk kesegaran, bukan cadangan saat gangguan.
-            Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + 3600]);
+            $ttl = $tool === 'list_hari_libur' ? 86400 : 3600;
+            // TTL berlaku untuk kesegaran, bukan cadangan saat gangguan.
+            Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + $ttl]);
 
             return ['data' => $data, 'sumber_basi' => null];
         } catch (GalatMcp $e) {
@@ -49,11 +78,11 @@ final class McpClient
 
             return [
                 'data' => $tersimpan['data'],
-                'sumber_basi' => ['server' => self::SERVER, 'terakhir_sukses_pada' => $tersimpan['tersimpan_pada']],
+                'sumber_basi' => ['server' => $server, 'terakhir_sukses_pada' => $tersimpan['tersimpan_pada']],
             ];
         } finally {
             McpCallLog::create([
-                'server' => self::SERVER,
+                'server' => $server,
                 'tool' => $tool,
                 'argumen' => (object) $argumen,
                 'durasi_ms' => (int) ((hrtime(true) - $mulai) / 1e6),
@@ -64,7 +93,7 @@ final class McpClient
         }
     }
 
-    private function validasi(string $tool, mixed $data): array
+    private function validasi(string $tool, mixed $data, array $argumen = []): array
     {
         // Server SDK dapat membungkus array sebagai objek data; tidak menerima data bila amplop menyatakan gagal.
         if (is_array($data) && array_key_exists('data', $data)) {
@@ -77,9 +106,13 @@ final class McpClient
             throw new GalatMcp(502);
         }
 
-        return array_map(function (mixed $item) use ($tool): array {
+        return array_map(function (mixed $item) use ($tool, $argumen): array {
             if (! is_array($item)) {
                 throw new GalatMcp(502);
+            }
+
+            if (in_array($tool, ['list_blok', 'list_hari_libur', 'list_tarif_pekerjaan'], true)) {
+                return $this->validasiPanen($tool, $item, $argumen);
             }
 
             $identitas = $this->identitas($item);
@@ -101,6 +134,55 @@ final class McpClient
 
             return $identitas;
         }, $data);
+    }
+
+    // SRS Lampiran B-1..3: hanya field kontrak diteruskan ke pemanggil.
+    private function validasiPanen(string $tool, array $item, array $argumen): array
+    {
+        $teks = static fn (mixed $nilai): bool => is_string($nilai) && trim($nilai) !== '';
+        $jumlah = static fn (mixed $nilai): bool => is_int($nilai) && $nilai >= 0;
+        $angka = static fn (mixed $nilai): bool => (is_int($nilai) || is_float($nilai)) && is_finite($nilai) && $nilai >= 0;
+        $tanggal = static fn (mixed $nilai): bool => is_string($nilai)
+            && preg_match('/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/', $nilai)
+            && checkdate((int) substr($nilai, 5, 2), (int) substr($nilai, 8, 2), (int) substr($nilai, 0, 4));
+
+        if ($tool === 'list_hari_libur') {
+            if (! $tanggal($item['tanggal'] ?? null) || (int) substr($item['tanggal'], 0, 4) !== $argumen['tahun']
+                || ! $teks($item['nama'] ?? null) || ! $teks($item['jenis'] ?? null)) {
+                throw new GalatMcp(502);
+            }
+
+            return array_intersect_key($item, array_flip(['tanggal', 'nama', 'jenis']));
+        }
+
+        if ($tool === 'list_tarif_pekerjaan') {
+            if (! $tanggal($item['berlaku_mulai'] ?? null) || ! $teks($item['kode_pekerjaan'] ?? null)
+                || ! $teks($item['nama'] ?? null) || ! $teks($item['satuan'] ?? null) || ! $angka($item['tarif'] ?? null)) {
+                throw new GalatMcp(502);
+            }
+
+            return array_intersect_key($item, array_flip(['kode_pekerjaan', 'nama', 'satuan', 'tarif', 'berlaku_mulai']));
+        }
+
+        $id = $item['id'] ?? null;
+        if ((! is_int($id) && ! $teks($id)) || ! $teks($item['kode_blok'] ?? null)
+            || ($item['unit'] ?? null) !== $argumen['unit'] || ! is_int($item['tahun_tanam'] ?? null)
+            || ! $angka($item['luas_ha'] ?? null) || ! $jumlah($item['pokok'] ?? null) || ! $teks($item['status'] ?? null)
+            || ! is_bool($item['aktif'] ?? null)) {
+            throw new GalatMcp(502);
+        }
+
+        $komposisi = array_intersect_key($item, array_flip(['produktif', 'sisipan', 'jantan', 'mati']));
+        foreach ($komposisi as $nilai) {
+            if (! $jumlah($nilai)) {
+                throw new GalatMcp(502);
+            }
+        }
+
+        $blok = array_intersect_key($item, array_flip(['id', 'kode_blok', 'unit', 'tahun_tanam', 'luas_ha', 'pokok', 'status', 'aktif']));
+        $blok['id'] = (string) $id;
+
+        return [...$blok, ...$komposisi];
     }
 
     private function identitas(array $item): array

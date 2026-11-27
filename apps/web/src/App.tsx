@@ -1,4 +1,6 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
+import { PanelAreal } from './DataDasar'
+import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
 import { api, GalatApi, type Sesi } from './api'
 
@@ -75,6 +77,7 @@ export function App() {
     ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi] }] : navigasi
   const daftarMenu = menu.flatMap(({ menu }) => menu)
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
+  const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
   const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.nama
 
   return (
@@ -126,7 +129,9 @@ export function App() {
               Keterlacakan PRD: {aktif.kode.map(kode => <code key={kode}>{kode}</code>)}
             </div>
           )}
-          {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : (
+          {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
+            <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : (
             <section className="kartu" aria-labelledby="status-layar">
               <h2 id="status-layar">Layar belum tersedia</h2>
               <p>Belum ada data atau aktivitas anggaran.</p>

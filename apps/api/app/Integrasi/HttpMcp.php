@@ -7,13 +7,18 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
-// SRS-20, MCP-01..03
+// SRS-20, MCP-01..03, MCP-05..07
 final class HttpMcp implements TransportMcp
 {
-    public function panggil(string $tool, array $argumen, float $timeout): mixed
+    public function panggil(string $server, string $tool, array $argumen, float $timeout): mixed
     {
-        $url = config('mcp.pdo.url');
-        $token = config('mcp.pdo.token');
+        $sumber = match ($server) {
+            McpClient::SERVER => 'mcp.pdo',
+            McpClient::SERVER_PANEN => 'mcp.panen',
+            default => throw new GalatMcp(503),
+        };
+        $url = config("{$sumber}.url");
+        $token = config("{$sumber}.token");
         if (! is_string($url) || ! filter_var($url, FILTER_VALIDATE_URL) || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true) || ! is_string($token) || trim($token) === '') {
             throw new GalatMcp(503);
         }

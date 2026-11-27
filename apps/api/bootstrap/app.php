@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\ApiResponse;
+use App\Integrasi\GalatMcp;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
@@ -30,6 +31,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if ($exception instanceof ValidationException) {
                 return ApiResponse::error('ERR-HTTP-422', 'Data tidak valid.', 422, $exception->errors());
+            }
+
+            if ($exception instanceof GalatMcp) {
+                return ApiResponse::error($exception->http === 502 ? 'ERR-MCP-02' : 'ERR-MCP-01', $exception->getMessage(), $exception->http);
             }
 
             $status = match (true) {

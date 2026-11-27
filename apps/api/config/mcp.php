@@ -1,6 +1,6 @@
 <?php
 
-// SRS-20, MCP-01..03
+// SRS-20, MCP-01..03, MCP-05..07
 return [
     'fake' => env('MCP_FAKE', false),
     'timeout' => (float) env('MCP_TIMEOUT', 8),
@@ -8,5 +8,9 @@ return [
     'pdo' => [
         'url' => env('MCP_PDO_URL'),
         'token' => env('MCP_PDO_TOKEN'),
+    ],
+    'panen' => [
+        'url' => env('MCP_PANEN_URL'),
+        'token' => env('MCP_PANEN_TOKEN'),
     ],
 ];

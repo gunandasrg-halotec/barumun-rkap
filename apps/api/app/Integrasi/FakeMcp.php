@@ -2,15 +2,21 @@
 
 namespace App\Integrasi;
 
-// SRS-20, MCP-01..03: gunakan hanya fixture sintetis.
+// SRS-20, MCP-01..03, MCP-05..07: gunakan hanya fixture sintetis.
 final class FakeMcp implements TransportMcp
 {
-    public function panggil(string $tool, array $argumen, float $timeout): mixed
+    public function panggil(string $server, string $tool, array $argumen, float $timeout): mixed
     {
-        $path = match ($tool) {
-            'list_units', 'list_estates', 'list_subcategories' => base_path("tests/Fixtures/mcp/barumun-pdo/{$tool}.json"),
-            default => throw new GalatMcp(502),
+        $diizinkan = match ($server) {
+            McpClient::SERVER => ['list_units', 'list_estates', 'list_subcategories'],
+            McpClient::SERVER_PANEN => ['list_blok', 'list_hari_libur', 'list_tarif_pekerjaan'],
+            default => [],
         };
+        if (! in_array($tool, $diizinkan, true)) {
+            throw new GalatMcp(502);
+        }
+
+        $path = base_path("tests/Fixtures/mcp/{$server}/{$tool}.json");
 
         if (! is_file($path)) {
             throw new GalatMcp(503);
@@ -18,8 +24,18 @@ final class FakeMcp implements TransportMcp
 
         $data = json_decode(file_get_contents($path), true);
 
-        return $tool === 'list_subcategories' && ! ($argumen['include_inactive'] ?? false)
-            ? array_values(array_filter($data, fn (array $item): bool => $item['is_active']))
-            : $data;
+        return match ($tool) {
+            'list_subcategories' => ($argumen['include_inactive'] ?? false)
+                ? $data
+                : array_values(array_filter($data, fn (array $item): bool => $item['is_active'])),
+            'list_blok' => array_values(array_filter($data, fn (array $item): bool => $item['unit'] === $argumen['unit']
+                && $item['tahun_tanam'] <= ($argumen['tahun'] ?? PHP_INT_MAX))),
+            'list_hari_libur' => array_values(array_filter($data, fn (array $item): bool => (int) substr($item['tanggal'], 0, 4) === $argumen['tahun'])),
+            // Tarif sintetis sama untuk semua unit kebun pada fixture demo.
+            'list_tarif_pekerjaan' => in_array($argumen['unit'], ['KP', 'BN', 'JM', 'SS', 'SS-RPL'], true)
+                ? array_values(array_filter($data, fn (array $item): bool => (int) substr($item['berlaku_mulai'], 0, 4) <= ($argumen['tahun'] ?? PHP_INT_MAX)))
+                : [],
+            default => $data,
+        };
     }
 }
