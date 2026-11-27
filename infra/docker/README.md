@@ -16,3 +16,4 @@ infrastruktur lokal. Bucket impor/ekspor belum dipakai di Fase 0.
 
 Hentikan: `docker compose down` (data PostgreSQL dan MinIO tetap ada).
 Konfigurasi ini hanya untuk dev lokal, bukan deployment AWS.
+Cadangan AWS dan drill PITR: [runbook SRS-36](../backup/README.md).

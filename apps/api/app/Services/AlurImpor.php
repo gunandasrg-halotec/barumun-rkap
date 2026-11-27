@@ -10,9 +10,11 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 // ENT-24..26, JOB-01, API-41..44, SRS-07/11/29.
@@ -97,6 +99,19 @@ final class AlurImpor
         [$unit, $batch] = $this->konteks($request, $id);
 
         return $this->respons($unit, $batch);
+    }
+
+    // SRS-35: tautan bertanda tangan tetap memerlukan autentikasi dan cakupan unit.
+    public function unduh(Request $request, string $id): StreamedResponse
+    {
+        [, $batch] = $this->konteks($request, $id);
+        $disk = Storage::disk();
+        abort_unless($disk->exists($batch->berkas_s3_key), 404);
+
+        return $disk->download($batch->berkas_s3_key, 'RKAP-sumber-impor.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function konfirmasi(Request $request, string $id, array $input): array
@@ -446,6 +461,8 @@ final class AlurImpor
             'ringkasan' => self::urai($batch->ringkasan),
         ];
         if ($rincian) {
+            $info['url_unduh_sumber'] = URL::temporarySignedRoute('rk.impor.unduh', now()->addDay(),
+                ['batch' => $batch->id], absolute: false);
             $info['baris'] = array_values(array_map(static function (object $row): array {
                 $data = array_intersect_key((array) $row, array_flip([
                     'id', 'lembar', 'baris_excel', 'total_excel', 'total_hitung', 'selisih',

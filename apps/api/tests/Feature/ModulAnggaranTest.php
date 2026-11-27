@@ -80,9 +80,19 @@ final class ModulAnggaranTest extends TestCase
         $updated = $this->putJson($path, ['kelompok' => [['nama' => 'Kelompok Baru', 'item' => [$item]]]], $header)
             ->assertOk()->assertJsonCount(1, 'data.kelompok');
         self::assertSame(34, (int) $updated->json('data.total'));
+        $kode = $updated->json('data.kelompok.0.item.0.kode');
+        self::assertNotEmpty($kode);
         $this->assertDatabaseHas('wbd_item', ['kode' => 'I.1', 'dihapus' => true]);
         DB::table('rkap_versi')->where('id', $versi)->update(['status' => 'diajukan']);
         $this->putJson($path, ['kelompok' => []], $header)->assertStatus(409);
+        // SRS-51(6): draf tidak terbit; kode item aktif dipertahankan saat terbit.
+        config(['layanan_rkap.token' => 'internal-uji']);
+        $layanan = ['Authorization' => 'Bearer internal-uji'];
+        $publik = '/api/v1/internal/wbd?project=Proyek%20Uji';
+        $this->getJson($publik, $layanan)->assertOk()->assertJsonPath('data.versi', null);
+        DB::table('rkap_versi')->where('id', $versi)->update(['status' => 'disahkan', 'disahkan_pada' => now()]);
+        $this->getJson($publik, $layanan)->assertOk()->assertJsonCount(1, 'data.kelompok.0.item')
+            ->assertJsonPath('data.kelompok.0.item.0.kode', $kode);
     }
 
     private function buka(): array

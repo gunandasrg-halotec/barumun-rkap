@@ -2,6 +2,7 @@
 
 use App\Domain\Hitung\GalatHitung;
 use App\Http\ApiResponse;
+use App\Http\Middleware\KeamananTransport;
 use App\Integrasi\GalatMcp;
 use App\Jobs\KirimNotifikasiPersetujuan;
 use App\Services\RealisasiRkap;
@@ -9,6 +10,8 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -28,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // JOB-06
         $schedule->call(fn () => app(RealisasiRkap::class)->segarkan())->name('rkap:tarik-realisasi')->hourly()->withoutOverlapping();
     })
-    ->withMiddleware()
+    ->withMiddleware(fn (Middleware $middleware) => $middleware->replace(TrustProxies::class, KeamananTransport::class))
     ->withExceptions(function (Exceptions $exceptions): void {
         // SRS-02: hanya API memakai amplop galat RKAP, tanpa detail internal.
         $exceptions->render(function (Throwable $exception, Request $request) {

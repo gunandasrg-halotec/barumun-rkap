@@ -238,13 +238,17 @@ final class PengolahanImpor
         $kelompok = $baru = $bulan = $histori = [];
         $pusat = DB::table('pusat_biaya')->where('rkap_unit_id', $unit->id)->pluck('id', 'kode');
         $kodeTerpakai = array_unique(array_filter(array_column(array_column($baris, 'hasil_pemetaan'), 'pusat_biaya_kode')));
-        $idsLama = DB::table('baris_rincian as b')->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
+        $lama = DB::table('baris_rincian as b')->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
             ->whereIn('g.pusat_biaya_id', $pusat->only($kodeTerpakai)->values())
-            ->where('b.sumber', 'impor')->pluck('b.id');
+            ->where('b.sumber', 'impor')->get(['b.id', 'b.impor_baris_id', 'b.total', 'b.kelompok_id']);
+        $idsLama = $lama->pluck('id');
         if (DB::table('baris_rincian')->whereIn('induk_upah_id', $idsLama)->whereNotIn('id', $idsLama)->exists()) {
             throw new GalatHitung('ERR-IMP-00', 'Baris impor lama masih dirujuk baris lain. Lepas rujukan sebelum mengganti.');
         }
         DB::table('baris_rincian')->whereIn('id', $idsLama)->delete();
+        foreach ($lama as $r) {
+            AuditLog::append('baris_rincian', $r->id, 'ganti_impor', (array) $r, null, $oleh, $ip);
+        }
         foreach ($baris as $row) {
             $m = $row['hasil_pemetaan'];
             if ($m['jenis'] === 'referensi') {
@@ -298,6 +302,10 @@ final class PengolahanImpor
             'tarif', 'alasan_tarif', 'faktor_alokasi', 'templat_item_id'], null);
         foreach (array_chunk($baru, 300) as $bagian) {
             DB::table('baris_rincian')->insert(array_map(fn ($r) => [...$kolomInti, 'sumber_volume' => 'manual', 'tarif_ditimpa' => false, ...$r], $bagian));
+        }
+        foreach ($baru as $r) {
+            AuditLog::append('baris_rincian', $r['id'], 'buat_impor', null,
+                array_intersect_key($r, array_flip(['impor_baris_id', 'total', 'kelompok_id'])), $oleh, $ip);
         }
         foreach (array_chunk($bulan, 1000) as $bagian) {
             DB::table('baris_bulan')->insert($bagian);

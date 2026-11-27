@@ -62,6 +62,9 @@ final class ImporExcelApiTest extends TestCase
         $this->unggah($akun, $path, [], 'biaya_umum')->assertForbidden();
         $batch = $this->unggah($akun, $path, ['subkategori_ref' => self::SUBKATEGORI])->assertAccepted()
             ->assertJsonPath('data.status', 'diunggah')->assertJsonMissingPath('data.berkas_s3_key')->json('data.id');
+        $unduh = $this->getJson("/api/v1/impor/{$batch}", $akun)->assertOk()->json('data.url_unduh_sumber');
+        $this->get($unduh, $akun)->assertOk()->assertDownload('RKAP-sumber-impor.xlsx');
+        $this->getJson("/api/v1/impor/{$batch}/unduh", $akun)->assertForbidden();
 
         $sumber = DB::table('impor_batch')->find($batch);
         self::assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $sumber->berkas_hash);
@@ -73,6 +76,7 @@ final class ImporExcelApiTest extends TestCase
         $this->app['auth']->forgetGuards();
         $luar = $this->token('MANAJER_KEBUN', [self::BN]);
         $this->getJson("/api/v1/impor/{$batch}", $luar)->assertForbidden()->assertJsonPath('error.code', 'ERR-AUTH-03');
+        $this->getJson($unduh, $luar)->assertForbidden();
         $this->app['auth']->forgetGuards();
         $pembaca = $this->token('KERANI', [self::KP]);
         $this->getJson("/api/v1/impor/{$batch}", $pembaca)->assertOk();
@@ -103,10 +107,13 @@ final class ImporExcelApiTest extends TestCase
             ->assertOk()->assertJsonStructure(['data' => ['temuan' => [['dikonfirmasi_pada']]]]);
         $this->postJson("/api/v1/impor/{$id}/simpan", [], $akun)->assertOk()->assertJsonPath('data.status', 'disimpan');
         $this->assertDatabaseHas('baris_rincian', ['impor_baris_id' => $baris, 'total' => 100, 'sumber' => 'impor']);
+        $rincian = DB::table('baris_rincian')->where('impor_baris_id', $baris)->value('id');
+        $this->assertDatabaseHas('audit_log', ['objek_id' => $rincian, 'aksi' => 'buat_impor']);
 
         $batch2 = $this->unggah($akun, $path, ['subkategori_ref' => self::SUBKATEGORI, 'tarif' => 120])->assertAccepted()->json('data');
         $this->postJson("/api/v1/impor/{$batch2['id']}/simpan", [], $akun)->assertOk();
         $this->assertDatabaseMissing('baris_rincian', ['impor_baris_id' => $baris]);
+        $this->assertDatabaseHas('audit_log', ['objek_id' => $rincian, 'aksi' => 'ganti_impor']);
         $this->assertDatabaseHas('baris_rincian', ['impor_baris_id' => $batch2['baris'][0]['id'], 'total' => 120]);
         $this->getJson($path, $akun)->assertOk()->assertJsonCount(2, 'data');
         $this->assertDatabaseHas('audit_log', ['objek_id' => $id, 'aksi' => 'simpan']);

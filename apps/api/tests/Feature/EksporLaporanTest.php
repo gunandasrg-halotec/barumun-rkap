@@ -6,6 +6,8 @@ use App\Auth\Otentikasi;
 use App\Jobs\BuatEksporLaporan;
 use App\Models\PenggunaSesi;
 use App\Services\EksporLaporan;
+use App\Services\KonteksRkap;
+use App\Services\PaguRkap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -94,6 +96,40 @@ final class EksporLaporanTest extends TestCase
         self::assertNotContains('Produksi TBS', $namaBaris);
         self::assertNotContains('Posisi cash', $namaBaris);
         $lembar->disconnectWorksheets();
+    }
+
+    public function test_srs51_total_layar_ekspor_dan_pagu_sama(): void
+    {
+        config(['mcp.fake' => true, 'layanan_rkap.token' => 'internal-uji']);
+        Storage::fake();
+        $akun = $this->token('MANAJER_KEUANGAN');
+        $versi = $this->postJson('/api/v1/tahun', ['tahun' => 2027], $akun)->assertCreated()->json('data.versi.id');
+        $id = DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_kode', 'KP')->value('id');
+        $pusat = DB::table('pusat_biaya')->where('rkap_unit_id', $id)->where('kode', 'TM')->value('id');
+        $kelompok = DB::table('kelompok_kegiatan')->where('pusat_biaya_id', $pusat)->value('id');
+        $oleh = (string) Str::uuid();
+        $baris = KonteksRkap::kolom($oleh);
+        DB::table('baris_rincian')->insert([...$baris, 'kelompok_id' => $kelompok, 'uraian' => 'Baris uji',
+            'total' => 120, 'metode_fasing' => 'rata', 'subkategori_ref' => '00000000-0000-4000-8000-000000000100']);
+        foreach (range(1, 12) as $bulan) {
+            DB::table('baris_bulan')->insert([...KonteksRkap::kolom($oleh), 'baris_id' => $baris['id'], 'bulan' => $bulan, 'nilai' => 10]);
+        }
+        DB::transaction(function () use ($versi, $oleh): void {
+            DB::table('rkap_versi')->where('id', $versi)->update(['status' => 'disahkan', 'disahkan_pada' => now()]);
+            app(PaguRkap::class)->materialisasi((object) ['id' => $versi], $oleh);
+        });
+        $total = $this->getJson('/api/v1/laporan/dasbor?tahun=2027', $akun)->assertOk()->json('data.total.biaya');
+        $pagu = $this->getJson('/api/v1/internal/pagu?year=2027&unit=KP', ['Authorization' => 'Bearer internal-uji'])
+            ->assertOk()->json('data.baris.0.pagu_setahun');
+        $idEkspor = $this->postJson('/api/v1/ekspor', ['laporan' => 'rkap-unit', 'format' => 'xlsx',
+            'parameter' => ['tahun' => 2027, 'unit' => 'KP']], $akun)->assertAccepted()
+            ->assertJsonPath('data.status', 'selesai')->json('data.id');
+        $xlsx = (new Xlsx)->load(Storage::path("ekspor/$idEkspor.xlsx"));
+        $biaya = $xlsx->getSheetByName('Ringkasan')->getCell('E2')->getValue();
+        $xlsx->disconnectWorksheets();
+        self::assertEquals(120, $total);
+        self::assertEquals($total, $biaya);
+        self::assertEquals($total, $pagu);
     }
 
     private function token(string $peran, array $unitRefs = []): array

@@ -37,6 +37,11 @@ final class ImporExcelController
         return ApiResponse::success($this->alur->pratinjau($request, $batch));
     }
 
+    public function unduh(Request $request, string $batch): StreamedResponse
+    {
+        return $this->alur->unduh($request, $batch);
+    }
+
     public function konfirmasi(KonfirmasiImporRequest $request, string $batch): JsonResponse
     {
         return ApiResponse::success($this->alur->konfirmasi($request, $batch, $request->validated()));
