@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Hitung\GalatHitung;
 use App\Http\ApiResponse;
 use App\Integrasi\GalatMcp;
 use Illuminate\Auth\AuthenticationException;
@@ -35,6 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             if ($exception instanceof GalatMcp) {
                 return ApiResponse::error($exception->http === 502 ? 'ERR-MCP-02' : 'ERR-MCP-01', $exception->getMessage(), $exception->http);
+            }
+            if ($exception instanceof GalatHitung) {
+                return ApiResponse::error($exception->kode, $exception->getMessage(), 422);
             }
 
             $status = match (true) {

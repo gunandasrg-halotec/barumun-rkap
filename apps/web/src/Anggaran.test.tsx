@@ -1,0 +1,59 @@
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, it, vi } from 'vitest'
+import { PanelAnggaran } from './Anggaran'
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+const kp = { id:'kp', unit_kode:'KP', kebun_kode:'Kota Pinang', jenis:'kebun', status_siap:'draf', kg:2500, ton_ha:2.5, pendapatan:5000000, rp_kg:2000, biaya:123, hpp:30, profit_loss:4999877 }
+const ho = { ...kp, id:'ho', unit_kode:'HO', kebun_kode:'Head Office', jenis:'ho', biaya:440 }
+const proyek = { ...kp, id:'rpl', unit_kode:'RPL-27', jenis:'proyek', proyek_id:'proyek' }
+const daftar = { versi:{id:'v1',kode:'v0',status:'draf',tahun:2027}, unit:[kp,ho,proyek], total:kp }
+const setup = (rute:string, jawaban:Record<string,unknown>, kodeUnit='KP') => {
+  const calls = vi.fn(async (jalur:string, init:RequestInit) => {
+    const k=`${init.method || 'GET'} ${jalur.slice(7)}`
+    if(!(k in jawaban)) throw new Error('Permintaan tak terduga: '+k)
+    return Response.json({ success:true, data:jawaban[k] })
+  })
+  vi.stubGlobal('fetch',calls)
+  render(<PanelAnggaran rute={rute} kodeUnit={kodeUnit} tahun="2027" sesi={{token:'uji',unit:[],peran:'MANAJER_KEUANGAN',pengguna:{id:'uji',nama:'Uji',email:'uji@example.test'}}} kedaluwarsa={vi.fn()} />)
+  return calls
+}
+
+it('API-21: pendapatan dan HPP tidak ditampilkan untuk Head Office', async () => {
+  setup('rkap',{'GET /versi/v0/unit?tahun=2027':daftar})
+  const kantor=(await screen.findByRole('link',{name:'HO'})).closest('tr')!
+  expect(within(kantor).getAllByText('—')).toHaveLength(6)
+  expect(within(kantor).getByText(/Rp.*440/)).toBeTruthy()
+  expect(screen.getByText('Ton/ha')).toBeTruthy()
+})
+
+it('API-22: pohon membuka pusat biaya dan bulan server', async () => {
+  setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1': {
+    unit:kp,total:100,pusat_biaya:[{id:'tm',kode:'TM',nama:'Pemeliharaan TM',total:100,bulan:[100],kelompok:[{id:'kel',nama:'Kelompok uji',total:100,bulan:[100],baris:[]}]}],
+  }})
+  const user=userEvent.setup()
+  await user.click(await screen.findByRole('button',{name:/Pemeliharaan TM/}))
+  expect(screen.getByText('Kelompok uji')).toBeTruthy()
+  await user.click(screen.getByLabelText('Tampilkan 12 bulan'))
+  expect(screen.getByRole('columnheader',{name:'Des'})).toBeTruthy()
+})
+
+it('API-25: menyimpan hanya sel nominal yang berubah', async () => {
+  const biaya={total:0,kelompok:[{kelompok_no:1,nama:'Gaji',pusat_biaya_kode:'GSK',item:[{id:'item',uraian:'Mandor',bulan:Array(12).fill(0),total:0}]}]}
+  const calls=setup('umum',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/biaya-umum':biaya,'GET /referensi/subkategori':[], 'PUT /versi/v1/unit/kp/biaya-umum':biaya})
+  const user=userEvent.setup()
+  await user.click(await screen.findByRole('button',{name:/1\. Gaji/}))
+  const sel=screen.getByLabelText('Mandor Jan')
+  await user.clear(sel)
+  await user.type(sel,'12')
+  await user.click(screen.getByRole('button',{name:'Simpan nominal'}))
+  await waitFor(()=>expect(calls).toHaveBeenCalledWith('/api/v1/versi/v1/unit/kp/biaya-umum',expect.objectContaining({method:'PUT',body:JSON.stringify({sel:[{item_id:'item',bulan:1,nilai:12}]})})))
+})
+
+it('API-26/29: membaca produksi dan WBD dari API terpisah', async () => {
+  setup('produksi',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/produksi':{bulan:[{bulan:1,kg:777}],histori:[]}})
+  expect(await screen.findByText('777')).toBeTruthy()
+  cleanup()
+  setup('unit',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /proyek/proyek/wbd':{id:'proyek',nama:'Tanam Ulang Uji',total:11,kelompok:[]},'GET /referensi/subkategori':[]},'RPL-27')
+  expect(await screen.findByRole('heading',{name:/WBD anggaran tanam ulang — Tanam Ulang Uji/})).toBeTruthy()
+})

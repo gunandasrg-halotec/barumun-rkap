@@ -14,6 +14,18 @@ final class McpClient
 
     public const SERVER_PANEN = 'barumun-panen';
 
+    public const SERVER_PMO = 'barumun-pmo';
+
+    // MCP-10, B-5: WBD hanya dibaca sekali ketika disalin.
+    public function wbd(string $proyek): array
+    {
+        if (trim($proyek) === '' || strlen($proyek) > 255) {
+            throw new InvalidArgumentException('Referensi proyek PMO tidak sah.');
+        }
+
+        return $this->panggilServer(self::SERVER_PMO, 'get_wbd', ['project' => $proyek], true)['data'];
+    }
+
     public function panggil(string $tool, array $argumen = [], bool $paksa = false): array
     {
         $boleh = match ($tool) {
@@ -53,7 +65,7 @@ final class McpClient
     {
         $fake = config('mcp.fake') && app()->environment('local', 'testing');
         $kunci = implode(':', ['rkap', $server, $tool, $fake ? 'fake' : 'http', hash('sha256', json_encode((object) $argumen))]);
-        $tersimpan = Cache::get($kunci);
+        $tersimpan = $tool === 'get_wbd' ? null : Cache::get($kunci);
         if (! $paksa && $tersimpan && ($tersimpan['batas'] > now()->timestamp)) {
             return ['data' => $tersimpan['data'], 'sumber_basi' => null];
         }
@@ -67,7 +79,9 @@ final class McpClient
             $waktu = now();
             $ttl = $tool === 'list_hari_libur' ? 86400 : 3600;
             // TTL berlaku untuk kesegaran, bukan cadangan saat gangguan.
-            Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + $ttl]);
+            if ($tool !== 'get_wbd') {
+                Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + $ttl]);
+            }
 
             return ['data' => $data, 'sumber_basi' => null];
         } catch (GalatMcp $e) {
@@ -101,6 +115,9 @@ final class McpClient
                 throw new GalatMcp(503);
             }
             $data = $data['data'];
+        }
+        if ($tool === 'get_wbd') {
+            return ValidasiWbd::hasil($data);
         }
         if (! is_array($data) || ! array_is_list($data)) {
             throw new GalatMcp(502);

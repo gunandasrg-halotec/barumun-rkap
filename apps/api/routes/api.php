@@ -40,4 +40,6 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
         Route::put('/'.$master.'/{id}', [MasterDasarController::class, 'update'])->whereUuid('id')->defaults('master', $master);
         Route::delete('/'.$master.'/{id}', [MasterDasarController::class, 'destroy'])->whereUuid('id')->defaults('master', $master);
     }
+    require __DIR__.'/budget.php';
+    require __DIR__.'/modul_anggaran.php';
 });

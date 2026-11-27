@@ -1,0 +1,610 @@
+[
+  {
+    "kelompok_no": 1,
+    "jabatan": "ASISTEN",
+    "item": "GAJI",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 1,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "ASISTEN",
+    "item": "PEROBATAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 2,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "ASISTEN",
+    "item": "PERBAIKAN SEPEDA MOTOR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 3,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "ASISTEN",
+    "item": "THR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 4,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "ASISTEN",
+    "item": "BONUS",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 5,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KTU",
+    "item": "GAJI",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 6,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KTU",
+    "item": "PEROBATAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 7,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KTU",
+    "item": "PERBAIKAN SEPEDA MOTOR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 8,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KTU",
+    "item": "THR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 9,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KTU",
+    "item": "BONUS",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 10,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KRANI",
+    "item": "GAJI",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 11,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KRANI",
+    "item": "PEROBATAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 12,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KRANI",
+    "item": "INSENTIF",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 13,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KRANI",
+    "item": "LEMBUR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 14,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KRANI",
+    "item": "THR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 15,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "KRANI",
+    "item": "BONUS",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 16,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "HUMAS",
+    "item": "GAJI",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 17,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "HUMAS",
+    "item": "PEROBATAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 18,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "HUMAS",
+    "item": "INSENTIF",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 19,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "HUMAS",
+    "item": "THR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 20,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "HUMAS",
+    "item": "BONUS",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 21,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "GAJI",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 22,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "PEROBATAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 23,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "INSENTIF",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 24,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "VOODING",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 25,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "LEMBUR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 26,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "THR",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 27,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "BONUS",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 28,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "CENTENG",
+    "item": "PIKET LEBARAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 29,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "BPJS",
+    "item": "KETENAGAKERJAAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 30,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 1,
+    "jabatan": "BPJS",
+    "item": "KESEHATAN",
+    "kelompok_nama": "GAJI & BIAYA SOSIAL KARYAWAN TETAP",
+    "urutan": 31,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 2,
+    "jabatan": "BPJS",
+    "item": "KETENAGAKERJAAN",
+    "kelompok_nama": "BIAYA SOSIAL KARYAWAN TIDAK TETAP",
+    "urutan": 32,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 2,
+    "jabatan": "BPJS",
+    "item": "KESEHATAN",
+    "kelompok_nama": "BIAYA SOSIAL KARYAWAN TIDAK TETAP",
+    "urutan": 33,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 2,
+    "jabatan": "BPJS",
+    "item": "PEROBATAN",
+    "kelompok_nama": "BIAYA SOSIAL KARYAWAN TIDAK TETAP",
+    "urutan": 34,
+    "pusat_biaya_kode": "GSK"
+  },
+  {
+    "kelompok_no": 3,
+    "jabatan": null,
+    "item": "ANGKUTAN",
+    "kelompok_nama": "PERJALANAN DINAS",
+    "urutan": 35,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 3,
+    "jabatan": null,
+    "item": "PERJALANAN INCL MAKAN MINUM",
+    "kelompok_nama": "PERJALANAN DINAS",
+    "urutan": 36,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 3,
+    "jabatan": null,
+    "item": "PENGINAPAN",
+    "kelompok_nama": "PERJALANAN DINAS",
+    "urutan": 37,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 4,
+    "jabatan": null,
+    "item": "PEMELIHARAAN DAN PERBAIKAN RUMAH",
+    "kelompok_nama": "PEMELIHARAAN BANGUNAN RUMAH",
+    "urutan": 38,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 4,
+    "jabatan": null,
+    "item": "SEWA RUMAH",
+    "kelompok_nama": "PEMELIHARAAN BANGUNAN RUMAH",
+    "urutan": 39,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 5,
+    "jabatan": null,
+    "item": "KEBERSIHAN KANTOR",
+    "kelompok_nama": "PEMELIHARAAN BANGUNAN PERUSAHAANKANTOR",
+    "urutan": 40,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 5,
+    "jabatan": null,
+    "item": "PERBAIKAN KANTOR",
+    "kelompok_nama": "PEMELIHARAAN BANGUNAN PERUSAHAANKANTOR",
+    "urutan": 41,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 5,
+    "jabatan": null,
+    "item": "PERBAIKAN GUDANG",
+    "kelompok_nama": "PEMELIHARAAN BANGUNAN PERUSAHAANKANTOR",
+    "urutan": 42,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 5,
+    "jabatan": null,
+    "item": "BANGUNAN LAINNYA",
+    "kelompok_nama": "PEMELIHARAAN BANGUNAN PERUSAHAANKANTOR",
+    "urutan": 43,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 6,
+    "jabatan": null,
+    "item": "PEMELIHARAAN",
+    "kelompok_nama": "PEMELIHARAAN JALAN,JEMBATAN & SALURAN AIR (JALAN UTAMA, DILUAR JALAN PRODUKSI)",
+    "urutan": 44,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 6,
+    "jabatan": null,
+    "item": "PERBAIKAN",
+    "kelompok_nama": "PEMELIHARAAN JALAN,JEMBATAN & SALURAN AIR (JALAN UTAMA, DILUAR JALAN PRODUKSI)",
+    "urutan": 45,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 7,
+    "jabatan": null,
+    "item": "PERBAIKAN KOMPUTER,PRINTER",
+    "kelompok_nama": "PEMELIHARAAN PERLENGKAPAN /PEMAKAIAN PERALATAN KECIL",
+    "urutan": 46,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 7,
+    "jabatan": null,
+    "item": "PEMBELIAN, PERBAIKAN PERALATAN LAINNYA",
+    "kelompok_nama": "PEMELIHARAAN PERLENGKAPAN /PEMAKAIAN PERALATAN KECIL",
+    "urutan": 47,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 7,
+    "jabatan": null,
+    "item": "PEMBELIAN KERTAS,TINTA,ALAT TULIS",
+    "kelompok_nama": "PEMELIHARAAN PERLENGKAPAN /PEMAKAIAN PERALATAN KECIL",
+    "urutan": 48,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 7,
+    "jabatan": null,
+    "item": "FOTOCOPY, MATERAI DLL",
+    "kelompok_nama": "PEMELIHARAAN PERLENGKAPAN /PEMAKAIAN PERALATAN KECIL",
+    "urutan": 49,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 7,
+    "jabatan": null,
+    "item": "PEMBELIAN,PERBAIKAN PERALATAN KANTOR LAINNYA",
+    "kelompok_nama": "PEMELIHARAAN PERLENGKAPAN /PEMAKAIAN PERALATAN KECIL",
+    "urutan": 50,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 8,
+    "jabatan": null,
+    "item": "IURAN BULANAN",
+    "kelompok_nama": "IURAN & SUMBANGAN",
+    "urutan": 51,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 8,
+    "jabatan": null,
+    "item": "BANTUAN MESJID",
+    "kelompok_nama": "IURAN & SUMBANGAN",
+    "urutan": 52,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 8,
+    "jabatan": null,
+    "item": "GAJI IMAM MESJID",
+    "kelompok_nama": "IURAN & SUMBANGAN",
+    "urutan": 53,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 8,
+    "jabatan": null,
+    "item": "WIRID",
+    "kelompok_nama": "IURAN & SUMBANGAN",
+    "urutan": 54,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 8,
+    "jabatan": null,
+    "item": "PROPOSAL/PERMINTAAN SUMBANGAN",
+    "kelompok_nama": "IURAN & SUMBANGAN",
+    "urutan": 55,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 8,
+    "jabatan": null,
+    "item": "BANTUAN KEMALANGAN",
+    "kelompok_nama": "IURAN & SUMBANGAN",
+    "urutan": 56,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 9,
+    "jabatan": null,
+    "item": "PBB KEBUN",
+    "kelompok_nama": "PAJAK",
+    "urutan": 57,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 10,
+    "jabatan": null,
+    "item": "KOORDINASI DENGAN KORAMIL",
+    "kelompok_nama": "KEAMANAN",
+    "urutan": 58,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 10,
+    "jabatan": null,
+    "item": "PEMBUATAN PATOK TAPAL BATAS",
+    "kelompok_nama": "KEAMANAN",
+    "urutan": 59,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 10,
+    "jabatan": null,
+    "item": "PIKET LEBARAN",
+    "kelompok_nama": "KEAMANAN",
+    "urutan": 60,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 10,
+    "jabatan": null,
+    "item": "LAINNYA",
+    "kelompok_nama": "KEAMANAN",
+    "urutan": 61,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 11,
+    "jabatan": null,
+    "item": "OPERATOR GENSET",
+    "kelompok_nama": "PENERANGAN",
+    "urutan": 62,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 11,
+    "jabatan": null,
+    "item": "BBM GENSET",
+    "kelompok_nama": "PENERANGAN",
+    "urutan": 63,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 11,
+    "jabatan": null,
+    "item": "PEMELIHARAAN DAN PERBAIKAN GENSET",
+    "kelompok_nama": "PENERANGAN",
+    "urutan": 64,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 11,
+    "jabatan": null,
+    "item": "PEMELIHARAAN DAN PERBAIKAN INSTALASI",
+    "kelompok_nama": "PENERANGAN",
+    "urutan": 65,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 11,
+    "jabatan": null,
+    "item": "BOLA LAMPU DLL",
+    "kelompok_nama": "PENERANGAN",
+    "urutan": 66,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 11,
+    "jabatan": null,
+    "item": "REKENING/TOKEN LISTRIK",
+    "kelompok_nama": "PENERANGAN",
+    "urutan": 67,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 12,
+    "jabatan": null,
+    "item": "PENGADAAN INSATALASI AIR",
+    "kelompok_nama": "AIR",
+    "urutan": 68,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 12,
+    "jabatan": null,
+    "item": "PEMELIHARAAN INSTALASI AIR",
+    "kelompok_nama": "AIR",
+    "urutan": 69,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 13,
+    "jabatan": null,
+    "item": "KONSUMSI TAMU",
+    "kelompok_nama": "TAMU",
+    "urutan": 70,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 13,
+    "jabatan": null,
+    "item": "KEPERLUAN TAMU",
+    "kelompok_nama": "TAMU",
+    "urutan": 71,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 14,
+    "jabatan": null,
+    "item": "RAPAT",
+    "kelompok_nama": "RAPAT & KONSUMSI LAINNYA",
+    "urutan": 72,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 14,
+    "jabatan": null,
+    "item": "KONSUMSI LAINNYA",
+    "kelompok_nama": "RAPAT & KONSUMSI LAINNYA",
+    "urutan": 73,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 14,
+    "jabatan": null,
+    "item": "SYUKURAN",
+    "kelompok_nama": "RAPAT & KONSUMSI LAINNYA",
+    "urutan": 74,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 15,
+    "jabatan": null,
+    "item": "BY ADMI BANK",
+    "kelompok_nama": "LAIN-LAIN",
+    "urutan": 75,
+    "pusat_biaya_kode": "BUM"
+  },
+  {
+    "kelompok_no": 15,
+    "jabatan": null,
+    "item": "LAIN-LAIN",
+    "kelompok_nama": "LAIN-LAIN",
+    "urutan": 76,
+    "pusat_biaya_kode": "BUM"
+  }
+]

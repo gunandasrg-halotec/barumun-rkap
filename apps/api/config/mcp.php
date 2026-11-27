@@ -13,4 +13,8 @@ return [
         'url' => env('MCP_PANEN_URL'),
         'token' => env('MCP_PANEN_TOKEN'),
     ],
+    'pmo' => [
+        'url' => env('MCP_PMO_URL'),
+        'token' => env('MCP_PMO_TOKEN'),
+    ],
 ];

@@ -1,4 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
+import { PanelAnggaran } from './Anggaran'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
@@ -10,6 +11,7 @@ const navigasi = [
     { id: 'dasbor', ikon: '◧', nama: 'Dasbor', kode: ['FR-LAP-01', 'BR-HIT-06', 'BR-HIT-07'] },
     { id: 'rkap', ikon: '▤', nama: 'RKAP', kode: ['FR-RKP-01', 'BR-HO-01'] },
     { id: 'unit', ikon: '▦', nama: 'Anggaran Unit', kode: ['FR-RKP-02', 'FR-RKP-03', 'FR-RKP-11'] },
+    { id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum', kode: ['FR-RKP-11', 'BR-HIT-08'] },
     { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan', kode: ['FR-RKP-08', 'FR-RKP-09'] },
     { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi', kode: ['FR-LAP-07', 'BR-HO-01'] },
     { id: 'impor', ikon: '⇪', nama: 'Impor Excel', kode: ['FR-IMP-01', 'FR-IMP-02'] },
@@ -38,12 +40,12 @@ function langgananRute(ubah: () => void) {
 }
 
 function ruteAktif() {
-  return window.location.hash.split('/')[1] || 'dasbor'
+  return window.location.hash.slice(2) || 'dasbor'
 }
 
 // SRS-04, NFR-02, NFR-08, API-01..03
 export function App() {
-  const rute = useSyncExternalStore(langgananRute, ruteAktif)
+  const [rute, kodeUnit] = useSyncExternalStore(langgananRute, ruteAktif).split('/')
   const [tahun, aturTahun] = useState('2027')
   // Token hanya berada dalam memori; memuat ulang halaman meminta login kembali.
   const [sesi, aturSesi] = useState<Sesi | null>(null)
@@ -131,6 +133,8 @@ export function App() {
           )}
           {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : ['rkap', 'unit', 'umum', 'produksi'].includes(aktif.id) ? (
+            <PanelAnggaran key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} rute={aktif.id} kodeUnit={kodeUnit} />
           ) : (
             <section className="kartu" aria-labelledby="status-layar">
               <h2 id="status-layar">Layar belum tersedia</h2>

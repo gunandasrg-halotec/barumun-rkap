@@ -15,6 +15,7 @@ final class HttpMcp implements TransportMcp
         $sumber = match ($server) {
             McpClient::SERVER => 'mcp.pdo',
             McpClient::SERVER_PANEN => 'mcp.panen',
+            McpClient::SERVER_PMO => 'mcp.pmo',
             default => throw new GalatMcp(503),
         };
         $url = config("{$sumber}.url");
