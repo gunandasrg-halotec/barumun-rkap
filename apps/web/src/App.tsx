@@ -1,6 +1,8 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { PanelAnggaran } from './Anggaran'
 import { PanelImpor } from './Impor'
+import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
+import { Galat, useDataAnggaran } from './anggaranBersama'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
@@ -16,7 +18,7 @@ const navigasi = [
     { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan', kode: ['FR-RKP-08', 'FR-RKP-09'] },
     { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi', kode: ['FR-LAP-07', 'BR-HO-01'] },
     { id: 'impor', ikon: '⇪', nama: 'Impor Excel', kode: ['FR-IMP-01', 'FR-IMP-02', 'FR-IMP-03', 'FR-IMP-04', 'FR-IMP-05', 'FR-IMP-06', 'FR-IMP-07', 'BR-HRG-02', 'BR-HRG-03'] },
-    { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan', kode: ['FR-APR-01', 'FR-APR-02'] },
+    { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan', kode: ['FR-APR-01', 'FR-APR-02', 'FR-APR-03', 'FR-APR-04', 'BR-APR-01', 'BR-APR-02', 'BR-APR-03', 'BR-APR-04', 'BR-APR-05', 'BR-REV-01', 'BR-REV-02', 'K-15'] },
   ] },
   { grup: 'Pengendalian', menu: [
     { id: 'serapan', ikon: '◔', nama: 'Serapan vs PDO', kode: ['FR-LAP-02', 'FR-PDO-02'] },
@@ -53,10 +55,23 @@ export function App() {
   const [pesanMasuk, aturPesanMasuk] = useState('')
   const [keluarBerjalan, aturKeluarBerjalan] = useState(false)
   const [kodeAktif, aturKode] = useState(true)
+  const [pilihanVersi, aturPilihanVersi] = useState<{ tahun: string; id: string }>()
   const kedaluwarsa = useCallback(() => {
     aturPesanMasuk('Sesi tidak berlaku. Silakan masuk kembali.')
     aturSesi(null)
+    aturPilihanVersi(undefined)
   }, [])
+
+  const tampilVersi = !!sesi && (['rkap', 'unit', 'umum', 'produksi', 'impor'].includes(rute) || (rute === 'persetujuan' && aksesPersetujuan(sesi.peran)))
+  const daftar = useDataAnggaran<{ versi: VersiRkap[] }>(tampilVersi ? `/versi?tahun=${tahun}` : null, sesi?.token ?? '', kedaluwarsa)
+  const opsiVersi = daftar.data?.versi ?? []
+  const versi = opsiVersi.find(v => pilihanVersi?.tahun === tahun && v.id === pilihanVersi.id)
+    ?? opsiVersi.find(v => ['draf', 'dikembalikan', 'diajukan', 'disetujui_sebagian'].includes(v.status))
+    ?? opsiVersi.find(v => v.status === 'disahkan') ?? opsiVersi[0]
+  function muatVersi(id?: string) {
+    if (id) aturPilihanVersi({ tahun, id })
+    daftar.muat()
+  }
 
   async function keluar() {
     if (!sesi || keluarBerjalan) return
@@ -70,6 +85,7 @@ export function App() {
       }
     } finally {
       aturSesi(null)
+      aturPilihanVersi(undefined)
       aturKeluarBerjalan(false)
     }
   }
@@ -81,7 +97,7 @@ export function App() {
   const daftarMenu = menu.flatMap(({ menu }) => menu)
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
-  const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.id === 'impor' ? 'Impor Excel RKAP' : aktif.nama
+  const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.id === 'impor' ? 'Impor Excel RKAP' : aktif.id === 'persetujuan' ? `Persetujuan RKAP ${tahun}` : aktif.nama
 
   return (
     <div className="app min-h-screen">
@@ -118,9 +134,12 @@ export function App() {
             <h1>{judul}</h1>
           </div>
           <select className="tahun" aria-label="Tahun anggaran" value={tahun} onChange={e => aturTahun(e.target.value)}>
-            <option value="2027">Tahun Anggaran 2027 · RKAP Awal (v0)</option>
+            <option value="2027">Tahun Anggaran 2027</option>
             <option value="2026">Tahun Anggaran 2026</option>
           </select>
+          {tampilVersi && versi && <select className="tahun" aria-label="Versi RKAP" value={versi.id} onChange={e => aturPilihanVersi({ tahun, id: e.target.value })}>
+            {opsiVersi.map(v => <option key={v.id} value={v.id}>{v.kode} · {labelStatusVersi(v.status)}</option>)}
+          </select>}
           <label className="kontrol">
             <input type="checkbox" checked={kodeAktif} onChange={e => aturKode(e.target.checked)} />
             Kode PRD
@@ -134,10 +153,15 @@ export function App() {
           )}
           {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : tampilVersi && !daftar.data ? (
+            <section className="kartu">{daftar.galat ? <Galat pesan={daftar.galat} /> : <p role="status">Memuat versi RKAP…</p>}</section>
+          ) : aktif.id === 'persetujuan' ? (
+            !aksesPersetujuan(sesi.peran) ? <section className="kartu"><p>Persetujuan konsolidasi hanya tersedia bagi peran dengan akses semua unit.</p></section>
+              : <PanelPersetujuan key={`${tahun}:${versi?.id ?? ''}`} tahun={tahun} versi={versi?.id} daftarVersi={opsiVersi} muatVersi={muatVersi} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'impor' ? (
-            <PanelImpor key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
+            <PanelImpor key={`${tahun}:${versi?.id ?? ''}:${kodeUnit ?? ''}`} tahun={tahun} versi={versi?.id} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
           ) : ['rkap', 'unit', 'umum', 'produksi'].includes(aktif.id) ? (
-            <PanelAnggaran key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} rute={aktif.id} kodeUnit={kodeUnit} />
+            <PanelAnggaran key={`${tahun}:${versi?.id ?? ''}`} tahun={tahun} versi={versi?.id} muatVersi={muatVersi} sesi={sesi} kedaluwarsa={kedaluwarsa} rute={aktif.id} kodeUnit={kodeUnit} />
           ) : (
             <section className="kartu" aria-labelledby="status-layar">
               <h2 id="status-layar">Layar belum tersedia</h2>

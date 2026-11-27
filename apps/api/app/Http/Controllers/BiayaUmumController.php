@@ -80,6 +80,10 @@ final class BiayaUmumController
                 ], array_fill(0, 12, 0));
             }
 
+            if ($perItem !== [] || isset($input['item_baru'])) {
+                KonteksRkap::tandaiDrafUnit($u->id);
+            }
+
             return ApiResponse::success($this->grid($u->id));
         });
     }

@@ -40,6 +40,12 @@ final class ArealStatemen
             if ($nonTanaman !== null) {
                 $this->ganti('luas_non_tanaman', 'jenis', $tahunId, $unit, $this->baris('luas_non_tanaman', $tahunId, $unit), $nonTanaman, $oleh, $ip);
             }
+            if ($fase !== null || $nonTanaman !== null) {
+                // SRS-25: pembaruan data bersama hanya membatalkan validasi draf tahun/unit yang terdampak.
+                DB::table('rkap_unit')->where('unit_ref', $unit)->whereIn('rkap_versi_id', DB::table('rkap_versi')
+                    ->where('tahun_anggaran_id', $tahunId)->whereIn('status', ['draf', 'dikembalikan'])->select('id'))
+                    ->where('status_siap', 'siap')->update(['status_siap' => 'draf', 'hasil_validasi' => null]);
+            }
         });
     }
 

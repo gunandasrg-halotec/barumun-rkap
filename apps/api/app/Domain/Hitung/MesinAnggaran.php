@@ -62,6 +62,12 @@ final class MesinAnggaran
         return self::alokasi(self::integer($total), $bobot);
     }
 
+    // CALC-05/08: WBD mengikuti bulan mulai, sama untuk pohon dan pagu.
+    public static function fasingWbd(mixed $total, ?string $mulai): array
+    {
+        return $mulai ? self::fasing($total, 'bulan_tertentu', [(int) substr($mulai, 5, 2)]) : array_fill(0, 12, 0);
+    }
+
     public static function produksi(mixed $target, mixed $luas, mixed $bjr, array $sebaran, array $kalender = []): array
     {
         if (count($sebaran) !== 12 || ! BigDecimal::sum(...$sebaran)->isEqualTo(100)) {

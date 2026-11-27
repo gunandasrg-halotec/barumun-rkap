@@ -42,6 +42,12 @@ dari `DOCS/data/` pada artefak rilis API.
 
 ## Verifikasi
 
+Fase 5: aktifkan queue worker dan `php artisan schedule:work` untuk notifikasi
+WhatsApp (JOB-05). Isi `RKAP_WA_*` dari konfigurasi gateway PDO dan nomor penerima
+RKAP; tanpa konfigurasi pengiriman dicatat gagal, tetapi persetujuan tetap berlaku.
+Set `RKAP_INTERNAL_TOKEN` yang sama dengan server MCP. Endpoint internal tidak
+boleh diteruskan oleh proxy web publik.
+
 Buat database PostgreSQL **terpisah** bernama `rkap_test` pada server lokal. Pengujian membuat dan menghapus tabel di database tersebut; jangan arahkan ke server produksi.
 
 ```sh

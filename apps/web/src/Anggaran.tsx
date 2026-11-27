@@ -6,14 +6,14 @@ import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
 type Daftar = { versi: { id: string; kode: string; status: string; tahun: number }; unit: Unit[]; total: Unit }
 
 // FR-RKP-01/10/11, BR-HO-01, CALC-04
-export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, kedaluwarsa }: PropsAnggaran) {
-  const { data, galat, status, muat } = useDataAnggaran<Daftar>(`/versi/v0/unit?tahun=${tahun}`, sesi.token, kedaluwarsa)
+export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatVersi, kedaluwarsa }: PropsAnggaran) {
+  const { data, galat, status, muat } = useDataAnggaran<Daftar>(`/versi/${encodeURIComponent(versi)}/unit?tahun=${tahun}`, sesi.token, kedaluwarsa)
   const penyusun = ['MANAJER_KEUANGAN','MANAJER_KEBUN'].includes(sesi.peran)
   if (!data) {
     if (status === 404) return <section className="kartu tumpuk-data">
       <h2>RKAP {tahun} belum dibuka</h2>
       {sesi.peran === 'MANAJER_KEUANGAN' && <FormAnggaran judul="Buka tahun anggaran" kedaluwarsa={kedaluwarsa} kirim={async f => {
-        await api('/tahun', { metode: 'POST', token: sesi.token, data: { tahun: Number(tahun), ...(f.has('salin') ? { salin_dari: Number(tahun) - 1 } : {}) } }); muat()
+        await api('/tahun', { metode: 'POST', token: sesi.token, data: { tahun: Number(tahun), ...(f.has('salin') ? { salin_dari: Number(tahun) - 1 } : {}) } }); muat(); muatVersi?.()
       }}><label className="flex items-center gap-2"><input name="salin" type="checkbox" /> Salin dari {Number(tahun) - 1}</label></FormAnggaran>}
     </section>
     return <section className="kartu">{galat ? <Galat pesan={galat} /> : <p role="status">Memuat RKAP…</p>}</section>

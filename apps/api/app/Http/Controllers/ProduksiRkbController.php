@@ -57,6 +57,7 @@ final class ProduksiRkbController
                 'bjr' => $input['bjr'], 'luas_tm' => $luas,
             ], $rencana['bulan']);
             DB::table('produksi_rencana')->insert($rows);
+            KonteksRkap::tandaiDrafUnit($u->id);
             AuditLog::append('produksi_rencana', $u->id, 'simpan', $lama, $rows, $oleh, $request->ip());
 
             return $this->dataProduksi($u);
@@ -151,6 +152,7 @@ final class ProduksiRkbController
             foreach (array_chunk($baru, 250) as $chunk) {
                 DB::table('rkb')->insert($chunk);
             }
+            KonteksRkap::tandaiDrafUnit($u->id);
             AuditLog::append('rkb', $u->id, 'simpan', $lama, $baru, $oleh, $request->ip());
 
             return ApiResponse::success(['baris' => $this->barisRkb($u)]);

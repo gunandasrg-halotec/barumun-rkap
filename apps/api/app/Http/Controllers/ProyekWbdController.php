@@ -147,6 +147,7 @@ final class ProyekWbdController
             $hapus = (clone $q)->whereNotIn('id', $idKelompok)->where('dihapus', false);
             DB::table('wbd_item')->whereIn('wbd_kelompok_id', (clone $hapus)->select('id'))->update(['dihapus' => true, 'updated_by' => $oleh, 'updated_at' => now()]);
             $hapus->update(['dihapus' => true, 'updated_by' => $oleh, 'updated_at' => now()]);
+            KonteksRkap::tandaiDrafUnit($proyek->rkap_unit_id);
             $hasil = $this->data($id);
             AuditLog::append('proyek_tanam_ulang', $id, 'ubah', $lama, $hasil, $oleh, $request->ip());
 

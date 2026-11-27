@@ -67,6 +67,12 @@ final class KonteksRkap
         }
     }
 
+    // SRS-25: perubahan unit membatalkan hasil validasi sebelumnya.
+    public static function tandaiDrafUnit(string $unit): void
+    {
+        DB::table('rkap_unit')->where('id', $unit)->update(['status_siap' => 'draf', 'hasil_validasi' => null]);
+    }
+
     public static function kolom(?string $oleh = null): array
     {
         return ['id' => (string) Str::orderedUuid(), 'created_at' => now(), 'updated_at' => now(), 'created_by' => $oleh, 'updated_by' => $oleh];

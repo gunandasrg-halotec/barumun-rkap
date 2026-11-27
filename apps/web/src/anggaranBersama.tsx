@@ -9,7 +9,7 @@ export function angka(nilai: Angka | undefined, uang = false) {
   return uang ? formatRupiah(/^-?\d+$/.test(String(nilai)) ? BigInt(nilai) : Number(nilai)) : formatAngka(Number(nilai))
 }
 
-export type PropsAnggaran = { sesi: Sesi; tahun: string; rute: string; kodeUnit?: string; kedaluwarsa: () => void }
+export type PropsAnggaran = { sesi: Sesi; tahun: string; rute: string; kodeUnit?: string; versi?: string; muatVersi?: () => void; kedaluwarsa: () => void }
 export type Unit = {
   id: string; unit_kode: string; kebun_kode: string; jenis: string; status_siap: string; nama?: string; unit_ref?: string; proyek_id?: string
   kg?: Angka; ton_ha?: Angka; pendapatan?: Angka; rp_kg?: Angka; biaya?: Angka; hpp?: Angka; profit_loss?: Angka
@@ -17,22 +17,22 @@ export type Unit = {
 export type Konteks = { token: string; kedaluwarsa: () => void; versi: string; unit: Unit; tahun: string; bolehUbah: boolean; peran: string }
 
 export function useDataAnggaran<T>(jalur: string | null, token: string, kedaluwarsa: () => void) {
-  const [hasil, setHasil] = useState<{ jalur: string; data?: T; galat?: string; status?: number }>()
+  const [hasil, setHasil] = useState<{ jalur: string; token: string; data?: T; galat?: string; status?: number }>()
   const [revisi, setRevisi] = useState(0)
   const muat = useCallback(() => setRevisi(x => x + 1), [])
   useEffect(() => {
     if (!jalur) return
     const kontrol = new AbortController()
     api<T>(jalur, { token, signal: kontrol.signal }).then(data => {
-      if (!kontrol.signal.aborted) setHasil({ jalur, data })
+      if (!kontrol.signal.aborted) setHasil({ jalur, token, data })
     }).catch(e => {
       if (kontrol.signal.aborted) return
       if (e instanceof GalatApi && e.status === 401) kedaluwarsa()
-      else setHasil({ jalur, galat: e instanceof Error ? e.message : 'Permintaan gagal.', status: e instanceof GalatApi ? e.status : undefined })
+      else setHasil({ jalur, token, galat: e instanceof Error ? e.message : 'Permintaan gagal.', status: e instanceof GalatApi ? e.status : undefined })
     })
     return () => kontrol.abort()
   }, [jalur, token, kedaluwarsa, revisi])
-  return { ...(hasil?.jalur === jalur ? hasil : undefined), muat }
+  return { ...(hasil?.jalur === jalur && hasil.token === token ? hasil : undefined), muat }
 }
 
 export function Galat({ pesan }: { pesan?: string }) {

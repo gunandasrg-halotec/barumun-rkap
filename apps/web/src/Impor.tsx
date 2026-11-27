@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, GalatApi, unduhTemplat, type Sesi } from './api'
 import { angka, Galat, useDataAnggaran, type Angka, type Unit } from './anggaranBersama'
 
-type Konteks = { sesi: Sesi; tahun: string; kedaluwarsa: () => void; kodeUnit?: string }
+type Konteks = { sesi: Sesi; tahun: string; kedaluwarsa: () => void; kodeUnit?: string; versi?: string }
 type Temuan = { id: string; impor_baris_id: string | null; tingkat: 'galat' | 'peringatan'; kode: string; pesan: string; dikonfirmasi_pada: string | null }
 type Baris = {
   id: string; lembar: string; baris_excel: number; data_mentah: { uraian?: string }
@@ -49,7 +49,7 @@ function Tabel({ kolom, anak }: { kolom: string[]; anak: React.ReactNode }) {
 // FR-IMP-01..07, API-40..44, JOB-01
 export function PanelImpor(k: Konteks) {
   const [tab, setTab] = useState('berjalan')
-  const daftar = useDataAnggaran<Daftar>(`/versi/v0/unit?tahun=${encodeURIComponent(k.tahun)}`, k.sesi.token, k.kedaluwarsa)
+  const daftar = useDataAnggaran<Daftar>(`/versi/${encodeURIComponent(k.versi ?? 'v0')}/unit?tahun=${encodeURIComponent(k.tahun)}`, k.sesi.token, k.kedaluwarsa)
   const penyusun = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN'].includes(k.sesi.peran)
   return <div className="tumpuk-data impor">
     <p className="sub-impor">Unggah → validasi → hitung ulang → pratinjau → simpan</p>

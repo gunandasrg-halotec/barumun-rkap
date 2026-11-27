@@ -212,14 +212,12 @@ final class PenyusunanRkap
     {
         $rows = DB::table('wbd_item as i')->join('wbd_kelompok as g', 'g.id', '=', 'i.wbd_kelompok_id')
             ->join('proyek_tanam_ulang as p', 'p.id', '=', 'g.proyek_id')->where('p.rkap_unit_id', $unit)
-            ->where('i.dihapus', false)->select('g.id as kelompok', 'g.nama', 'i.id', 'i.uraian', 'i.biaya', 'i.rencana_mulai')->get()->groupBy('kelompok');
+            ->where('g.dihapus', false)->where('i.dihapus', false)->select('g.id as kelompok', 'g.nama', 'i.id', 'i.uraian', 'i.biaya', 'i.rencana_mulai')->get()->groupBy('kelompok');
         $grup = [];
         foreach ($rows as $id => $items) {
             $baris = $items->map(function ($i): array {
-                $bulan = $i->rencana_mulai ? [(int) substr($i->rencana_mulai, 5, 2)] : [];
-
                 return ['id' => $i->id, 'uraian' => $i->uraian, 'total' => $i->biaya,
-                    'bulan' => $bulan ? MesinAnggaran::fasing($i->biaya, 'bulan_tertentu', $bulan) : array_fill(0, 12, 0)];
+                    'bulan' => MesinAnggaran::fasingWbd($i->biaya, $i->rencana_mulai)];
             })->all();
             $grup[] = ['id' => $id, 'nama' => $items[0]->nama, ...RingkasanAnggaran::agregat($baris), 'baris' => $baris];
         }

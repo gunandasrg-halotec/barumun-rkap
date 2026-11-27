@@ -3,6 +3,7 @@
 use App\Domain\Hitung\GalatHitung;
 use App\Http\ApiResponse;
 use App\Integrasi\GalatMcp;
+use App\Jobs\KirimNotifikasiPersetujuan;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // JOB-02/03
         $schedule->command('rkap:sinkron-referensi')->hourly();
         $schedule->command('rkap:segarkan-sesi')->hourly();
+        // JOB-05
+        $schedule->call(KirimNotifikasiPersetujuan::ulangi(...))->name('rkap:ulang-notifikasi')->everyFiveMinutes()->withoutOverlapping();
     })
     ->withMiddleware()
     ->withExceptions(function (Exceptions $exceptions): void {

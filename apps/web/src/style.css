@@ -177,3 +177,21 @@ h1 { font-size: 19px; font-weight: 850; }
 .impor .tabel-data tbody th:first-child { background: white; white-space: nowrap; }
 .impor .tabel-data thead { z-index: 1; }
 .pemetaan-impor { display: grid; gap: 4px; min-width: 155px; max-width: 300px; }
+
+/* FR-APR-01..04, SRS-04 */
+.grid-persetujuan { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 14px; align-items: start; }
+.grid-persetujuan h3 { font-size: 14px; font-weight: 800; margin: 16px 0 6px; }
+.penyetuju-rkap { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 10px 0; border-bottom: 1px solid var(--garis); }
+.avatar-penyetuju { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: white; background: var(--hijau); font-weight: 800; }
+.penyetuju-rkap:nth-of-type(3) .avatar-penyetuju { background: #2563eb; }
+.tombol-tolak { color: #9e2524; }
+.alasan-persetujuan { display: grid; gap: 4px; font-weight: 650; }
+.alasan-persetujuan textarea { border: 1px solid var(--garis); border-radius: 8px; padding: 8px; }
+.daftar-kesiapan li { display: flex; gap: 9px; padding: 7px 0; border-bottom: 1px solid var(--garis); }
+.daftar-kesiapan li:last-child { border-bottom: 0; }
+.tanda-siap { color: var(--hijau); font-weight: 800; }
+.daftar-riwayat { margin: 12px 0 0 5px; border-left: 2px solid var(--garis); }
+.daftar-riwayat li { position: relative; padding: 0 0 12px 14px; overflow-wrap: anywhere; }
+.daftar-riwayat li::before { content: ''; position: absolute; left: -5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--hijau); }
+.daftar-riwayat p { font-size: 12px; }
+@media (max-width: 1060px) { .grid-persetujuan { grid-template-columns: minmax(0, 1fr); } }

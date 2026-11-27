@@ -6,6 +6,7 @@ use App\Http\Controllers\DataTahunanController;
 use App\Http\Controllers\IntegrasiController;
 use App\Http\Controllers\MasterDasarController;
 use App\Http\Controllers\ReferensiController;
+use App\Http\Controllers\RevisiRkapController;
 use App\Http\Middleware\SegarkanSesi;
 use Illuminate\Support\Facades\Route;
 
@@ -43,4 +44,9 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
     require __DIR__.'/budget.php';
     require __DIR__.'/modul_anggaran.php';
     require __DIR__.'/impor.php';
+    require __DIR__.'/persetujuan.php';
+    Route::post('/versi/{versi}/revisi', [RevisiRkapController::class, 'buat']);
+    Route::get('/versi/{a}/banding/{b}', [RevisiRkapController::class, 'banding']);
 });
+
+require __DIR__.'/publikasi_rkap.php';
