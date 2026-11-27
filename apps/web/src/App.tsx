@@ -1,0 +1,117 @@
+import { useState, useSyncExternalStore } from 'react'
+
+// SRS-04, NFR-09: kerangka navigasi mengikuti mockup; kode menandai acuan, bukan status implementasi.
+const navigasi = [
+  { grup: 'RKAP', menu: [
+    { id: 'dasbor', ikon: '◧', nama: 'Dasbor', kode: ['FR-LAP-01', 'BR-HIT-06', 'BR-HIT-07'] },
+    { id: 'rkap', ikon: '▤', nama: 'RKAP', kode: ['FR-RKP-01', 'BR-HO-01'] },
+    { id: 'unit', ikon: '▦', nama: 'Anggaran Unit', kode: ['FR-RKP-02', 'FR-RKP-03', 'FR-RKP-11'] },
+    { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan', kode: ['FR-RKP-08', 'FR-RKP-09'] },
+    { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi', kode: ['FR-LAP-07', 'BR-HO-01'] },
+    { id: 'impor', ikon: '⇪', nama: 'Impor Excel', kode: ['FR-IMP-01', 'FR-IMP-02'] },
+    { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan', kode: ['FR-APR-01', 'FR-APR-02'] },
+  ] },
+  { grup: 'Pengendalian', menu: [
+    { id: 'serapan', ikon: '◔', nama: 'Serapan vs PDO', kode: ['FR-LAP-02', 'FR-PDO-02'] },
+    { id: 'pdo', ikon: '⇄', nama: 'Form PDO + Pagu', kode: ['FR-PDO-03', 'FR-PDO-04'] },
+  ] },
+  { grup: 'Data Dasar', menu: [
+    { id: 'areal', ikon: '⌗', nama: 'Blok & Areal Statemen', kode: ['FR-DAT-02', 'FR-DAT-03'] },
+    { id: 'harga', ikon: '₨', nama: 'Harga Satuan', kode: ['FR-DAT-06', 'BR-HRG-01'] },
+    { id: 'kegiatan', ikon: '≣', nama: 'Kegiatan, Bahan & Satuan', kode: ['FR-DAT-04', 'FR-DAT-05', 'FR-DAT-07'] },
+    { id: 'kalender', ikon: '☷', nama: 'Kalender & Asumsi', kode: ['FR-DAT-08', 'FR-DAT-09'] },
+  ] },
+  { grup: 'Dokumen', menu: [
+    { id: 'trace', ikon: '⌘', nama: 'Peta Layar ↔ PRD', kode: ['NFR-09'] },
+  ] },
+]
+const daftarMenu = navigasi.flatMap(({ menu }) => menu)
+
+const peran = [
+  { nama: 'Manajer Kebun', keterangan: 'Penyusun' },
+  { nama: 'Manajer Keuangan', keterangan: 'Penyusun · pengaju' },
+  { nama: 'Direktur Operasional', keterangan: 'Penyetuju · peran baru di PDO' },
+  { nama: 'Direktur Keuangan', keterangan: 'Penyetuju' },
+  { nama: 'Asisten Kebun', keterangan: 'Hanya baca' },
+]
+
+function langgananRute(ubah: () => void) {
+  window.addEventListener('hashchange', ubah)
+  return () => window.removeEventListener('hashchange', ubah)
+}
+
+function ruteAktif() {
+  return window.location.hash.split('/')[1] || 'dasbor'
+}
+
+// SRS-04, NFR-02, NFR-08
+export function App() {
+  const rute = useSyncExternalStore(langgananRute, ruteAktif)
+  const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
+  const [tahun, aturTahun] = useState('2027')
+  const [indeksPeran, aturPeran] = useState(0)
+  const [kodeAktif, aturKode] = useState(true)
+  const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.nama
+
+  return (
+    <div className="app min-h-screen">
+      <aside className="sidebar">
+        <div className="brand flex items-center gap-3">
+          <span className="logo" aria-hidden="true">RKAP</span>
+          <div><strong>RKAP Barumun</strong><small>PT Barumun Palma Nauli</small></div>
+        </div>
+        <nav aria-label="Navigasi utama">
+          {navigasi.map(({ grup, menu }) => (
+            <div key={grup}>
+              <div className="nav-grup">{grup}</div>
+              {menu.map(({ id, nama, ikon }) => (
+                <a key={id} href={`#/${id}`} aria-current={aktif.id === id ? 'page' : undefined}>
+                  <span className="ikon" aria-hidden="true">{ikon}</span>
+                  {id === 'rkap' ? `RKAP ${tahun}` : nama}
+                  {id === 'pdo' && <span className="pdo">PDO</span>}
+                </a>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="profil">
+          <div>{peran[indeksPeran].keterangan}</div>
+          <strong>{peran[indeksPeran].nama}</strong>
+          <div>Pratinjau peran · belum terhubung ke PDO</div>
+        </div>
+      </aside>
+      <div className="min-w-0">
+        <header className="top flex flex-wrap items-center gap-3">
+          <div className="grow">
+            <div className="crumb">RKAP {tahun}</div>
+            <h1>{judul}</h1>
+          </div>
+          <select className="tahun" aria-label="Tahun anggaran" value={tahun} onChange={e => aturTahun(e.target.value)}>
+            <option value="2027">Tahun Anggaran 2027 · RKAP Awal (v0)</option>
+            <option value="2026">Tahun Anggaran 2026</option>
+          </select>
+          <label className="kontrol">Lihat sebagai
+            <select value={indeksPeran} onChange={e => aturPeran(Number(e.target.value))}>
+              {peran.map(({ nama }, i) => <option key={nama} value={i}>{nama}</option>)}
+            </select>
+          </label>
+          <label className="kontrol">
+            <input type="checkbox" checked={kodeAktif} onChange={e => aturKode(e.target.checked)} />
+            Kode PRD
+          </label>
+        </header>
+        <main className="konten">
+          {kodeAktif && (
+            <div className="trace flex flex-wrap items-center gap-1.5">
+              Keterlacakan PRD: {aktif.kode.map(kode => <code key={kode}>{kode}</code>)}
+            </div>
+          )}
+          <section className="kartu" aria-labelledby="status-layar">
+            <h2 id="status-layar">Layar belum tersedia</h2>
+            <p>Kerangka Fase 0. Belum ada data atau aktivitas anggaran.</p>
+          </section>
+        </main>
+      </div>
+    </div>
+  )
+}

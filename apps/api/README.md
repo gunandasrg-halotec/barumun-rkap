@@ -1,8 +1,32 @@
-# apps/api — Backend RKAP (Laravel 13 / PHP 8.4)
+# API RKAP — Laravel 13 / PHP 8.4
 
-Belum di-scaffold. Isi folder ini mengikuti `DOCS/specs/SRS_Barumun_RKAP_v1.0.md`:
-§2 (arsitektur, SRS-01..08), §3 (entitas ENT-01..34), §4 (mesin hitung CALC-01..09), §5 (API-01..65),
-§6.1 (klien MCP, SRS-20/21), §7 (persetujuan), §8 (impor), §9 (laporan), §11 (JOB), §12 (ERR).
+Fondasi SRS-01/02/03 dan ENT-34. Sanctum terpasang; autentikasi dan endpoint domain belum diaktifkan.
 
-Pola kode sama dengan PDO: Controller tipis → Service → Model, Form Request, `AuditLog::append()`,
-respons `{success, data, message}`. Panduan langkah pengembangan: `DOCS/guides/Prompt_Codex_Pengembangan_RKAP.md`.
+## Jalankan lokal
+
+Mulai PostgreSQL, Redis, dan MinIO melalui [Docker Compose](../../infra/docker/README.md). Gunakan PHP 8.4 dengan `pdo_pgsql`, `mbstring`, dan ekstensi XML (`dom`, `simplexml`, `xml`, `xmlwriter`).
+
+```sh
+cd apps/api
+composer install
+cp .env.example .env
+# Isi DB_PASSWORD dan kredensial AWS sesuai .env layanan lokal.
+php artisan key:generate
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+`GET /up` memeriksa proses Laravel. API domain memakai prefiks `/api/v1`. Galat teknis memakai amplop SRS-02 dengan kode sementara `ERR-HTTP-<status>`; kode domain tetap mengikuti SRS §12.
+
+`App\Services\AuditLog::append()` mencatat audit dalam transaksi pemanggil. PostgreSQL menolak UPDATE, DELETE, dan TRUNCATE pada tabel `audit_log`. Kirim hanya field bisnis yang relevan, bukan kredensial atau token.
+
+## Verifikasi
+
+Buat database PostgreSQL **terpisah** bernama `rkap_test` pada server lokal. Pengujian membuat dan menghapus tabel di database tersebut; jangan arahkan ke server produksi.
+
+```sh
+vendor/bin/pint --test
+vendor/bin/phpunit
+```
+
+PHPUnit memakai `DB_HOST`, `DB_PORT`, `DB_USERNAME`, dan `DB_PASSWORD` dari lingkungan atau `.env`.

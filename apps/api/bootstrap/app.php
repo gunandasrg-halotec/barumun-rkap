@@ -1,0 +1,46 @@
+<?php
+
+use App\Http\ApiResponse;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
+        health: '/up',
+    )
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // SRS-02: hanya API memakai amplop galat RKAP, tanpa detail internal.
+        $exceptions->render(function (Throwable $exception, Request $request) {
+            if (! $request->is('api', 'api/*')) {
+                return null;
+            }
+
+            if ($exception instanceof ValidationException) {
+                return ApiResponse::error('ERR-HTTP-422', 'Data tidak valid.', 422, $exception->errors());
+            }
+
+            $status = match (true) {
+                $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+                $exception instanceof AuthenticationException => 401,
+                default => 500,
+            };
+            $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+            $message = match ($status) {
+                400 => 'Permintaan tidak valid.',
+                401 => 'Autentikasi diperlukan.',
+                403 => 'Akses ditolak.',
+                404 => 'Halaman API tidak ditemukan.',
+                405 => 'Metode permintaan tidak diizinkan.',
+                429 => 'Terlalu banyak permintaan.',
+                default => $status >= 500 ? 'Terjadi galat pada server.' : 'Permintaan tidak dapat diproses.',
+            };
+
+            return ApiResponse::error('ERR-HTTP-'.$status, $message, $status, headers: $headers);
+        });
+    })->create();

@@ -1,0 +1,43 @@
+# SRS-01: layanan lokal; port tidak diekspos ke jaringan luar.
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: rkap
+      POSTGRES_USER: rkap
+      POSTGRES_PASSWORD: ${RKAP_POSTGRES_PASSWORD:?Isi RKAP_POSTGRES_PASSWORD di .env}
+    ports:
+      - "127.0.0.1:${RKAP_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rkap -d rkap"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:${RKAP_REDIS_PORT:-56379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: cgr.dev/chainguard/minio@sha256:b288eaa709ba2f799a39e9a8ceda71a08fabf90109b12c90badba9afff29485c
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${RKAP_MINIO_USER:?Isi RKAP_MINIO_USER di .env}
+      MINIO_ROOT_PASSWORD: ${RKAP_MINIO_PASSWORD:?Isi RKAP_MINIO_PASSWORD di .env}
+    ports:
+      - "127.0.0.1:${RKAP_MINIO_PORT:-59000}:9000"
+      - "127.0.0.1:${RKAP_MINIO_CONSOLE_PORT:-59001}:9001"
+    volumes:
+      - minio:/data
+
+volumes:
+  postgres:
+  minio:

@@ -25,3 +25,9 @@ barumun-rkap/
 | Panduan pengembangan (prompt agen) | `DOCS/guides/Prompt_Codex_Pengembangan_RKAP.md` |
 
 Aturan keselarasan: setiap perubahan perilaku dimulai dari `DOCS/issues/` → revisi PRD/mockup/SRS → kode (NFR-09).
+
+## Menjalankan Fase 0
+
+1. Hidupkan [PostgreSQL, Redis, dan MinIO](infra/docker/README.md) dengan Docker Compose.
+2. Ikuti petunjuk [API](apps/api/README.md), [web](apps/web/README.md), dan [MCP](apps/mcp/README.md).
+3. Buka `http://127.0.0.1:5173`. Pemilih peran hanya pratinjau; login PDO belum tersedia.
