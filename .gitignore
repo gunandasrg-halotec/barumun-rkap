@@ -1,0 +1,29 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Rahasia & lingkungan
+.env
+.env.*
+!.env.example
+
+# PHP / Laravel (apps/api)
+apps/api/vendor/
+apps/api/storage/*.key
+apps/api/storage/logs/
+apps/api/storage/framework/cache/
+apps/api/storage/framework/sessions/
+apps/api/storage/framework/views/
+apps/api/bootstrap/cache/*.php
+apps/api/.phpunit.result.cache
+
+# Node (apps/web, apps/mcp)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Lain-lain
+*.log

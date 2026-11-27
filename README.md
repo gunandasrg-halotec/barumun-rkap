@@ -1,0 +1,27 @@
+# barumun-rkap — Aplikasi RKAP PT Barumun Palma Nauli
+
+Aplikasi web untuk menyusun, menyetujui, dan mengendalikan RKAP (Rencana Kerja dan Anggaran Perusahaan) kebun,
+terintegrasi dengan aplikasi PDO, Aplikasi Panen, PMO, dan Mekari Jurnal lewat MCP.
+
+```
+barumun-rkap/
+├── DOCS/              Dokumen lintas tim — sumber kebenaran (mulai dari DOCS/CURRENT.md)
+├── apps/
+│   ├── api/           Backend Laravel 13 / PHP 8.4
+│   ├── web/           Frontend React 19 + Vite + TypeScript + Tailwind
+│   └── mcp/           MCP server `barumun-rkap` (TypeScript)
+├── infra/docker/      docker-compose pengembangan & deploy
+├── .github/workflows/ CI
+└── AGENTS.md          Aturan untuk agen pengkodean
+```
+
+| Dokumen | Berkas |
+| :--- | :--- |
+| Versi berlaku | `DOCS/CURRENT.md` |
+| PRD v1.0 | `DOCS/product/PRD_Barumun_RKAP_v1.0.md` |
+| SRS RKAP v1.0 | `DOCS/specs/SRS_Barumun_RKAP_v1.0.md` |
+| SRS Penyempurnaan PDO v1.0 | `DOCS/specs/SRS_Penyempurnaan_PDO_v1.0.md` (dikerjakan di repo `barumun-pdo`) |
+| Mockup | `DOCS/design/mockup/index.html` |
+| Panduan pengembangan (prompt agen) | `DOCS/guides/Prompt_Codex_Pengembangan_RKAP.md` |
+
+Aturan keselarasan: setiap perubahan perilaku dimulai dari `DOCS/issues/` → revisi PRD/mockup/SRS → kode (NFR-09).

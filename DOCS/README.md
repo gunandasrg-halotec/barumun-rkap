@@ -5,9 +5,10 @@ Folder ini adalah **satu-satunya sumber kebenaran** untuk seluruh dokumen lintas
 kontrak, keputusan arsitek, dan handover. Dibaca dan dirujuk oleh **seluruh modul** aplikasi.
 
 ```
-Barumun - RKAP/
+barumun-rkap/      ← repo GitHub gunandasrg-halotec/barumun-rkap
 ├── DOCS/          ← folder ini (dokumen)
-└── <repo kode>/   ← backend / web / mobile — TIDAK menyimpan dokumen lintas tim
+├── apps/          ← kode: api (Laravel), web (React), mcp — TIDAK menyimpan dokumen lintas tim
+└── infra/         ← docker & deploy
 ```
 
 **Mulai dari [`CURRENT.md`](CURRENT.md)** — daftar versi dokumen yang berlaku saat ini.

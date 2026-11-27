@@ -21,6 +21,7 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-11-27 | Repo `gunandasrg-halotec/barumun-rkap`: struktur kode (`apps/api`, `apps/web`, `apps/mcp`, `infra/docker`, CI) dan panduan agen `guides/Prompt_Codex_Pengembangan_RKAP.md` + `AGENTS.md`. Dokumen berlaku tidak berubah. |
 | 2026-11-27 | **Baseline v1.0** atas instruksi pemilik produk (K-27): PRD v0.2 → `archive/product/`, PRD v1.0 terbit; SRS RKAP v1.0 dan SRS Penyempurnaan PDO v1.0 terbit pertama. Permintaan perubahan Aplikasi Panen & PMO ada di Lampiran B SRS RKAP. Mockup v0.1 tetap, kini mengacu PRD v1.0. |
 | 2026-11-27 | K-24: WBD tanam ulang — struktur awal dari PMO (Tanam Ulang Sosa 2026, 93 item), dapat ditambah/dihapus, diimpor PMO dari RKAP setelah disahkan. PRD v0.2 (FR-RKP-10, FR-RKP-14, §10, IS-12) & mockup v0.1 (layar Proyek Tanam Ulang) disunting di tempat. |
 | 2026-11-27 | K-21 MCP di AWS satu server dengan RKAP; K-22 blok/hari libur/tarif upah milik Aplikasi Panen, target produksi milik RKAP (IS-13 & IS-07 ditutup); K-23 dua versi realisasi pendapatan (SP Panen vs transfer Mekari, BR-PND-02). PRD v0.2 & mockup v0.1 disunting di tempat. |
