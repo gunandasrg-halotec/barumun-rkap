@@ -25,12 +25,13 @@ export type SumberBasi = { server: string; terakhir_sukses_pada: string }
 export async function apiDenganMeta<T>(jalur: string, opsi: OpsiApi = {}) {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (opsi.token) headers.Authorization = `Bearer ${opsi.token}`
-  if (opsi.data) headers['Content-Type'] = 'application/json'
+  const multipart = opsi.data instanceof FormData
+  if (opsi.data && !multipart) headers['Content-Type'] = 'application/json'
 
   const respons = await fetch(`/api/v1${jalur}`, {
     headers,
     method: opsi.metode,
-    body: opsi.data ? JSON.stringify(opsi.data) : undefined,
+    body: multipart ? opsi.data as FormData : opsi.data ? JSON.stringify(opsi.data) : undefined,
     cache: 'no-store',
     credentials: 'omit',
     redirect: 'error',
@@ -41,6 +42,23 @@ export async function apiDenganMeta<T>(jalur: string, opsi: OpsiApi = {}) {
     throw new GalatApi(respons.status, isi?.error?.message || 'Layanan RKAP tidak tersedia.')
   }
   return { data: isi.data as T, sumberBasi: isi.meta?.sumber_basi as SumberBasi | undefined }
+}
+
+// API-40: unduhan privat, tetap memakai token RKAP.
+export async function unduhTemplat(jenis: string, token: string) {
+  const respons = await fetch(`/api/v1/templat/${encodeURIComponent(jenis)}`, {
+    headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', credentials: 'omit', redirect: 'error',
+  })
+  if (!respons.ok) {
+    const isi = await respons.json().catch(() => null)
+    throw new GalatApi(respons.status, isi?.error?.message || 'Templat tidak dapat diunduh.')
+  }
+  const tautan = URL.createObjectURL(await respons.blob())
+  const a = document.createElement('a')
+  a.href = tautan
+  a.download = `templat-rkap-${jenis}.xlsx`
+  a.click()
+  window.setTimeout(() => URL.revokeObjectURL(tautan), 1000)
 }
 
 export async function api<T>(jalur: string, opsi?: OpsiApi) {

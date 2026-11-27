@@ -160,3 +160,20 @@ h1 { font-size: 19px; font-weight: 850; }
 .blok-wbd { margin: 8px 0; border: 1px solid var(--garis); border-radius: 9px; padding: 8px 12px; }
 .blok-wbd summary { cursor: pointer; font-weight: 800; color: var(--hijau); }
 .blok-wbd input { min-width: 6rem; }
+
+/* FR-IMP-01..07, SRS-04, NFR-08 */
+.sub-impor { color: var(--redup); }
+.label-unit-impor { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0; font-weight: 650; }
+.langkah-impor { display: flex; flex-wrap: wrap; gap: 6px; }
+.langkah-impor li { border: 1px solid var(--garis); background: white; color: var(--redup); padding: 6px 9px; border-radius: 11px; font-size: 12px; }
+.langkah-impor b { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--latar); }
+.langkah-impor .selesai, .langkah-impor [aria-current] { color: var(--hijau); background: var(--mint); }
+.langkah-impor [aria-current] { border-color: var(--hijau); font-weight: 750; }
+.langkah-impor [aria-current] b { background: var(--hijau); color: white; }
+.kpi-impor-0 b { display: block; font-size: 15px; overflow-wrap: anywhere; }
+.kpi-impor-2 b, .selisih-negatif { color: #9e2524; }
+.kpi-impor-3 b { color: #875600; }
+.tautan-impor { color: var(--hijau); text-decoration: underline; text-underline-offset: 3px; }
+.impor .tabel-data tbody th:first-child { background: white; white-space: nowrap; }
+.impor .tabel-data thead { z-index: 1; }
+.pemetaan-impor { display: grid; gap: 4px; min-width: 155px; max-width: 300px; }

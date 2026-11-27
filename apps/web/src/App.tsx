@@ -1,5 +1,6 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
 import { PanelAnggaran } from './Anggaran'
+import { PanelImpor } from './Impor'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
@@ -14,7 +15,7 @@ const navigasi = [
     { id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum', kode: ['FR-RKP-11', 'BR-HIT-08'] },
     { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan', kode: ['FR-RKP-08', 'FR-RKP-09'] },
     { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi', kode: ['FR-LAP-07', 'BR-HO-01'] },
-    { id: 'impor', ikon: '⇪', nama: 'Impor Excel', kode: ['FR-IMP-01', 'FR-IMP-02'] },
+    { id: 'impor', ikon: '⇪', nama: 'Impor Excel', kode: ['FR-IMP-01', 'FR-IMP-02', 'FR-IMP-03', 'FR-IMP-04', 'FR-IMP-05', 'FR-IMP-06', 'FR-IMP-07', 'BR-HRG-02', 'BR-HRG-03'] },
     { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan', kode: ['FR-APR-01', 'FR-APR-02'] },
   ] },
   { grup: 'Pengendalian', menu: [
@@ -80,7 +81,7 @@ export function App() {
   const daftarMenu = menu.flatMap(({ menu }) => menu)
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
-  const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.nama
+  const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.id === 'impor' ? 'Impor Excel RKAP' : aktif.nama
 
   return (
     <div className="app min-h-screen">
@@ -133,6 +134,8 @@ export function App() {
           )}
           {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : aktif.id === 'impor' ? (
+            <PanelImpor key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
           ) : ['rkap', 'unit', 'umum', 'produksi'].includes(aktif.id) ? (
             <PanelAnggaran key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} rute={aktif.id} kodeUnit={kodeUnit} />
           ) : (

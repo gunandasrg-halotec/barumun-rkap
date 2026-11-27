@@ -4,7 +4,7 @@ Fondasi SRS-01/02/03 dan ENT-34; autentikasi Sanctum dan referensi PDO (API-01..
 
 ## Jalankan lokal
 
-Mulai PostgreSQL, Redis, dan MinIO melalui [Docker Compose](../../infra/docker/README.md). Gunakan PHP 8.4 dengan `pdo_pgsql`, `mbstring`, dan ekstensi XML (`dom`, `simplexml`, `xml`, `xmlwriter`).
+Mulai PostgreSQL, Redis, dan MinIO melalui [Docker Compose](../../infra/docker/README.md). Gunakan PHP 8.4 dengan `pdo_pgsql`, `mbstring`, `gd`, `zip`, dan ekstensi XML (`dom`, `simplexml`, `xml`, `xmlwriter`).
 
 ```sh
 cd apps/api
@@ -17,7 +17,7 @@ php artisan migrate
 # (12–72 byte) di .env, lalu jalankan:
 php artisan rkap:seed-auth
 php artisan rkap:seed-tahun-demo
-php artisan serve --host=127.0.0.1 --port=8000
+php -d upload_max_filesize=10M -d post_max_size=12M -S 127.0.0.1:8000 -t public
 ```
 
 `GET /up` memeriksa proses Laravel. API domain memakai prefiks `/api/v1`. Galat teknis memakai amplop SRS-02 dengan kode sementara `ERR-HTTP-<status>`; kode domain tetap mengikuti SRS §12.
@@ -32,6 +32,13 @@ Seeder tahun hanya untuk lingkungan lokal/tes; pembukaan tahun melalui API menyu
 
 Jalankan `php artisan schedule:work` di terminal lain untuk JOB-02/03 lokal.
 Sesi PDO meminta login ulang setelah 60 menit sampai kontrak penyegaran tersedia.
+
+Impor Excel (API-40..44, JOB-01) memerlukan bucket S3 privat dan pekerja antrean
+`php artisan queue:work redis --timeout=60`. Untuk demo tanpa MinIO, atur
+`FILESYSTEM_DISK=local` pada API dan pekerja dengan direktori penyimpanan yang sama.
+Batas unggahan API 10 MiB; atur batas badan permintaan di proxy dan PHP agar
+mencakup berkas serta overhead multipart. Sertakan sumber templat Biaya Umum
+dari `DOCS/data/` pada artefak rilis API.
 
 ## Verifikasi
 

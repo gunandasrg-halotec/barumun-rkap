@@ -27,11 +27,12 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, kedaluwarsa }: Prop
     <section className="kartu">
       <div className="bar-data"><h2>Daftar unit, proyek, dan versi</h2><span className="status-anggaran">{data.versi.status} · {data.versi.kode}</span></div>
       {editable && sesi.peran==='MANAJER_KEUANGAN' && <FormProyek versi={data.versi.id} unit={data.unit} token={sesi.token} kedaluwarsa={kedaluwarsa} muat={muat} tahun={tahun} />}
-      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','Total biaya','HPP Rp/kg','Profit / Loss'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
-        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={9}>{kebun || 'Unit tanpa kebun'}</th></tr>
-          {data.unit.filter(u => u.kebun_kode === kebun).map(u => <tr key={u.id}><th><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama || u.unit_kode}</a></th><td>{u.status_siap}</td><NilaiUnit unit={u} /></tr>)}
+      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','Total biaya','HPP Rp/kg','Profit / Loss','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
+        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={10}>{kebun || 'Unit tanpa kebun'}</th></tr>
+          {data.unit.filter(u => u.kebun_kode === kebun).map(u => <tr key={u.id}><th><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama || u.unit_kode}</a></th><td>{u.status_siap}</td><NilaiUnit unit={u} />
+            <td>{editable && u.jenis === 'kebun' && <a href={`#/impor/${encodeURIComponent(u.unit_kode)}`} aria-label={`Impor Excel ${u.unit_kode}`} className="tombol-data">Impor</a>}</td></tr>)}
         </Fragment>)}
-        <tr className="grup-anggaran"><th colSpan={2}>Total RKAP</th><NilaiUnit unit={data.total} /></tr>
+        <tr className="grup-anggaran"><th colSpan={2}>Total RKAP</th><NilaiUnit unit={data.total} /><td /></tr>
       </tbody></table></div>
     </section>
     <p className="catatan-data">Ton/ha memakai luas TM dari areal statemen. Harga TBS memakai asumsi per kebun. Head Office hanya menampilkan biaya.</p>
@@ -80,6 +81,7 @@ function PanelPohon(k: Konteks) {
     <section className="kartu">
       <div className="bar-data"><h2>Pohon anggaran — {k.unit.unit_kode}</h2><div className="tab-data">
         {k.unit.jenis === 'kebun' && <a className="tombol-data" href={`#/umum/${encodeURIComponent(k.unit.unit_kode)}`}>Gaji & Biaya Umum</a>}
+        {k.bolehUbah && k.unit.jenis === 'kebun' && <a className="tombol-data" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Impor Excel</a>}
         {k.unit.jenis === 'kebun' && <button type="button" className="tombol-data" aria-expanded={tampilRkb} onClick={()=>setTampilRkb(x=>!x)}>Rencana Kerja Bulanan</button>}
         <button type="button" className="tombol-data" onClick={validasiUnit}>Validasi unit</button>
         <button type="button" className="tombol-data" onClick={() => setTerbuka(data?.pusat_biaya.map(p=>p.id) ?? [])}>Buka semua</button>

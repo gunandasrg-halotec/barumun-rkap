@@ -42,4 +42,5 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
     }
     require __DIR__.'/budget.php';
     require __DIR__.'/modul_anggaran.php';
+    require __DIR__.'/impor.php';
 });

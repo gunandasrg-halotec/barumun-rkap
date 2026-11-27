@@ -27,6 +27,14 @@ final class ValidasiRkap
             };
             $baris = DB::table('baris_rincian as b')->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
                 ->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')->where('p.rkap_unit_id', $u->id)->select('b.*')->get();
+            // SRS-33: batch yang dibatalkan/disimpan bukan lagi pekerjaan impor terbuka.
+            $impor = DB::table('impor_batch')->where('rkap_unit_id', $u->id);
+            if ((clone $impor)->where('status', 'diunggah')->exists()
+                || (clone $impor)->where('status', 'divalidasi')->whereExists(fn ($q) => $q->selectRaw('1')
+                    ->from('impor_temuan')->whereColumn('batch_id', 'impor_batch.id')
+                    ->where(fn ($q) => $q->where('tingkat', 'galat')->orWhere('kode', 'ERR-IMP-10')))->exists()) {
+                $tambah('Masih ada impor diproses atau galat impor terbuka.');
+            }
             $subkategori = $this->mcp->panggil('list_subcategories', ['include_inactive' => false]);
             $aktif = array_column($subkategori['data'], 'is_active', 'id');
             if ($subkategori['sumber_basi']) {

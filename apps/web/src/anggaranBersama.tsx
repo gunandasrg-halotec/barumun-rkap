@@ -16,11 +16,12 @@ export type Unit = {
 }
 export type Konteks = { token: string; kedaluwarsa: () => void; versi: string; unit: Unit; tahun: string; bolehUbah: boolean; peran: string }
 
-export function useDataAnggaran<T>(jalur: string, token: string, kedaluwarsa: () => void) {
+export function useDataAnggaran<T>(jalur: string | null, token: string, kedaluwarsa: () => void) {
   const [hasil, setHasil] = useState<{ jalur: string; data?: T; galat?: string; status?: number }>()
   const [revisi, setRevisi] = useState(0)
   const muat = useCallback(() => setRevisi(x => x + 1), [])
   useEffect(() => {
+    if (!jalur) return
     const kontrol = new AbortController()
     api<T>(jalur, { token, signal: kontrol.signal }).then(data => {
       if (!kontrol.signal.aborted) setHasil({ jalur, data })
