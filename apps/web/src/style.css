@@ -81,7 +81,6 @@ h1 { font-size: 19px; font-weight: 850; }
 .tahun, .kontrol { max-width: 100%; border: 1px solid var(--garis); border-radius: 12px; background: white; }
 .tahun { padding: 7px 10px; font-weight: 600; }
 .kontrol { display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12px; color: var(--redup); }
-.kontrol select { border-radius: 9px; padding: 5px 8px; background: var(--mint); color: var(--hijau); font-weight: 700; }
 .kontrol input { accent-color: var(--hijau); }
 
 .konten { max-width: 1500px; padding: 20px 26px 60px; }
@@ -90,6 +89,24 @@ h1 { font-size: 19px; font-weight: 850; }
 .kartu { padding: 18px; border: 1px solid var(--garis); border-radius: var(--radius); background: white; box-shadow: 0 18px 45px rgb(17 40 29 / 10%); }
 .kartu h2 { margin-bottom: 2px; font-size: 15px; font-weight: 800; }
 .kartu p { color: var(--redup); }
+
+.halaman-masuk { display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+.panel-masuk { width: min(100%, 410px); padding: 28px; }
+.panel-masuk .brand small { color: var(--redup); }
+.form-masuk { display: grid; gap: 14px; margin-top: 20px; }
+.form-masuk label { display: grid; gap: 4px; font-weight: 600; }
+.form-masuk input { width: 100%; border: 1px solid var(--garis); border-radius: 12px; padding: 9px 12px; }
+.tombol-utama, .tombol-keluar { border-radius: 12px; font-weight: 700; cursor: pointer; }
+.tombol-utama { padding: 9px 12px; background: var(--hijau); color: white; }
+.tombol-keluar { margin-top: 10px; padding: 5px 10px; background: rgb(255 255 255 / 12%); color: white; }
+.tombol-utama:disabled, .tombol-keluar:disabled { opacity: .7; cursor: wait; }
+.kartu .pesan-galat { margin-top: 12px; color: #9e2524; }
+.nama-peran { text-transform: capitalize; }
+.cakupan-unit { overflow-wrap: anywhere; }
+.tabel-status { margin-top: 12px; overflow-x: auto; }
+.tabel-status table { width: 100%; text-align: start; }
+.tabel-status th, .tabel-status td { padding: 8px 12px; border-bottom: 1px solid var(--garis); text-align: start; }
+.tabel-status thead { background: var(--mint); }
 
 @media (max-width: 860px) {
   .app { grid-template-columns: minmax(0, 1fr); }

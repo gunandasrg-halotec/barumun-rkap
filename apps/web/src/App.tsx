@@ -1,4 +1,6 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useCallback, useState, useSyncExternalStore } from 'react'
+import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
+import { api, GalatApi, type Sesi } from './api'
 
 // SRS-04, NFR-09: kerangka navigasi mengikuti mockup; kode menandai acuan, bukan status implementasi.
 const navigasi = [
@@ -25,15 +27,8 @@ const navigasi = [
     { id: 'trace', ikon: '⌘', nama: 'Peta Layar ↔ PRD', kode: ['NFR-09'] },
   ] },
 ]
-const daftarMenu = navigasi.flatMap(({ menu }) => menu)
-
-const peran = [
-  { nama: 'Manajer Kebun', keterangan: 'Penyusun' },
-  { nama: 'Manajer Keuangan', keterangan: 'Penyusun · pengaju' },
-  { nama: 'Direktur Operasional', keterangan: 'Penyetuju · peran baru di PDO' },
-  { nama: 'Direktur Keuangan', keterangan: 'Penyetuju' },
-  { nama: 'Asisten Kebun', keterangan: 'Hanya baca' },
-]
+// API-06: pembatasan di web hanya untuk navigasi; API tetap memeriksa peran.
+const menuIntegrasi = { id: 'integrasi', ikon: '⇄', nama: 'Status Integrasi', kode: ['NFR-10'] }
 
 function langgananRute(ubah: () => void) {
   window.addEventListener('hashchange', ubah)
@@ -44,13 +39,42 @@ function ruteAktif() {
   return window.location.hash.split('/')[1] || 'dasbor'
 }
 
-// SRS-04, NFR-02, NFR-08
+// SRS-04, NFR-02, NFR-08, API-01..03
 export function App() {
   const rute = useSyncExternalStore(langgananRute, ruteAktif)
-  const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const [tahun, aturTahun] = useState('2027')
-  const [indeksPeran, aturPeran] = useState(0)
+  // Token hanya berada dalam memori; memuat ulang halaman meminta login kembali.
+  const [sesi, aturSesi] = useState<Sesi | null>(null)
+  const [pesanMasuk, aturPesanMasuk] = useState('')
+  const [keluarBerjalan, aturKeluarBerjalan] = useState(false)
   const [kodeAktif, aturKode] = useState(true)
+  const kedaluwarsa = useCallback(() => {
+    aturPesanMasuk('Sesi tidak berlaku. Silakan masuk kembali.')
+    aturSesi(null)
+  }, [])
+
+  async function keluar() {
+    if (!sesi || keluarBerjalan) return
+    aturKeluarBerjalan(true)
+    aturPesanMasuk('')
+    try {
+      await api('/auth/logout', { metode: 'POST', token: sesi.token })
+    } catch (error) {
+      if (!(error instanceof GalatApi && error.status === 401)) {
+        aturPesanMasuk('Anda telah keluar dari perangkat ini, tetapi pencabutan sesi di server tidak terkonfirmasi.')
+      }
+    } finally {
+      aturSesi(null)
+      aturKeluarBerjalan(false)
+    }
+  }
+
+  if (!sesi) return <FormMasuk masuk={aturSesi} pesan={pesanMasuk} />
+
+  const menu = ['ADMIN', 'MANAJER_KEUANGAN'].includes(sesi.peran)
+    ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi] }] : navigasi
+  const daftarMenu = menu.flatMap(({ menu }) => menu)
+  const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.nama
 
   return (
@@ -61,7 +85,7 @@ export function App() {
           <div><strong>RKAP Barumun</strong><small>PT Barumun Palma Nauli</small></div>
         </div>
         <nav aria-label="Navigasi utama">
-          {navigasi.map(({ grup, menu }) => (
+          {menu.map(({ grup, menu }) => (
             <div key={grup}>
               <div className="nav-grup">{grup}</div>
               {menu.map(({ id, nama, ikon }) => (
@@ -75,9 +99,10 @@ export function App() {
           ))}
         </nav>
         <div className="profil">
-          <div>{peran[indeksPeran].keterangan}</div>
-          <strong>{peran[indeksPeran].nama}</strong>
-          <div>Pratinjau peran · belum terhubung ke PDO</div>
+          <RingkasanProfil profil={sesi} />
+          <button className="tombol-keluar" type="button" disabled={keluarBerjalan} onClick={keluar}>
+            {keluarBerjalan ? 'Mengakhiri sesi...' : 'Keluar'}
+          </button>
         </div>
       </aside>
       <div className="min-w-0">
@@ -90,11 +115,6 @@ export function App() {
             <option value="2027">Tahun Anggaran 2027 · RKAP Awal (v0)</option>
             <option value="2026">Tahun Anggaran 2026</option>
           </select>
-          <label className="kontrol">Lihat sebagai
-            <select value={indeksPeran} onChange={e => aturPeran(Number(e.target.value))}>
-              {peran.map(({ nama }, i) => <option key={nama} value={i}>{nama}</option>)}
-            </select>
-          </label>
           <label className="kontrol">
             <input type="checkbox" checked={kodeAktif} onChange={e => aturKode(e.target.checked)} />
             Kode PRD
@@ -106,10 +126,12 @@ export function App() {
               Keterlacakan PRD: {aktif.kode.map(kode => <code key={kode}>{kode}</code>)}
             </div>
           )}
-          <section className="kartu" aria-labelledby="status-layar">
-            <h2 id="status-layar">Layar belum tersedia</h2>
-            <p>Kerangka Fase 0. Belum ada data atau aktivitas anggaran.</p>
-          </section>
+          {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : (
+            <section className="kartu" aria-labelledby="status-layar">
+              <h2 id="status-layar">Layar belum tersedia</h2>
+              <p>Belum ada data atau aktivitas anggaran.</p>
+            </section>
+          )}
         </main>
       </div>
     </div>

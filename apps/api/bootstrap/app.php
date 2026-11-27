@@ -2,6 +2,7 @@
 
 use App\Http\ApiResponse;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Http\Request;
@@ -14,6 +15,12 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api/v1',
         health: '/up',
     )
+    ->withSchedule(function (Schedule $schedule): void {
+        // JOB-02/03
+        $schedule->command('rkap:sinkron-referensi')->hourly();
+        $schedule->command('rkap:segarkan-sesi')->hourly();
+    })
+    ->withMiddleware()
     ->withExceptions(function (Exceptions $exceptions): void {
         // SRS-02: hanya API memakai amplop galat RKAP, tanpa detail internal.
         $exceptions->render(function (Throwable $exception, Request $request) {

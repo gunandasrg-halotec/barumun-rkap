@@ -1,0 +1,482 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-000000000100",
+    "code": "BPL-01",
+    "name": "TANAMAN MENGHASILKAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "code": "BPL",
+      "name": "PEMELIHARAAN/BHL"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000101",
+    "code": "BPL-02",
+    "name": "MANDOR PERAWATAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "code": "BPL",
+      "name": "PEMELIHARAAN/BHL"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000102",
+    "code": "BPL-03",
+    "name": "TANAMAN BELUM MENGHASILKAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "code": "BPL",
+      "name": "PEMELIHARAAN/BHL"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000103",
+    "code": "BPL-04",
+    "name": "BIBITAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "code": "BPL",
+      "name": "PEMELIHARAAN/BHL"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000104",
+    "code": "PBB-01",
+    "name": "PEMELIHARAAN TM",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "code": "PBB",
+      "name": "PEMBELIAN BAHAN/BARANG"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000105",
+    "code": "PBB-02",
+    "name": "PEMELIHARAAN TBM",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "code": "PBB",
+      "name": "PEMBELIAN BAHAN/BARANG"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000106",
+    "code": "PBB-03",
+    "name": "PANEN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "code": "PBB",
+      "name": "PEMBELIAN BAHAN/BARANG"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000107",
+    "code": "PBB-04",
+    "name": "TRAKSI",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "code": "PBB",
+      "name": "PEMBELIAN BAHAN/BARANG"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000108",
+    "code": "PBB-05",
+    "name": "BIBITAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "code": "PBB",
+      "name": "PEMBELIAN BAHAN/BARANG"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000109",
+    "code": "PBB-06",
+    "name": "TERNAK",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "code": "PBB",
+      "name": "PEMBELIAN BAHAN/BARANG"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000110",
+    "code": "BPN-01",
+    "name": "PEMANEN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "code": "BPN",
+      "name": "PANEN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000111",
+    "code": "BPN-02",
+    "name": "MANDOR PANEN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "code": "BPN",
+      "name": "PANEN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000112",
+    "code": "BPN-03",
+    "name": "KUTIP BRONDOLAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "code": "BPN",
+      "name": "PANEN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000113",
+    "code": "BPN-04",
+    "name": "PEMUAT",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "code": "BPN",
+      "name": "PANEN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000114",
+    "code": "BTR-01",
+    "name": "SUPIR TRUCK HARIAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000023",
+      "code": "BTR",
+      "name": "TRAKSI"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000115",
+    "code": "BBM-01",
+    "name": "TRAKSI",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "code": "BBM",
+      "name": "PEMBELIAN BAHAN BAKAR MINYAK"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000116",
+    "code": "BBM-02",
+    "name": "BIBITAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000024",
+      "code": "BBM",
+      "name": "PEMBELIAN BAHAN BAKAR MINYAK"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000117",
+    "code": "UJV-01",
+    "name": "KAWAL",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000025",
+      "code": "UJV",
+      "name": "UANG JALAN, KAWAL, VOUCHER, INSENTIF, & KONSUMSI MUAT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000118",
+    "code": "UJV-02",
+    "name": "UANG JALAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000025",
+      "code": "UJV",
+      "name": "UANG JALAN, KAWAL, VOUCHER, INSENTIF, & KONSUMSI MUAT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000119",
+    "code": "UJV-03",
+    "name": "KONSUMSI MUAT",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000025",
+      "code": "UJV",
+      "name": "UANG JALAN, KAWAL, VOUCHER, INSENTIF, & KONSUMSI MUAT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000120",
+    "code": "BTK-01",
+    "name": "GEMBALA",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "code": "BTK",
+      "name": "TERNAK"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000121",
+    "code": "BTK-02",
+    "name": "PENGAWAS",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000026",
+      "code": "BTK",
+      "name": "TERNAK"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000122",
+    "code": "TUK-01",
+    "name": "PERSIAPAN AREAL",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000027",
+      "code": "TUK",
+      "name": "TANAM ULANG KELAPA SAWIT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000123",
+    "code": "TUK-02",
+    "name": "TANAM",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000027",
+      "code": "TUK",
+      "name": "TANAM ULANG KELAPA SAWIT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000124",
+    "code": "TUK-03",
+    "name": "MUCUNA",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000027",
+      "code": "TUK",
+      "name": "TANAM ULANG KELAPA SAWIT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000125",
+    "code": "TUK-04",
+    "name": "TRAKSI",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000027",
+      "code": "TUK",
+      "name": "TANAM ULANG KELAPA SAWIT"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000126",
+    "code": "BKR-01",
+    "name": "ASISTEN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000028",
+      "code": "BKR",
+      "name": "KARYAWAN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000127",
+    "code": "BKR-02",
+    "name": "KTU",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000028",
+      "code": "BKR",
+      "name": "KARYAWAN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000128",
+    "code": "BKR-03",
+    "name": "KRANI",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000028",
+      "code": "BKR",
+      "name": "KARYAWAN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000129",
+    "code": "BKR-04",
+    "name": "HUMAS",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000028",
+      "code": "BKR",
+      "name": "KARYAWAN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000130",
+    "code": "BKR-05",
+    "name": "CENTENG",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000028",
+      "code": "BKR",
+      "name": "KARYAWAN"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000131",
+    "code": "BUL-01",
+    "name": "BANTUAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000132",
+    "code": "BUL-02",
+    "name": "ANGKUTAN, PERJALANAN, DAN PENGINAPAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000133",
+    "code": "BUL-03",
+    "name": "PEMLIHARAAN RUMAH",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000134",
+    "code": "BUL-04",
+    "name": "PEMELIHARAAN KANTOR & BANGUNAAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000135",
+    "code": "BUL-05",
+    "name": "KEAMANAN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000136",
+    "code": "BUL-06",
+    "name": "BIAYA TAMU",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000137",
+    "code": "BUL-07",
+    "name": "RAPAT & KONSUMSI LAINNYA",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000138",
+    "code": "BUL-08",
+    "name": "LAIN-LAIN",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": true,
+    "item_count": 0
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000139",
+    "code": "BUL-09",
+    "name": "NONAKTIF (CONTOH UJI)",
+    "category": {
+      "id": "00000000-0000-4000-8000-000000000029",
+      "code": "BUL",
+      "name": "BIAYA UMUM"
+    },
+    "is_active": false,
+    "item_count": 0
+  }
+]

@@ -1,10 +1,10 @@
 # Frontend RKAP
 
-React 19, Vite, TypeScript, Tailwind (SRS-01). Kerangka Fase 0 mengikuti mockup: sidebar, header,
-tahun, pratinjau peran, dan sakelar kode PRD (SRS-04, NFR-08/09). Kode PRD menandai acuan layar,
-bukan fitur yang sudah tersedia. Tahun dan peran hanya pratinjau; tanpa autentikasi atau data anggaran.
+React 19, Vite, TypeScript, Tailwind (SRS-01). Layout mengikuti mockup (SRS-04, NFR-08/09).
+Fase 1: masuk/keluar, profil, dan status integrasi untuk Admin/Manajer Keuangan.
+Tahun masih pratinjau; kode PRD menandai acuan layar, bukan fitur yang tersedia.
 
-Dari `apps/web`, dengan Node.js 22.13 atau lebih baru:
+Dari `apps/web`, gunakan Node.js 22.13+ dan jalankan API di `127.0.0.1:8000`:
 
 ```sh
 npm ci
@@ -13,5 +13,9 @@ npm run lint
 npm test
 npm run build
 ```
+
+Vite meneruskan `/api` ke API lokal. Untuk produksi, arahkan `/api` lewat reverse proxy
+pada origin web yang sama. Token hanya di memori; muat ulang halaman meminta login kembali.
+Untuk akun pengembangan, lihat petunjuk mode fake di `apps/api/README.md`.
 
 Acuan tampilan: `DOCS/design/mockup/index.html`. Pemetaan API: Lampiran A SRS RKAP.
