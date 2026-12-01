@@ -43,9 +43,9 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     <nav aria-label="Unit anggaran" className="tab-anggaran">
       {unitTampil.map(u => <a key={u.id} aria-current={u.id === unit.id ? 'page' : undefined} href={`#/${rute}/${encodeURIComponent(u.unit_kode)}`}>{u.unit_kode}</a>)}
     </nav>
-    {rute === 'unit' && unit.jenis === 'kebun' && <TombolEkspor key={unit.id} laporan="rkap-unit"
+    {rute === 'unit' && unit.jenis === 'kebun' && <TombolEkspor key={`ekspor:${unit.id}`} laporan="rkap-unit"
       parameter={{ tahun: Number(tahun), versi: data.versi.id, unit: unit.unit_kode }} token={sesi.token} kedaluwarsa={kedaluwarsa} />}
-    {rute === 'unit' ? unit.jenis === 'proyek' ? <PanelWbd key={unit.id} {...konteks} /> : <PanelPohon key={unit.id} {...konteks} />
+    {rute === 'unit' ? unit.jenis === 'proyek' ? <PanelWbd key={unit.id} {...konteks} /> : <PanelPohon key={unit.id} {...konteks} muatRingkasan={muat} />
       : <PanelModul key={`${rute}:${unit.id}`} rute={rute} {...konteks} />}
   </div>
 }
@@ -64,7 +64,7 @@ type Temuan = { kode: string; pesan: string; tingkat: string }
 type Validasi = { status_siap: string; temuan: Temuan[] }
 
 // API-22..24/30, FR-RKP-02/03/04/05/06/12
-function PanelPohon(k: Konteks) {
+function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
   const jalur = `/versi/${k.versi}/unit/${k.unit.id}`
   const { data, galat, muat } = useDataAnggaran<Pohon>(`${jalur}/pohon?bulan=1`, k.token, k.kedaluwarsa)
   const [bulanAktif, setBulanAktif] = useState(false)
@@ -79,8 +79,18 @@ function PanelPohon(k: Konteks) {
     catch (e) { if(e instanceof GalatApi && e.status === 401) k.kedaluwarsa(); else setPesan(e instanceof Error ? e.message : 'Validasi gagal.') }
   }
   const sel = (r: Ringkas) => <><td className="angka-anggaran">{angka(r.total,true)}</td>{bulanAktif && bulan.map((b,i)=><td key={b} className="angka-anggaran">{angka(r.bulan[i],true)}</td>)}</>
+  const kebun = k.unit.jenis === 'kebun'
+  const kpi: Parameters<typeof Statistik>[0]['data'] = [
+    [`Total biaya ${k.unit.unit_kode}`, angka(data?.total ?? k.unit.biaya, true),
+      data && `${data.pusat_biaya.filter(p => p.kelompok.some(g => g.baris.length > 0)).length} dari ${data.pusat_biaya.length} pusat biaya terisi`],
+  ]
+  if (kebun) kpi.push(
+    ['Biaya TM per ha', angka(k.unit.biaya_tm_per_ha, true), k.unit.biaya_tm_per_ha == null ? undefined : `Pemeliharaan TM ÷ ${angka(k.unit.luas_tm)} ha`],
+    ['HPP', k.unit.hpp == null ? angka(null) : `${angka(k.unit.hpp, true)}/kg`, k.unit.kg == null ? undefined : `${angka(k.unit.kg)} kg TBS`],
+  )
+  kpi.push(['Status unit', (validasi?.status_siap ?? k.unit.status_siap) === 'siap' ? 'Siap' : 'Draf'])
   return <>
-    <Statistik data={[[`Total biaya ${k.unit.unit_kode}`, angka(data?.total ?? k.unit.biaya,true)],['HPP',angka(k.unit.hpp,true),'Biaya per kg TBS'],['Status unit',validasi?.status_siap ?? k.unit.status_siap]]} />
+    <Statistik data={kpi} className={kebun ? 'grid-kpi-unit' : undefined} />
     <section className="kartu">
       <div className="bar-data"><h2>Pohon anggaran — {k.unit.unit_kode}</h2><div className="tab-data">
         {k.unit.jenis === 'kebun' && <a className="tombol-data" href={`#/umum/${encodeURIComponent(k.unit.unit_kode)}`}>Gaji & Biaya Umum</a>}
@@ -105,7 +115,7 @@ function PanelPohon(k: Konteks) {
       <p className="mt-2">Nominal dihitung dari rincian, bukan diisi langsung pada Level 1.</p>
     </section>
     {tampilRkb && <PanelRkb {...k} />}
-    {detail && <Rincian key={detail.id || detail.kelompok.id} {...k} {...detail} tutup={()=>setDetail(undefined)} muat={muat} />}
+    {detail && <Rincian key={detail.id || detail.kelompok.id} {...k} {...detail} tutup={()=>setDetail(undefined)} muat={()=>{muat(); k.muatRingkasan()}} />}
   </>
 }
 

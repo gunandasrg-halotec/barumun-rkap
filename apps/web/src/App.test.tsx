@@ -96,25 +96,33 @@ it('API-06: sesi ditolak mengembalikan pengguna ke login', async () => {
   expect((await screen.findByRole('alert')).textContent).toContain('Silakan masuk kembali')
 })
 
-it('SRS-04: navigasi, tahun, dan toggle kode PRD mengikuti mockup', async () => {
+it('SRS-04: navigasi dan tahun tanpa kode PRD', async () => {
   buatApi()
   render(<App />)
   const pengguna = await masuk()
   const navigasi = screen.getByRole('navigation', { name: 'Navigasi utama' })
   expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2027' })).toBeTruthy()
   expect(within(navigasi).getByRole('link', { name: 'Dasbor' }).getAttribute('aria-current')).toBe('page')
-  expect(screen.getByText('FR-LAP-01')).toBeTruthy()
-  const kode = screen.getByRole('checkbox', { name: 'Kode PRD' })
-  await pengguna.click(kode)
+  expect(screen.queryByRole('checkbox', { name: 'Kode PRD' })).toBeNull()
   expect(screen.queryByText('FR-LAP-01')).toBeNull()
   await pengguna.selectOptions(screen.getByRole('combobox', { name: 'Tahun anggaran' }), '2026')
   expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2026' })).toBeTruthy()
   expect(screen.getByRole('link', { name: 'RKAP 2026' })).toBeTruthy()
   await pengguna.click(within(navigasi).getByRole('link', { name: 'Harga Satuan' }))
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan' })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan 2026' })).toBeTruthy())
   expect(screen.queryByText('FR-DAT-06')).toBeNull()
-  await pengguna.click(kode)
-  expect(screen.getByText('FR-DAT-06')).toBeTruthy()
+})
+
+it('NFR-09, FR-PDO-03: peta layar tidak tampil dan form tetap di aplikasi PDO', async () => {
+  buatApi()
+  render(<App />)
+  const pengguna = await masuk()
+  const navigasi = screen.getByRole('navigation', { name: 'Navigasi utama' })
+  expect(within(navigasi).queryByText('Dokumen')).toBeNull()
+  expect(within(navigasi).queryByRole('link', { name: 'Peta Layar ↔ PRD' })).toBeNull()
+  await pengguna.click(within(navigasi).getByRole('link', { name: /Form PDO \+ Pagu/ }))
+  expect(await screen.findByRole('heading', { name: 'Pengajuan dana dilakukan di aplikasi PDO' })).toBeTruthy()
+  expect(screen.queryByRole('form')).toBeNull()
 })
 
 it('NFR-02: angka dan Rupiah memakai locale id-ID tanpa desimal Rupiah', () => {

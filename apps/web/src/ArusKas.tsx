@@ -57,7 +57,7 @@ export function PanelArusKas(k: Konteks) {
       {!data.versi && <div className="catatan-data">Belum ada RKAP Berlaku untuk tahun ini.</div>}
       {!ho && data.pendapatan_mekari_status && <div className="catatan-data">Pendapatan Mekari: {data.pendapatan_mekari_status}.</div>}
       {ho && data.anggaran_kosong && <div className="catatan-data">Anggaran biaya Head Office belum disusun.</div>}
-      {kartu.length > 0 && <div className="grid-kpi">
+      {kartu.length > 0 && <div className="grid-kpi grid-kpi-arus">
         {kartu.map(o => <section className="kartu kpi-anggaran" key={o.kode}>
           <p>{o.nama} {o.kode === 'sisa_anggaran' ? '' : `s.d. ${bulan[data.bulan_sd-1] ?? ''}`}</p>
           <b className={o.status === 'di_bawah' || o.status === 'melebihi' ? 'angka-buruk' : ''}>{angka(o.realisasi, true)}</b>

@@ -13,6 +13,7 @@ export type PropsAnggaran = { sesi: Sesi; tahun: string; rute: string; kodeUnit?
 export type Unit = {
   id: string; unit_kode: string; kebun_kode: string; jenis: string; status_siap: string; nama?: string; unit_ref?: string; proyek_id?: string
   kg?: Angka; ton_ha?: Angka; pendapatan?: Angka; rp_kg?: Angka; biaya?: Angka; hpp?: Angka; profit_loss?: Angka
+  luas_tm?: Angka; biaya_tm_per_ha?: Angka
 }
 export type Konteks = { token: string; kedaluwarsa: () => void; versi: string; unit: Unit; tahun: string; bolehUbah: boolean; peran: string }
 
@@ -63,6 +64,6 @@ export function FormAnggaran({ judul, kirim, children, kedaluwarsa }: {
   </form>
 }
 
-export function Statistik({ data }: { data: [string, ReactNode, string?][] }) {
-  return <div className="grid-kpi">{data.map(([label,nilai,catatan]) => <section key={label} className="kartu kpi-anggaran"><p>{label}</p><b>{nilai}</b>{catatan && <small>{catatan}</small>}</section>)}</div>
+export function Statistik({ data, className = '' }: { data: [string, ReactNode, string?][]; className?: string }) {
+  return <div className={`grid-kpi ${className}`}>{data.map(([label,nilai,catatan]) => <section key={label} className="kartu kpi-anggaran"><p>{label}</p><b>{nilai}</b>{catatan && <small>{catatan}</small>}</section>)}</div>
 }

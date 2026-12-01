@@ -60,6 +60,25 @@ it('API-60/64: lima kartu berurutan dan filter konsolidasi diteruskan', async ()
   expect(request.mock.calls.some(([url]) => url.endsWith('tingkat=kategori'))).toBe(true)
 })
 
+it('FR-LAP-01: dasbor memakai status, produksi, dan komposisi biaya dari API', async () => {
+  const request = vi.fn(async (path: string) => {
+    if (path.includes('/laporan/dasbor')) return sukses({ versi, unit: [
+      { id: 'kp-id', unit_kode: 'KP', nama: 'Kota Pinang', kebun_kode: 'KP', jenis: 'kebun', status_siap: 'siap', kg: 2500, biaya: 2000 },
+      { id: 'ho-id', unit_kode: 'HO', nama: 'Head Office', kebun_kode: 'HO', jenis: 'ho', status_siap: 'belum', kg: null, biaya: 0 },
+    ], total: { kg: 2500, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
+    if (path.includes('/versi/versi/unit/kp-id/pohon')) return sukses({ total: 2000, pusat_biaya: [{ kode: 'TM', nama: 'Pemeliharaan TM', total: 1000 }] })
+    return sukses({ versi, baris: [] })
+  })
+  vi.stubGlobal('fetch', request)
+  render(<PanelDasbor {...konteks}/>)
+  expect(await screen.findByText('2,5 ton')).toBeTruthy()
+  expect(screen.getByText(/1 dari 2 unit\/proyek/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Kota Pinang' }).getAttribute('href')).toBe('#/unit/KP')
+  expect(screen.getByRole('progressbar', { name: 'Biaya KP' })).toBeTruthy()
+  expect(screen.queryByRole('progressbar', { name: 'Biaya HO' })).toBeNull()
+  expect((await screen.findByRole('progressbar', { name: 'Pemeliharaan TM' })).getAttribute('value')).toBe('50')
+})
+
 it('API-61: tampilkan angka kumulatif dan buka rincian pada unit terpilih', async () => {
   const request = vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
     versi, bulan_sd: 2, baris: [{ unit_kode: 'KP', subcategory_id: 'x', subcategory_name: 'Pemeliharaan',

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Hitung\GalatHitung;
 use App\Domain\Hitung\MesinAnggaran;
+use App\Domain\Hitung\RingkasanAnggaran;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use PHPUnit\Framework\TestCase;
@@ -11,6 +12,16 @@ use PHPUnit\Framework\TestCase;
 // SRS-12, CALC-01/02/05/06/07
 final class MesinAnggaranTest extends TestCase
 {
+    public function test_calc04_biaya_tm_per_hektare_memakai_biaya_tm_dan_luas_areal(): void
+    {
+        $biaya = ['TM' => 301, 'PNN' => 100];
+        $kebun = RingkasanAnggaran::unit($biaya, [], '2.50', null, 'kebun');
+        self::assertSame('120', $kebun['biaya_tm_per_ha']);
+        self::assertSame('2.50', $kebun['luas_tm']);
+        self::assertNull(RingkasanAnggaran::unit($biaya, [], '0', null, 'kebun')['biaya_tm_per_ha']);
+        self::assertNull(RingkasanAnggaran::unit($biaya, [], null, null, 'ho')['biaya_tm_per_ha']);
+    }
+
     public function test_srs12_ekstrak_excel_dengan_kebutuhan_per_rotasi(): void
     {
         $file = fopen(dirname(__DIR__, 4).'/DOCS/data/rkap_excel_2027_baris_anggaran.csv', 'r');

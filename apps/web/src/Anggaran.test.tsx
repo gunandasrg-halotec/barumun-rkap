@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { PanelAnggaran } from './Anggaran'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
-const kp = { id:'kp', unit_kode:'KP', kebun_kode:'Kota Pinang', jenis:'kebun', status_siap:'draf', kg:2500, ton_ha:2.5, pendapatan:5000000, rp_kg:2000, biaya:123, hpp:30, profit_loss:4999877 }
+const kp = { id:'kp', unit_kode:'KP', kebun_kode:'Kota Pinang', jenis:'kebun', status_siap:'draf', kg:2500, ton_ha:2.5, pendapatan:5000000, rp_kg:2000, biaya:123, hpp:30, profit_loss:4999877, luas_tm:2.5, biaya_tm_per_ha:'49' }
 const ho = { ...kp, id:'ho', unit_kode:'HO', kebun_kode:'Head Office', jenis:'ho', biaya:440 }
 const proyek = { ...kp, id:'rpl', unit_kode:'RPL-27', jenis:'proyek', proyek_id:'proyek' }
 const daftar = { versi:{id:'v1',kode:'v0',status:'draf',tahun:2027}, unit:[kp,ho,proyek], total:kp }
@@ -28,14 +28,32 @@ it('API-21: pendapatan dan HPP tidak ditampilkan untuk Head Office', async () =>
 })
 
 it('API-22: pohon membuka pusat biaya dan bulan server', async () => {
-  setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1': {
-    unit:kp,total:100,pusat_biaya:[{id:'tm',kode:'TM',nama:'Pemeliharaan TM',total:100,bulan:[100],kelompok:[{id:'kel',nama:'Kelompok uji',total:100,bulan:[100],baris:[]}]}],
-  }})
-  const user=userEvent.setup()
-  await user.click(await screen.findByRole('button',{name:/Pemeliharaan TM/}))
-  expect(screen.getByText('Kelompok uji')).toBeTruthy()
-  await user.click(screen.getByLabelText('Tampilkan 12 bulan'))
-  expect(screen.getByRole('columnheader',{name:'Des'})).toBeTruthy()
+  const galatReact = vi.spyOn(console, 'error')
+  try {
+    setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1': {
+      unit:kp,total:100,pusat_biaya:[{id:'tm',kode:'TM',nama:'Pemeliharaan TM',total:100,bulan:[100],kelompok:[{id:'kel',nama:'Kelompok uji',total:100,bulan:[100],baris:[]}]}],
+    }})
+    const user=userEvent.setup()
+    await user.click(await screen.findByRole('button',{name:/Pemeliharaan TM/}))
+  const kartuTm = screen.getByText('Biaya TM per ha').closest('section')!
+  expect(within(kartuTm).getByText(/Rp.*49/)).toBeTruthy()
+  expect(within(kartuTm).getByText('Pemeliharaan TM ÷ 2,5 ha')).toBeTruthy()
+    expect(screen.getByText('Kelompok uji')).toBeTruthy()
+    await user.click(screen.getByLabelText('Tampilkan 12 bulan'))
+    expect(screen.getByRole('columnheader',{name:'Des'})).toBeTruthy()
+    expect(galatReact.mock.calls.some(([pesan]) => String(pesan).includes('same key'))).toBe(false)
+  } finally {
+    galatReact.mockRestore()
+  }
+})
+
+it('API-21, CALC-04: biaya TM per ha tidak dibuat-buat saat areal TM kosong', async () => {
+  setup('unit', {
+    'GET /versi/v0/unit?tahun=2027': { ...daftar, unit: [{ ...kp, luas_tm: 0, biaya_tm_per_ha: null }] },
+    'GET /versi/v1/unit/kp/pohon?bulan=1': { unit: kp, pusat_biaya: [] },
+  })
+  const kartuTm = (await screen.findByText('Biaya TM per ha')).closest('section')!
+  expect(within(kartuTm).getByText('—')).toBeTruthy()
 })
 
 it('API-25: menyimpan hanya sel nominal yang berubah', async () => {

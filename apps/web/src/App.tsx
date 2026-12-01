@@ -13,31 +13,28 @@ import { api, GalatApi, type Sesi } from './api'
 // SRS-04, NFR-09: kerangka navigasi mengikuti mockup; kode menandai acuan, bukan status implementasi.
 const navigasi = [
   { grup: 'RKAP', menu: [
-    { id: 'dasbor', ikon: '◧', nama: 'Dasbor', kode: ['FR-LAP-01', 'BR-HIT-06', 'BR-HIT-07'] },
-    { id: 'rkap', ikon: '▤', nama: 'RKAP', kode: ['FR-RKP-01', 'BR-HO-01'] },
-    { id: 'unit', ikon: '▦', nama: 'Anggaran Unit', kode: ['FR-RKP-02', 'FR-RKP-03', 'FR-RKP-11'] },
-    { id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum', kode: ['FR-RKP-11', 'BR-HIT-08'] },
-    { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan', kode: ['FR-RKP-08', 'FR-RKP-09'] },
-    { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi', kode: ['FR-LAP-07', 'BR-HO-01'] },
-    { id: 'impor', ikon: '⇪', nama: 'Impor Excel', kode: ['FR-IMP-01', 'FR-IMP-02', 'FR-IMP-03', 'FR-IMP-04', 'FR-IMP-05', 'FR-IMP-06', 'FR-IMP-07', 'BR-HRG-02', 'BR-HRG-03'] },
-    { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan', kode: ['FR-APR-01', 'FR-APR-02', 'FR-APR-03', 'FR-APR-04', 'BR-APR-01', 'BR-APR-02', 'BR-APR-03', 'BR-APR-04', 'BR-APR-05', 'BR-REV-01', 'BR-REV-02', 'K-15'] },
+    { id: 'dasbor', ikon: '◧', nama: 'Dasbor' },
+    { id: 'rkap', ikon: '▤', nama: 'RKAP' },
+    { id: 'unit', ikon: '▦', nama: 'Anggaran Unit' },
+    { id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum' },
+    { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan' },
+    { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi' },
+    { id: 'impor', ikon: '⇪', nama: 'Impor Excel' },
+    { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan' },
   ] },
   { grup: 'Pengendalian', menu: [
-    { id: 'serapan', ikon: '◔', nama: 'Serapan vs PDO', kode: ['FR-LAP-02', 'FR-PDO-02'] },
-    { id: 'pdo', ikon: '⇄', nama: 'Form PDO + Pagu', kode: ['FR-PDO-03', 'FR-PDO-04'] },
+    { id: 'serapan', ikon: '◔', nama: 'Serapan vs PDO' },
+    { id: 'pdo', ikon: '⇄', nama: 'Form PDO + Pagu' },
   ] },
   { grup: 'Data Dasar', menu: [
-    { id: 'areal', ikon: '⌗', nama: 'Blok & Areal Statemen', kode: ['FR-DAT-02', 'FR-DAT-03'] },
-    { id: 'harga', ikon: '₨', nama: 'Harga Satuan', kode: ['FR-DAT-06', 'BR-HRG-01'] },
-    { id: 'kegiatan', ikon: '≣', nama: 'Kegiatan, Bahan & Satuan', kode: ['FR-DAT-04', 'FR-DAT-05', 'FR-DAT-07'] },
-    { id: 'kalender', ikon: '☷', nama: 'Kalender & Asumsi', kode: ['FR-DAT-08', 'FR-DAT-09'] },
-  ] },
-  { grup: 'Dokumen', menu: [
-    { id: 'trace', ikon: '⌘', nama: 'Peta Layar ↔ PRD', kode: ['NFR-09'] },
+    { id: 'areal', ikon: '⌗', nama: 'Blok & Areal Statemen' },
+    { id: 'harga', ikon: '₨', nama: 'Harga Satuan' },
+    { id: 'kegiatan', ikon: '≣', nama: 'Kegiatan, Bahan & Satuan' },
+    { id: 'kalender', ikon: '☷', nama: 'Kalender & Asumsi' },
   ] },
 ]
 // API-06: pembatasan di web hanya untuk navigasi; API tetap memeriksa peran.
-const menuIntegrasi = { id: 'integrasi', ikon: '⇄', nama: 'Status Integrasi', kode: ['NFR-10'] }
+const menuIntegrasi = { id: 'integrasi', ikon: '⇄', nama: 'Status Integrasi' }
 
 function langgananRute(ubah: () => void) {
   window.addEventListener('hashchange', ubah)
@@ -56,7 +53,6 @@ export function App() {
   const [sesi, aturSesi] = useState<Sesi | null>(null)
   const [pesanMasuk, aturPesanMasuk] = useState('')
   const [keluarBerjalan, aturKeluarBerjalan] = useState(false)
-  const [kodeAktif, aturKode] = useState(true)
   const [pilihanVersi, aturPilihanVersi] = useState<{ tahun: string; id: string }>()
   const kedaluwarsa = useCallback(() => {
     aturPesanMasuk('Sesi tidak berlaku. Silakan masuk kembali.')
@@ -99,7 +95,28 @@ export function App() {
   const daftarMenu = menu.flatMap(({ menu }) => menu)
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
-  const judul = aktif.id === 'dasbor' ? `Dasbor RKAP ${tahun}` : aktif.id === 'rkap' ? `RKAP ${tahun}` : aktif.id === 'impor' ? 'Impor Excel RKAP' : aktif.id === 'persetujuan' ? `Persetujuan RKAP ${tahun}` : aktif.nama
+  const judul = ({
+    dasbor: `Dasbor RKAP ${tahun}`, rkap: `RKAP ${tahun}`, impor: 'Impor Excel RKAP',
+    persetujuan: `Persetujuan RKAP ${tahun}`, bulanan: 'Anggaran & Realisasi per Bulan',
+    serapan: 'Serapan Anggaran vs PDO', pdo: 'Form PDO dengan Pagu RKAP',
+    areal: `Blok & Areal Statemen ${tahun}`, harga: `Harga Satuan ${tahun}`,
+    kalender: `Kalender Kerja & Asumsi ${tahun}`,
+  } as Record<string, string>)[aktif.id] ?? aktif.nama
+  const konteks = ({
+    dasbor: `Tahun anggaran ${tahun}`,
+    rkap: 'Daftar unit, proyek, dan versi',
+    unit: 'Level 1 · nominal per pusat biaya & kelompok kegiatan',
+    umum: 'Anggaran Unit · templat RKAP Biaya Umum · nominal per bulan',
+    produksi: `RKAP produksi TBS ${tahun}`,
+    bulanan: `Pendapatan dan biaya · RKAP ${tahun} vs realisasi`,
+    impor: 'Unggah → validasi → hitung ulang → pratinjau → simpan',
+    persetujuan: 'Alur: Draf → Diajukan → Disetujui Sebagian → Disahkan',
+    pdo: 'Tampilan di aplikasi PDO',
+    areal: 'Blok dari Aplikasi Panen (MCP) · fase tahun anggaran milik RKAP',
+    harga: 'Satu daftar per kebun per tahun',
+    kegiatan: 'Master milik RKAP; sub-kategori PDO dibaca dari PDO',
+    kalender: 'Hari efektif panen dan asumsi tahunan',
+  } as Record<string, string>)[aktif.id] ?? `RKAP ${tahun}`
 
   return (
     <div className="app min-h-screen">
@@ -132,7 +149,7 @@ export function App() {
       <div className="min-w-0">
         <header className="top flex flex-wrap items-center gap-3">
           <div className="grow">
-            <div className="crumb">RKAP {tahun}</div>
+            <div className="crumb">{konteks}</div>
             <h1>{judul}</h1>
           </div>
           <select className="tahun" aria-label="Tahun anggaran" value={tahun} onChange={e => aturTahun(e.target.value)}>
@@ -142,18 +159,14 @@ export function App() {
           {tampilVersi && versi && <select className="tahun" aria-label="Versi RKAP" value={versi.id} onChange={e => aturPilihanVersi({ tahun, id: e.target.value })}>
             {opsiVersi.map(v => <option key={v.id} value={v.id}>{v.kode} · {labelStatusVersi(v.status)}</option>)}
           </select>}
-          <label className="kontrol">
-            <input type="checkbox" checked={kodeAktif} onChange={e => aturKode(e.target.checked)} />
-            Kode PRD
-          </label>
         </header>
         <main className="konten">
-          {kodeAktif && (
-            <div className="trace flex flex-wrap items-center gap-1.5">
-              Keterlacakan PRD: {aktif.kode.map(kode => <code key={kode}>{kode}</code>)}
-            </div>
-          )}
-          {aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
+          {aktif.id === 'pdo' ? (
+            <section className="kartu" aria-labelledby="pdo-di-aplikasi-sumber">
+              <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>
+              <p>RKAP menyediakan pagu dari versi yang berlaku. Buka aplikasi PDO untuk membuat pengajuan dan melihat pengecekan pagu.</p>
+            </section>
+          ) : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'dasbor' ? (
             <PanelDasbor key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
@@ -170,12 +183,7 @@ export function App() {
             <PanelImpor key={`${tahun}:${versi?.id ?? ''}:${kodeUnit ?? ''}`} tahun={tahun} versi={versi?.id} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
           ) : ['rkap', 'unit', 'umum', 'produksi'].includes(aktif.id) ? (
             <PanelAnggaran key={`${tahun}:${versi?.id ?? ''}`} tahun={tahun} versi={versi?.id} muatVersi={muatVersi} sesi={sesi} kedaluwarsa={kedaluwarsa} rute={aktif.id} kodeUnit={kodeUnit} />
-          ) : (
-            <section className="kartu" aria-labelledby="status-layar">
-              <h2 id="status-layar">Layar belum tersedia</h2>
-              <p>Belum ada data atau aktivitas anggaran.</p>
-            </section>
-          )}
+          ) : null}
         </main>
       </div>
     </div>

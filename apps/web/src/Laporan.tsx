@@ -40,42 +40,73 @@ export function bulanAwal(tahun: string) {
 
 type Dasbor = { versi: VersiLaporan | null; unit: (Unit & { kelengkapan?: Angka })[]; total: Unit; meta?: MetaLaporan }
 type Konsolidasi = { versi: VersiLaporan | null; baris: { kode: string; nama: string; total: Angka; bulan: Angka[] }[] }
+type Komposisi = { total?: Angka; pusat_biaya: { kode: string; nama: string; total: Angka }[] }
+
+function ton(kg?: Angka) {
+  return kg == null ? angka(kg) : `${angka(Number(kg) / 1000)} ton`
+}
+
+function rupiahRingkas(nilai?: Angka) {
+  const utuh = angka(nilai, true)
+  const nominal = Number(nilai)
+  if (Math.abs(nominal) < 1e6 || nilai == null) return utuh
+  const miliar = Math.abs(nominal) >= 1e9
+  return <span title={utuh}>Rp {angka(Number((nominal / (miliar ? 1e9 : 1e6)).toFixed(miliar ? 2 : 1)))} {miliar ? 'M' : 'jt'}</span>
+}
 
 // API-60/64, FR-LAP-01/05, BR-HO-01: kartu hanya memakai angka API.
 export function PanelDasbor(k: Konteks) {
   const sumber = useData<Dasbor>(`/laporan/dasbor?tahun=${k.tahun}`, k)
   const data = sumber.data
   const unit = data?.unit ?? []
-  const biayaMaks = Math.max(1, ...unit.map(u => Number(u.biaya ?? 0)))
-  return <div className="tumpuk-data laporan">
+  const berproduksi = unit.filter(u => Number(u.kg) > 0)
+  const berbiaya = unit.filter(u => Number(u.biaya) > 0)
+  const siap = unit.filter(u => u.status_siap === 'siap').length
+  const biayaMaks = Math.max(1, ...berbiaya.map(u => Number(u.biaya)))
+  const kp = berbiaya.find(u => u.unit_kode === 'KP')
+  const komposisi = useData<Komposisi>(kp && data?.versi
+    ? `/versi/${encodeURIComponent(data.versi.id)}/unit/${encodeURIComponent(kp.id)}/pohon?bulan=1` : null, k)
+  return <div className="tumpuk-data laporan dasbor">
     <StatusData {...sumber} />
     {data && <>
       <SumberLaporan meta={data.meta} />
-      <div className="catatan-data">{data.versi ? <>RKAP {k.tahun} · {data.versi.kode} · <b>{labelStatusVersi(data.versi.status ?? 'disahkan')}</b>.</> : 'Belum ada versi RKAP untuk tahun ini.'}</div>
+      <div className="catatan-data">{data.versi ? <>RKAP {k.tahun} · {data.versi.kode} · <b>{labelStatusVersi(data.versi.status ?? 'disahkan')}</b>. {unit.length > 0 && <>{siap} dari {unit.length} unit/proyek dalam cakupan berstatus siap.</>}</> : 'Belum ada RKAP Berlaku untuk tahun ini.'}</div>
       {!!data.versi && data.total && <>
         <Statistik data={[
-          ['Produksi TBS', angka(data.total.kg), 'kg'],
-          ['Pendapatan TBS', angka(data.total.pendapatan, true)],
-          ['Total biaya', angka(data.total.biaya, true)],
-          ['HPP', angka(data.total.hpp, true), 'per kg'],
-          ['Profit / Loss', <span className={Number(data.total.profit_loss) < 0 ? 'angka-buruk' : ''}>{angka(data.total.profit_loss, true)}</span>, 'Pendapatan − total biaya'],
+          ['Produksi TBS', ton(data.total.kg), berproduksi.map(u => `${u.unit_kode} ${ton(u.kg)}`).join(' · ')],
+          ['Pendapatan TBS', rupiahRingkas(data.total.pendapatan), berproduksi.map(u => `${u.unit_kode} ${u.rp_kg == null ? 'harga belum ditetapkan' : `${angka(u.rp_kg, true)}/kg`}`).join(' · ')],
+          ['Total biaya', rupiahRingkas(data.total.biaya), berbiaya.map(u => u.unit_kode).join(', ')],
+          ['HPP', data.total.hpp == null ? angka(data.total.hpp) : `${angka(data.total.hpp, true)}/kg`, berproduksi.filter(u => u.hpp != null).map(u => `${u.unit_kode} ${angka(u.hpp, true)}`).join(' · ')],
+          ['Profit / Loss', <span className={Number(data.total.profit_loss) < 0 ? 'angka-buruk' : ''}>{rupiahRingkas(data.total.profit_loss)}</span>, 'Pendapatan − total biaya'],
         ]} />
         <div className="grid-data panel-dasbor">
           <section className="kartu anggaran">
-            <h2>Status penyusunan per unit</h2><p>Unit harus siap sebelum RKAP konsolidasi dapat diajukan.</p>
+            <h3>Status penyusunan per unit</h3><p className="sub-dasbor">Unit harus berstatus <b>Siap</b> sebelum RKAP konsolidasi dapat diajukan.</p>
             <Tabel nama="Status penyusunan" kolom={['Kebun', 'Unit / proyek', 'Status', 'Kelengkapan', 'Biaya']} anak={unit.map(u => <tr key={u.id ?? u.unit_kode}>
-              <td>{u.kebun_kode}</td><th scope="row"><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama ?? u.unit_kode}</a>{u.jenis === 'proyek' && <small> · Proyek</small>}</th>
-              <td><span className="status-anggaran">{u.status_siap === 'siap' ? 'Siap' : u.status_siap === 'draf' ? 'Draf' : 'Belum diisi'}</span></td>
+              <td>{u.kebun_kode}</td><th scope="row"><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama ?? u.unit_kode}</a>{u.nama && u.nama !== u.unit_kode && <small className="sub-dasbor"> {u.unit_kode}</small>}{u.jenis === 'proyek' && <> <span className="status-anggaran">Proyek</span></>}</th>
+              <td><span className={`status-anggaran ${u.status_siap === 'siap' ? 'status-siap' : u.status_siap === 'belum' ? 'status-belum' : ''}`}>{u.status_siap === 'siap' ? 'Siap' : u.status_siap === 'draf' ? 'Draf' : 'Belum mulai'}</span></td>
               <td>{u.kelengkapan != null ? <Progres nilai={u.kelengkapan} /> : u.status_siap === 'siap' ? 'Lengkap' : '—'}</td>
-              <Nominal nilai={u.biaya} />
+              <td className="angka-anggaran">{rupiahRingkas(u.biaya)}</td>
             </tr>)} />
           </section>
           <section className="kartu">
-            <h2>Biaya per unit</h2><p>Anggaran dalam cakupan Anda.</p>
-            <div className="daftar-bilah">{unit.map(u => <div key={u.id ?? u.unit_kode}>
-              <b>{u.nama ?? u.unit_kode}</b><progress aria-label={`Biaya ${u.unit_kode}`} value={Math.max(0, Number(u.biaya ?? 0))} max={biayaMaks} />
-              <span>{angka(u.biaya, true)}</span>
+            <h3>Biaya per unit</h3><p className="sub-dasbor">Hanya unit dengan biaya dalam cakupan Anda.</p>
+            {!berbiaya.length && <p>Belum ada biaya.</p>}
+            <div className="daftar-bilah">{berbiaya.map(u => <div key={u.id ?? u.unit_kode}>
+              <span>{u.nama ?? u.unit_kode}</span><progress aria-label={`Biaya ${u.unit_kode}`} value={Number(u.biaya)} max={biayaMaks} />
+              <span>{rupiahRingkas(u.biaya)}</span>
             </div>)}</div>
+            {kp && <>
+              <h3 className="judul-komposisi">Komposisi biaya KP</h3>
+              <StatusData {...komposisi} />
+              {Number(komposisi.data?.total) > 0 && <div className="daftar-bilah">{komposisi.data?.pusat_biaya.filter(p => Number(p.total) > 0).map(p => {
+                const bagian = Number(p.total) / Number(komposisi.data?.total) * 100
+                return <div key={p.kode}>
+                  <span>{p.nama}</span><progress aria-label={p.nama} value={bagian} max={100} />
+                  <span>{angka(Number(bagian.toFixed(1)))}%</span>
+                </div>
+              })}</div>}
+            </>}
           </section>
         </div>
         <PanelKonsolidasi {...k} />

@@ -29,6 +29,8 @@ final class RingkasanAnggaran
 
         return [
             'kg' => $kg, 'ton_ha' => $kg !== null ? MesinAnggaran::rasio($kg, (string) BigDecimal::of($luas)->multipliedBy(1000)) : null,
+            'luas_tm' => $luas,
+            'biaya_tm_per_ha' => $jenis === 'kebun' ? MesinAnggaran::rasio($pos['TM'] ?? 0, $luas, 0) : null,
             'pendapatan' => $pendapatan === null ? null : (string) $pendapatan,
             'rp_kg' => $harga, 'biaya' => (string) $biaya, 'hpp' => $kg !== null ? MesinAnggaran::rasio((string) $hpp, $kg) : null,
             'biaya_hpp' => (string) $hpp,
