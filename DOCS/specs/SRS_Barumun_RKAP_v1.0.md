@@ -371,10 +371,10 @@ server itu hari ini; *baru* = **tool tambahan** yang harus ditambahkan pemilik a
 | MCP-05 | Blok | `barumun-panen.list_blok` | baru (Lampiran B-1) | `unit`, `tahun` | 1 jam | API-10 |
 | MCP-06 | Hari libur | `barumun-panen.list_hari_libur` | baru (B-2) | `tahun` | 1 hari | API-15, CALC-06 |
 | MCP-07 | Tarif upah pekerjaan | `barumun-panen.list_tarif_pekerjaan` | baru (B-3) | `unit`, `tahun` | 1 jam | CALC-01 |
-| MCP-08 | Realisasi produksi & pendapatan versi SP | `barumun-panen.get_production_summary`, `get_production_trend`, `get_production_vs_target`, `get_production_by_blok` | ada | unit, periode | 10 menit | API-62, API-63 |
+| MCP-08 | Realisasi produksi & pendapatan versi SP (per unit, bulanan) | `barumun-panen.get_realisasi_bulanan` (baru — PNN-T-04); cadangan: `get_production_summary` per bulan, `get_production_trend`, `get_production_vs_target` (PNN-K-01..03) | baru / ada | unit, tahun | 10 menit | API-62, API-63 |
 | MCP-09 | Realisasi harga TBS | `barumun-panen.get_harga_tbs_trend` | ada | unit, periode | 1 jam | API-62 |
 | MCP-10 | Struktur WBD proyek | `barumun-pmo.get_wbd` | baru (B-5) | `project`, `baseline` | — (sekali saat salin) | API-28 |
-| MCP-11 | Realisasi biaya & progres tanam ulang | `barumun-pmo.budget_vs_realization`, `project_dashboard` | ada | `project` | 10 menit | API-63 (IS-12) |
+| MCP-11 | Realisasi biaya tanam ulang per bulan & progres | `barumun-pmo.get_realisasi_biaya_bulanan` (baru — PMO-T-02); `budget_vs_realization`, `project_dashboard` (PMO-K-02/03) | baru / ada | `project`, `tahun` | 10 menit | API-63 (IS-12) |
 | MCP-12 | Realisasi pemeliharaan vs rencana | `barumun-panen.get_pemeliharaan_vs_rencana` | ada | unit, periode | 1 jam | FR-RKP-07 (kolom realisasi RKB) |
 | MCP-13 | Pendapatan TBS versi transfer **per unit kebun** | `mekari-jurnal.general_ledger_get_api_v1_general_ledger` (mutasi per akun) — cadangan `profit_loss_list` per bulan — untuk akun pendapatan unit di ENT-32; daftar akun untuk layar pemetaan: `accounts_list` | ada (K-33) | periode bulan, akun | 10 menit | API-63 |
 | MCP-14 | Biaya di luar PDO | `mekari-jurnal.profit_loss_list` / `journal_entries_list` + ENT-32 | ada; pemetaan **IS-12** | periode, akun/tag | 1 jam | API-63 |
@@ -669,9 +669,9 @@ sebelum tool dirilis.
 
 ## Lampiran B — Permintaan perubahan ke Aplikasi Panen dan Aplikasi PMO
 
-Dokumen tata kelola menetapkan dua jenis SRS (RKAP dan Penyempurnaan PDO). Kebutuhan dari Aplikasi Panen dan PMO
-cukup kecil sehingga dicantumkan di sini dan diserahkan ke tim masing-masing. Semua tool: hanya baca, mengikuti
-pola server MCP aplikasi tersebut.
+**Rincian lengkap kini ada di SRS tersendiri** — `specs/SRS_Tool_MCP_Panen_v1.0.md` (B-1..B-4, B-8) dan
+`specs/SRS_Tool_MCP_PMO_v1.0.md` (B-5..B-7); kontrak tool MCP PDO di `specs/SRS_Tool_MCP_PDO_v1.0.md`. Tabel di bawah
+hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 
 | Kode | Aplikasi | Perubahan | Keluaran minimum |
 | :--- | :--- | :--- | :--- |
@@ -688,6 +688,7 @@ pola server MCP aplikasi tersebut.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
 | 1.0 | 2026-12-02 | K-34: API-63/SRS-30 filter `unit:<kode>` — anggaran & realisasi BN dan JM terpisah. |
 | 1.0 | 2026-12-02 | K-33: ENT-32 pemetaan unit ↔ akun pendapatan Mekari (BN dan JM terpisah); MCP-13 memakai mutasi akun (general ledger); IS-11 ditutup. |
 | 1.0 | 2026-12-02 | Disunting di tempat dari review kepatuhan kode (K-28–K-32): API-07, API-32, API-45..47, API-66..69 disahkan; ERR-HTTP-*; SRS-05 langkah 4 (PDO-API-08); SRS-06 ADMIN & STAFF; ENT-15; CALC-05 (f) `wbd`, CALC-08, CALC-09 lintas tahun; SRS-12 checkpoint; SRS-21 klarifikasi server MCP yang sudah berjalan; SRS-22 `/internal/versi` & pembatasan tool per klien; SRS-29a; SRS-30 tutup/buka periode & baris belum terpetakan; API-60 versi dasbor; IS-12 ditutup. |

@@ -31,7 +31,7 @@ alur di §3 butir 5.
 | Folder | Isi | Contoh |
 | :--- | :--- | :--- |
 | `product/` | PRD **versi berlaku saja** (satu berkas) | `PRD_Barumun_RKAP_v1.0.md` |
-| `specs/` | **Dua** SRS, masing-masing versi berlaku saja: SRS aplikasi RKAP, dan SRS Penyempurnaan PDO (perubahan yang harus dikerjakan di aplikasi PDO — endpoint baru, perapian master, peran baru) | `SRS_Barumun_RKAP_v1.0.md`, `SRS_Penyempurnaan_PDO_v1.0.md` |
+| `specs/` | SRS, masing-masing versi berlaku saja: SRS aplikasi RKAP; SRS Penyempurnaan PDO (endpoint baru, perapian master, peran baru di PDO); dan SRS Tool MCP per aplikasi (tool tambahan di server MCP PDO, Panen, PMO yang sudah berjalan) | `SRS_Barumun_RKAP_v1.0.md`, `SRS_Penyempurnaan_PDO_v1.0.md`, `SRS_Tool_MCP_PDO_v1.0.md`, `SRS_Tool_MCP_Panen_v1.0.md`, `SRS_Tool_MCP_PMO_v1.0.md` |
 | `design/` | Mockup & aset visual normatif (`mockup/`), berkas HTML mandiri bila ada | `mockup/index.html` |
 | `data/` | Dataset referensi yang dirujuk PRD/SRS (COA, unit kebun, master kegiatan) — **file kanonik** | `master_kegiatan.json` |
 | `planning/` | Backlog sprint, rencana implementasi, checklist UAT | `Sprint1_Backlog_RKAP.md` |
@@ -48,7 +48,7 @@ alur di §3 butir 5.
 1. **Satu sumber.** Dokumen lintas tim hanya ditulis di sini. Repositori kode hanya menyimpan dokumen
    **internal modul** (README setup, konfigurasi server).
 2. **Satu versi berlaku.** `product/` hanya berisi satu PRD; `specs/` hanya berisi satu versi untuk
-   tiap jenis SRS (SRS RKAP dan SRS Penyempurnaan PDO).
+   tiap jenis SRS (SRS RKAP, SRS Penyempurnaan PDO, SRS Tool MCP PDO/Panen/PMO).
    Saat menerbitkan versi baru: pindahkan versi lama ke `archive/…`, taruh versi baru, perbarui
    `CURRENT.md` — **dalam satu perubahan**.
 3. **Nomor versi hanya dinaikkan atas instruksi pemilik produk (K-16)**; revisi lain disunting di tempat dan
@@ -71,7 +71,7 @@ alur di §3 butir 5.
    naik versi → isu ditandai ditutup dengan merujuk versi baru.
 6. **Penamaan berkas.**
    - PRD/SRS: `PRD_Barumun_RKAP_v<maj>.<min>.md`, `SRS_Barumun_RKAP_v<maj>.<min>.md`,
-     `SRS_Penyempurnaan_PDO_v<maj>.<min>.md`.
+     `SRS_Penyempurnaan_PDO_v<maj>.<min>.md`, `SRS_Tool_MCP_<Aplikasi>_v<maj>.<min>.md`.
    - Isu: `Isu_<TimTujuan>_<Topik>.md`.
    - Keputusan: `Catatan_Keputusan_<Topik>.md` / `Catatan_Arsitek_<Topik>.md`.
    - Handover: `Handover_<Modul>_<YYYY-MM-DD>.md`.

@@ -1,7 +1,7 @@
 # To-do Codex — Penyelarasan Kode dengan PRD/SRS v1.0
 
 **Tanggal**: 2026-12-02 · **Basis kode**: `main` setelah Fase 7
-**Acuan**: `DOCS/product/PRD_Barumun_RKAP_v1.0.md`, `DOCS/specs/SRS_Barumun_RKAP_v1.0.md`, `DOCS/specs/SRS_Penyempurnaan_PDO_v1.0.md`, `DOCS/design/mockup/index.html` (sudah memuat keputusan K-28–K-34).
+**Acuan**: `DOCS/product/PRD_Barumun_RKAP_v1.0.md`, `DOCS/specs/SRS_Barumun_RKAP_v1.0.md`, `DOCS/specs/SRS_Penyempurnaan_PDO_v1.0.md`, `DOCS/specs/SRS_Tool_MCP_*_v1.0.md` (kontrak tool untuk fixture/fake), `DOCS/design/mockup/index.html` (sudah memuat keputusan K-28–K-34).
 
 Aturan kerja tetap mengikuti `DOCS/guides/Prompt_Codex_Pengembangan_RKAP.md`. Kerjakan semua tugas di bawah, tandai `[x]` bila
 selesai, lalu tulis `DOCS/handover/Handover_RKAP_Penyelarasan_<tanggal>.md`.
@@ -11,11 +11,11 @@ selesai, lalu tulis `DOCS/handover/Handover_RKAP_Penyelarasan_<tanggal>.md`.
 ## 1. Integrasi realisasi
 
 - [ ] **KD-01 — Realisasi produksi & pendapatan SP dari Aplikasi Panen** (SRS-21 MCP-08/09, SRS-30, API-62)
-  - Panggil `barumun-panen.get_production_summary` / `get_production_trend` / `get_production_vs_target` dan `get_harga_tbs_trend`; tambahkan ke daftar izin `McpClient`.
+  - Panggil `barumun-panen.get_realisasi_bulanan` (SRS Tool MCP Panen PNN-T-04) per unit; selama belum tersedia pakai `get_production_summary` per bulan (PNN-K-01). Harga: `get_harga_tbs_trend`. Tambahkan ke daftar izin `McpClient`.
   - Isi ENT-30 (`produksi_kg`, `pendapatan_sp`) lewat JOB-06; hapus jalan pintas "hanya baca snapshot".
   - Uji kontrak skema (SRS-50).
 - [ ] **KD-02 — Realisasi biaya tanam ulang dari PMO** (SRS-21 MCP-11, SRS-30)
-  - Panggil `barumun-pmo.budget_vs_realization` / `project_dashboard` untuk unit proyek; simpan ke ENT-30 `biaya_pmo`.
+  - Panggil `barumun-pmo.get_realisasi_biaya_bulanan` (SRS Tool MCP PMO PMO-T-02); total dicek terhadap `budget_vs_realization`; simpan ke ENT-30 `biaya_pmo` per bulan.
   - `rpl_sumber_realisasi = pmo`: unit RPL dikecualikan dari realisasi PDO.
 - [ ] **KD-03 — Realisasi RKB** (FR-RKP-07, SRS-21 MCP-12)
   - Panggil `barumun-panen.get_pemeliharaan_vs_rencana`; tampilkan kolom realisasi di layar RKB.

@@ -9,6 +9,9 @@ sini tidak berlaku untuk implementasi.
 | Mockup | `design/mockup/index.html` (satu berkas HTML) | 0.1 | Acuan PRD v1.0 | 2026-11-27 |
 | SRS RKAP | `specs/SRS_Barumun_RKAP_v1.0.md` | 1.0 | BASELINE — turunan PRD v1.0 | 2026-11-27 |
 | SRS Penyempurnaan PDO | `specs/SRS_Penyempurnaan_PDO_v1.0.md` | 1.0 | BASELINE — turunan PRD v1.0 | 2026-11-27 |
+| SRS Tool MCP PDO | `specs/SRS_Tool_MCP_PDO_v1.0.md` | 1.0 | BASELINE | 2026-12-02 |
+| SRS Tool MCP Panen | `specs/SRS_Tool_MCP_Panen_v1.0.md` | 1.0 | BASELINE | 2026-12-02 |
+| SRS Tool MCP PMO | `specs/SRS_Tool_MCP_PMO_v1.0.md` | 1.0 | BASELINE | 2026-12-02 |
 | Dataset | lihat `data/README.md` | — | — | — |
 
 ## Keputusan yang berlaku
@@ -21,6 +24,7 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-12-02 | SRS Tool MCP PDO, Panen, PMO v1.0 terbit (tool tambahan di server MCP yang sudah berjalan). SRS RKAP (SRS-21, Lampiran B) dan SRS Penyempurnaan PDO (§5) merujuk ke SRS tool. README: jenis SRS ditambah. |
 | 2026-12-02 | K-34: PRD (§5 Unit, FR-LAP-07), SRS (API-63, SRS-30), mockup (filter per unit di Anggaran & Realisasi) disunting di tempat. |
 | 2026-12-02 | K-33: IS-11 ditutup — PRD (IS-11, §10) dan SRS RKAP (ENT-32, MCP-13) disunting di tempat. |
 | 2026-12-02 | Keputusan K-28–K-32 dari `issues/Review_Kepatuhan_Kode_2026-12-02.md`. PRD v1.0, SRS RKAP v1.0, SRS Penyempurnaan PDO v1.0, dan mockup v0.1 disunting di tempat (versi tidak naik, K-16). |

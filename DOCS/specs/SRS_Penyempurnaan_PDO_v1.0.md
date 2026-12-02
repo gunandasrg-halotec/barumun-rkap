@@ -140,7 +140,7 @@ kecuali PDO-API-01 yang dapat dipanggil semua pengguna terautentikasi.
 - Dikecualikan: item `is_deduction` (potongan panjar), `is_fund_return`, dan kategori yang dikecualikan dari pagu
   (PDO-PGU-09). Dikelompokkan per `expense_items.subcategory_id` saat ini.
 
-**PDO-MCP-01..04 — Tool tambahan di server `barumun-pdo` MCP yang sudah berjalan** (`apps/mcp`; tidak ada server MCP
+**PDO-MCP-01..04 — Tool tambahan di server `barumun-pdo` MCP yang sudah berjalan** (kontrak argumen & keluaran lengkap: `specs/SRS_Tool_MCP_PDO_v1.0.md`) (`apps/mcp`; tidak ada server MCP
 baru — cukup menambah tool dengan pola yang sama dan men-deploy ulang server yang ada; hanya memanggil API di atas):
 
 | Kode | Tool | Argumen | Memanggil |
