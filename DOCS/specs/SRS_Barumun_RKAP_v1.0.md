@@ -332,7 +332,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | API-60 | `GET /laporan/dasbor?tahun=` | Kartu Produksi, Pendapatan, Biaya, HPP, P/L + rincian unit + status. Versi Berlaku; bila belum ada: versi Draf terakhir dengan `label_versi = "Draf — belum disahkan"` untuk MANAJER_KEBUN, MANAJER_KEUANGAN, DIREKTUR_*; peran lain menerima `versi = null` dan keterangan belum disahkan | FR-LAP-01 |
 | API-61 | `GET /laporan/serapan?tahun=&unit=&bulan_sd=` | Anggaran vs pengajuan vs realisasi PDO per unit × sub-kategori × bulan | FR-LAP-02 |
 | API-62 | `GET /laporan/produksi?tahun=&unit=` | Produksi RKAP vs realisasi (kg, janjang, BJR, hari panen) | FR-LAP-03 |
-| API-63 | `GET /laporan/arus-kas?tahun=&filter=semua|kebun:<kode>|ho&bulan_sd=&rinci_unit=` | Anggaran & realisasi per bulan format arus kas (SRS-30) | FR-LAP-07 |
+| API-63 | `GET /laporan/arus-kas?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho&bulan_sd=&rinci_unit=` | Anggaran & realisasi per bulan format arus kas (SRS-30) | FR-LAP-07 |
 | API-64 | `GET /laporan/konsolidasi?tahun=&tingkat=pusat|kategori|subkategori` | Rekap konsolidasi | FR-LAP-05 |
 | API-65 | `POST /ekspor` `{laporan, parameter, format: xlsx|pdf}` | Ekspor via antrean (JOB-04); hasil di S3, tautan unduh 24 jam | FR-LAP-04 |
 | API-66 | `GET /ekspor/{id}` | Status ekspor (pemilik permintaan) dan tautan unduh bila selesai | FR-LAP-04 |
@@ -495,6 +495,8 @@ dipantau web.
 - Baris: PENDAPATAN (produksi ton; pendapatan SP; pendapatan Mekari; selisih Mekari − SP; total pendapatan versi
   Mekari) — BIAYA (per pusat biaya; opsi rinci per unit; total) — POSISI CASH (bulan berjalan = pendapatan − biaya;
   kumulatif s.d. bulan). Kumulatif kolom total = nilai bulan terakhir.
+- Filter `unit:<kode>` (K-34): seluruh bagian — PENDAPATAN (produksi, SP, Mekari per akun unit), BIAYA, POSISI CASH — dan
+  kartu dihitung hanya untuk unit itu; BN dan JM tidak pernah digabung kecuali pada filter `kebun:BNG`/`semua`.
 - Filter `ho`: hanya bagian BIAYA dan kartu biaya/selisih biaya/sisa anggaran setahun (BR-HO-01); API tidak
   mengirim bagian pendapatan dan posisi cash. Bila anggaran HO = 0, API mengirim `anggaran_kosong: true`.
 - Kartu: pendapatan (versi transfer), biaya, surplus/minus — masing-masing realisasi s.d., anggaran s.d., capaian %,
@@ -686,6 +688,7 @@ pola server MCP aplikasi tersebut.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-02 | K-34: API-63/SRS-30 filter `unit:<kode>` — anggaran & realisasi BN dan JM terpisah. |
 | 1.0 | 2026-12-02 | K-33: ENT-32 pemetaan unit ↔ akun pendapatan Mekari (BN dan JM terpisah); MCP-13 memakai mutasi akun (general ledger); IS-11 ditutup. |
 | 1.0 | 2026-12-02 | Disunting di tempat dari review kepatuhan kode (K-28–K-32): API-07, API-32, API-45..47, API-66..69 disahkan; ERR-HTTP-*; SRS-05 langkah 4 (PDO-API-08); SRS-06 ADMIN & STAFF; ENT-15; CALC-05 (f) `wbd`, CALC-08, CALC-09 lintas tahun; SRS-12 checkpoint; SRS-21 klarifikasi server MCP yang sudah berjalan; SRS-22 `/internal/versi` & pembatasan tool per klien; SRS-29a; SRS-30 tutup/buka periode & baris belum terpetakan; API-60 versi dasbor; IS-12 ditutup. |
 | 1.0 | 2026-11-27 | Terbit pertama, diturunkan dari PRD v1.0 dan mockup v0.1 atas instruksi pemilik produk. |

@@ -75,4 +75,4 @@ setiap transaksi penjualan TBS; (c) tidak dipisah → pendapatan versi transfer 
 | KD-13 | API-69 tutup periode; kolom `dibuka_manual`; JOB-06 tidak menutup periode yang dibuka manual | SRS-30, BR-PND-02 |
 | KD-14 | Ambang anomali harga impor dibaca dari `pengaturan.kewajaran_ambang_persen` (bersama KD-04) | SRS-29a |
 | KD-15 | Endpoint tambahan dan `ERR-HTTP-*` beri komentar kode SRS baru (API-07/32/45..47/66..69) | NFR-09 |
-
+| KD-16 | Laporan arus kas: tambah filter `unit:<kode>` (web: pilihan unit dalam kebun, mis. BN / JM) — semua bagian dan kartu dihitung per unit | API-63, SRS-30, K-34 |

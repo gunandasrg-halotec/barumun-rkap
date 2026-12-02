@@ -171,3 +171,10 @@ PRD BR-PND-02, §10; SRS-21, SRS-30, API-68/69.
 setiap **unit kebun** memiliki **akun pendapatan sendiri** — BN dan JM dipisahkan. Realisasi pendapatan versi transfer
 per unit diambil dari mutasi akun pendapatan unit tersebut per bulan; nilai kebun = jumlah unit anggotanya. Pemetaan
 unit ↔ akun dilakukan sekali oleh Admin/Manajer Keuangan. → PRD IS-11, §10; SRS ENT-32, MCP-13.
+
+**K-34 — BN dan JM terpisah secara anggaran (2026-12-02).** BN dan JM dikelola satu tim (Kebun Binanga), tetapi
+anggaran pendapatan, anggaran biaya, serta realisasi keduanya **selalu terpisah per unit** — termasuk pendapatan Mekari
+(akun per unit, K-33) dan pagu PDO. Laporan Anggaran & Realisasi menyediakan filter per unit; angka BN dan JM hanya
+dijumlahkan pada tampilan kebun Binanga dan konsolidasi. Yang dipakai bersama hanya daftar harga satuan kebun dan harga
+TBS kebun (K-07, K-18). → PRD §5 (Unit), FR-LAP-07; SRS API-63, SRS-30.
+

@@ -573,7 +573,7 @@ function unitMonthly(u){
     p.kel.forEach(x=>spread(x.t,x.f).forEach((v,i)=>m[k][i]+=v)); });
   return m;
 }
-let bulFilter='Semua', bulPerUnit=false, bulSatuan='jt', bulSd=5;
+let bulFilter='Semua', bulUnit='', bulPerUnit=false, bulSatuan='jt', bulSd=5;
 // Realisasi ILUSTRASI s.d. bulan berjalan (FR-LAP-07). Sumber sebenarnya: biaya = realisasi PDO (FR-PDO-02); produksi & pendapatan = IS-11.
 const R_TRF  = [0.994,0.989,1.0,0.983,0.997,0.991,1,1,1,1,1,1]; // transfer/SP (ilustrasi)
 const R_KG   = [0.97,1.03,0.95,1.02,0.98,0.93,1,1,1,1,1,1];
@@ -593,7 +593,10 @@ function unitData(u){
 const add=(a,b)=>a.map((v,i)=>(v==null&&b[i]==null)?null:(v||0)+(b[i]||0));
 V.bulanan = () => {
   setHead('Anggaran & Realisasi per Bulan',bulFilter==='Head Office'?'Biaya Head Office · RKAP 2027 vs realisasi':'Pendapatan dan biaya · RKAP 2027 vs realisasi');
-  const units = BULANAN_SRC.filter(u=> bulFilter==='Semua' ? true : bulFilter==='Head Office' ? u.kebun==='Head Office' : u.kebun===bulFilter);
+  const unitsKebun = BULANAN_SRC.filter(u=> bulFilter==='Semua' ? true : bulFilter==='Head Office' ? u.kebun==='Head Office' : u.kebun===bulFilter);
+  const unitOpts = bulFilter!=='Semua' && bulFilter!=='Head Office' ? unitsKebun.filter(u=>!u.proj) : [];
+  if(bulUnit && !unitOpts.some(u=>u.kode===bulUnit)) bulUnit='';
+  const units = bulUnit ? unitsKebun.filter(u=>u.kode===bulUnit) : unitsKebun; // FR-LAP-07: filter per unit (K-34)
   const D = units.map(unitData);
   const Z = Array(12).fill(0), N = Array(12).fill(null);
   const kgA=D.reduce((a,d)=>add(a,d.kgA),Z), kgR=D.reduce((a,d)=>add(a,d.kgR),N);
@@ -654,7 +657,8 @@ V.bulanan = () => {
   return trace(['FR-LAP-07','FR-LAP-03','FR-PDO-02','BR-PND-01','BR-PND-02','BR-FAS-01','BR-HO-01','K-20','K-23','IS-11','IS-12','K-14'])+`
   <div class="note info" style="margin-bottom:14px">Anggaran dari RKAP versi Berlaku. <b>Realisasi di layar ini ilustrasi</b> (tahun 2027 belum berjalan). ${isHO?`Head Office hanya dikendalikan dari sisi biaya: realisasi = realisasi PDO unit HO ${tc('FR-PDO-02')} ${tc('BR-HO-01')}.</div><div style="display:none">`:''}Sumber sebenarnya (lewat MCP ${tc('K-20')}): produksi = berat netto PKS dari <b>Aplikasi Panen</b>; pendapatan dua versi ${tc('BR-PND-02')} — <b>SP</b> dari Aplikasi Panen dan <b>transfer pabrik</b> dari Mekari, capaian & surplus memakai versi transfer; biaya = realisasi PDO per unit ${tc('FR-PDO-02')}; biaya di luar PDO ${tc('IS-12')}.</div>
   <div class="card" style="margin-bottom:16px"><div class="row">
-    <div><div class="small muted" style="font-weight:700;margin-bottom:4px">Filter</div><div class="tabs" style="margin:0">${opts.map(o=>`<button class="${o===bulFilter?'on':''}" onclick="bulFilter='${o}';render()">${o==='Semua'?'Semua':o==='Head Office'?'Head Office':'Kebun '+o}</button>`).join('')}</div></div>
+    <div><div class="small muted" style="font-weight:700;margin-bottom:4px">Filter</div><div class="tabs" style="margin:0">${opts.map(o=>`<button class="${o===bulFilter?'on':''}" onclick="bulFilter='${o}';bulUnit='';render()">${o==='Semua'?'Semua':o==='Head Office'?'Head Office':'Kebun '+o}</button>`).join('')}</div>
+      ${unitOpts.length>1?`<div class="tabs" style="margin:6px 0 0"><button class="${!bulUnit?'on':''}" onclick="bulUnit='';render()">Semua unit kebun</button>${unitOpts.map(u=>`<button class="${bulUnit===u.kode?'on':''}" onclick="bulUnit='${u.kode}';render()">Unit ${u.kode}</button>`).join('')}</div><div class="small muted" style="margin-top:4px">Anggaran pendapatan, biaya, dan realisasinya terpisah per unit ${tc('K-34')}</div>`:''}</div>
     <div class="sp"></div>
     <label class="small">Realisasi s.d. <select class="sel" onchange="bulSd=+this.value;render()">${BULAN.map((b,i)=>`<option value="${i}" ${i===bulSd?'selected':''}>${b}</option>`).join('')}</select></label>
     <select class="sel" onchange="bulSatuan=this.value;render()"><option value="jt" ${bulSatuan==='jt'?'selected':''}>Juta Rupiah</option><option value="rp" ${bulSatuan==='rp'?'selected':''}>Rupiah penuh</option></select>
