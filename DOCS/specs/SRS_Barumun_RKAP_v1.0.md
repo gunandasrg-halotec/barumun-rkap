@@ -162,7 +162,7 @@ Snapshot nama diperbarui oleh JOB-02 (sinkron referensi); bila referensi hilang 
 | ENT-29 | `pagu` | `rkap_versi_id`, `unit_ref`, `subkategori_ref`, `bulan`, `nilai` — dimaterialisasi saat versi *Disahkan* | FR-PDO-01, BR-PGU-* |
 | ENT-30 | `realisasi_snapshot` | `unit_ref`, `tahun`, `bulan`, `jenis` (`produksi_kg`,`pendapatan_sp`,`pendapatan_transfer`,`biaya_pdo`,`biaya_pmo`,`biaya_mekari`), `subkategori_ref` (opsional), `nilai`, `sumber_tool`, `diambil_pada`, `final` (bool — bulan ditutup) | BR-PND-02, FR-LAP-02/03/07, NFR-10 |
 | ENT-31 | `mcp_call_log` | `server`, `tool`, `argumen` (jsonb, tanpa rahasia), `durasi_ms`, `status` (`ok`,`timeout`,`galat`), `pesan_galat`, `pada` | NFR-10 |
-| ENT-32 | `mekari_pemetaan` | `unit_ref`, `jenis` (`pendapatan_tbs`,`biaya`), `pembeda` (`tag`,`produk`,`gudang`,`pelanggan`,`akun`), `nilai_pembeda` | IS-11, IS-12 |
+| ENT-32 | `mekari_pemetaan` | `kebun_kode` (untuk `pendapatan_tbs`) atau `unit_ref` (untuk `biaya`), `jenis` (`pendapatan_tbs`,`biaya`), `akun_id`, `akun_kode`, `akun_nama` (snapshot dari Mekari), `aktif` — satu kebun dapat dipetakan ke ≥ 1 akun pendapatan; dikelola ADMIN/MANAJER_KEUANGAN, diaudit | K-33, IS-12 |
 | ENT-33 | `pengaturan` | `kunci`, `nilai` — mis. `kewajaran_ambang_persen` (FR-VAL-02), `rpl_sumber_realisasi` (IS-12) | FR-VAL-02 |
 | ENT-34 | `audit_log` | `objek_jenis`, `objek_id`, `aksi`, `sebelum` (jsonb), `sesudah` (jsonb), `oleh`, `pada`, `ip` — append-only | NFR-04 |
 
@@ -376,12 +376,14 @@ server itu hari ini; *baru* = **tool tambahan** yang harus ditambahkan pemilik a
 | MCP-10 | Struktur WBD proyek | `barumun-pmo.get_wbd` | baru (B-5) | `project`, `baseline` | — (sekali saat salin) | API-28 |
 | MCP-11 | Realisasi biaya & progres tanam ulang | `barumun-pmo.budget_vs_realization`, `project_dashboard` | ada | `project` | 10 menit | API-63 (IS-12) |
 | MCP-12 | Realisasi pemeliharaan vs rencana | `barumun-panen.get_pemeliharaan_vs_rencana` | ada | unit, periode | 1 jam | FR-RKP-07 (kolom realisasi RKB) |
-| MCP-13 | Pendapatan TBS versi transfer | `mekari-jurnal.sales_invoices_list` / `receive_payments_list` / `sales_by_product_get_api_v1_sales_by_products` + pemetaan ENT-32 | ada; pemetaan **IS-11** | periode, filter tag/produk | 10 menit | API-63 |
+| MCP-13 | Pendapatan TBS versi transfer **per kebun** | `mekari-jurnal.general_ledger_get_api_v1_general_ledger` (mutasi per akun) — cadangan `profit_loss_list` per bulan — untuk akun pendapatan kebun di ENT-32; daftar akun untuk layar pemetaan: `accounts_list` | ada (K-33) | periode bulan, akun | 10 menit | API-63 |
 | MCP-14 | Biaya di luar PDO | `mekari-jurnal.profit_loss_list` / `journal_entries_list` + ENT-32 | ada; pemetaan **IS-12** | periode, akun/tag | 1 jam | API-63 |
 
 Argumen tool *ada* mengikuti skema masing-masing server saat ini; uji integrasi (SRS-50) memastikan nama
-argumen sebelum rilis. Selama IS-11 belum ditutup, MCP-13 tidak dipanggil dan kolom "Pendapatan — Mekari"
-menampilkan "belum dipetakan".
+argumen sebelum rilis. **MCP-13 (K-33):** realisasi pendapatan versi transfer kebun *k* bulan *m* = Σ mutasi kredit −
+debit akun pendapatan yang dipetakan ke *k* pada bulan *m*. Nilai ini ada di tingkat **kebun**: pada laporan arus kas
+filter kebun dan Semua, baris "Pendapatan — Mekari" terisi; pada rincian per unit (BN vs JM) pendapatan Mekari tidak
+dibagi ke unit. Kebun yang belum dipetakan menampilkan "belum dipetakan".
 
 ### 6.2 MCP server `barumun-rkap` (disediakan RKAP)
 
@@ -625,7 +627,7 @@ sebelum tool dirilis.
 | IS-08 | SRS-27 templat traksi, investasi, HO, pendapatan | Templat menyusul; impor jenis itu dinonaktifkan |
 | IS-09 | PHD tidak punya pusat biaya | Tidak dianggarkan di v1.0; sub-kategori PHD tidak diberi pagu |
 | IS-10 | ENT-20 `unit_pdo_pengendali_ref` | Wajib diisi sebelum siap (SRS-33) |
-| IS-11 | MCP-13 | Kolom Mekari "belum dipetakan" |
+| ~~IS-11~~ | MCP-13, ENT-32 | **Ditutup (K-33)** — akun pendapatan per kebun |
 | ~~IS-12~~ | SRS-30 `rpl_sumber_realisasi` | **Ditutup — `pmo` (K-29)** |
 | IS-14 | Baris biaya umum tanpa sub-kategori PDO yang tepat | Dipetakan ke sub-kategori terdekat dan ditandai; pagu sub-kategori baru setelah SRS PDO `PDO-MST` diterapkan |
 
@@ -685,5 +687,6 @@ pola server MCP aplikasi tersebut.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-02 | K-33: ENT-32 pemetaan kebun ↔ akun pendapatan Mekari; MCP-13 memakai mutasi akun (general ledger); IS-11 ditutup. |
 | 1.0 | 2026-12-02 | Disunting di tempat dari review kepatuhan kode (K-28–K-32): API-07, API-32, API-45..47, API-66..69 disahkan; ERR-HTTP-*; SRS-05 langkah 4 (PDO-API-08); SRS-06 ADMIN & STAFF; ENT-15; CALC-05 (f) `wbd`, CALC-08, CALC-09 lintas tahun; SRS-12 checkpoint; SRS-21 klarifikasi server MCP yang sudah berjalan; SRS-22 `/internal/versi` & pembatasan tool per klien; SRS-29a; SRS-30 tutup/buka periode & baris belum terpetakan; API-60 versi dasbor; IS-12 ditutup. |
 | 1.0 | 2026-11-27 | Terbit pertama, diturunkan dari PRD v1.0 dan mockup v0.1 atas instruksi pemilik produk. |

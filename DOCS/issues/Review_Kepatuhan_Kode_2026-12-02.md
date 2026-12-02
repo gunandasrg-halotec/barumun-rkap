@@ -5,7 +5,7 @@
 **Kode yang diperiksa**: `main` @ `f2aa94d` (hasil Codex Fase 0–7)
 **Metode**: membaca kode, tanpa menjalankan test
 **Prinsip**: PRD dan SRS menjadi acuan. Kode yang tidak sejalan diubah. Dokumen hanya diubah atas keputusan di daftar B.
-**Status**: Daftar B diputuskan 2026-12-02 → K-28–K-32. PRD/SRS/SRS PDO/mockup v1.0 sudah disunting di tempat. Yang tersisa hanya pekerjaan kode di daftar A + C dan IS-11.
+**Status**: Daftar B diputuskan 2026-12-02 → K-28–K-32. PRD/SRS/SRS PDO/mockup v1.0 sudah disunting di tempat. Yang tersisa hanya pekerjaan kode di daftar A + C.
 
 ---
 
@@ -17,7 +17,7 @@
 | KD-02 | Realisasi biaya tanam ulang dari PMO tidak diambil. Kode langsung menandai PMO "tidak tersedia". | SRS-21 MCP-11 (status **ada**), SRS-30 (`rpl_sumber_realisasi = pmo`) | Panggil `barumun-pmo.budget_vs_realization` / `project_dashboard` untuk unit proyek, lalu simpan ke ENT-30 (`biaya_pmo`). |
 | KD-03 | Kolom realisasi RKB dari Panen belum ada. | FR-RKP-07, SRS-21 MCP-12 | Panggil `barumun-panen.get_pemeliharaan_vs_rencana` dan tampilkan realisasi di layar RKB/fasing. |
 | KD-04 | Tabel `pengaturan` (ENT-33) belum ada. Ambang kewajaran ditulis tetap 20% di `ValidasiRkap`, dan sumber realisasi RPL dibaca dari `.env`. | ENT-33, SRS-34, SRS-30 | Buat ENT-33 dengan kunci `kewajaran_ambang_persen` (default 20) dan `rpl_sumber_realisasi` (default `pmo`). Hanya ADMIN/MANAJER_KEUANGAN yang boleh mengubah, dan setiap perubahan diaudit. |
-| KD-05 | Tabel `mekari_pemetaan` (ENT-32) belum ada. | ENT-32, IS-11/12 | Buat tabel dan layar admin pemetaan unit ↔ tag/produk/akun. Panggilan MCP-13/14 tetap mati sampai KP-14 diputuskan. |
+| KD-05 | Tabel `mekari_pemetaan` (ENT-32) belum ada; pendapatan Mekari belum diambil. | ENT-32, MCP-13, K-33 | Buat ENT-32 (kebun ↔ akun pendapatan, pilih akun dari `accounts_list`) dan layar pemetaannya; ambil mutasi akun per bulan lewat `general_ledger` (MCP-13) untuk baris "Pendapatan — Mekari" per kebun dan konsolidasi; tidak dibagi per unit. |
 | KD-06 | Pilihan tahun anggaran di header ditulis langsung di kode (2027 dan 2026). | FR-RKP-01, API-20, ENT-01 | Ambil daftar tahun dari `tahun_anggaran` (endpoint daftar tahun, lihat KP-01). |
 
 ---
@@ -51,10 +51,10 @@ Setiap keputusan nantinya dituangkan ke PRD/SRS/mockup v1.0 (sunting di tempat, 
 | KP-01, KP-02 | Disahkan (API-07, API-32, API-45..47, API-66..69, `/internal/versi`; `ERR-HTTP-<status>`) | K-28; SRS §5, §12, SRS-22 |
 | KP-03 | STAFF_KEUANGAN & STAFF_PURCHASING melihat **semua unit** | K-28; PRD §4, SRS-06 |
 | KP-04..KP-13 | Usulan dijalankan | K-28–K-32 |
-| KP-14 | IS-12 → PMO (ditutup). IS-11 **masih terbuka** — lihat penjelasan di bawah | K-29; PRD §12 |
+| KP-14 | IS-12 → PMO (ditutup). IS-11 ditutup: tiap kebun punya akun pendapatan sendiri di Mekari (K-33) | K-29, K-33; PRD §12 |
 | KP-15 | Server MCP sudah berjalan; yang dibutuhkan hanya **tool tambahan** di server yang ada | K-32; PRD §10, SRS-21, SRS PDO §5 |
 
-**IS-11 (terbuka).** Yang dibutuhkan bukan akun Mekari per unit. Mekari tetap satu sistem keuangan. Pertanyaannya: di
+**IS-11 (ditutup 2026-12-02, K-33 — setiap kebun punya akun pendapatan sendiri; pilihan (a) dengan penanda = akun).** Latar: Yang dibutuhkan bukan akun Mekari per unit. Mekari tetap satu sistem keuangan. Pertanyaannya: di
 dalam Mekari yang satu itu, bagaimana penerimaan transfer TBS dari pabrik bisa dikenali berasal dari kebun mana
 (KP, Binanga/JM, Sosa), supaya laporan Anggaran & Realisasi per kebun bisa membandingkan versi SP dan versi transfer.
 Pilihan: (a) faktur/penerimaan di Mekari sudah diberi penanda kebun (tag, produk "TBS <kebun>", atau pelanggan per

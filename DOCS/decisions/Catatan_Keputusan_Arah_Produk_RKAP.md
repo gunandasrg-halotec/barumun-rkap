@@ -167,3 +167,9 @@ baris "Belum terpetakan" (KP-12). Server MCP PDO, Panen, PMO, Mekari sudah berja
 dibutuhkan hanya **tool tambahan** di server tersebut, bukan server baru (KP-15). Mockup v0.1 diselaraskan (KP-13). →
 PRD BR-PND-02, §10; SRS-21, SRS-30, API-68/69.
 
+**K-33 — Pendapatan Mekari per kebun lewat akun (IS-11 ditutup, 2026-12-02).** Mekari adalah satu sistem keuangan;
+setiap kebun memiliki **akun pendapatan sendiri**. Realisasi pendapatan versi transfer per kebun diambil dari mutasi
+akun pendapatan kebun tersebut per bulan. Pemetaan kebun ↔ akun dilakukan sekali oleh Admin/Manajer Keuangan. Karena
+akun berada di tingkat kebun, pendapatan Mekari Binanga mencakup BN dan JM dan tidak dibagi per unit. → PRD IS-11,
+§10; SRS ENT-32, MCP-13.
+
