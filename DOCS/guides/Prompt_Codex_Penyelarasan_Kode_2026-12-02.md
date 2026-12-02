@@ -30,6 +30,8 @@ PRD dan SRS adalah acuan. Bila kode lama bertentangan dengan dokumen, **ubah kod
 
 ### 2. Cara mengerjakan
 
+- Mulai dari `main` terbaru: `git checkout develop && git merge --ff-only origin/main` (branch `develop` saat ini
+  tertinggal dari `main`, yang sudah memuat dokumen K-28–K-34 dan SRS Tool MCP).
 - Kerjakan per kelompok sesuai urutan di berkas to-do (1 Integrasi realisasi → 6 Dokumentasi di kode). Satu commit per
   tugas KD, pesan diawali kode tugas dan kode SRS, mis. `KD-10 CALC-05: fasing WBD rata mulai–selesai`.
 - **Tool MCP yang belum tersedia di server** (mis. `get_realisasi_bulanan`, `get_realisasi_biaya_bulanan`, `list_blok`,
