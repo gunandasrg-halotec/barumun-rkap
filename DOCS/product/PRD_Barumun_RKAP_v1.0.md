@@ -6,7 +6,7 @@
 | **Tanggal** | 2026-11-27 |
 | **Pemilik dokumen** | Arsitek / BA — PT Halotec Indonesia |
 | **Pemilik produk (klien)** | PT Barumun Palma Nauli |
-| **Dasar** | `decisions/Catatan_Keputusan_Arah_Produk_RKAP.md` (K-01 s.d. K-27), `handover/Konteks_Aplikasi_PDO_untuk_RKAP_2026-11-26.md`, `handover/Analisis_Excel_RKAP_Kebun_2027_2026-11-26.md` |
+| **Dasar** | `decisions/Catatan_Keputusan_Arah_Produk_RKAP.md` (K-01 s.d. K-32), `handover/Konteks_Aplikasi_PDO_untuk_RKAP_2026-11-26.md`, `handover/Analisis_Excel_RKAP_Kebun_2027_2026-11-26.md` |
 | **Dokumen turunan** | Mockup v0.1 (`design/mockup/index.html`), `specs/SRS_Barumun_RKAP_v1.0.md`, `specs/SRS_Penyempurnaan_PDO_v1.0.md` |
 
 > Konvensi kode: `FR-<MODUL>-<nn>` kebutuhan fungsional, `BR-<MODUL>-<nn>` aturan bisnis, `NFR-<nn>` kebutuhan
@@ -70,8 +70,9 @@ Operasional** belum ada di PDO dan diusulkan ditambahkan lewat SRS Penyempurnaan
 | `MANAJER_KEUANGAN` | **Penyusun.** Menetapkan harga satuan & asumsi (harga TBS, UMK, HK), melengkapi biaya umum, HO, investasi; mengonsolidasi dan mengajukan RKAP |
 | `DIREKTUR_OPERASIONAL` *(baru)* | **Penyetuju** RKAP |
 | `DIREKTUR_KEUANGAN` | **Penyetuju** RKAP |
-| `ADMIN` | Mengelola data dasar (kebun-lokasi, satuan, templat impor) dan pengaturan |
-| `ASISTEN_KEBUN`, `KERANI`, `STAFF_KEUANGAN`, `STAFF_PURCHASING` | Melihat RKAP dan serapan unitnya (hanya baca), sesuai cakupan unit di PDO |
+| `ADMIN` | Mengelola data dasar (kebun-lokasi, master kegiatan, bahan/alat, satuan, templat impor) dan pengaturan (K-31) |
+| `ASISTEN_KEBUN`, `KERANI` | Melihat RKAP dan serapan unitnya (hanya baca), sesuai cakupan unit di PDO |
+| `STAFF_KEUANGAN`, `STAFF_PURCHASING` | Melihat RKAP dan serapan **semua unit** (hanya baca), tidak dibatasi cakupan unit PDO (K-28) |
 
 ## 5. Konsep dan istilah
 
@@ -150,12 +151,16 @@ sama (K-18). Pendapatan TBS per bulan = kg produksi bulan × harga TBS kebunnya.
 Mekari: nilai yang benar-benar diterima/ditransfer pabrik. Selisih (b − a) ditampilkan per bulan per unit. Capaian
 pendapatan terhadap anggaran dan surplus memakai versi transfer; bila versi transfer bulan itu belum tersedia,
 ditandai dan versi SP ditampilkan sebagai sementara. Nilai kedua versi per bulan disimpan sebagai snapshot saat bulan
-ditutup agar pembandingan tetap dapat ditelusuri.
+ditutup agar pembandingan tetap dapat ditelusuri. Bulan ditutup otomatis pada tanggal 10 bulan berikutnya; Manajer Keuangan
+dapat **membuka ulang** dan **menutup kembali** periode (diaudit), dan periode yang dibuka ulang secara manual tidak ditutup
+otomatis oleh sistem (K-32).
 
 **BR-FAS-01 — Fasing.** Total baris dibagi ke bulan dengan salah satu metode: (a) **mengikuti RKB** kegiatan —
 proporsi volume per bulan; (b) **rata 12 bulan**; (c) **bulan tertentu** (mis. THR di satu bulan); (d)
 **mengikuti produksi** — proporsi kg bulanan (untuk upah panen, muat, angkutan); (e) **nilai bulanan langsung** — untuk
-baris nominal bulanan BR-HIT-08 (gaji staf & biaya umum). Total fasing wajib sama dengan total baris.
+baris nominal bulanan BR-HIT-08 (gaji staf & biaya umum); (f) **rata mulai–selesai** — item WBD tanam ulang dibagi rata dari
+bulan rencana mulai sampai bulan rencana selesai; item tanpa jadwal masuk bulan pertama proyek (K-29). Total fasing wajib
+sama dengan total baris.
 
 ## 7. Harga satuan dan norma
 
@@ -194,8 +199,8 @@ fasing setiap baris sama dengan totalnya.
 **BR-APR-02** — Persetujuan Direktur Operasional dan Direktur Keuangan berjalan **paralel** (tanpa urutan);
 RKAP disahkan setelah **kedua** direktur menyetujui (K-15). Selama baru satu yang menyetujui, status
 `Disetujui Sebagian`.
-**BR-APR-03** — Penolakan oleh salah satu direktur mengembalikan RKAP ke `Draf` dengan alasan wajib; persetujuan
-yang sudah diberikan gugur.
+**BR-APR-03** — Penolakan oleh salah satu direktur mengubah status RKAP menjadi `Dikembalikan` dengan alasan wajib; RKAP
+dapat diubah dan diajukan ulang; persetujuan yang sudah diberikan gugur.
 **BR-APR-04** — Pengguna tidak dapat menyetujui RKAP yang ia ajukan sendiri.
 **BR-APR-05** — RKAP yang `Disahkan` terkunci; perubahan hanya lewat revisi.
 **BR-REV-01** — Revisi menyalin versi berlaku menjadi draf baru (R1, R2, …), menyimpan alasan revisi, dan
@@ -211,7 +216,7 @@ biaya, dan sub-kategori PDO.
 | :--- | :--- |
 | FR-DAT-01 | Menampilkan **kebun** dan anggota unitnya dari PDO (kebun dan unit dikelola di PDO, tidak dibuat di RKAP — K-14). |
 | FR-DAT-02 | Menampilkan **blok** per unit dari Aplikasi Panen lewat MCP (kode, tahun tanam, luas, jumlah pokok, status). Blok dikelola di Aplikasi Panen, tidak dibuat di RKAP (K-22). Komposisi pokok (produktif, sisipan, jantan, mati) yang belum ada di Panen diusulkan sebagai perubahan Aplikasi Panen. |
-| FR-DAT-03 | Membuat **areal statemen** per tahun anggaran: fase tiap blok untuk tahun itu (TM, TBM I/II/III, bibitan, tanam ulang) yang merujuk ID blok Aplikasi Panen, ditambah luas non-tanaman (kantor, perumahan, bibitan, jalan); dapat disalin dari tahun sebelumnya. Luas & pokok dibaca dari Panen, tidak disalin (K-22). |
+| FR-DAT-03 | Membuat **areal statemen** per tahun anggaran: fase tiap blok untuk tahun itu (TM, TBM I/II/III, bibitan, tanam ulang) yang merujuk ID blok Aplikasi Panen, ditambah luas non-tanaman (kantor, perumahan, bibitan, jalan); dapat disalin dari tahun sebelumnya. Fase **ditetapkan penyusun** (disalin dari tahun sebelumnya lalu disesuaikan); sistem tidak menaikkan fase secara otomatis. Luas & pokok dibaca dari Panen dan hanya disimpan sebagai snapshot saat areal statemen dibuat untuk ketertelusuran, bukan sebagai master; data ancak panen tidak dikelola di RKAP (K-22, K-31). |
 | FR-DAT-04 | Mengelola **master kegiatan** per pusat biaya (kode, nama, satuan basis, sub-kategori PDO default). |
 | FR-DAT-05 | Mengelola **master bahan/alat** (kode, nama, satuan, isi kemasan, jenis: pupuk/herbisida/insektisida/BBM/suku cadang/…), dan **satuan** baku beserta sinonim untuk impor (Pkk = Pokok, Pc = Pcs = Bh, Ltr = Liter). |
 | FR-DAT-06 | Mengelola **daftar harga bahan/alat/BBM/jasa** per kebun per tahun (BR-HRG-01). **Tarif upah pekerjaan** dibaca dari Aplikasi Panen (TarifPekerjaan, per unit) lewat MCP dan tidak disimpan ulang di RKAP (K-22); UMK & faktor upah mandor adalah asumsi tahunan (FR-DAT-09). |
@@ -227,8 +232,9 @@ biaya, dan sub-kategori PDO.
 | FR-IMP-02 | Mengimpor **format Excel kebun yang sudah ada** (RKAP 2027, `data/*.xlsx`) untuk migrasi, dengan pemetaan kolom Regk/Uraian/Satuan/Volume/Dosis/Kebutuhan/Tarif/Rotasi/Total. |
 | FR-IMP-03 | **Validasi**: struktur & kolom wajib, satuan dikenal, bahan cocok ke master (BR-HRG-03), sub-kategori PDO terisi, fasing 100%. |
 | FR-IMP-04 | **Hitung ulang** setiap baris dengan BR-HIT-01 dan menampilkan selisih terhadap angka Excel per baris dan per kelompok. |
-| FR-IMP-05 | **Penyeragaman harga** per kebun (BR-HRG-02) dengan daftar perubahan harga yang diterapkan. |
-| FR-IMP-06 | **Pratinjau** sebelum simpan: ringkasan per pusat biaya, daftar galat (memblokir) dan peringatan (perlu konfirmasi). Penyusun dapat membetulkan pemetaan di layar atau mengunggah ulang. |
+| FR-IMP-05 | **Penyeragaman harga** per kebun (BR-HRG-02) dengan daftar perubahan harga yang diterapkan. Penyeragaman hanya mengubah baris pada versi Draf/Dikembalikan; versi terkunci tidak berubah. Harga yang menyimpang > X% (ambang kewajaran FR-VAL-02, default 20%) dari bahan yang sama di kebun lain menjadi peringatan. Berkas lama tanpa fasing diberi fasing rata 12 bulan. Sub-kategori PDO yang tidak dapat dipastikan dipilih penyusun, tidak ditebak sistem (K-30). |
+| FR-IMP-06 | **Pratinjau** sebelum simpan: ringkasan per pusat biaya, daftar galat (memblokir) dan peringatan (perlu konfirmasi). Penyusun dapat membetulkan pemetaan di layar, mengunggah ulang, atau **membatalkan** batch yang belum disimpan. Angka Excel ditampilkan sebagai pembanding; nilai yang disimpan selalu hasil hitung ulang (FR-IMP-04). Riwayat batch per unit dapat dilihat. |
+| FR-IMP-08 | **Tujuan data non-biaya** (K-30): data **areal** dalam berkas tidak disimpan (luas & pokok milik Aplikasi Panen; fase diisi lewat FR-DAT-03); **histori produksi** disimpan sebagai histori; **rencana produksi** dan **RKB** menimpa isi versi Draf untuk unit/kegiatan × blok yang sama setelah konfirmasi penyusun. |
 | FR-IMP-07 | Menyimpan **berkas sumber** dan log impor (siapa, kapan, versi, hasil validasi) untuk jejak audit. |
 
 ### 9.3 Penyusunan RKAP
@@ -297,7 +303,7 @@ dapat ditelusuri meskipun RKAP kemudian direvisi.
 
 | Kode | Kebutuhan |
 | :--- | :--- |
-| FR-LAP-01 | Dasbor RKAP: kartu ringkasan berurutan **Produksi TBS, Pendapatan TBS, Total biaya, HPP, Profit/Loss** (BR-HIT-06/07) untuk seluruh RKAP, dengan rincian per kebun/unit; status penyusunan & persetujuan per unit. |
+| FR-LAP-01 | Dasbor RKAP: kartu ringkasan berurutan **Produksi TBS, Pendapatan TBS, Total biaya, HPP, Profit/Loss** (BR-HIT-06/07) untuk seluruh RKAP, dengan rincian per kebun/unit; status penyusunan & persetujuan per unit. Dasbor memakai versi **Berlaku**; bila tahun itu belum punya versi Berlaku, penyusun dan penyetuju melihat versi **Draf terakhir** dengan label *Draf — belum disahkan*, sedangkan peran lain melihat keterangan bahwa RKAP belum disahkan (K-29). |
 | FR-LAP-02 | **Anggaran vs pengajuan vs realisasi PDO** per unit × sub-kategori × bulan dan kumulatif (serapan %). |
 | FR-LAP-03 | **Produksi RKAP vs realisasi** per unit per bulan; realisasi = berat netto PKS dari Aplikasi Panen (`barumun-panen`), beserta janjang, BJR, dan hari panen. |
 | FR-LAP-04 | Cetak/ekspor RKAP per unit dalam susunan lembar yang dikenal kebun (Areal Statemen, Produksi, Pemel. TM, Panen, Angkutan, HPP, RKB) — Excel & PDF. |
@@ -310,7 +316,9 @@ dapat ditelusuri meskipun RKAP kemudian direvisi.
 **Mekanisme (K-20):** semua pengambilan data RKAP dari aplikasi lain dilakukan **lewat MCP** milik aplikasi
 pemilik datanya — `barumun-pdo`, `barumun-panen`, `mekari-jurnal`. RKAP memakai tool domain yang bernama
 (bukan tool SQL bebas seperti `barumun-panen.query`) agar RKAP tidak bergantung pada struktur tabel aplikasi
-lain. Data yang belum punya tool MCP diusulkan sebagai **tool MCP baru** di SRS perubahan aplikasi pemiliknya.
+lain. Server MCP keempat aplikasi tersebut **sudah berjalan** di server AWS yang sama dengan RKAP (K-21); data yang
+belum punya tool cukup ditambahkan sebagai **tool baru di server MCP yang sudah ada**, diusulkan di SRS perubahan
+aplikasi pemiliknya — tidak ada server MCP baru (K-32).
 Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP server `barumun-rkap`.
 
 | Data | Pemilik | Cara RKAP memperoleh (MCP) |
@@ -374,9 +382,9 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | IS-05 | Kebutuhan bahan dibulatkan ke kemasan utuh (sak/jerigen)? | Tidak dibulatkan pada anggaran; pembulatan untuk pengadaan di luar cakupan. |
 | ~~IS-06~~ | ~~Pemetaan Kebun → Unit~~ | **Ditutup (K-14)**: JM dikelola tim Binanga tetapi unit anggaran terpisah; entitas kebun dimiliki PDO (§10 butir 6). |
 | ~~IS-07~~ | ~~Bentuk integrasi Aplikasi Panen~~ | **Ditutup (K-20, K-22)**: lewat MCP `barumun-panen`. |
-| IS-11 | Pemetaan data Mekari ke unit/kebun: bagaimana penjualan TBS di Mekari dibedakan per unit (tag transaksi, produk, gudang, atau pelanggan/PKS), dan akun mana yang menjadi pendapatan TBS. Catatan 2026-11-27: akses API Mekari dari lingkungan kerja Claude ditolak firewall Mekari (403), sehingga struktur data belum dapat diperiksa. | Periksa struktur data Mekari bersama tim keuangan; bila belum ada pembeda per unit, usulkan tag transaksi per unit di Mekari. |
+| IS-11 | Pemetaan data Mekari ke unit/kebun: bagaimana penjualan TBS di Mekari dibedakan per unit (tag transaksi, produk, gudang, atau pelanggan/PKS), dan akun mana yang menjadi pendapatan TBS. Catatan 2026-11-27: akses API Mekari dari lingkungan kerja Claude ditolak firewall Mekari (403), sehingga struktur data belum dapat diperiksa. | Mekari tetap satu sistem; yang dibutuhkan adalah **penanda kebun** pada transaksi penjualan/penerimaan TBS, bukan akun per unit. Pilihan: (a) petakan penanda yang sudah ada (tag, produk "TBS <kebun>", atau pelanggan PKS); (b) mulai 2027 tim keuangan menambah tag kebun; (c) tanpa pemisahan — versi transfer hanya tampil pada konsolidasi (filter Semua). Menunggu keputusan pemilik produk. |
 | ~~IS-13~~ | ~~Tumpang tindih data dasar dengan Aplikasi Panen~~ | **Ditutup (K-22)**: blok, hari libur, tarif upah milik Aplikasi Panen; target produksi milik RKAP; data dasar Panen disesuaikan dengan Excel RKAP oleh tim Panen. Temuan data saat analisis (blok BN/JM 3 × 2 ha dengan pokok identik; selisih luas/pokok blok KP II A dan II C vs Excel; nama blok TBM KP) diserahkan untuk penyesuaian itu. |
-| IS-12 | Realisasi biaya yang tidak lewat PDO (gaji staf via Payroll, biaya HO, investasi/tanam ulang) | Biaya unit kebun dari realisasi PDO (konsisten dengan pagu); biaya proyek tanam ulang dari PMO (`budget_vs_realization`, per item WBD); biaya lain di luar PDO dari Mekari Jurnal per akun/tag. Pembayaran proyek tanam ulang juga lewat PDO (unit SS-RPL), sehingga perlu aturan agar tidak terhitung ganda: usulan — laporan RKAP memakai realisasi PMO untuk pusat biaya tanam ulang dan mengecualikan unit RPL dari realisasi PDO. |
+| ~~IS-12~~ | **Ditutup (K-29)** — laporan RKAP memakai realisasi PMO untuk proyek tanam ulang dan mengecualikan unit RPL dari realisasi PDO. Uraian asal: Realisasi biaya yang tidak lewat PDO (gaji staf via Payroll, biaya HO, investasi/tanam ulang) | Biaya unit kebun dari realisasi PDO (konsisten dengan pagu); biaya proyek tanam ulang dari PMO (`budget_vs_realization`, per item WBD); biaya lain di luar PDO dari Mekari Jurnal per akun/tag. Pembayaran proyek tanam ulang juga lewat PDO (unit SS-RPL), sehingga perlu aturan agar tidak terhitung ganda: usulan — laporan RKAP memakai realisasi PMO untuk pusat biaya tanam ulang dan mengecualikan unit RPL dari realisasi PDO. |
 | IS-08 | Templat Excel untuk bagian yang belum ada (pendapatan, traksi, investasi, Sosa, SS-RPL, HO) (K-12). Templat gaji staf & biaya umum kebun sudah diterima (K-26). | Disusun bersama mockup; divalidasi tim keuangan Barumun. |
 | IS-14 | Kelompok templat biaya umum yang belum punya sub-kategori PDO yang tepat (K-26): jalan/jembatan/saluran air utama, perlengkapan & peralatan kecil (ATK), pajak (PBB), penerangan (genset, listrik), air; BPJS karyawan tercatat di BIAYA UMUM › BANTUAN; perjalanan dinas ada di dua sub-kategori (ANGKUTAN, PERJALANAN, DAN PENGINAPAN dan OPERASIONAL); operator genset di PEMELIHARAAN RUMAH. | Usulan: tambah sub-kategori BIAYA UMUM › JALAN & JEMBATAN UTAMA, PERLENGKAPAN & ATK, PAJAK, PENERANGAN, AIR; pindahkan BPJS ke KARYAWAN › BPJS; satukan perjalanan dinas; pindahkan operator genset ke PENERANGAN. Masuk SRS Penyempurnaan PDO (K-04). Sampai dirapikan, pagu kelompok tersebut belum dapat dikendalikan di PDO. |
 | IS-10 | Cara PDO mewakili proyek tanam ulang di lokasi baru (K-17): unit PDO baru per lokasi (mis. `JM-RPL`) atau satu unit RPL yang dipindah lokasinya? Dan sampai tahap mana biaya dicatat di proyek (s.d. tanam/kacangan) sebelum blok kembali menjadi TBM I unit induk? | Satu unit PDO per proyek per lokasi (`<UNIT>-RPL`), supaya histori Sosa dan JM tidak tercampur; proyek mencakup s.d. tanam & kacangan tahun berjalan, pemeliharaan tahun berikutnya masuk Pemel. TBM unit induk. |
@@ -418,5 +426,6 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-02 | Disunting di tempat dari review kepatuhan kode (`issues/Review_Kepatuhan_Kode_2026-12-02.md`, K-28–K-32): §4 STAFF_KEUANGAN/PURCHASING melihat semua unit, ADMIN mengelola master kegiatan/bahan/satuan; BR-APR-03 status Dikembalikan; BR-FAS-01 (f) rata mulai–selesai untuk WBD; BR-PND-02 tutup/buka ulang periode; FR-DAT-03 fase manual, snapshot luas/pokok, tanpa ancak; FR-IMP-05/06 dan FR-IMP-08 baru (aturan impor & data non-biaya); FR-LAP-01 versi dasbor; IS-12 ditutup. |
 | 1.0 | 2026-11-27 | **Baseline** atas instruksi pemilik produk (K-16). Isi = v0.2 ditambah K-27: templat gaji staf & biaya umum berlaku untuk semua kebun (FR-RKP-11). Dasar penyusunan SRS RKAP v1.0 dan SRS Penyempurnaan PDO v1.0. Perubahan berikutnya disunting di tempat dan dicatat di sini. |
 | 0.2 | 2026-11-27 | IS-01 ditutup → aturan pagu BR-PGU-01–04 (K-13). IS-06 ditutup → JM unit anggaran terpisah dalam Kebun Binanga; entitas kebun dimiliki PDO (K-14). Definisi Kebun/Unit, FR-DAT-01, FR-PDO-04/05, §10 diperbarui. IS-02 ditutup → BR-APR-02 persetujuan paralel (K-15). Tanam ulang sebagai proyek berpindah lokasi (K-17): istilah, FR-RKP-10, IS-10. Harga TBS satu angka setahun per kebun (K-18): BR-PND-01, FR-DAT-09. Ditambah FR-LAP-07 laporan anggaran & realisasi per bulan (produksi, pendapatan, biaya) dengan filter kebun & HO. Sumber realisasi (K-19): FR-LAP-03, §10, IS-07, IS-11, IS-12. Mekanisme integrasi lewat MCP (K-20): §10, NFR-10; tumpang tindih data dasar dengan Aplikasi Panen: IS-13. K-21–K-23: MCP di AWS satu server (NFR-10); IS-13 & IS-07 ditutup → FR-DAT-02/03/06/08, §10; dua versi pendapatan BR-PND-02, FR-LAP-03/07. K-24: WBD tanam ulang — struktur awal dari PMO, dapat ditambah/dihapus, diimpor PMO dari RKAP: FR-RKP-10, FR-RKP-14, §10, IS-12. FR-RKP-01: kolom ton/ha, pendapatan, Rp/kg, HPP, dan Profit/Loss di daftar unit RKAP; BR-HIT-07 Profit/Loss baru; FR-LAP-01 urutan kartu dasbor; BR-HIT-06 HPP gabungan. K-26: templat gaji staf & biaya umum kebun — FR-RKP-11, BR-HIT-08 (nominal per bulan), BR-FAS-01 (e), FR-IMP-01, Lampiran A, IS-08, IS-14. K-25 / BR-HO-01: Head Office hanya biaya (FR-RKP-01, FR-LAP-07, BR-HIT-07). FR-LAP-07: kartu surplus/minus dengan anggaran, capaian, selisih & status; ringkasan per bulan dalam format arus kas (pendapatan, biaya, posisi cash bulan berjalan & kumulatif), bulan sebagai kolom berisi anggaran, realisasi, dan selisih. |

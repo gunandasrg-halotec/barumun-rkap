@@ -5,6 +5,7 @@
 **Kode yang diperiksa**: `main` @ `f2aa94d` (hasil Codex Fase 0–7)
 **Metode**: membaca kode, tanpa menjalankan test
 **Prinsip**: PRD dan SRS menjadi acuan. Kode yang tidak sejalan diubah. Dokumen hanya diubah atas keputusan di daftar B.
+**Status**: Daftar B diputuskan 2026-12-02 → K-28–K-32. PRD/SRS/SRS PDO/mockup v1.0 sudah disunting di tempat. Yang tersisa hanya pekerjaan kode di daftar A + C dan IS-11.
 
 ---
 
@@ -42,3 +43,36 @@ Setiap keputusan nantinya dituangkan ke PRD/SRS/mockup v1.0 (sunting di tempat, 
 | KP-13 | Mockup tertinggal dari kode dan keputusan terbaru: menu Peta Layar & kode PRD sudah dihapus dari aplikasi atas permintaan pengguna, fungsi contoh fasing `spread` berbeda dari CALC-05, dan masih ada rujukan PRD v0.2. | — | Perbarui mockup v0.1 di tempat setelah KP-05/06/10 diputuskan. |
 | KP-14 | IS-11 (pemetaan Mekari per unit) dan IS-12 (sumber realisasi tanam ulang). | Mekari belum dipetakan; RPL default `pmo` | Putuskan IS-11 beserta daftar tag/akun Mekari per unit. Untuk IS-12, sahkan opsi `pmo`. |
 | KP-15 | Kontrak tool MCP baru dari tim lain: bentuk respons `list_units` (MCP-01), tool Panen B-1..3, PMO `get_wbd`, dan endpoint integrasi PDO. | Memakai fake berbasis fixture | Tetapkan tenggat kepada tim PDO, Panen, dan PMO. Uji kontrak di staging (SRS-50) sebelum rilis. |
+
+### Keputusan (2026-12-02)
+
+| Kode | Keputusan | Dicatat di |
+| :--- | :--- | :--- |
+| KP-01, KP-02 | Disahkan (API-07, API-32, API-45..47, API-66..69, `/internal/versi`; `ERR-HTTP-<status>`) | K-28; SRS §5, §12, SRS-22 |
+| KP-03 | STAFF_KEUANGAN & STAFF_PURCHASING melihat **semua unit** | K-28; PRD §4, SRS-06 |
+| KP-04..KP-13 | Usulan dijalankan | K-28–K-32 |
+| KP-14 | IS-12 → PMO (ditutup). IS-11 **masih terbuka** — lihat penjelasan di bawah | K-29; PRD §12 |
+| KP-15 | Server MCP sudah berjalan; yang dibutuhkan hanya **tool tambahan** di server yang ada | K-32; PRD §10, SRS-21, SRS PDO §5 |
+
+**IS-11 (terbuka).** Yang dibutuhkan bukan akun Mekari per unit. Mekari tetap satu sistem keuangan. Pertanyaannya: di
+dalam Mekari yang satu itu, bagaimana penerimaan transfer TBS dari pabrik bisa dikenali berasal dari kebun mana
+(KP, Binanga/JM, Sosa), supaya laporan Anggaran & Realisasi per kebun bisa membandingkan versi SP dan versi transfer.
+Pilihan: (a) faktur/penerimaan di Mekari sudah diberi penanda kebun (tag, produk "TBS <kebun>", atau pelanggan per
+PKS/kebun) → RKAP memetakan penanda itu; (b) belum ada penanda → mulai 2027 tim keuangan menambahkan tag kebun pada
+setiap transaksi penjualan TBS; (c) tidak dipisah → pendapatan versi transfer hanya ditampilkan pada filter
+**Semua** (konsolidasi), sedangkan per kebun hanya versi SP.
+
+## C. Perubahan kode tambahan akibat keputusan daftar B
+
+| Kode | Perubahan | Acuan |
+| :--- | :--- | :--- |
+| KD-07 | STAFF_KEUANGAN & STAFF_PURCHASING membaca semua unit (hapus pembatasan cakupan unit untuk dua peran ini) | SRS-06, K-28 |
+| KD-08 | Penyegaran akses lewat `PDO-API-08` saat endpoint tersedia (pertahankan login ulang 60 menit sebagai cadangan) | SRS-05 langkah 4 |
+| KD-09 | Dasbor: bila belum ada versi Berlaku, tampilkan Draf terakhir berlabel untuk penyusun & penyetuju; peran lain `versi = null` | API-60, FR-LAP-01 |
+| KD-10 | Fasing `wbd` (f): rata dari bulan rencana mulai s.d. selesai, dipakai di pohon anggaran dan pagu | CALC-05 (f), CALC-08 |
+| KD-11 | Banding versi lintas tahun: cocokkan per (pusat biaya, kegiatan/bahan, uraian); sisa → tambah/hapus | CALC-09 |
+| KD-12 | Impor non-biaya: simpan histori produksi (ENT-19); rencana produksi & RKB menimpa Draf setelah konfirmasi, satu transaksi dengan simpan biaya; areal tidak disimpan | SRS-29a, FR-IMP-08 |
+| KD-13 | API-69 tutup periode; kolom `dibuka_manual`; JOB-06 tidak menutup periode yang dibuka manual | SRS-30, BR-PND-02 |
+| KD-14 | Ambang anomali harga impor dibaca dari `pengaturan.kewajaran_ambang_persen` (bersama KD-04) | SRS-29a |
+| KD-15 | Endpoint tambahan dan `ERR-HTTP-*` beri komentar kode SRS baru (API-07/32/45..47/66..69) | NFR-09 |
+

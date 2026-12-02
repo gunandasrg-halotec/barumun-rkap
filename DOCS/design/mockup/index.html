@@ -6,7 +6,7 @@
 <title>Mockup Aplikasi RKAP — PT Barumun Palma Nauli</title>
 <!--
   MOCKUP NORMATIF — Aplikasi RKAP Barumun (satu berkas, tanpa dependensi)
-  Acuan  : product/PRD_Barumun_RKAP_v0.2.md  ·  Status: DRAF (lihat CURRENT.md)
+  Acuan  : product/PRD_Barumun_RKAP_v1.0.md  ·  Status: DRAF (lihat CURRENT.md)
   Data   : angka areal, produksi, dan biaya diambil dari Excel RKAP 2027 kebun (data/*.xlsx), setelah hitung
            ulang BR-HIT-01 dan penyeragaman harga BR-HRG-02. Angka pengajuan/realisasi PDO 2027 dan status
            persetujuan adalah ILUSTRASI.
@@ -211,7 +211,8 @@ const W = {
   rkbJalan:[1,1,1,1,1,1,.6,.6,.6,.6,.6,.6]
 };
 const FAS = {rata:'Rata 12 bulan',prod:'Ikut produksi',thr:'Bulan tertentu',rot2:'Ikut RKB',rkbPupuk:'Ikut RKB',rkbTunas:'Ikut RKB',semester:'Bulan tertentu',rkbJalan:'Ikut RKB'};
-function spread(total,key){const w=W[key],s=sum(w);const o=w.map(v=>Math.round(total*v/s));o[11]+=Math.round(total)-sum(o);return o;}
+// CALC-05: sisa terbesar — floor tiap bulan, sisa Rupiah ke pecahan terbesar (seri → bulan lebih awal)
+function spread(total,key){const w=W[key],s=sum(w),T=Math.round(total);const ex=w.map(v=>T*v/s);const o=ex.map(Math.floor);let r=T-sum(o);ex.map((v,i)=>[v-o[i],i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).slice(0,r).forEach(([,i])=>o[i]++);return o;}
 
 // Pohon anggaran KP 2027 (Level 1) — nilai setelah hitung ulang (BR-HIT-01) & harga seragam (BR-HRG-02)
 const KP_TREE = [
@@ -370,7 +371,7 @@ V.dasbor = () => {
   const pl = pend - tot;
   const maxB = Math.max(...UNITS.map(u=>u.biaya));
   return trace(['FR-LAP-01','BR-HIT-05','BR-HIT-06','BR-HIT-07','BR-PND-01'])+`
-  <div class="note info" style="margin-bottom:16px">RKAP 2027 masih <b>Draf</b>: 1 dari 6 unit/proyek siap diajukan. Angka di bawah hanya mencakup bagian yang sudah diisi (KP, BN, JM; Sosa, HO, dan investasi belum).</div>
+  <div class="note info" style="margin-bottom:16px"><span class="badge b-draft">Draf — belum disahkan</span> Belum ada RKAP 2027 versi Berlaku, sehingga dasbor menampilkan versi Draf terakhir (hanya untuk penyusun &amp; penyetuju; peran lain melihat keterangan "RKAP belum disahkan") ${tc('FR-LAP-01')} ${tc('K-29')}. 1 dari 6 unit/proyek siap diajukan. Angka di bawah hanya mencakup bagian yang sudah diisi (KP, BN, JM; Sosa, HO, dan investasi belum).</div>
   <div class="grid g5">
     <div class="card kpi"><div class="lbl">Produksi TBS</div><div class="val">${fmt(kg/1000)} ton</div><div class="hint">${PU.map(u=>u.kode+' '+fmt(u.kg/1000)).join(' · ')} ton</div></div>
     <div class="card kpi"><div class="lbl">Pendapatan TBS</div><div class="val">${jt(pend)}</div><div class="hint">KP Rp ${fmt(HARGA_TBS_KEBUN['Kota Pinang'])} · Binanga Rp ${fmt(HARGA_TBS_KEBUN['Binanga'])} (contoh) · Sosa belum ${tc('BR-PND-01')}</div></div>
@@ -789,7 +790,7 @@ V.rpl = () => {
     }
   });
   return trace(['FR-RKP-10','FR-RKP-14','BR-HIT-01','K-17','K-24','IS-10','IS-12'])+unitSwitch('RPL-27')+`
-  <div class="note info" style="margin-bottom:14px"><b>Struktur awal</b> disalin dari aplikasi PMO lewat MCP <span class="mono">barumun-pmo</span>: proyek <b>Tanam Ulang Sosa 2026</b> (baseline v10 · 8 kelompok · 93 item · ${rp(base)}). Volume masih volume Sosa (± 32 ha) — sesuaikan dengan luas tanam ulang Janji Matogu 2027. Penyusun dapat menambah dan menghapus kelompok maupun item pekerjaan ${tc('K-24')}.</div>
+  <div class="note info" style="margin-bottom:14px"><b>Struktur awal</b> disalin dari aplikasi PMO lewat MCP <span class="mono">barumun-pmo</span>: proyek <b>Tanam Ulang Sosa 2026</b> (baseline v10 · 8 kelompok · 93 item · ${rp(base)}). Volume masih volume Sosa (± 32 ha) — sesuaikan dengan luas tanam ulang Janji Matogu 2027. Penyusun dapat menambah dan menghapus kelompok maupun item pekerjaan ${tc('K-24')}. Anggaran tiap item dibagi rata dari bulan rencana mulai s.d. selesai; item tanpa jadwal masuk bulan pertama proyek ${tc('BR-FAS-01')} ${tc('K-29')}.</div>
   <div class="grid g4" style="margin-bottom:16px">
     <div class="card kpi"><div class="lbl">Anggaran proyek</div><div class="val">${jt(tot)}</div><div class="hint">${tot!==base?(tot>base?'+':'')+rp(tot-base)+' dari templat':'= templat PMO'}</div></div>
     <div class="card kpi"><div class="lbl">Kelompok / item</div><div class="val">${RPL.length} / ${nItem}</div><div class="hint">${rplHapus.length?rplHapus.length+' item dihapus':'belum ada perubahan'}</div></div>
@@ -817,12 +818,12 @@ V.impor = () => {
     <div class="tw"><table><thead><tr><th>Templat</th><th>Isi</th><th>Status</th><th></th></tr></thead><tbody>
     ${[['Areal Statemen','Blok, tahun tanam, fase, luas, pokok, luas non-tanaman','Tersedia'],['Produksi','Histori bulanan, target kg/ha, BJR, sebaran','Tersedia'],['Pemeliharaan TM','Gaji, jalan & parit, pemeliharaan tanaman, pemupukan, jangkos, tunas','Tersedia'],['Pemeliharaan TBM','Per fase TBM I/II/III','Tersedia'],['Panen','Biaya panen, alat panen','Tersedia'],['Angkutan TBS','Biaya angkutan, pemeliharaan truk, BBM','Tersedia'],['Bibitan','Pre nursery, main nursery','Tersedia'],['Ternak','Gaji, pemeliharaan, kandang','Tersedia'],['RKB','Volume kegiatan per blok per bulan','Tersedia'],['Traksi & kendaraan','Kendaraan selain truk TBS','Disusun (K-12)'],['Gaji & Biaya Umum','15 kelompok: gaji & biaya sosial staf (Asisten, KTU, Krani, Humas, Centeng, BPJS), perjalanan dinas, pemeliharaan rumah/kantor/jalan utama, peralatan kecil, iuran & sumbangan, pajak, keamanan, penerangan, air, tamu, rapat, lain-lain — nominal per bulan (K-26)','Tersedia'],['Investasi & tanam ulang','Tahapan proyek tanam ulang','Disusun (K-12, K-17)'],['Head Office','Gaji HO, umum HO','Disusun (K-12)']].map(t=>`<tr><td><b>${t[0]}</b></td><td class="small">${t[1]}</td><td><span class="badge ${t[2]==='Tersedia'?'b-ok':'b-warn'}">${t[2]}</span></td><td><button class="btn sm" ${t[2]==='Tersedia'?'':'disabled'} onclick="toast('Unduh templat (mockup)')">Unduh</button></td></tr>`).join('')}
     </tbody></table></div><p class="small muted">Format Excel kebun yang sudah ada (RKAP 2027) juga dapat diimpor langsung untuk migrasi ${tc('FR-IMP-02')}.</p></div>`;
-  else if(impTab==='riwayat') body=`<div class="card"><h3>Riwayat impor ${tc('FR-IMP-07')}</h3><div class="sub">Berkas sumber disimpan bersama log validasi</div>
+  else if(impTab==='riwayat') body=`<div class="card"><h3>Riwayat impor ${tc('FR-IMP-07')}</h3><div class="sub">Berkas sumber disimpan bersama log validasi · batch yang belum disimpan dapat dibatalkan</div>
     <div class="tw"><table><thead><tr><th>Waktu</th><th>Unit</th><th>Berkas</th><th>Oleh</th><th class="num">Baris</th><th>Hasil</th></tr></thead><tbody>
-    <tr><td>25 Nov 2026 14:10</td><td>KP</td><td class="mono">RKAP TM KP Tahun 2027 (2).xlsx</td><td>Manajer Kebun</td><td class="num">131</td><td class="small"><span class="badge b-ok">Disimpan</span><br>4 baris dihitung ulang (Gramoxone, Perekat, Metsulindo, Roundup: +${rp(17400520)})<br>2 baris dikonfirmasi pakai angka Excel (Premi brondolan, Minyak gemuk)<br>Harga Urea diseragamkan ${rp(472500)} → ${rp(615000)}/sak (termahal di Kebun KP)</td></tr>
+    <tr><td>25 Nov 2026 14:10</td><td>KP</td><td class="mono">RKAP TM KP Tahun 2027 (2).xlsx</td><td>Manajer Kebun</td><td class="num">131</td><td class="small"><span class="badge b-ok">Disimpan</span><br>4 baris dihitung ulang (Gramoxone, Perekat, Metsulindo, Roundup: +${rp(17400520)})<br>2 baris berbeda dari angka Excel (Premi brondolan, Minyak gemuk) — disimpan hasil hitung ulang, angka Excel sebagai pembanding ${tc('FR-IMP-06')}<br>Harga Urea diseragamkan ${rp(472500)} → ${rp(615000)}/sak (termahal di Kebun KP)</td></tr>
     <tr><td>25 Nov 2026 14:32</td><td>KP</td><td class="mono">RKAP TBM III KP Tahun 2027 (1).xlsx</td><td>Manajer Kebun</td><td class="num">66</td><td class="small"><span class="badge b-ok">Disimpan</span><br>Babat gawangan dihitung ulang: Excel ${rp(750000)} → ${rp(23760000)} (volume 31,68 ha terlewat di rumus Excel)</td></tr>
     <tr><td>25 Nov 2026 14:40</td><td>KP</td><td class="mono">RKAP TBM II KP Tahun 2027 (3).xlsx</td><td>Manajer Kebun</td><td class="num">63</td><td class="small"><span class="badge b-ok">Disimpan</span><br>Babat gawangan dihitung ulang: ${rp(750000)} → ${rp(4087500)}</td></tr>
-    <tr><td>25 Nov 2026 15:02</td><td>KP</td><td class="mono">RKAP Produksi KP Tahun 2027 (2).xlsx</td><td>Manajer Kebun</td><td class="num">12</td><td class="small"><span class="badge b-ok">Disimpan</span><br>Judul areal statemen tertulis "2026" — tahun mengikuti tahun anggaran</td></tr>
+    <tr><td>25 Nov 2026 15:02</td><td>KP</td><td class="mono">RKAP Produksi KP Tahun 2027 (2).xlsx</td><td>Manajer Kebun</td><td class="num">12</td><td class="small"><span class="badge b-ok">Disimpan</span><br>Histori produksi disimpan; rencana produksi menimpa draf setelah konfirmasi; data areal tidak disimpan (milik Panen) ${tc('FR-IMP-08')}</td></tr>
     <tr><td>26 Nov 2026 09:15</td><td>BN</td><td class="mono">RKAP TM Binanga Tahun 2027.xlsx</td><td>Manajer Kebun</td><td class="num">117</td><td><span class="badge b-warn">Menunggu konfirmasi</span></td></tr>
     </tbody></table></div></div>`;
   else body=`
@@ -898,7 +899,7 @@ V.persetujuan = () => {
     </div>
   </div>`;
 };
-function openTolak(){modal(`<h3 style="margin:0">Kembalikan RKAP ${tc('BR-APR-03')}</h3><div class="muted small">RKAP kembali ke Draf; persetujuan yang sudah diberikan gugur.</div><label class="f">Alasan (wajib)</label><textarea rows="4" placeholder="Tuliskan bagian yang perlu diperbaiki…"></textarea><div class="row mt"><div class="sp"></div><button class="btn" onclick="closeAll()">Batal</button><button class="btn red" onclick="apprState='kembali';closeAll();render()">Kembalikan ke Draf</button></div>`);}
+function openTolak(){modal(`<h3 style="margin:0">Kembalikan RKAP ${tc('BR-APR-03')}</h3><div class="muted small">Status RKAP menjadi <b>Dikembalikan</b> (dapat diubah dan diajukan ulang); persetujuan yang sudah diberikan gugur.</div><label class="f">Alasan (wajib)</label><textarea rows="4" placeholder="Tuliskan bagian yang perlu diperbaiki…"></textarea><div class="row mt"><div class="sp"></div><button class="btn" onclick="closeAll()">Batal</button><button class="btn red" onclick="apprState='kembali';closeAll();render()">Kembalikan ke Draf</button></div>`);}
 
 // Serapan — ilustrasi s.d. Maret 2027
 const SERAPAN = [
@@ -968,11 +969,11 @@ V.areal = () => {
     <div class="card kpi"><div class="lbl">Luas TM</div><div class="val">${fmt(sum(tm.map(x=>x.l)),2)} ha</div><div class="hint">${fmt(sum(tm.map(x=>x.p)))} pokok · ${fmt(sum(tm.map(x=>x.p))/sum(tm.map(x=>x.l)),1)} pokok/ha</div></div>
     <div class="card kpi"><div class="lbl">Luas TBM</div><div class="val">37,13 ha</div><div class="hint">TBM III 31,68 · TBM II 5,45</div></div>
     <div class="card kpi"><div class="lbl">Luas non-tanaman</div><div class="val">6,93 ha</div><div class="hint">Kantor, perumahan, bibitan, kandang/jalan</div></div>
-    <div class="card kpi"><div class="lbl">Total areal</div><div class="val">206,93 ha</div><div class="hint">Disalin dari 2026, fase dinaikkan otomatis</div></div>
+    <div class="card kpi"><div class="lbl">Total areal</div><div class="val">206,93 ha</div><div class="hint">Fase disalin dari 2026 lalu disesuaikan penyusun ${tc('K-31')}</div></div>
   </div>
-  <div class="card"><div class="row" style="margin-bottom:10px"><h3>Blok</h3><span class="small muted">Fase dihitung dari tahun tanam; dapat diubah (mis. masuk proyek tanam ulang)</span><div class="sp"></div><button class="btn sm" ${dis(isPenyusun())} onclick="toast('Salin areal statemen 2026 (FR-DAT-03)')">Salin dari 2026</button><button class="btn sm" onclick="toast('Muat ulang blok dari Aplikasi Panen (MCP)')">Muat ulang dari Panen</button></div>
-  <div class="tw"><table><thead><tr><th>Blok</th><th>Tahun tanam</th><th>Fase 2027 <span class="tc">RKAP</span></th><th class="num">Luas (ha)</th><th class="num">Jumlah pokok</th><th class="num">Pokok/ha</th><th>Ancak panen</th><th>Keterangan</th></tr></thead><tbody>
-  ${AREAL_KP.map((x,i)=>`<tr><td><b>${x.b}</b></td><td>${x.tt}</td><td><span class="badge ${x.f==='TM'?'b-ok':'b-rev'}">${x.f}</span></td><td class="num">${fmt(x.l,2)}</td><td class="num">${fmt(x.p)}</td><td class="num">${fmt(x.p/x.l,2)}</td><td>${x.f==='TM'?['I','II','III','IV','V','VI'][i]+' (rotasi 6/7)':'—'}</td><td class="small muted">${x.k||''}</td></tr>`).join('')}
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3>Blok</h3><span class="small muted">Fase ditetapkan penyusun (disalin dari tahun lalu, tanpa kenaikan otomatis); luas &amp; pokok = snapshot dari Panen ${tc('K-31')}</span><div class="sp"></div><button class="btn sm" ${dis(isPenyusun())} onclick="toast('Salin areal statemen 2026 (FR-DAT-03)')">Salin dari 2026</button><button class="btn sm" onclick="toast('Muat ulang blok dari Aplikasi Panen (MCP)')">Muat ulang dari Panen</button></div>
+  <div class="tw"><table><thead><tr><th>Blok</th><th>Tahun tanam</th><th>Fase 2027 <span class="tc">RKAP</span></th><th class="num">Luas (ha)</th><th class="num">Jumlah pokok</th><th class="num">Pokok/ha</th><th>Keterangan</th></tr></thead><tbody>
+  ${AREAL_KP.map((x,i)=>`<tr><td><b>${x.b}</b></td><td>${x.tt}</td><td><span class="badge ${x.f==='TM'?'b-ok':'b-rev'}">${x.f}</span></td><td class="num">${fmt(x.l,2)}</td><td class="num">${fmt(x.p)}</td><td class="num">${fmt(x.p/x.l,2)}</td><td class="small muted">${x.k||''}</td></tr>`).join('')}
   </tbody></table></div>
   <div class="note mt">Jumlah pokok TM di lembar areal statemen (19.412) berbeda dengan basis pemupukan di lembar Pemel. TM (19.186). Di aplikasi, baris rincian merujuk satu sumber: jumlah pokok areal statemen, atau "pokok produktif" bila komposisi pokok diisi ${tc('FR-DAT-02')}.</div></div>`;
 };
@@ -1033,7 +1034,7 @@ V.trace = () => {
   setHead('Peta Layar ↔ PRD','Alat bantu menjaga PRD – Mockup – SRS – Kode tetap selaras');
   const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01'],['RKAP 2027','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Unit (Level 1)','#/unit','FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07/08'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender & Asumsi','#/kalender','FR-DAT-08/09, BR-PRD-02']];
   const notIn=['FR-LAP-05 (rekap konsolidasi)','FR-LAP-06 (perbandingan tahun lalu)','FR-RKP-07 (layar RKB per blok × bulan)','FR-RKP-13 (komentar per baris)','FR-VAL-02 (peringatan kewajaran — hanya ambang di Asumsi)'];
-  return trace(['NFR-09'])+`<div class="card"><h3>Layar dan kode PRD yang diwujudkan</h3><div class="sub">Acuan: product/PRD_Barumun_RKAP_v0.2.md</div>
+  return trace(['NFR-09'])+`<div class="card"><h3>Layar dan kode PRD yang diwujudkan</h3><div class="sub">Acuan: product/PRD_Barumun_RKAP_v1.0.md · Layar ini dan tanda kode PRD hanya ada di mockup, tidak di aplikasi (K-32)</div>
   <div class="tw"><table><thead><tr><th>Layar</th><th>Kode PRD</th></tr></thead><tbody>${M.map(m=>`<tr class="click" onclick="location.hash='${m[1]}'"><td><b>${m[0]}</b></td><td class="mono">${m[2]}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="card mt"><h3>Belum ada di mockup ini</h3><div class="sub">Dicatat agar tidak hilang saat penyusunan SRS</div><ul>${notIn.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
 };

@@ -128,6 +128,7 @@ kecuali PDO-API-01 yang dapat dipanggil semua pengguna terautentikasi.
 | PDO-API-04 | `GET /integration/budget-usage?year=&units[]=&month_from=&month_to=` | `[{unit_id, unit_code, subcategory_id, month, diajukan, final, realisasi}]` (PDO-API-05) | MCP-04, BR-PGU-01 |
 | PDO-API-05 | — (definisi) | lihat di bawah | |
 | PDO-API-06 | `GET /integration/roles` | `[{code, name}]` | PRD §10 "daftar peran" |
+| PDO-API-08 | `GET /integration/users/{id}/access` (hanya `INTEGRASI_RKAP`) | `{id, name, email, role_code, unit_ids[], unit_codes[], estate_codes[], is_active}` untuk pengguna tertentu — dipakai RKAP menyegarkan peran & cakupan tiap 60 menit tanpa menyimpan token pengguna | SRS RKAP SRS-05 langkah 4, JOB-03 (K-28) |
 
 **PDO-API-05 — Definisi angka `budget-usage`** (harus identik dengan perhitungan *terpakai* PDO-PGU-03):
 - `diajukan` = Σ `pdo_details.amount` dari `pdo_headers` berstatus `submitted`, `reviewed_asisten`,
@@ -139,7 +140,8 @@ kecuali PDO-API-01 yang dapat dipanggil semua pengguna terautentikasi.
 - Dikecualikan: item `is_deduction` (potongan panjar), `is_fund_return`, dan kategori yang dikecualikan dari pagu
   (PDO-PGU-09). Dikelompokkan per `expense_items.subcategory_id` saat ini.
 
-**PDO-MCP-01..04 — Tool baru di `apps/mcp`** (pola sama dengan tool yang ada; hanya memanggil API di atas):
+**PDO-MCP-01..04 — Tool tambahan di server `barumun-pdo` MCP yang sudah berjalan** (`apps/mcp`; tidak ada server MCP
+baru — cukup menambah tool dengan pola yang sama dan men-deploy ulang server yang ada; hanya memanggil API di atas):
 
 | Kode | Tool | Argumen | Memanggil |
 | :--- | :--- | :--- | :--- |
@@ -286,6 +288,7 @@ periode, dengan justifikasi).
 | K-04, Lampiran A, IS-14, K-26/27 | PDO-MST-01..10 |
 | FR-PDO-02, BR-PGU-01, SRS RKAP MCP-04 | PDO-API-04/05, PDO-MCP-03 |
 | SRS RKAP SRS-05 (login) | PDO-API-01 |
+| SRS RKAP SRS-05 langkah 4, JOB-03 (penyegaran akses) | PDO-API-08 |
 | SRS RKAP MCP-03, FR-RKP-05 | PDO-API-03, PDO-MCP-02 |
 | FR-PDO-03, BR-PGU-02/03 | PDO-PGU-04, -06, -07 |
 | FR-PDO-04, BR-PGU-04 | PDO-PGU-05, -08 |
@@ -306,4 +309,5 @@ periode, dengan justifikasi).
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-02 | Disunting di tempat (K-28, K-32): PDO-API-08 penyegaran akses pengguna untuk RKAP; PDO-MCP-01..04 ditegaskan sebagai tool tambahan di server MCP PDO yang sudah berjalan. |
 | 1.0 | 2026-11-27 | Terbit pertama, diturunkan dari PRD RKAP v1.0 atas instruksi pemilik produk. |

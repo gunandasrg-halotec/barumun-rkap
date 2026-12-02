@@ -133,3 +133,37 @@ Penyempurnaan PDO disusun dari baseline itu.
   dimiliki PDO (K-01), penambahan peran ini masuk SRS Penyempurnaan PDO.
 - Sub-kategori PDO harus bisa dipetakan ke struktur kegiatan RKAP; karena itu perapian master (K-04) menjadi
   prasyarat pengendalian (K-03).
+
+## Keputusan dari review kepatuhan kode (2026-12-02)
+
+Sumber: `issues/Review_Kepatuhan_Kode_2026-12-02.md` (KP-01..KP-15). Dokumen disunting di tempat pada versi v1.0 (K-16).
+
+**K-28 — Akses dan kontrak umum.** STAFF_KEUANGAN dan STAFF_PURCHASING melihat RKAP dan serapan **semua unit**
+(KP-03). Endpoint yang dibuat di luar SRS disahkan: daftar tahun, daftar versi, riwayat/unduh/batal batch impor,
+status/unduh ekspor, buka ulang & tutup periode realisasi, `/internal/versi` (KP-01). Kode galat umum
+`ERR-HTTP-<status>` disahkan (KP-02). Penyegaran peran per jam memakai endpoint PDO baru `PDO-API-08`; sampai
+tersedia, sesi ditutup setelah 60 menit dan pengguna login ulang (KP-04). → PRD §4; SRS-05/06, §5, §12; SRS PDO.
+
+**K-29 — Tampilan dan perhitungan.** Dasbor memakai versi Berlaku; bila belum ada, penyusun & penyetuju melihat Draf
+terakhir berlabel *Draf — belum disahkan* (KP-05). Anggaran item WBD tanam ulang dibagi rata dari bulan rencana mulai
+s.d. selesai (KP-06). Penolakan RKAP → status *Dikembalikan*; banding lintas tahun dicocokkan per kegiatan/bahan,
+baris tanpa pasangan tampil sebagai tambah/hapus (KP-11). IS-12 ditutup: realisasi tanam ulang dari PMO dan unit
+RPL dikecualikan dari realisasi PDO (KP-14). → PRD BR-APR-03, BR-FAS-01 (f), FR-LAP-01, IS-12; SRS CALC-05/08/09,
+API-60, SRS-30.
+
+**K-30 — Impor Excel.** Areal dalam berkas tidak disimpan; histori produksi disimpan; rencana produksi dan RKB
+menimpa Draf setelah konfirmasi (KP-07). Ambang anomali harga = ambang kewajaran (default 20%); berkas tanpa fasing →
+rata; penyeragaman harga hanya pada versi Draf/Dikembalikan; sub-kategori PDO yang tidak pasti dipilih penyusun
+(KP-08). Uji acuan memakai checkpoint kebutuhan; 14 baris Excel yang selisih dikonfirmasi tim Barumun (KP-09). →
+PRD FR-IMP-05/06/08; SRS-12, SRS-29a.
+
+**K-31 — Data dasar.** Luas/pokok dari Panen disimpan hanya sebagai snapshot; fase blok ditetapkan penyusun (tanpa
+kenaikan otomatis); ancak tidak dikelola di RKAP; ADMIN mengelola master kegiatan, bahan, dan satuan (KP-10). → PRD §4,
+FR-DAT-03; SRS-06, ENT-15.
+
+**K-32 — Periode realisasi, MCP, dan mockup.** Manajer Keuangan dapat membuka ulang dan menutup kembali periode
+realisasi; periode yang dibuka manual tidak ditutup otomatis; biaya PDO yang pusat biayanya tidak pasti tampil di
+baris "Belum terpetakan" (KP-12). Server MCP PDO, Panen, PMO, Mekari sudah berjalan di server AWS yang sama — yang
+dibutuhkan hanya **tool tambahan** di server tersebut, bukan server baru (KP-15). Mockup v0.1 diselaraskan (KP-13). →
+PRD BR-PND-02, §10; SRS-21, SRS-30, API-68/69.
+
