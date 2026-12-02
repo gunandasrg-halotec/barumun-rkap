@@ -1,78 +1,73 @@
-# Review Kepatuhan Kode terhadap PRD v1.0 & SRS v1.0
+# To-do Codex — Penyelarasan Kode dengan PRD/SRS v1.0
 
-**Untuk**: Pemilik produk / arsitek · **Dari**: Review Claude
-**Tanggal**: 2026-12-02
-**Kode yang diperiksa**: `main` @ `f2aa94d` (hasil Codex Fase 0–7)
-**Metode**: membaca kode, tanpa menjalankan test
-**Prinsip**: PRD dan SRS menjadi acuan. Kode yang tidak sejalan diubah. Dokumen hanya diubah atas keputusan di daftar B.
-**Status**: Daftar B diputuskan 2026-12-02 → K-28–K-32. PRD/SRS/SRS PDO/mockup v1.0 sudah disunting di tempat. Yang tersisa hanya pekerjaan kode di daftar A + C.
+**Tanggal**: 2026-12-02 · **Basis kode**: `main` setelah Fase 7
+**Acuan**: `DOCS/product/PRD_Barumun_RKAP_v1.0.md`, `DOCS/specs/SRS_Barumun_RKAP_v1.0.md`, `DOCS/specs/SRS_Penyempurnaan_PDO_v1.0.md`, `DOCS/design/mockup/index.html` (sudah memuat keputusan K-28–K-34).
 
----
-
-## A. Perubahan kode yang wajib dilakukan (tidak sejalan dengan PRD/SRS)
-
-| Kode | Temuan | Acuan | Yang harus dilakukan |
-| :--- | :--- | :--- | :--- |
-| KD-01 | Realisasi produksi dan pendapatan SP dari Aplikasi Panen tidak diambil. `RealisasiRkap::panen()` hanya membaca tabel `realisasi_snapshot`, padahal tidak ada proses yang mengisinya. Akibatnya kolom realisasi produksi/SP di Anggaran & Realisasi selalu kosong. | SRS-21 MCP-08/09 (status **ada**), SRS-30, API-62, FR-LAP-03 | Panggil `barumun-panen.get_production_summary` / `get_production_trend` / `get_production_vs_target` dan `get_harga_tbs_trend`, tambahkan ke daftar izin `McpClient`, isi ENT-30 lewat JOB-06, dan buat uji kontrak skema (SRS-50). |
-| KD-02 | Realisasi biaya tanam ulang dari PMO tidak diambil. Kode langsung menandai PMO "tidak tersedia". | SRS-21 MCP-11 (status **ada**), SRS-30 (`rpl_sumber_realisasi = pmo`) | Panggil `barumun-pmo.budget_vs_realization` / `project_dashboard` untuk unit proyek, lalu simpan ke ENT-30 (`biaya_pmo`). |
-| KD-03 | Kolom realisasi RKB dari Panen belum ada. | FR-RKP-07, SRS-21 MCP-12 | Panggil `barumun-panen.get_pemeliharaan_vs_rencana` dan tampilkan realisasi di layar RKB/fasing. |
-| KD-04 | Tabel `pengaturan` (ENT-33) belum ada. Ambang kewajaran ditulis tetap 20% di `ValidasiRkap`, dan sumber realisasi RPL dibaca dari `.env`. | ENT-33, SRS-34, SRS-30 | Buat ENT-33 dengan kunci `kewajaran_ambang_persen` (default 20) dan `rpl_sumber_realisasi` (default `pmo`). Hanya ADMIN/MANAJER_KEUANGAN yang boleh mengubah, dan setiap perubahan diaudit. |
-| KD-05 | Tabel `mekari_pemetaan` (ENT-32) belum ada; pendapatan Mekari belum diambil. | ENT-32, MCP-13, K-33 | Buat ENT-32 (unit ↔ akun pendapatan, pilih akun dari `accounts_list`; BN dan JM terpisah) dan layar pemetaannya; ambil mutasi akun per bulan lewat `general_ledger` (MCP-13) untuk baris "Pendapatan — Mekari" per unit, dijumlah ke kebun dan konsolidasi. |
-| KD-06 | Pilihan tahun anggaran di header ditulis langsung di kode (2027 dan 2026). | FR-RKP-01, API-20, ENT-01 | Ambil daftar tahun dari `tahun_anggaran` (endpoint daftar tahun, lihat KP-01). |
+Aturan kerja tetap mengikuti `DOCS/guides/Prompt_Codex_Pengembangan_RKAP.md`. Kerjakan semua tugas di bawah, tandai `[x]` bila
+selesai, lalu tulis `DOCS/handover/Handover_RKAP_Penyelarasan_<tanggal>.md`.
 
 ---
 
-## B. Isu terbuka yang harus diputuskan (arsitek & pemilik produk)
+## 1. Integrasi realisasi
 
-Setiap keputusan nantinya dituangkan ke PRD/SRS/mockup v1.0 (sunting di tempat, K-16), baru kemudian dikerjakan di kode.
+- [ ] **KD-01 — Realisasi produksi & pendapatan SP dari Aplikasi Panen** (SRS-21 MCP-08/09, SRS-30, API-62)
+  - Panggil `barumun-panen.get_production_summary` / `get_production_trend` / `get_production_vs_target` dan `get_harga_tbs_trend`; tambahkan ke daftar izin `McpClient`.
+  - Isi ENT-30 (`produksi_kg`, `pendapatan_sp`) lewat JOB-06; hapus jalan pintas "hanya baca snapshot".
+  - Uji kontrak skema (SRS-50).
+- [ ] **KD-02 — Realisasi biaya tanam ulang dari PMO** (SRS-21 MCP-11, SRS-30)
+  - Panggil `barumun-pmo.budget_vs_realization` / `project_dashboard` untuk unit proyek; simpan ke ENT-30 `biaya_pmo`.
+  - `rpl_sumber_realisasi = pmo`: unit RPL dikecualikan dari realisasi PDO.
+- [ ] **KD-03 — Realisasi RKB** (FR-RKP-07, SRS-21 MCP-12)
+  - Panggil `barumun-panen.get_pemeliharaan_vs_rencana`; tampilkan kolom realisasi di layar RKB.
+- [ ] **KD-05 — Pendapatan Mekari per unit** (ENT-32, SRS-21 MCP-13)
+  - Buat ENT-32 `mekari_pemetaan` (unit ↔ akun pendapatan; BN dan JM terpisah) + layar pemetaan (ADMIN/MANAJER_KEUANGAN, diaudit); daftar akun dari `mekari-jurnal.accounts_list`.
+  - Realisasi pendapatan transfer unit = mutasi akun per bulan dari `mekari-jurnal.general_ledger_get_api_v1_general_ledger`.
+  - Isi baris "Pendapatan — Mekari"; kebun = Σ unit, Semua = Σ seluruh unit; unit belum dipetakan → "belum dipetakan".
 
-| Kode | Pertanyaan | Kondisi kode sekarang | Usulan |
-| :--- | :--- | :--- | :--- |
-| KP-01 | Endpoint tambahan di luar SRS: `GET /versi` (pemilih versi), `GET` daftar batch impor, `DELETE` batal batch, `GET` unduh berkas sumber, `GET /ekspor/{id}` dan `/ekspor/{id}/unduh`, `POST /laporan/realisasi/buka-ulang`, `GET /internal/versi` (RKT-04). Disahkan atau dihapus? | Sudah dibuat, masing-masing disertai isu | **Sahkan** dan tambahkan ke SRS §5. Semuanya dibutuhkan oleh FR-IMP-07, FR-LAP-04, BR-PND-02, dan mockup. Tambahkan juga `GET /tahun` untuk KD-06. |
-| KP-02 | Kode galat HTTP umum (404, validasi format, 500) belum ada di SRS. | Memakai `ERR-HTTP-<status>` | **Sahkan** dan tambahkan ke SRS §12. |
-| KP-03 | Cakupan baca STAFF_KEUANGAN dan STAFF_PURCHASING: PRD §4 menyebut "sesuai cakupan unit PDO", sedangkan SRS-06 menyebut "semua unit". | Mengikuti PRD (dibatasi unit) | Putuskan salah satu, lalu samakan PRD dan SRS. |
-| KP-04 | Penyegaran peran per jam (JOB-03) tidak bisa berjalan tanpa menyimpan token PDO. | Sesi otomatis ditutup setelah 60 menit, pengguna login ulang | Tambahkan `PDO-API-08 GET /integration/users/{id}/access` (akun `INTEGRASI_RKAP`) ke SRS PDO. Sampai tersedia, login ulang 60 menit diterima. |
-| KP-05 | Dasbor: SRS memakai versi **Berlaku**, sedangkan mockup menampilkan **Draf** beserta status penyusunan. | Versi Berlaku; tahun tanpa versi Berlaku tampil kosong | Tampilkan Berlaku. Bila belum ada, tampilkan Draf terakhir berlabel "Draf — belum disahkan" khusus untuk penyusun dan penyetuju. Mockup & SRS disesuaikan. |
-| KP-06 | Fasing anggaran WBD tanam ulang: item punya tanggal mulai–selesai, tetapi SRS tidak mengatur sebarannya ke bulan. | Seluruh nilai diletakkan di bulan mulai (pohon dan pagu) | Sebar **rata dari bulan mulai sampai bulan selesai**. Item tanpa tanggal masuk bulan pertama proyek. |
-| KP-07 | Impor data non-biaya (areal, produksi, RKB): ke mana disimpan, dan apakah boleh menimpa data yang sudah ada? | Tidak disimpan; hanya baris biaya | Areal: tidak disimpan (luas/pokok milik Panen, fase disalin manual). Produksi: histori → ENT-19; rencana menimpa draf dengan konfirmasi. RKB: menimpa per kegiatan × blok dengan konfirmasi. |
-| KP-08 | Aturan impor Excel lama: ambang anomali harga, fasing untuk berkas tanpa fasing, penyeragaman harga termahal, dan pemetaan sub-kategori PDO yang tidak jelas. | Ambang 20%; fasing rata; harga diseragamkan hanya pada versi draf/dikembalikan; pemetaan dipilih penyusun | Setujui perlakuan sementara ini sebagai aturan tetap SRS-29. |
-| KP-09 | Uji acuan SRS-12: CSV ekstrak tidak memuat konversi dan faktor alokasi. Ada 14 baris yang totalnya beda dengan hasil hitung kebutuhan × tarif × rotasi. | Diuji dari checkpoint kebutuhan (522 baris) | Terima pendekatan ini. Mintakan tim Barumun mengonfirmasi 14 baris tersebut (masuk ke review anomali Excel). |
-| KP-10 | Data dasar dari Panen: luas/pokok sebagai snapshot, kolom ancak, kenaikan fase, dan siapa pengelola master kegiatan/bahan/satuan. | Snapshot ENT-15; ancak tidak ditampilkan; fase disalin manual; master dikelola ADMIN | Setujui. Hapus kolom ancak dan saran kenaikan fase otomatis dari mockup. SRS-06: ADMIN mengelola kegiatan, bahan, dan satuan. |
-| KP-11 | Penolakan RKAP: PRD menyebut kembali ke **Draf**, sedangkan SRS-25 memakai status **Dikembalikan**. Bagaimana pula membandingkan versi lintas tahun? | Mengikuti SRS (Dikembalikan, dapat diedit) | Samakan PRD dengan SRS. Banding lintas tahun dicocokkan per kegiatan/bahan; baris yang tidak punya pasangan tampil sebagai tambah/hapus. |
-| KP-12 | Periode realisasi: siapa yang boleh menutup kembali periode yang sudah dibuka ulang, dan di mana biaya PDO yang sub-kategorinya dipakai beberapa pusat biaya ditampilkan? | Buka ulang oleh MANAJER_KEUANGAN; biaya tanpa pusat yang pasti masuk baris "belum terpetakan" | Setujui, ditambah tombol "Tutup periode" untuk MANAJER_KEUANGAN (diaudit). Scheduler tidak menutup otomatis periode yang dibuka manual. |
-| KP-13 | Mockup tertinggal dari kode dan keputusan terbaru: menu Peta Layar & kode PRD sudah dihapus dari aplikasi atas permintaan pengguna, fungsi contoh fasing `spread` berbeda dari CALC-05, dan masih ada rujukan PRD v0.2. | — | Perbarui mockup v0.1 di tempat setelah KP-05/06/10 diputuskan. |
-| KP-14 | IS-11 (pemetaan Mekari per unit) dan IS-12 (sumber realisasi tanam ulang). | Mekari belum dipetakan; RPL default `pmo` | Putuskan IS-11 beserta daftar tag/akun Mekari per unit. Untuk IS-12, sahkan opsi `pmo`. |
-| KP-15 | Kontrak tool MCP baru dari tim lain: bentuk respons `list_units` (MCP-01), tool Panen B-1..3, PMO `get_wbd`, dan endpoint integrasi PDO. | Memakai fake berbasis fixture | Tetapkan tenggat kepada tim PDO, Panen, dan PMO. Uji kontrak di staging (SRS-50) sebelum rilis. |
+## 2. Akses dan sesi
 
-### Keputusan (2026-12-02)
+- [ ] **KD-07 — STAFF_KEUANGAN & STAFF_PURCHASING melihat semua unit** (SRS-06)
+  - Hapus pembatasan cakupan unit untuk dua peran ini (API & web).
+- [ ] **KD-08 — Penyegaran akses per jam** (SRS-05 langkah 4, JOB-03, SRS PDO PDO-API-08)
+  - Panggil `GET {PDO}/api/v1/integration/users/{id}/access` dengan akun `INTEGRASI_RKAP` saat endpoint tersedia (dapat dinyalakan lewat konfigurasi).
+  - Pertahankan perilaku sekarang (sesi ditutup setelah 60 menit) sebagai cadangan.
 
-| Kode | Keputusan | Dicatat di |
-| :--- | :--- | :--- |
-| KP-01, KP-02 | Disahkan (API-07, API-32, API-45..47, API-66..69, `/internal/versi`; `ERR-HTTP-<status>`) | K-28; SRS §5, §12, SRS-22 |
-| KP-03 | STAFF_KEUANGAN & STAFF_PURCHASING melihat **semua unit** | K-28; PRD §4, SRS-06 |
-| KP-04..KP-13 | Usulan dijalankan | K-28–K-32 |
-| KP-14 | IS-12 → PMO (ditutup). IS-11 ditutup: tiap unit kebun punya akun pendapatan sendiri di Mekari, BN dan JM terpisah (K-33) | K-29, K-33; PRD §12 |
-| KP-15 | Server MCP sudah berjalan; yang dibutuhkan hanya **tool tambahan** di server yang ada | K-32; PRD §10, SRS-21, SRS PDO §5 |
+## 3. Pengaturan dan data dasar
 
-**IS-11 (ditutup 2026-12-02, K-33 — setiap unit kebun (BN dan JM terpisah) punya akun pendapatan sendiri; pilihan (a) dengan penanda = akun).** Latar: Yang dibutuhkan bukan akun Mekari per unit. Mekari tetap satu sistem keuangan. Pertanyaannya: di
-dalam Mekari yang satu itu, bagaimana penerimaan transfer TBS dari pabrik bisa dikenali berasal dari kebun mana
-(KP, Binanga/JM, Sosa), supaya laporan Anggaran & Realisasi per kebun bisa membandingkan versi SP dan versi transfer.
-Pilihan: (a) faktur/penerimaan di Mekari sudah diberi penanda kebun (tag, produk "TBS <kebun>", atau pelanggan per
-PKS/kebun) → RKAP memetakan penanda itu; (b) belum ada penanda → mulai 2027 tim keuangan menambahkan tag kebun pada
-setiap transaksi penjualan TBS; (c) tidak dipisah → pendapatan versi transfer hanya ditampilkan pada filter
-**Semua** (konsolidasi), sedangkan per kebun hanya versi SP.
+- [ ] **KD-04 — Tabel `pengaturan` (ENT-33)** (SRS-34, SRS-29a, SRS-30)
+  - Kunci `kewajaran_ambang_persen` (default 20) dan `rpl_sumber_realisasi` (default `pmo`); diubah oleh ADMIN/MANAJER_KEUANGAN, diaudit.
+  - Ganti angka 20% yang tertulis di `ValidasiRkap` dan pembacaan `.env` untuk sumber RPL.
+- [ ] **KD-14 — Ambang anomali harga impor dari `pengaturan`** (SRS-29a) — pakai `kewajaran_ambang_persen`.
+- [ ] **KD-06 — Daftar tahun anggaran** (API-07, FR-RKP-01)
+  - Buat `GET /tahun`; pemilih tahun di header membaca dari endpoint ini (hapus 2027/2026 yang tertulis di kode).
 
-## C. Perubahan kode tambahan akibat keputusan daftar B
+## 4. Perhitungan dan laporan
 
-| Kode | Perubahan | Acuan |
-| :--- | :--- | :--- |
-| KD-07 | STAFF_KEUANGAN & STAFF_PURCHASING membaca semua unit (hapus pembatasan cakupan unit untuk dua peran ini) | SRS-06, K-28 |
-| KD-08 | Penyegaran akses lewat `PDO-API-08` saat endpoint tersedia (pertahankan login ulang 60 menit sebagai cadangan) | SRS-05 langkah 4 |
-| KD-09 | Dasbor: bila belum ada versi Berlaku, tampilkan Draf terakhir berlabel untuk penyusun & penyetuju; peran lain `versi = null` | API-60, FR-LAP-01 |
-| KD-10 | Fasing `wbd` (f): rata dari bulan rencana mulai s.d. selesai, dipakai di pohon anggaran dan pagu | CALC-05 (f), CALC-08 |
-| KD-11 | Banding versi lintas tahun: cocokkan per (pusat biaya, kegiatan/bahan, uraian); sisa → tambah/hapus | CALC-09 |
-| KD-12 | Impor non-biaya: simpan histori produksi (ENT-19); rencana produksi & RKB menimpa Draf setelah konfirmasi, satu transaksi dengan simpan biaya; areal tidak disimpan | SRS-29a, FR-IMP-08 |
-| KD-13 | API-69 tutup periode; kolom `dibuka_manual`; JOB-06 tidak menutup periode yang dibuka manual | SRS-30, BR-PND-02 |
-| KD-14 | Ambang anomali harga impor dibaca dari `pengaturan.kewajaran_ambang_persen` (bersama KD-04) | SRS-29a |
-| KD-15 | Endpoint tambahan dan `ERR-HTTP-*` beri komentar kode SRS baru (API-07/32/45..47/66..69) | NFR-09 |
-| KD-16 | Laporan arus kas: tambah filter `unit:<kode>` (web: pilihan unit dalam kebun, mis. BN / JM) — semua bagian dan kartu dihitung per unit | API-63, SRS-30, K-34 |
+- [ ] **KD-10 — Fasing WBD (f)** (CALC-05 f, CALC-08)
+  - Item WBD dibagi rata dari bulan rencana mulai s.d. bulan rencana selesai; tanpa jadwal → bulan pertama proyek. Dipakai di pohon anggaran dan pagu.
+- [ ] **KD-11 — Banding versi lintas tahun** (CALC-09)
+  - Tanpa `asal_baris_id` bersama: cocokkan per (pusat biaya, kegiatan/bahan, uraian); baris tanpa pasangan → tambah/hapus.
+- [ ] **KD-09 — Dasbor tanpa versi Berlaku** (API-60, FR-LAP-01)
+  - Penyusun & penyetuju: tampilkan Draf terakhir dengan `label_versi = "Draf — belum disahkan"`; peran lain: `versi = null` + keterangan.
+- [ ] **KD-13 — Tutup kembali periode realisasi** (API-69, SRS-30)
+  - Buat `POST /laporan/realisasi/tutup` (MANAJER_KEUANGAN, diaudit); kolom `dibuka_manual` di `realisasi_periode`; JOB-06 tidak menutup periode yang dibuka manual.
+- [ ] **KD-16 — Filter per unit di Anggaran & Realisasi** (API-63, SRS-30)
+  - Tambah `filter=unit:<kode>`; semua bagian (pendapatan, biaya, posisi cash) dan kartu dihitung untuk unit itu.
+  - Web: pilihan "Semua unit kebun / Unit BN / Unit JM" saat filter kebun dipilih (lihat mockup layar `bulanan`).
+
+## 5. Impor
+
+- [ ] **KD-12 — Data non-biaya pada impor** (SRS-29a, FR-IMP-08)
+  - Areal: tidak disimpan (luas/pokok hanya pembanding di pratinjau).
+  - Histori produksi → ENT-19 (`sumber = impor_excel`).
+  - Rencana produksi (ENT-18) dan RKB (ENT-17): menimpa versi Draf/Dikembalikan setelah konfirmasi penyusun, dalam satu transaksi dengan simpan biaya.
+
+## 6. Dokumentasi di kode
+
+- [ ] **KD-15 — Rujukan kode SRS untuk endpoint yang baru disahkan** (NFR-09)
+  - Beri komentar kode: API-07, API-32 (`GET /versi`), API-45..47 (riwayat/unduh/batal impor), API-66..69 (status/unduh ekspor, buka ulang/tutup periode), `ERR-HTTP-<status>`.
+  - Hapus komentar "menunggu keputusan" untuk isu yang sudah diputuskan, lalu ubah status berkas isu terkait di `DOCS/issues/` menjadi **Status: Diputuskan (K-28–K-34)**.
+
+---
+
+**Selesai bila**: semua kotak tercentang, test & lint hijau, handover ditulis, tidak ada perubahan pada PRD/SRS/mockup/`DOCS/data`.
