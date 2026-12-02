@@ -1,0 +1,1077 @@
+{
+  "proyek": "Tanam Ulang Sosa 2026",
+  "baseline": "v10",
+  "kelompok": [
+    {
+      "kode": "I",
+      "nama": "PERSIAPAN AREAL",
+      "item": [
+        {
+          "id": "I-1",
+          "kode": "I.1",
+          "uraian": "Mobilisasi Alat Berat",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 10000000,
+          "biaya": 10000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "I-2",
+          "kode": "I.2",
+          "uraian": "Tumbang / Bongkar / Chipping / Serak (Swakelola)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 17030000,
+          "biaya": 17030000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "I-3",
+          "kode": "I.3",
+          "uraian": "Transport Tukang Pancang Rumpuk",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1400000,
+          "biaya": 1400000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "I-4",
+          "kode": "I.3-VENDOR",
+          "uraian": "Tumbang / Bongkar / Chipping / Serak (Vendor)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 190535000,
+          "biaya": 190535000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "I-5",
+          "kode": "I.5",
+          "uraian": "Pancang Rumpuk Chipping",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 4800000,
+          "biaya": 4800000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "I-6",
+          "kode": "I.6",
+          "uraian": "Mobilisasi Alat Berat (Pulang)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 9000000,
+          "biaya": 9000000,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "II",
+      "nama": "PERSIAPAN TANAM",
+      "item": [
+        {
+          "id": "II-1",
+          "kode": "II.1",
+          "uraian": "Semprot Blanket Gulma 1x",
+          "satuan": "Kep",
+          "volume": 1144,
+          "tarif": 7500,
+          "biaya": 8580000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "II-2",
+          "kode": "II.3",
+          "uraian": "Bahan: Metsul (Ally 24 Dwg)",
+          "satuan": "Kg",
+          "volume": 4.48,
+          "tarif": 399999.99999999994,
+          "biaya": 1792000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "II-3",
+          "kode": "II.4",
+          "uraian": "Semprot Blanket Gulma 2x",
+          "satuan": "Kep",
+          "volume": 448,
+          "tarif": 7500,
+          "biaya": 3360000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "II-4",
+          "kode": "II.5",
+          "uraian": "Bahan: Parakuat (Gramoxone)",
+          "satuan": "Ltr",
+          "volume": 35.84,
+          "tarif": 59999.99999999999,
+          "biaya": 2150400,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "II-5",
+          "kode": "II.6",
+          "uraian": "Bahan: Metsul (Ally 24 Dwg)",
+          "satuan": "Kg",
+          "volume": 1.792,
+          "tarif": 400000,
+          "biaya": 716800,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "III",
+      "nama": "PEMBUATAN JALAN, PARIT DAN TERASAN",
+      "item": [
+        {
+          "id": "III-1",
+          "kode": "III.1.c",
+          "uraian": "Parit Batas / Isolasi (3x3x2,5 m) 100 m/ha",
+          "satuan": "Mtr",
+          "volume": 883,
+          "tarif": 35054,
+          "biaya": 30952682,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-2",
+          "kode": "III.1.d",
+          "uraian": "Perbaikan Jalan (4000 x 4 m)",
+          "satuan": "Jam",
+          "volume": 85,
+          "tarif": 800000,
+          "biaya": 68000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-3",
+          "kode": "III.2",
+          "uraian": "Parit Batas (2x2x2 m) 100 m/ha",
+          "satuan": "Mtr",
+          "volume": 1470,
+          "tarif": 35054,
+          "biaya": 51529380,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-4",
+          "kode": "III.3",
+          "uraian": "Parit Buangan (1x1x1 m) 100 m/ha",
+          "satuan": "Mtr",
+          "volume": 3200,
+          "tarif": 18696,
+          "biaya": 59827200,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-5",
+          "kode": "III.4",
+          "uraian": "Cuci Parit Batas (2x2x2 m)",
+          "satuan": "Mtr",
+          "volume": 402,
+          "tarif": 23000,
+          "biaya": 9246000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-6",
+          "kode": "III.5",
+          "uraian": "Buat Jalan Blok Alat Traktor",
+          "satuan": "Mtr",
+          "volume": 1376,
+          "tarif": 28043,
+          "biaya": 38587168,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-7",
+          "kode": "III.6",
+          "uraian": "Buat Terasan (5 ha = 6.750 m)",
+          "satuan": "Mtr",
+          "volume": 6750,
+          "tarif": 18696,
+          "biaya": 126198000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-8",
+          "kode": "III.7",
+          "uraian": "Pancang Teras",
+          "satuan": "Ha",
+          "volume": 5,
+          "tarif": 200000,
+          "biaya": 1000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-9",
+          "kode": "III.8",
+          "uraian": "BBM Truk Langsir Bibit (KP–SS)",
+          "satuan": "Trip",
+          "volume": 15,
+          "tarif": 800000,
+          "biaya": 12000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-10",
+          "kode": "III.9",
+          "uraian": "Upah Muat Bibit Kelapa Sawit di Bibitan",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 13440000,
+          "biaya": 13440000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-11",
+          "kode": "III.10",
+          "uraian": "Uang Jalan Supir",
+          "satuan": "Trip",
+          "volume": 15,
+          "tarif": 200000,
+          "biaya": 3000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-12",
+          "kode": "III.11",
+          "uraian": "Bongkar Bibit",
+          "satuan": "Pkk",
+          "volume": 4480,
+          "tarif": 2000,
+          "biaya": 8960000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-13",
+          "kode": "III.12",
+          "uraian": "Langsir Bibit dari Kantor ke Lokasi",
+          "satuan": "Pkk",
+          "volume": 4480,
+          "tarif": 1000,
+          "biaya": 4480000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-14",
+          "kode": "III.13",
+          "uraian": "Pancang Tanam",
+          "satuan": "Ha",
+          "volume": 32,
+          "tarif": 300000,
+          "biaya": 9600000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-15",
+          "kode": "III.14",
+          "uraian": "Bahan Pancang Tanam / Ricik",
+          "satuan": "Btg",
+          "volume": 4576,
+          "tarif": 1000,
+          "biaya": 4576000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-16",
+          "kode": "III.15",
+          "uraian": "Transport Tukang Pancang Tanam",
+          "satuan": "Org",
+          "volume": 2,
+          "tarif": 700000,
+          "biaya": 1400000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-17",
+          "kode": "III.16",
+          "uraian": "Buat Lubang Tanam, Langsir Bibit & Tanam Kelapa Sawit",
+          "satuan": "Pkk",
+          "volume": 4480,
+          "tarif": 10000,
+          "biaya": 44800000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-18",
+          "kode": "III.17",
+          "uraian": "Memupuk Lubang (Rock Phosphate 0,5 kg/pkk)",
+          "satuan": "Sak",
+          "volume": 45,
+          "tarif": 20000,
+          "biaya": 900000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-19",
+          "kode": "III.18",
+          "uraian": "Bahan: Rock Phosphate",
+          "satuan": "Kg",
+          "volume": 2240,
+          "tarif": 2350,
+          "biaya": 5264000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-20",
+          "kode": "III.19",
+          "uraian": "Hama Racun Tikus",
+          "satuan": "Ha",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-21",
+          "kode": "III.20",
+          "uraian": "Bahan: Klerat",
+          "satuan": "Ktk",
+          "volume": 137,
+          "tarif": 100000,
+          "biaya": 13700000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-22",
+          "kode": "III.21",
+          "uraian": "Semprot Hama Kumbang Tanduk",
+          "satuan": "HK",
+          "volume": 84,
+          "tarif": 65000,
+          "biaya": 5460000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "III-23",
+          "kode": "III.22",
+          "uraian": "Bahan Fastop",
+          "satuan": "Ltr",
+          "volume": 4,
+          "tarif": 225000,
+          "biaya": 900000,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "V",
+      "nama": "TANAM MUKUNA DI AREAL PEMBIBITAN MUKUNA",
+      "item": [
+        {
+          "id": "V-1",
+          "kode": "V.1",
+          "uraian": "Biji Mukuna",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 6250000,
+          "biaya": 6250000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-2",
+          "kode": "V.2",
+          "uraian": "Menggunting dan Merendam Benih",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 650000,
+          "biaya": 650000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-3",
+          "kode": "V.3",
+          "uraian": "Membuat Bedengan",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 325000,
+          "biaya": 325000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-4",
+          "kode": "V.4",
+          "uraian": "Cari, Kumpul Tanah (Manual)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 682500,
+          "biaya": 682500,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-5",
+          "kode": "V.5",
+          "uraian": "Isi Tanah ke Polibag",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 975000,
+          "biaya": 975000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-6",
+          "kode": "V.6",
+          "uraian": "Langsir / Susun Polibag di Lapangan",
+          "satuan": "HK",
+          "volume": 5.04,
+          "tarif": 65000,
+          "biaya": 327600,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-7",
+          "kode": "V.7",
+          "uraian": "Menanam Biji Mukuna di Polibag",
+          "satuan": "HK",
+          "volume": 12.6,
+          "tarif": 65000,
+          "biaya": 819000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-8",
+          "kode": "V.8",
+          "uraian": "Menyiram Bibit Mukuna (2 apl x 60 hr)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1950000,
+          "biaya": 1950000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-9",
+          "kode": "V.9",
+          "uraian": "Penyiangan di Polibag",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1950000,
+          "biaya": 1950000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-10",
+          "kode": "V.10",
+          "uraian": "Menyemprot Bibit Mukuna dengan Bayfolan",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1950000,
+          "biaya": 1950000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-11",
+          "kode": "V.11",
+          "uraian": "Memupuk Bibit Mukuna (umur 4 & 8 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1950000,
+          "biaya": 1950000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-12",
+          "kode": "V.12",
+          "uraian": "Pupuk NPK (1 gr/apl/bibit x 2 apl)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 18000,
+          "biaya": 18000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-13",
+          "kode": "V.13",
+          "uraian": "Baby Bag",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 630000,
+          "biaya": 630000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-14",
+          "kode": "V.14",
+          "uraian": "Gembor",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 60000,
+          "biaya": 60000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-15",
+          "kode": "V.15",
+          "uraian": "Gunting",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 15000,
+          "biaya": 15000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-16",
+          "kode": "V.16",
+          "uraian": "Ember",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 40000,
+          "biaya": 40000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-17",
+          "kode": "V.17",
+          "uraian": "Cangkul",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 60000,
+          "biaya": 60000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-18",
+          "kode": "V.18",
+          "uraian": "Artco / Kereta Sorong",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 400000,
+          "biaya": 400000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-19",
+          "kode": "V.19",
+          "uraian": "Sevin (Obat Semut)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 230000,
+          "biaya": 230000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "V-20",
+          "kode": "V.20",
+          "uraian": "Antracol (Fungisida)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 55000,
+          "biaya": 55000,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "VI",
+      "nama": "PEMELIHARAAN KACANGAN MUKUNA DI LAPANGAN",
+      "item": [
+        {
+          "id": "VI-1",
+          "kode": "VI.1",
+          "uraian": "Bahan Pancang Ricik Mukuna 16.000",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 3200000,
+          "biaya": 3200000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-2",
+          "kode": "VI.2",
+          "uraian": "Memancang Ricik Mukuna",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 7280000,
+          "biaya": 7280000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-3",
+          "kode": "VI.3",
+          "uraian": "Angkut Mukuna ke Lapangan",
+          "satuan": "Pkk",
+          "volume": 16000,
+          "tarif": 50,
+          "biaya": 800000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-4",
+          "kode": "VI.4",
+          "uraian": "Menanam Bibit Mukuna di Lapangan",
+          "satuan": "Rotasi",
+          "volume": 112,
+          "tarif": 65000,
+          "biaya": 7280000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-5",
+          "kode": "VI.8",
+          "uraian": "Buka Piringan Manual (umur 8 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 3120000,
+          "biaya": 3120000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-6",
+          "kode": "VI.9",
+          "uraian": "Buka Piringan Manual (umur 10 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 3120000,
+          "biaya": 3120000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-7",
+          "kode": "VI.10",
+          "uraian": "Buka Piringan Manual (umur 12 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 3120000,
+          "biaya": 3120000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-8",
+          "kode": "VI.11",
+          "uraian": "Buka Piringan Manual (umur 14 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 0,
+          "biaya": 0,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-9",
+          "kode": "VI.12",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 2 mg)",
+          "satuan": "HK",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-10",
+          "kode": "VI.13",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 4 mg)",
+          "satuan": "HK",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-11",
+          "kode": "VI.14",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 6 mg)",
+          "satuan": "HK",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-12",
+          "kode": "VI.15",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 8 mg)",
+          "satuan": "HK",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-13",
+          "kode": "VI.16",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 10 mg)",
+          "satuan": "HK",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-14",
+          "kode": "VI.17",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 12 mg)",
+          "satuan": "HK",
+          "volume": 32,
+          "tarif": 65000,
+          "biaya": 2080000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-15",
+          "kode": "VI.18",
+          "uraian": "Memupuk Mukuna di Lapangan (umur 14 mg)",
+          "satuan": "HK",
+          "volume": 0,
+          "tarif": 0,
+          "biaya": 0,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-16",
+          "kode": "VI.19",
+          "uraian": "Bahan Pupuk NPK 15.15.6.4 (umur 2 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 604800,
+          "biaya": 604800,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-17",
+          "kode": "VI.20",
+          "uraian": "Bahan Pupuk NPK 15.15.6.4 (umur 4 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1008000,
+          "biaya": 1008000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-18",
+          "kode": "VI.21",
+          "uraian": "Bahan Pupuk Rock Phosphate (umur 6 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 188000,
+          "biaya": 188000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-19",
+          "kode": "VI.22",
+          "uraian": "Bahan Pupuk NPK 15.15.6.4 (umur 8 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1008000,
+          "biaya": 1008000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-20",
+          "kode": "VI.23",
+          "uraian": "Bahan Pupuk NPK 15.15.6.4 (umur 10 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 1512000,
+          "biaya": 1512000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-21",
+          "kode": "VI.24",
+          "uraian": "Bahan Pupuk Rock Phosphate (umur 12 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 282000,
+          "biaya": 282000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VI-22",
+          "kode": "VI.25",
+          "uraian": "Bahan Pupuk NPK 15.15.6.4 (umur 14 mg)",
+          "satuan": "Paket",
+          "volume": 1,
+          "tarif": 0,
+          "biaya": 0,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "VII",
+      "nama": "PEMELIHARAAN TANAMAN",
+      "item": [
+        {
+          "id": "VII-1",
+          "kode": "VII.1",
+          "uraian": "Buka Piringan Manual",
+          "satuan": "Pkk",
+          "volume": 4480,
+          "tarif": 1500,
+          "biaya": 6720000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VII-2",
+          "kode": "VII.2",
+          "uraian": "Tanam Pokok Sisipan",
+          "satuan": "Pkk",
+          "volume": 19,
+          "tarif": 12000,
+          "biaya": 228000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VII-3",
+          "kode": "VII.3",
+          "uraian": "Siram Bibit Kelapa Sawit",
+          "satuan": "Lot",
+          "volume": 12,
+          "tarif": 65000,
+          "biaya": 780000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VII-4",
+          "kode": "VII.4",
+          "uraian": "Buat Pagar (Pancang + Kawat Duri)",
+          "satuan": "Mtr",
+          "volume": 1500,
+          "tarif": 1300,
+          "biaya": 1950000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VII-5",
+          "kode": "VII.5",
+          "uraian": "Bahan: Kayu Bulat",
+          "satuan": "Btg",
+          "volume": 900,
+          "tarif": 10000,
+          "biaya": 9000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VII-6",
+          "kode": "VII.6",
+          "uraian": "Bahan: Kawat Duri",
+          "satuan": "Glg",
+          "volume": 59,
+          "tarif": 185000,
+          "biaya": 10915000,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "VIII",
+      "nama": "PEMUPUKAN KELAPA SAWIT DI LAPANGAN",
+      "item": [
+        {
+          "id": "VIII-1",
+          "kode": "VIII.1",
+          "uraian": "Memupuk Urea umur 1 bln (0,25 kg/pkk)",
+          "satuan": "Sak",
+          "volume": 23,
+          "tarif": 20000,
+          "biaya": 460000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-2",
+          "kode": "VIII.2",
+          "uraian": "Bahan Urea",
+          "satuan": "Kg",
+          "volume": 1120,
+          "tarif": 12600,
+          "biaya": 14112000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-3",
+          "kode": "VIII.3",
+          "uraian": "Memupuk Urea umur 3 bln (0,25 kg/pkk)",
+          "satuan": "Sak",
+          "volume": 23,
+          "tarif": 20000,
+          "biaya": 460000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-4",
+          "kode": "VIII.4",
+          "uraian": "Bahan Urea",
+          "satuan": "Kg",
+          "volume": 1120,
+          "tarif": 12600,
+          "biaya": 14112000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-5",
+          "kode": "VIII.5",
+          "uraian": "Memupuk MOP / KCL (0,25 kg/pkk)",
+          "satuan": "Sak",
+          "volume": 23,
+          "tarif": 20000,
+          "biaya": 460000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-6",
+          "kode": "VIII.6",
+          "uraian": "Bahan MOP / KCL",
+          "satuan": "Kg",
+          "volume": 1120,
+          "tarif": 7600,
+          "biaya": 8512000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-7",
+          "kode": "VIII.7",
+          "uraian": "Memupuk Dolomit (0,25 kg/pkk)",
+          "satuan": "Sak",
+          "volume": 23,
+          "tarif": 20000,
+          "biaya": 460000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "VIII-8",
+          "kode": "VIII.8",
+          "uraian": "Bahan Dolomit",
+          "satuan": "Kg",
+          "volume": 1120,
+          "tarif": 770,
+          "biaya": 862400,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    },
+    {
+      "kode": "IX",
+      "nama": "LAIN-LAIN",
+      "item": [
+        {
+          "id": "IX-1",
+          "kode": "IX.1",
+          "uraian": "Jaga Areal",
+          "satuan": "Bln",
+          "volume": 3,
+          "tarif": 1500000,
+          "biaya": 4500000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "IX-2",
+          "kode": "IX.2",
+          "uraian": "Jasa Mekanik Ekskavator",
+          "satuan": "Bln",
+          "volume": 6,
+          "tarif": 5000000,
+          "biaya": 30000000,
+          "mulai": null,
+          "selesai": null
+        },
+        {
+          "id": "IX-3",
+          "kode": "IX.3",
+          "uraian": "Spare Part Ekskavator",
+          "satuan": "Bln",
+          "volume": 6,
+          "tarif": 10000000,
+          "biaya": 60000000,
+          "mulai": null,
+          "selesai": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+import { cleanup, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, expect, it, vi } from 'vitest'
+import { PanelArusKas } from './ArusKas'
+import { PanelDasbor, PanelSerapan } from './Laporan'
+import { TombolEkspor } from './Ekspor'
+import { formatRupiah } from './format'
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+const konteks = { tahun: '2027', sesi: { token: 'uji', pengguna: { id: 'u', nama: 'Uji', email: 'u@test' }, peran: 'MANAJER_KEUANGAN', unit: [] }, kedaluwarsa: vi.fn() }
+const versi = { id: 'versi', kode: 'v0', status: 'disahkan' }
+const KP = { id: 'a', code: 'KP', name: 'Kota Pinang', is_active: true }
+const HO = { id: 'b', code: 'HO', name: 'Head Office', is_active: true }
+const refs = { unit: [KP, HO], kebun: [{ id: 'k', code: 'KP', name: 'Kota Pinang', units: [KP] }, { id: 'h', code: 'HO', name: 'Head Office', units: [HO] }] }
+const nominal = { anggaran: 125, realisasi: 160, selisih: 35 }
+const tanpaData = { anggaran: 125, realisasi: null, selisih: null }
+function sukses(data: object) { return Response.json({ success: true, data }) }
+function tanggal() { return '2026-11-27T10:00:00Z' }
+
+it('API-63/BR-HO-01: tabel biaya HO tidak memuat pendapatan dan realisasi kosong bukan nol', async () => {
+  const request = vi.fn(async (path: string) => {
+    if (path.endsWith('/referensi/unit')) return sukses(refs)
+    const ho = path.includes('filter=ho')
+    const baris = { kode: 'total_biaya', nama: 'Total biaya', bulan: [nominal, tanpaData], total: nominal, setahun: 1500 }
+    return sukses({
+      versi, bulan_sd: 2, anggaran_kosong: false,
+      meta: { sumber_basi: [{ server: 'barumun-pdo', terakhir_sukses_pada: tanggal() }] },
+      pendapatan_mekari_status: 'belum dipetakan',
+      kartu: [{ kode: 'biaya', nama: 'Biaya', ...nominal, capaian: 128, status: 'melebihi' }],
+      bagian: [...(ho ? [] : [{ kode: 'pendapatan', nama: 'PENDAPATAN', baris: [] }]), { kode: 'biaya', nama: 'BIAYA', baris: [baris] }],
+    })
+  })
+  vi.stubGlobal('fetch', request)
+  render(<PanelArusKas {...konteks}/>)
+  expect(await screen.findByText('Pendapatan Mekari: belum dipetakan.')).toBeTruthy()
+  await userEvent.click(await screen.findByRole('button', { name: 'Head Office' }))
+  expect(await screen.findByRole('heading', { name: 'Biaya Head Office per bulan' })).toBeTruthy()
+  expect(screen.queryByText('PENDAPATAN')).toBeNull()
+  expect(screen.queryByText(/Pendapatan Mekari/)).toBeNull()
+  expect(screen.getByText(/Data per/)).toBeTruthy()
+  const row = screen.getByRole('rowheader', { name: 'Total biaya' }).closest('tr')!
+  const sel = within(row).getAllByRole('cell')
+  expect(sel[4].textContent).toBe('—')
+  expect(sel[5].textContent).toBe('—')
+  expect(sel[2].className).toContain('angka-buruk')
+  expect(sel[2].textContent).toContain(formatRupiah(35))
+  expect(request.mock.calls.some(([url]) => url.includes('filter=ho'))).toBe(true)
+})
+
+it('API-60/64: lima kartu berurutan dan filter konsolidasi diteruskan', async () => {
+  const request = vi.fn(async (path: string) => path.includes('/laporan/dasbor')
+    ? sukses({ versi, unit: [], total: { kg: 1000, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
+    : sukses({ versi, baris: [{ kode: 'biaya', nama: 'Pemeliharaan', total: 25, bulan: [25] }] }))
+  vi.stubGlobal('fetch', request)
+  const { container } = render(<PanelDasbor {...konteks}/>)
+  await screen.findByText('Profit / Loss')
+  expect(Array.from(container.querySelectorAll('.grid-kpi p'), h => h.textContent)).toEqual(['Produksi TBS', 'Pendapatan TBS', 'Total biaya', 'HPP', 'Profit / Loss'])
+  await userEvent.selectOptions(screen.getByLabelText('Tingkat konsolidasi'), 'kategori')
+  expect(await screen.findByRole('rowheader', { name: 'Pemeliharaan' })).toBeTruthy()
+  expect(request.mock.calls.some(([url]) => url.endsWith('tingkat=kategori'))).toBe(true)
+})
+
+it('FR-LAP-01: dasbor memakai status, produksi, dan komposisi biaya dari API', async () => {
+  const request = vi.fn(async (path: string) => {
+    if (path.includes('/laporan/dasbor')) return sukses({ versi, unit: [
+      { id: 'kp-id', unit_kode: 'KP', nama: 'Kota Pinang', kebun_kode: 'KP', jenis: 'kebun', status_siap: 'siap', kg: 2500, biaya: 2000 },
+      { id: 'ho-id', unit_kode: 'HO', nama: 'Head Office', kebun_kode: 'HO', jenis: 'ho', status_siap: 'belum', kg: null, biaya: 0 },
+    ], total: { kg: 2500, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
+    if (path.includes('/versi/versi/unit/kp-id/pohon')) return sukses({ total: 2000, pusat_biaya: [{ kode: 'TM', nama: 'Pemeliharaan TM', total: 1000 }] })
+    return sukses({ versi, baris: [] })
+  })
+  vi.stubGlobal('fetch', request)
+  render(<PanelDasbor {...konteks}/>)
+  expect(await screen.findByText('2,5 ton')).toBeTruthy()
+  expect(screen.getByText(/1 dari 2 unit\/proyek/)).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Kota Pinang' }).getAttribute('href')).toBe('#/unit/KP')
+  expect(screen.getByRole('progressbar', { name: 'Biaya KP' })).toBeTruthy()
+  expect(screen.queryByRole('progressbar', { name: 'Biaya HO' })).toBeNull()
+  expect((await screen.findByRole('progressbar', { name: 'Pemeliharaan TM' })).getAttribute('value')).toBe('50')
+})
+
+it('API-61: tampilkan angka kumulatif dan buka rincian pada unit terpilih', async () => {
+  const request = vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
+    versi, bulan_sd: 2, baris: [{ unit_kode: 'KP', subcategory_id: 'x', subcategory_name: 'Pemeliharaan',
+      total: { anggaran_setahun: 1200, anggaran: 200, pengajuan: 205, realisasi: 160, serapan: 80 },
+      bulan: [{ anggaran: 100, pengajuan: 95, realisasi: 80 }], status: 'melampaui_bulan' }],
+  }))
+  vi.stubGlobal('fetch', request)
+  render(<PanelSerapan {...konteks}/>)
+  expect(await screen.findByText('Melampaui pagu s.d. bulan')).toBeTruthy()
+  expect(screen.getByText('80%')).toBeTruthy()
+  await userEvent.click(screen.getByText('Pemeliharaan', { selector: 'summary' }))
+  expect(within(screen.getByRole('region', { name: 'Rincian bulanan Pemeliharaan' })).getByText('Jan')).toBeTruthy()
+  await userEvent.click(screen.getByRole('button', { name: 'HO' }))
+  expect(request.mock.calls.some(([url]) => url.includes('unit=HO'))).toBe(true)
+})
+
+it('API-65: mengirim parameter ekspor dan unduhan privat memakai bearer', async () => {
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:uji'), revokeObjectURL: vi.fn() }))
+  const request = vi.fn(async (path: string) => path.endsWith('/ekspor')
+    ? sukses({ id: 'e', status: 'selesai', url_unduh: '/api/v1/ekspor/e/unduh?signature=uji' })
+    : new Response('pdf'))
+  vi.stubGlobal('fetch', request)
+  render(<TombolEkspor laporan="arus-kas" parameter={{ tahun: 2027, filter: 'ho' }} token="uji" kedaluwarsa={konteks.kedaluwarsa}/>)
+  await userEvent.selectOptions(screen.getByLabelText('Format ekspor'), 'pdf')
+  await userEvent.click(screen.getByRole('button', { name: 'Ekspor' }))
+  expect(request).toHaveBeenCalledWith('/api/v1/ekspor', expect.objectContaining({ method: 'POST', body: JSON.stringify({
+    laporan: 'arus-kas', parameter: { tahun: 2027, filter: 'ho' }, format: 'pdf',
+  }) }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Unduh' }))
+  expect(request).toHaveBeenCalledWith('/api/v1/ekspor/e/unduh?signature=uji', expect.objectContaining({ headers: { Authorization: 'Bearer uji' } }))
+})
