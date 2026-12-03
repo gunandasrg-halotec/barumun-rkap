@@ -89,11 +89,15 @@ final class LaporanRkap
         $hasil = $this->realisasi->ambil($tahun, [$u], 12, ['panen']);
         $aktual = array_column($hasil['panen'], null, 'bulan');
         $kunci = array_flip(['kg', 'tandan', 'bjr', 'hari_panen', 'harga_tbs']);
+        foreach ($aktual as $bulan => $row) {
+            $nilai = array_intersect_key($row, $kunci);
+            $aktual[$bulan] = array_filter($nilai, fn ($v) => $v !== null) === [] ? null : $nilai;
+        }
 
         return ['versi' => $versi, 'unit' => ['unit_kode' => $u->unit_kode],
             'bulan' => array_map(fn ($i) => ['bulan' => $i,
                 'anggaran' => isset($rencana[$i]) ? array_intersect_key((array) $rencana[$i], $kunci) : null,
-                'realisasi' => isset($aktual[$i]) ? array_intersect_key($aktual[$i], $kunci) : null], range(1, 12)),
+                'realisasi' => $aktual[$i] ?? null], range(1, 12)),
             'meta' => $hasil['meta']];
     }
 
