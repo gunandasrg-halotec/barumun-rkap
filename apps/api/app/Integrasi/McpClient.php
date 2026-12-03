@@ -179,6 +179,16 @@ final class McpClient
         if ($tool === 'get_wbd') {
             return ValidasiWbd::hasil($data);
         }
+        // PDO-MCP-01..03: verifikasi amplop domain sebelum meneruskan daftar ke layar.
+        if ($tool === 'budget_usage' && ($data['year'] ?? null) !== $argumen['year']) {
+            throw new GalatMcp(502);
+        }
+        $data = match ($tool) {
+            'budget_usage' => $data['rows'] ?? null,
+            'list_estates' => $data['kebun'] ?? null,
+            'list_subcategories' => $data['subkategori'] ?? null,
+            default => $data,
+        };
         if (! is_array($data) || ! array_is_list($data)) {
             throw new GalatMcp(502);
         }

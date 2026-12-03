@@ -20,6 +20,12 @@ final class FakeMcp implements TransportMcp
 
         $path = base_path("tests/Fixtures/mcp/{$server}/{$tool}.json");
 
+        if ($tool === 'budget_usage' && $argumen['year'] !== 2027) {
+            $path = base_path("tests/Fixtures/mcp/{$server}/{$argumen['year']}/budget_usage.json");
+            if (! is_file($path)) {
+                return ['year' => $argumen['year'], 'rows' => []];
+            }
+        }
         if (in_array($tool, ['list_blok', 'list_tarif_pekerjaan', 'list_hari_libur'], true)) {
             $id = $argumen['unit'] ?? $argumen['tahun'];
             if (! in_array($id, ['KP', 2027], true)) {
@@ -75,15 +81,12 @@ final class FakeMcp implements TransportMcp
         }
 
         return match ($tool) {
-            'list_subcategories' => ($argumen['include_inactive'] ?? false)
-                ? $data
-                : array_values(array_filter($data, fn (array $item): bool => $item['is_active'])),
-            'budget_usage' => array_values(array_map(
-                fn (array $item): array => array_diff_key($item, ['year' => true]),
-                array_filter($data, fn (array $item): bool => $item['year'] === $argumen['year']
-                    && in_array($item['unit_id'], $argumen['units'], true)
-                    && $item['month'] >= $argumen['month_from'] && $item['month'] <= $argumen['month_to']),
-            )),
+            'list_subcategories' => ['subkategori' => ($argumen['include_inactive'] ?? false)
+                ? $data['subkategori']
+                : array_values(array_filter($data['subkategori'], fn (array $item): bool => $item['is_active']))],
+            'budget_usage' => ['year' => $data['year'], 'rows' => array_values(array_filter($data['rows'],
+                fn (array $item): bool => in_array($item['unit_id'], $argumen['units'], true)
+                    && $item['month'] >= $argumen['month_from'] && $item['month'] <= $argumen['month_to']))],
             default => $data,
         };
     }
