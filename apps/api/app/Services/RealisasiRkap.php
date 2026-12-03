@@ -257,14 +257,18 @@ final class RealisasiRkap
         }
     }
 
-    public function tutup(int $tahun, int $bulan): void
+    public function tutup(int $tahun, int $bulan, ?string $oleh = null, ?string $ip = null): void
     {
-        DB::transaction(function () use ($tahun, $bulan): void {
+        DB::transaction(function () use ($tahun, $bulan, $oleh, $ip): void {
             $periode = $this->periode($tahun, $bulan);
-            if ($periode->ditutup_pada !== null || $periode->dibuka_ulang_pada !== null) {
+            if ($oleh !== null) {
+                abort_unless($periode->dibuka_manual && $periode->ditutup_pada === null, 409);
+                AuditLog::append('realisasi_periode', $periode->id, 'tutup', ['final' => false],
+                    ['tahun' => $tahun, 'bulan' => $bulan, 'final' => true], $oleh, $ip);
+            } elseif ($periode->ditutup_pada !== null || $periode->dibuka_manual) {
                 return;
             }
-            DB::table('realisasi_periode')->where('id', $periode->id)->update(['ditutup_pada' => now(), 'updated_at' => now()]);
+            DB::table('realisasi_periode')->where('id', $periode->id)->update(['ditutup_pada' => now(), 'dibuka_manual' => false, 'updated_at' => now(), 'updated_by' => $oleh]);
             DB::table('realisasi_snapshot')->where('tahun', $tahun)->where('bulan', $bulan)->update(['final' => true, 'updated_at' => now()]);
         });
     }
@@ -274,7 +278,7 @@ final class RealisasiRkap
         return DB::transaction(function () use ($tahun, $bulan, $alasan, $oleh, $ip): array {
             $periode = $this->periode($tahun, $bulan);
             abort_unless($periode->ditutup_pada !== null, 409);
-            $perubahan = ['ditutup_pada' => null, 'dibuka_ulang_pada' => now(), 'updated_at' => now(), 'updated_by' => $oleh];
+            $perubahan = ['ditutup_pada' => null, 'dibuka_manual' => true, 'dibuka_ulang_pada' => now(), 'updated_at' => now(), 'updated_by' => $oleh];
             DB::table('realisasi_periode')->where('id', $periode->id)->update($perubahan);
             DB::table('realisasi_snapshot')->where('tahun', $tahun)->where('bulan', $bulan)
                 ->update(['final' => false, 'updated_by' => $oleh, 'updated_at' => now()]);
