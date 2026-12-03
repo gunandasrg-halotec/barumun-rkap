@@ -21,8 +21,18 @@ final class LaporanRkap
     {
         $versi = PublikasiRkap::berlaku($tahun);
 
-        return $versi ? $this->anggaran->daftar($request, $versi->id)
-            : ['versi' => null, 'unit' => [], 'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'hpp' => null, 'profit_loss' => null]];
+        if ($versi) {
+            return $this->anggaran->daftar($request, $versi->id);
+        }
+        if (in_array($request->user()->peran, ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true)) {
+            $draf = DB::table('rkap_versi as v')->join('tahun_anggaran as t', 't.id', '=', 'v.tahun_anggaran_id')
+                ->where('t.tahun', $tahun)->where('v.status', 'draf')->orderByDesc('v.created_at')->orderByDesc('v.id')->value('v.id');
+            if ($draf !== null) {
+                return ['label_versi' => 'Draf — belum disahkan', ...$this->anggaran->daftar($request, $draf)];
+            }
+        }
+
+        return ['versi' => null, 'keterangan' => 'Belum ada RKAP Berlaku untuk tahun ini.',  'unit' => [], 'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'hpp' => null, 'profit_loss' => null]];
     }
 
     public function serapan(Request $request, int $tahun, ?string $unit, int $bulan): array

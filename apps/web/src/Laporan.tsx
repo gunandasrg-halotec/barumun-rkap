@@ -38,7 +38,7 @@ export function bulanAwal(tahun: string) {
   return Number(tahun) === kini.getFullYear() ? kini.getMonth() + 1 : 12
 }
 
-type Dasbor = { versi: VersiLaporan | null; unit: (Unit & { kelengkapan?: Angka })[]; total: Unit; meta?: MetaLaporan }
+type Dasbor = { label_versi?: string; keterangan?: string; versi: VersiLaporan | null; unit: (Unit & { kelengkapan?: Angka })[]; total: Unit; meta?: MetaLaporan }
 type Konsolidasi = { versi: VersiLaporan | null; baris: { kode: string; nama: string; total: Angka; bulan: Angka[] }[] }
 type Komposisi = { total?: Angka; pusat_biaya: { kode: string; nama: string; total: Angka }[] }
 
@@ -70,7 +70,7 @@ export function PanelDasbor(k: Konteks) {
     <StatusData {...sumber} />
     {data && <>
       <SumberLaporan meta={data.meta} />
-      <div className="catatan-data">{data.versi ? <>RKAP {k.tahun} · {data.versi.kode} · <b>{labelStatusVersi(data.versi.status ?? 'disahkan')}</b>. {unit.length > 0 && <>{siap} dari {unit.length} unit/proyek dalam cakupan berstatus siap.</>}</> : 'Belum ada RKAP Berlaku untuk tahun ini.'}</div>
+      <div className="catatan-data">{data.versi ? <>RKAP {k.tahun} · {data.versi.kode} · <b>{data.label_versi ?? labelStatusVersi(data.versi.status ?? 'disahkan')}</b>. {unit.length > 0 && <>{siap} dari {unit.length} unit/proyek dalam cakupan berstatus siap.</>}</> : data.keterangan ?? 'Belum ada RKAP Berlaku untuk tahun ini.'}</div>
       {!!data.versi && data.total && <>
         <Statistik data={[
           ['Produksi TBS', ton(data.total.kg), berproduksi.map(u => `${u.unit_kode} ${ton(u.kg)}`).join(' · ')],

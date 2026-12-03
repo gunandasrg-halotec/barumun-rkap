@@ -49,10 +49,11 @@ it('API-63/BR-HO-01: tabel biaya HO tidak memuat pendapatan dan realisasi kosong
 
 it('API-60/64: lima kartu berurutan dan filter konsolidasi diteruskan', async () => {
   const request = vi.fn(async (path: string) => path.includes('/laporan/dasbor')
-    ? sukses({ versi, unit: [], total: { kg: 1000, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
+    ? sukses({ versi: { ...versi, status: 'draf' }, label_versi: 'Draf — belum disahkan', unit: [], total: { kg: 1000, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
     : sukses({ versi, baris: [{ kode: 'biaya', nama: 'Pemeliharaan', total: 25, bulan: [25] }] }))
   vi.stubGlobal('fetch', request)
   const { container } = render(<PanelDasbor {...konteks}/>)
+  await screen.findByText('Draf — belum disahkan')
   await screen.findByText('Profit / Loss')
   expect(Array.from(container.querySelectorAll('.grid-kpi p'), h => h.textContent)).toEqual(['Produksi TBS', 'Pendapatan TBS', 'Total biaya', 'HPP', 'Profit / Loss'])
   await userEvent.selectOptions(screen.getByLabelText('Tingkat konsolidasi'), 'kategori')

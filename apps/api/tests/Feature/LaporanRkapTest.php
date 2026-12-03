@@ -73,6 +73,22 @@ final class LaporanRkapTest extends TestCase
         $this->getJson('/api/v1/laporan/serapan?tahun=2026&unit=BN', $scoped)->assertNotFound();
     }
 
+    public function test_api60_draf_hanya_untuk_penyusun_dan_penyetuju(): void
+    {
+        $t = KonteksRkap::kolom();
+        DB::table('tahun_anggaran')->insert([...$t, 'tahun' => 2031, 'status' => 'dibuka', 'dibuka_pada' => now()]);
+        DB::table('rkap_versi')->insert([...KonteksRkap::kolom(), 'tahun_anggaran_id' => $t['id'], 'kode' => 'v0', 'status' => 'draf']);
+        foreach (['MANAJER_KEBUN', 'DIREKTUR_OPERASIONAL', 'STAFF_KEUANGAN', 'ADMIN'] as $peran) {
+            $this->app['auth']->forgetGuards();
+            $res = $this->getJson('/api/v1/laporan/dasbor?tahun=2031', $this->token($peran))->assertOk();
+            if (in_array($peran, ['ADMIN', 'STAFF_KEUANGAN'], true)) {
+                $res->assertJsonPath('data.versi', null)->assertJsonStructure(['data' => ['keterangan']]);
+            } else {
+                $res->assertJsonPath('data.label_versi', 'Draf — belum disahkan')->assertJsonPath('data.versi.kode', 'v0');
+            }
+        }
+    }
+
     private function token(string $peran, array $unit = []): array
     {
         $id = (string) Str::uuid();
