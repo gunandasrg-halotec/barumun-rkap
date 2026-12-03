@@ -6,7 +6,7 @@
 | **Tanggal** | 2026-11-27 |
 | **Pemilik dokumen** | Arsitek / BA — PT Halotec Indonesia |
 | **Aplikasi sasaran** | PDO — repo `barumun-pdo` (`apps/api` Laravel 13, `apps/web` React 19, `apps/mcp` TypeScript) |
-| **Dasar** | `product/PRD_Barumun_RKAP_v1.0.md` §4, §9.6, §10, Lampiran A, IS-09, IS-10, IS-14; keputusan K-01, K-03, K-04, K-13, K-14, K-15, K-20, K-21, K-26 |
+| **Dasar** | `product/PRD_Barumun_RKAP_v1.0.md` §4, §9.6, §10, Lampiran A, IS-09, IS-10, IS-14; keputusan K-01, K-03, K-04, K-13, K-14, K-15, K-20, K-21, K-26 · permintaan `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md` (2026-12-03) |
 | **Dokumen pasangan** | `specs/SRS_Barumun_RKAP_v1.0.md` |
 | **Kondisi awal** | Dari kode `barumun-pdo` per 2026-11-26 (`handover/Konteks_Aplikasi_PDO_untuk_RKAP_2026-11-26.md`), bukan dari dokumen `docs/` PDO yang sudah tidak selaras |
 
@@ -25,10 +25,10 @@
 | No. PRD §10 | Kode | Perubahan | Prioritas | Diperlukan sebelum |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | PDO-ROL-01 | Peran `DIREKTUR_OPERASIONAL` | P1 | Uji persetujuan RKAP |
-| — | PDO-ROL-02 | Peran layanan `INTEGRASI_RKAP` (baca semua unit, tanpa aksi) | P1 | Integrasi MCP |
+| — | PDO-ROL-02..03 | Peran layanan `INTEGRASI_RKAP` (baca semua unit, tanpa aksi) dan peralihan akun MCP dari `ADMIN` | P1 | Integrasi MCP |
 | 6 | PDO-KBN-01..03 | Entitas **kebun** pengelompok unit | P1 | Laporan per kebun RKAP |
 | 2 | PDO-MST-01..09 | Perapian master biaya (K-04, IS-14) | P1 | Impor RKAP 2027 |
-| 3, 4 | PDO-API-01..05, PDO-MCP-01..04 | Endpoint integrasi + tool MCP baru | P1 | Integrasi RKAP |
+| 3, 4 | PDO-API-01..08, PDO-MCP-01..04 | Endpoint integrasi + tool MCP baru (tool MCP sudah rilis; endpoint PDO belum) | P1 | Integrasi RKAP |
 | 5 | PDO-PGU-01..10 | Pengecekan pagu RKAP di form PDO & PDO Tambahan | P2 | Pemakaian RKAP 2027 Berlaku |
 
 Urutan kerja yang disarankan: ROL → KBN → MST → API/MCP → PGU (dinyalakan setelah RKAP 2027 *Disahkan*).
@@ -46,6 +46,25 @@ Middleware dan kebijakan (`Policy`) yang memeriksa daftar peran lintas unit dipe
 baca yang dipakai MCP; semua aksi tulis/approval ditolak (403). Satu akun dengan peran ini dipakai oleh
 `mcp-pdo` mode http (menggantikan akun pengguna biasa) dan oleh `rkap-api` untuk PDO-API-01. Akun tidak muncul
 sebagai pilihan penyetuju dan tidak menerima notifikasi WA.
+
+Rincian hak akses:
+- **Lingkup unit:** semua unit (`unit_id = null` diperlakukan sebagai semua unit untuk peran ini). Ini berbeda dari
+  Kerani/Asisten yang terikat per unit.
+- **Endpoint yang boleh:** semua `GET` di `/api/v1/*`, termasuk `/integration/*` dan master data yang dipakai tool
+  MCP lain (`list_pdo`, `pdo_detail`, `realization_report`, dan seterusnya), ditambah `POST /auth/login` dan
+  `POST /auth/logout`.
+- **Endpoint yang ditolak:** semua metode lain (`POST`/`PUT`/`PATCH`/`DELETE`, termasuk approval, unggah bukti,
+  dan pengelolaan pengguna) → **403** (ERR-INT-01). Penolakan dipasang di satu middleware peran, bukan per
+  controller, agar endpoint tulis baru otomatis tertolak.
+- Peran ini dirancang untuk **semua instans `mcp-pdo`**, bukan khusus RKAP. Namanya tetap `INTEGRASI_RKAP` agar
+  konsisten dengan dokumen RKAP.
+
+**PDO-ROL-03 — Ganti akun MCP yang sekarang.** Instans `mcp-pdo` di produksi masih memakai akun
+`mcp-user@barumun-plantation.com` berperan `ADMIN` dengan `unit = null`, sehingga punya hak tulis yang tidak
+diperlukan. Setelah PDO-ROL-02 dirilis, peran akun ini diubah menjadi `INTEGRASI_RKAP`, atau `.env` `mcp-pdo`
+diarahkan ke akun `INTEGRASI_RKAP` baru. Uji 26 tool `mcp-pdo` setelah peralihan: semua tool baca tetap berjalan.
+Bila ada yang gagal, berarti ada endpoint baca yang belum dibuka untuk peran ini; endpoint itu dibuka, bukan
+peran akunnya dikembalikan ke `ADMIN`.
 
 ---
 
@@ -120,14 +139,41 @@ Semua endpoint baru berada di bawah `/api/v1/integration`, hanya baca, memakai r
 dapat diakses peran `INTEGRASI_RKAP`, `ADMIN`, `MANAJER_KEUANGAN`, `DIREKTUR_KEUANGAN`, `DIREKTUR_OPERASIONAL` —
 kecuali PDO-API-01 yang dapat dipanggil semua pengguna terautentikasi.
 
+**PDO-API-U-01 — Endpoint baru, bukan alias.** Tool `mcp-pdo` (PDO-MCP-01..04) sudah rilis dan memanggil path
+`/integration/*` di bawah ini. Karena itu PDO membuat endpoint `/integration/*` baru dan **MCP tidak diubah**.
+Controller integrasi dibuat tipis dan memakai ulang query atau service yang sudah ada, supaya tidak ada dua logika
+untuk angka yang sama:
+
+| Endpoint | Logika yang dipakai ulang | Tambahan |
+| :--- | :--- | :--- |
+| PDO-API-02 `estates` | `estates` (PDO-KBN-01) + `PlantationUnitController@index` | unit dikelompokkan per kebun; unit nonaktif ikut dengan `is_active = false` |
+| PDO-API-03 `subcategories` | `GET /v1/expense-subcategories` | kategori ikut dibawa; `item_count` = jumlah `expense_items` aktif per sub-kategori |
+| PDO-API-04 `budget-usage` | `GET /v1/pdo/{pdo}/pengajuan-breakdown` (diajukan), `GET /v1/reports/realization` (realisasi) | agregasi per unit × sub-kategori × bulan; baru |
+| PDO-API-06 `roles` | `UserController@roles` (`GET /v1/roles`) | dibungkus `{roles: [...]}` |
+
+Endpoint lama tidak diubah perilakunya.
+
+**PDO-API-U-02 — Kontrak bersama keempat endpoint** (mengikuti perilaku `mcp-pdo` yang sudah rilis):
+- **Envelope:** `{"success": true, "data": {...}}`. **`data` wajib objek JSON**, tidak boleh array telanjang.
+  MCP menolak respons yang bukan objek ("Respons integrasi PDO bukan objek JSON").
+- **Daftar kosong** → `200` dengan daftar kosong di dalam objek, bukan `404`/`403`.
+- **`403` hanya untuk akun yang tidak berhak** (ERR-INT-01). MCP menerjemahkannya menjadi "Akun integrasi tidak
+  berhak".
+- **`401`:** token Sanctum kedaluwarsa (umur 1 jam). MCP login ulang sekali secara otomatis; tidak perlu perlakuan
+  khusus di PDO.
+- **Parameter query dari MCP:** array dikirim sebagai `key[]` berulang (`units[]=a&units[]=b`), boolean sebagai `1`/`0`,
+  dan nilai kosong tidak dikirim. Validasi Laravel menyesuaikan: `units` → `array`, `units.*` → `uuid`,
+  `include_inactive` → `in:0,1`.
+- **Uang:** Rupiah bulat (integer), tanpa format teks.
+
 | Kode | Metode & path | Isi jawaban | Rujukan |
 | :--- | :--- | :--- | :--- |
 | PDO-API-01 | `GET /integration/whoami` | `{id, name, email, role_code, unit_ids[], unit_codes[], estate_codes[], is_active}` — unit termasuk `linked_unit_id` (dan unit sekebun bila PDO-KBN-03 aktif) | SRS RKAP SRS-05 (login RKAP) |
-| PDO-API-02 | `GET /integration/estates` | `[{id, code, name, units: [{id, code, name, is_active}]}]` | MCP-02 |
-| PDO-API-03 | `GET /integration/subcategories?include_inactive=` | `[{id, code, name, category: {id, code, name}, is_active, item_count}]` | MCP-03 |
-| PDO-API-04 | `GET /integration/budget-usage?year=&units[]=&month_from=&month_to=` | `[{unit_id, unit_code, subcategory_id, month, diajukan, final, realisasi}]` (PDO-API-05) | MCP-04, BR-PGU-01 |
+| PDO-API-02 | `GET /integration/estates` (tanpa parameter) | `data = {kebun: [{id, code, name, units: [{id, code, name, is_active}]}]}` | MCP-02 |
+| PDO-API-03 | `GET /integration/subcategories?include_inactive=0\|1` | `data = {subkategori: [{id, code, name, category: {id, code, name}, is_active, item_count}]}`. MCP selalu mengirim `include_inactive`; `0` = hanya `is_active = true` | MCP-03 |
+| PDO-API-04 | `GET /integration/budget-usage?year=&units[]=&month_from=&month_to=` — semua parameter wajib: `year` 1900–9999, `units[]` 1–100 UUID unit, `month_from`/`month_to` 1–12 dengan `month_to ≥ month_from`; salah → 422 | `data = {year, rows: [{unit_id, unit_code, subcategory_id, month, diajukan, final, realisasi}]}` (PDO-API-05). Kombinasi tanpa angka sama sekali tidak dicantumkan | MCP-04, BR-PGU-01 |
 | PDO-API-05 | — (definisi) | lihat di bawah | |
-| PDO-API-06 | `GET /integration/roles` | `[{code, name}]` | PRD §10 "daftar peran" |
+| PDO-API-06 | `GET /integration/roles` (tanpa parameter) | `data = {roles: [{code, name}]}` | PRD §10 "daftar peran" |
 | PDO-API-08 | `GET /integration/users/{id}/access` (hanya `INTEGRASI_RKAP`) | `{id, name, email, role_code, unit_ids[], unit_codes[], estate_codes[], is_active}` untuk pengguna tertentu — dipakai RKAP menyegarkan peran & cakupan tiap 60 menit tanpa menyimpan token pengguna | SRS RKAP SRS-05 langkah 4, JOB-03 (K-28) |
 
 **PDO-API-05 — Definisi angka `budget-usage`** (harus identik dengan perhitungan *terpakai* PDO-PGU-03):
@@ -135,7 +181,13 @@ kecuali PDO-API-01 yang dapat dipanggil semua pengguna terautentikasi.
   `in_review_manager`, `in_review_direktur`, `final`, `closed` **ditambah** Σ `pdo_supplementary_details.amount` dari
   `pdo_supplementary_headers` berstatus `submitted` … `in_review_direktur` (belum digabung). PDO Tambahan yang sudah
   `final_merged` sudah ada di `pdo_details` (`source_pdo_supplementary_id`) sehingga tidak dihitung dua kali.
-- `final` = bagian `diajukan` yang header-nya `final`/`closed` (dan Tambahan `final_merged`).
+- `final` = bagian `diajukan` yang header-nya `final`/`closed` (dan Tambahan `final_merged`). Artinya nilai PDO yang
+  sudah lolos seluruh rantai approval PDO. **Bukan** angka RKAP: pagu RKAP tetap diambil dari `barumun-rkap.get_pagu`
+  (PDO-PGU-01), dan tidak perlu tabel atau kolom baru di PDO untuk angka ini.
+- Status yang **tidak** dihitung sama sekali: draf, ditolak, dan dikembalikan untuk revisi. Perilaku ini bawaan,
+  karena MCP tidak mengirim filter status.
+- `diajukan` dan `final` memakai Σ `pdo_details.amount` per baris, **bukan** `pdo_headers.grand_total_amount`
+  (yang memuat potongan panjar).
 - `realisasi` = Σ nilai `realization_entries` per item → sub-kategori, per bulan periode PDO.
 - Dikecualikan: item `is_deduction` (potongan panjar), `is_fund_return`, dan kategori yang dikecualikan dari pagu
   (PDO-PGU-09). Dikelompokkan per `expense_items.subcategory_id` saat ini.
@@ -147,7 +199,7 @@ baru — cukup menambah tool dengan pola yang sama dan men-deploy ulang server y
 | :--- | :--- | :--- | :--- |
 | PDO-MCP-01 | `list_estates` | — | PDO-API-02 |
 | PDO-MCP-02 | `list_subcategories` | `include_inactive?` | PDO-API-03 |
-| PDO-MCP-03 | `budget_usage` | `year`, `units?[]`, `month_from?`, `month_to?` | PDO-API-04 |
+| PDO-MCP-03 | `budget_usage` | `year`, `units[]`, `month_from`, `month_to` (semua wajib) | PDO-API-04 |
 | PDO-MCP-04 | `list_roles` | — | PDO-API-06 |
 
 **PDO-MCP-05 — Hosting (K-21).** `mcp-pdo` dijalankan mode `http` di server AWS yang sama dengan RKAP (Docker Compose
@@ -275,6 +327,12 @@ periode, dengan justifikasi).
    sub-kategori tanpa pagu → ditolak (FR-PDO-05); RKAP dimatikan → diajukan dengan penanda `tidak_tersedia` dalam
    < 3 detik.
 6. **Snapshot:** setelah RKAP direvisi, pemeriksaan PDO lama tetap menunjukkan versi & angka saat diajukan.
+7. **Endpoint integrasi lewat MCP produksi:** dari server, `initialize` ke `http://127.0.0.1:18082/mcp` (token dari
+   `.env` `mcp-pdo`), lalu `tools/call` untuk `list_estates`, `list_roles`, `list_subcategories` dan `budget_usage`.
+   Lulus bila tidak ada `isError` dan isinya data sesuai PDO-API-U-02, bukan pesan "could not be found".
+   Uji kontrak lokal tetap dengan `npm test` di repo `mcp-pdo`.
+8. **Peralihan akun MCP (PDO-ROL-03):** setelah akun `mcp-pdo` berperan `INTEGRASI_RKAP`, ke-26 tool tetap berjalan
+   dan percobaan `POST` apa pun dengan token akun itu mendapat 403.
 
 ---
 
@@ -283,7 +341,7 @@ periode, dengan justifikasi).
 | PRD / SRS RKAP | SRS PDO |
 | :--- | :--- |
 | PRD §4 peran Direktur Operasional, K-15 | PDO-ROL-01 |
-| K-20/K-21 akun baca MCP | PDO-ROL-02, PDO-MCP-05 |
+| K-20/K-21 akun baca MCP | PDO-ROL-02, PDO-ROL-03, PDO-MCP-05 |
 | K-14, PRD §10 butir 6, FR-DAT-01 | PDO-KBN-01..03, PDO-API-02, PDO-MCP-01 |
 | K-04, Lampiran A, IS-14, K-26/27 | PDO-MST-01..10 |
 | FR-PDO-02, BR-PGU-01, SRS RKAP MCP-04 | PDO-API-04/05, PDO-MCP-03 |
@@ -309,5 +367,6 @@ periode, dengan justifikasi).
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-03 | Disunting di tempat menjawab `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md`: endpoint `/integration/*` dibuat baru dan memakai ulang logika yang ada (PDO-API-U-01); kontrak bersama envelope, galat, dan serialisasi query (PDO-API-U-02); bentuk respons PDO-API-02/03/04/06 menjadi objek; definisi `final` dan status yang dihitung di PDO-API-05; parameter `budget_usage` wajib; rincian hak `INTEGRASI_RKAP` dan PDO-ROL-03 (ganti akun MCP `ADMIN`); uji 7–8. |
 | 1.0 | 2026-12-02 | Disunting di tempat (K-28, K-32): PDO-API-08 penyegaran akses pengguna untuk RKAP; PDO-MCP-01..04 ditegaskan sebagai tool tambahan di server MCP PDO yang sudah berjalan. |
 | 1.0 | 2026-11-27 | Terbit pertama, diturunkan dari PRD RKAP v1.0 atas instruksi pemilik produk. |
