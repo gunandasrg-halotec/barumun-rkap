@@ -45,7 +45,7 @@ final class ValidasiRkap
                 if ($areal->isEmpty()) {
                     $tambah('Areal statemen belum terisi.');
                 } else {
-                    $blok = $this->mcp->panggilPanen('list_blok', ['unit' => $u->unit_kode, 'tahun' => $u->tahun]);
+                    $blok = $this->mcp->panggilPanen('list_blok', ['unit' => $u->unit_kode]);
                     $terdaftar = array_column($blok['data'], 'aktif', 'id');
                     if ($blok['sumber_basi'] || $areal->contains(fn ($a) => empty($terdaftar[$a->blok_ref]))) {
                         $tambah('Referensi blok hilang, tidak aktif, atau belum segar.');

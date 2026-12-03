@@ -1,0 +1,17 @@
+{
+  "unit_id": "DEMO-JM",
+  "unit_kode": "JM",
+  "blok": [
+    {
+      "id": "DEMO-JM-01",
+      "kode_blok": "DEMO-01",
+      "tahun_tanam": 2014,
+      "luas_ha": 15,
+      "status": "TM",
+      "jumlah_pokok": 1995,
+      "komposisi_pokok": null
+    }
+  ],
+  "total_luas_ha": 15,
+  "total_pokok": 1995
+}

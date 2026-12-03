@@ -1,0 +1,17 @@
+{
+  "unit_id": "DEMO-SS-RPL",
+  "unit_kode": "SS-RPL",
+  "blok": [
+    {
+      "id": "DEMO-SS-RPL-01",
+      "kode_blok": "DEMO-01",
+      "tahun_tanam": 2026,
+      "luas_ha": 10,
+      "status": "TBM",
+      "jumlah_pokok": 1330,
+      "komposisi_pokok": null
+    }
+  ],
+  "total_luas_ha": 10,
+  "total_pokok": 1330
+}

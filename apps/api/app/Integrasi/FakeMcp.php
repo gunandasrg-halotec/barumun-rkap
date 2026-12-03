@@ -19,6 +19,19 @@ final class FakeMcp implements TransportMcp
 
         $path = base_path("tests/Fixtures/mcp/{$server}/{$tool}.json");
 
+        if (in_array($tool, ['list_blok', 'list_tarif_pekerjaan', 'list_hari_libur'], true)) {
+            $id = $argumen['unit'] ?? $argumen['tahun'];
+            if (! in_array($id, ['KP', 2027], true)) {
+                $path = base_path("tests/Fixtures/mcp/{$server}/{$id}/{$tool}.json");
+            }
+            if (! is_file($path)) {
+                return match ($tool) {
+                    'list_hari_libur' => ['tahun' => $id, 'hari_libur' => []],
+                    'list_blok' => ['unit_kode' => $id, 'unit_id' => 'DEMO-'.$id, 'blok' => [], 'total_luas_ha' => null, 'total_pokok' => null],
+                    default => ['unit_kode' => $id, 'unit_id' => 'DEMO-'.$id, 'tarif' => []],
+                };
+            }
+        }
         if (! is_file($path)) {
             throw new GalatMcp(503);
         }
@@ -59,13 +72,6 @@ final class FakeMcp implements TransportMcp
                     && in_array($item['unit_id'], $argumen['units'], true)
                     && $item['month'] >= $argumen['month_from'] && $item['month'] <= $argumen['month_to']),
             )),
-            'list_blok' => array_values(array_filter($data, fn (array $item): bool => $item['unit'] === $argumen['unit']
-                && $item['tahun_tanam'] <= ($argumen['tahun'] ?? PHP_INT_MAX))),
-            'list_hari_libur' => array_values(array_filter($data, fn (array $item): bool => (int) substr($item['tanggal'], 0, 4) === $argumen['tahun'])),
-            // Tarif sintetis sama untuk semua unit kebun pada fixture demo.
-            'list_tarif_pekerjaan' => in_array($argumen['unit'], ['KP', 'BN', 'JM', 'SS', 'SS-RPL'], true)
-                ? array_values(array_filter($data, fn (array $item): bool => (int) substr($item['berlaku_mulai'], 0, 4) <= ($argumen['tahun'] ?? PHP_INT_MAX)))
-                : [],
             default => $data,
         };
     }

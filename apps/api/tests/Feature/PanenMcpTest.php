@@ -26,17 +26,17 @@ final class PanenMcpTest extends TestCase
         Http::fake();
         config(['mcp.fake' => true]);
         $client = app(McpClient::class);
-        $blok = $client->panggilPanen('list_blok', ['unit' => 'KP', 'tahun' => 2027]);
+        $blok = $client->panggilPanen('list_blok', ['unit' => 'KP']);
         self::assertSame(['DEMO-KP-01', 'DEMO-KP-02'], array_column($blok['data'], 'id'));
-        self::assertSame(2400, $blok['data'][0]['produktif']);
-        self::assertSame($blok, $client->panggilPanen('list_blok', ['tahun' => 2027, 'unit' => 'KP']));
+        self::assertArrayNotHasKey('produktif', $blok['data'][0]);
+        self::assertSame($blok, $client->panggilPanen('list_blok', ['unit' => 'KP']));
         self::assertSame(['DEMO-BN-01', 'DEMO-BN-02'], array_column($client->panggilPanen('list_blok', ['unit' => 'BN'])['data'], 'id'));
 
         $libur = $client->panggilPanen('list_hari_libur', ['tahun' => 2027]);
         self::assertCount(4, $libur['data']);
         self::assertCount(1, $client->panggilPanen('list_hari_libur', ['tahun' => 2026])['data']);
-        self::assertSame(170000, $client->panggilPanen('list_tarif_pekerjaan', ['unit' => 'KP', 'tahun' => 2027])['data'][0]['tarif']);
-        self::assertSame([], $client->panggilPanen('list_tarif_pekerjaan', ['unit' => 'HO', 'tahun' => 2027])['data']);
+        self::assertSame(170000, $client->panggilPanen('list_tarif_pekerjaan', ['unit' => 'KP'])['data'][0]['tarif']);
+        self::assertSame([], $client->panggilPanen('list_tarif_pekerjaan', ['unit' => 'HO'])['data']);
         self::assertSame(6, McpCallLog::where('server', McpClient::SERVER_PANEN)->count());
         Http::assertNothingSent();
     }
@@ -48,7 +48,7 @@ final class PanenMcpTest extends TestCase
             ->push(['jsonrpc' => '2.0', 'id' => 1, 'result' => ['protocolVersion' => '2025-03-26']])
             ->push('', 202)
             ->push(['jsonrpc' => '2.0', 'id' => 2, 'result' => ['structuredContent' => ['data' => [
-                ['tanggal' => '2027-01-01', 'nama' => 'Tahun Baru', 'jenis' => 'nasional'],
+                'tahun' => 2027, 'hari_libur' => [['tanggal' => '2027-01-01', 'keterangan' => 'Tahun Baru']],
             ]]]])
             ->push(['private' => 'jangan-masuk-log'], 503);
 

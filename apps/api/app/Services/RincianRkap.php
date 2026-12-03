@@ -132,9 +132,9 @@ final class RincianRkap
                 $data['tarif'] = DB::table('harga_satuan')->where('tahun_anggaran_id', $u->tahun_anggaran_id)
                     ->where('kebun_kode', $u->kebun_kode)->where('bahan_id', $bahan->id)->where('ref_tidak_ditemukan', false)->value('harga');
             } elseif ($kegiatan && $u->jenis === 'kebun') {
-                $ref = $mcp->panggilPanen('list_tarif_pekerjaan', ['unit' => $u->unit_kode, 'tahun' => $u->tahun]);
+                $ref = $mcp->panggilPanen('list_tarif_pekerjaan', ['unit' => $u->unit_kode]);
                 $data['tarif'] = collect($ref['data'])->where('kode_pekerjaan', $kegiatan->kode)
-                    ->where('berlaku_mulai', '<=', $u->tahun.'-12-31')->sortByDesc('berlaku_mulai')->first()['tarif'] ?? null;
+                    ->first()['tarif'] ?? null;
             } else {
                 $data['tarif'] = null;
             }

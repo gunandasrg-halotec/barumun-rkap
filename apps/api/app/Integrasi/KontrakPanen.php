@@ -12,12 +12,12 @@ final class KontrakPanen
     public static function argumen(string $tool, array $a): bool
     {
         if ($tool === 'get_realisasi_bulanan') {
-            return count($a) === 2 && isset(self::UNIT[$a['unit'] ?? '']) && is_int($a['tahun'] ?? null)
+            return count($a) === 2 && is_string($a['unit'] ?? null) && isset(self::UNIT[$a['unit']]) && is_int($a['tahun'] ?? null)
                 && $a['tahun'] >= 2020 && $a['tahun'] <= 2100;
         }
         $harga = $tool === 'get_harga_tbs_trend';
 
-        return count($a) === ($harga ? 4 : 3) && isset(self::UNIT[$a['kebun'] ?? ''])
+        return count($a) === ($harga ? 4 : 3) && is_string($a['kebun'] ?? null) && isset(self::UNIT[$a['kebun']])
             && self::tanggal($a['start_date'] ?? null) && self::tanggal($a['end_date'] ?? null)
             && $a['start_date'] <= $a['end_date'] && (! $harga || ($a['granularity'] ?? '') === 'month');
     }
@@ -60,7 +60,7 @@ final class KontrakPanen
                 self::cek(is_int($m) && $m >= 1 && $m <= 12 && ! isset($seen[$m]));
                 $seen[$m] = true;
             } else {
-                self::cek(strcasecmp($r['kebun'] ?? '', self::UNIT[$a['kebun']]) === 0);
+                self::cek(is_string($r['kebun'] ?? null) && strcasecmp($r['kebun'], self::UNIT[$a['kebun']]) === 0);
             }
             if ($tool === 'get_harga_tbs_trend') {
                 $t = $r['periode'] ?? null;
