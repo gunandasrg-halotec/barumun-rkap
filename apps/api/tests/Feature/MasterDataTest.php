@@ -102,6 +102,21 @@ final class MasterDataTest extends TestCase
         $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'asumsi_tahunan', 'aksi' => 'sinkron_referensi']);
     }
 
+    public function test_pengaturan_ent33_dibatasi_dan_diaudit(): void
+    {
+        $path = '/api/v1/pengaturan';
+        $keuangan = $this->token('MANAJER_KEUANGAN');
+        $this->getJson($path, $keuangan)->assertOk()->assertJsonPath('data.rpl_sumber_realisasi', 'pmo')
+            ->assertJsonPath('data.kewajaran_ambang_persen', '20');
+        $this->putJson($path.'/rpl_sumber_realisasi', ['nilai' => 'pdo'], $keuangan)->assertOk();
+        $admin = $this->token('ADMIN');
+        $this->putJson($path.'/kewajaran_ambang_persen', ['nilai' => '12.5'], $admin)->assertOk();
+        $this->putJson($path.'/rpl_sumber_realisasi', ['nilai' => 'keduanya'], $admin)->assertUnprocessable();
+        $this->putJson($path.'/rpl_sumber_realisasi', ['nilai' => 'pmo'], $this->token('KERANI'))->assertForbidden();
+        $this->assertDatabaseHas('pengaturan', ['kunci' => 'rpl_sumber_realisasi', 'nilai' => 'pdo']);
+        $this->assertDatabaseCount('audit_log', 2);
+    }
+
     private function bahan(): string
     {
         $token = $this->token('ADMIN');

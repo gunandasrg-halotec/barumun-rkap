@@ -18,7 +18,7 @@ final class RealisasiRkap
     {
         $hasil = ['pdo' => [], 'panen' => [], 'pmo' => [], 'mekari' => [], 'meta' => [
             'sumber_basi' => [], 'sumber_tidak_tersedia' => [],
-        ], 'rpl_sumber' => config('realisasi.rpl_sumber') === 'pdo' ? 'pdo' : 'pmo'];
+        ], 'rpl_sumber' => Pengaturan::nilai('rpl_sumber_realisasi')];
         $jam = self::waktu();
         $bulan = $tahun < $jam->year ? $bulan : ($tahun === $jam->year ? min($bulan, $jam->month) : 0);
         if ($unit === [] || $bulan < 1) {

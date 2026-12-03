@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DataTahunanController;
 use App\Http\Controllers\IntegrasiController;
 use App\Http\Controllers\MasterDasarController;
+use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RevisiRkapController;
 use App\Http\Middleware\SegarkanSesi;
@@ -41,6 +42,8 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
         Route::put('/'.$master.'/{id}', [MasterDasarController::class, 'update'])->whereUuid('id')->defaults('master', $master);
         Route::delete('/'.$master.'/{id}', [MasterDasarController::class, 'destroy'])->whereUuid('id')->defaults('master', $master);
     }
+    Route::get('/pengaturan', [PengaturanController::class, 'index']);
+    Route::put('/pengaturan/{kunci}', [PengaturanController::class, 'simpan']);
     require __DIR__.'/budget.php';
     require __DIR__.'/modul_anggaran.php';
     require __DIR__.'/impor.php';
