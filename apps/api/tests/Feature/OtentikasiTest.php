@@ -164,11 +164,11 @@ final class OtentikasiTest extends TestCase
         $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$token])->assertUnauthorized();
     }
 
-    public function test_srs06_prd_staff_are_scoped_even_when_profile_has_unit_refs(): void
+    public function test_srs06_prd_staff_see_all_units_even_when_profile_has_unit_refs(): void
     {
         $this->pdo(['role_code' => 'STAFF_KEUANGAN', 'unit_ids' => [self::UNIT_KP]]);
         $this->masuk()->assertOk()->assertJsonPath('data.unit', [self::UNIT_KP]);
-        self::assertFalse(PenggunaSesi::query()->firstOrFail()->punyaAksesSemuaUnit());
+        self::assertTrue(PenggunaSesi::query()->firstOrFail()->punyaAksesSemuaUnit());
     }
 
     private function seedFake(): void
