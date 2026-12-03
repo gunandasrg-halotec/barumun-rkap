@@ -1,4 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
+import { BukaTahun } from './BukaTahun'
 import { PanelAnggaran } from './Anggaran'
 import { PanelImpor } from './Impor'
 import { PanelDasbor, PanelSerapan } from './Laporan'
@@ -164,6 +165,9 @@ export function App() {
           </select>}
         </header>
         <main className="konten">
+          {sesi.peran === 'MANAJER_KEUANGAN' && tahunApi.data && (aktif.id === 'rkap' || (!tahun && aktif.id === 'dasbor')) &&
+            <BukaTahun daftar={opsiTahun} token={sesi.token} kedaluwarsa={kedaluwarsa} dibuka={baru=>{aturTahun(baru); tahunApi.muat()}}/>}
+
           {!tahun && aktif.id !== 'integrasi' ? <section className="kartu">{tahunApi.galat ? <Galat pesan={tahunApi.galat}/> : tahunApi.data ? 'Belum ada tahun anggaran.' : 'Memuat tahun anggaran…'}</section> : aktif.id === 'pdo' ? (
             <section className="kartu" aria-labelledby="pdo-di-aplikasi-sumber">
               <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>

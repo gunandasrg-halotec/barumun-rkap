@@ -131,3 +131,26 @@ it('NFR-02: angka dan Rupiah memakai locale id-ID tanpa desimal Rupiah', () => {
   expect(formatRupiah(1234.4).replace(/\s/g, '')).toBe('Rp1.234')
   expect(formatRupiah(999999999999999999n).replace(/\s/g, '')).toBe('Rp999.999.999.999.999.999')
 })
+
+it.each([{awal:[]},{awal:[2030]}])('FR-RKP-01: manajer membuka tahun baru dari daftar $awal',async({awal})=>{
+  const tahun:number[]=[...awal]
+  const profil={pengguna:{id:'u',nama:'Manajer',email:'uji@example.test'},peran:'MANAJER_KEUANGAN',unit:[]}
+  const request=vi.fn(async(jalur:string,init:RequestInit)=>{
+    if(jalur.endsWith('/tahun') && init.method==='POST'){tahun.push(2031);return Response.json({success:true,data:{tahun:2031}})}
+    const data=jalur.endsWith('/tahun') ? tahun.map(t=>({tahun:t,status:'dibuka'}))
+      : jalur.endsWith('/auth/login') ? {...profil,token:'uji'} : jalur.endsWith('/me') ? profil : jalur.includes('/unit?') ? {versi:{id:'v0',kode:'v0',status:'draf'},unit:[],total:{}} : {versi:[]}
+    return Response.json({success:true,data})
+  })
+  vi.stubGlobal('fetch',request)
+  window.history.replaceState(null,'','/#/rkap')
+  render(<App/>)
+  const user=await masuk()
+  const detail=(await screen.findByText('Buka tahun anggaran baru')).closest('details')!
+  if(!detail.open) await user.click(screen.getByText('Buka tahun anggaran baru'))
+  await user.type(screen.getByRole('spinbutton',{name:'Tahun baru'}),'2031')
+  if(tahun.includes(2030)) await user.click(screen.getByLabelText('Salin dari 2030'))
+  const copy=tahun.includes(2030)
+  await user.click(screen.getByRole('button',{name:'Buka tahun anggaran'}))
+  await waitFor(()=>expect((screen.getByLabelText('Tahun anggaran') as HTMLSelectElement).value).toBe('2031'))
+  expect(request).toHaveBeenCalledWith('/api/v1/tahun',expect.objectContaining({method:'POST',body:JSON.stringify(copy?{tahun:2031,salin_dari:2030}:{tahun:2031})}))
+})
