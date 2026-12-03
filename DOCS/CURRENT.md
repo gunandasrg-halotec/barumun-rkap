@@ -24,6 +24,7 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-12-03 | PR #2 (KD-01..KD-16) di-merge ke main. PR `mcp-panen` & `mcp-pmo` di-merge; CI/CD dipasang di 3 repo MCP. Memo lanjutan setup SSH & rilis untuk Claude Code: `guides/Memo_Claude_Code_Setup_CICD_MCP_2026-12-03.md`. Dokumen berlaku tidak berubah. |
 | 2026-12-02 | SRS Tool MCP PDO, Panen, PMO v1.0 terbit (tool tambahan di server MCP yang sudah berjalan). SRS RKAP (SRS-21, Lampiran B) dan SRS Penyempurnaan PDO (§5) merujuk ke SRS tool. README: jenis SRS ditambah. |
 | 2026-12-02 | K-34: PRD (§5 Unit, FR-LAP-07), SRS (API-63, SRS-30), mockup (filter per unit di Anggaran & Realisasi) disunting di tempat. |
 | 2026-12-02 | K-33: IS-11 ditutup — PRD (IS-11, §10) dan SRS RKAP (ENT-32, MCP-13) disunting di tempat. |
