@@ -3,7 +3,7 @@
 **Untuk**: Arsitek dan tim Panen · **Dari**: Tim RKAP
 **Tanggal**: 2026-11-27
 **Acuan**: PRD FR-DAT-02/03/04/05 · SRS ENT-09..16, API-10..16, SRS-06, Lampiran B
-**Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Tidak — demo lokal memakai kontrak sementara
 
 ## Kondisi sekarang
@@ -16,4 +16,4 @@ Gunakan Panen untuk tampilan blok aktif, dan simpan luas/pokok hanya sebagai sna
 
 ## Keputusan
 
-Menunggu arsitek dan tim Panen.
+K-31: luas dan pokok adalah snapshot Panen; fase ditetapkan penyusun.

@@ -3,7 +3,7 @@
 **Untuk**: Arsitek dan tim PDO · **Dari**: Tim RKAP
 **Tanggal**: 2026-11-27
 **Acuan**: SRS RKAP v1.0 SRS-05, JOB-03 · SRS PDO v1.0 PDO-API-01, PDO-MCP-04
-**Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Ya — penyegaran otomatis sesi PDO
 
 ## Kondisi sekarang
@@ -20,4 +20,4 @@ Sepakati kontrak penyegaran identitas per ID pengguna untuk akun layanan yang be
 
 ## Keputusan
 
-Menunggu arsitek dan tim PDO.
+K-28: segarkan akses lewat PDO-API-08 atau minta login ulang setelah 60 menit.

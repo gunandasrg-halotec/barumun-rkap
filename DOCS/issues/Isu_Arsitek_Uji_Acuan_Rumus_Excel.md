@@ -3,7 +3,7 @@
 **Untuk:** Arsitek / tim RKAP
 **Tanggal:** 2026-11-27
 **Acuan:** SRS-12, CALC-01, SRS-29, BR-HRG-03
-**Status:** Terbuka
+**Status: Diputuskan (K-28–K-34)**
 
 ## Kondisi sekarang
 
@@ -15,4 +15,4 @@ Regresi Fase 3 memeriksa 522 baris dari checkpoint kebutuhan dan menguji kasus k
 
 ## Keputusan
 
-Menunggu arsitek.
+K-30: gunakan checkpoint kebutuhan; 14 selisih Excel memerlukan konfirmasi tim Barumun.

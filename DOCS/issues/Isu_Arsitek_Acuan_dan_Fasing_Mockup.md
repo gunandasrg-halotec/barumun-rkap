@@ -3,7 +3,7 @@
 **Untuk**: Arsitek · **Dari**: Tim RKAP
 **Tanggal**: 2026-11-27
 **Acuan**: CURRENT.md · mockup v0.1 · PRD v1.0 (`NFR-05`, `BR-FAS-01`) · SRS v1.0 (`SRS-03`, `CALC-05`)
-**Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Tidak — kulit antarmuka Fase 0
 
 ## Kondisi sekarang
@@ -20,4 +20,5 @@ Perbarui rujukan visual dan contoh saat mockup direvisi. Sementara, pakai
 PRD v1.0 sebagai acuan dan jangan porting `spread`; Fase 3 mengikuti CALC-05.
 
 ## Keputusan
-Menunggu arsitek.
+
+K-29/K-32: PRD dan SRS berlaku bila contoh fasing mockup berbeda.

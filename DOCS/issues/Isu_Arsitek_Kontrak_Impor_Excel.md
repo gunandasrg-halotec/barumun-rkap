@@ -3,7 +3,7 @@
 **Untuk**: Arsitek · **Dari**: Tim RKAP\
 **Tanggal**: 2026-11-27\
 **Acuan**: FR-IMP-01/04/06/07, FR-RKP-08, SRS-27..29, API-40..44, ENT-24, mockup Impor Excel\
-**Status**: Terbuka\
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Simpan areal/RKB dan sebagian migrasi produksi; tidak memblokir alur biaya.
 
 ## Kondisi sekarang
@@ -22,4 +22,4 @@ Tetapkan payload dan atomisitas penyimpanan non-biaya. Sementara, jangan simpan 
 
 ## Keputusan
 
-Menunggu arsitek/pemilik produk.
+K-30: areal hanya pembanding; histori disimpan; rencana produksi dan RKB ditimpa setelah konfirmasi.

@@ -3,7 +3,7 @@
 **Untuk**: Arsitek · **Dari**: Tim RKAP\
 **Tanggal**: 2026-11-27\
 **Acuan**: BR-HRG-02/03, CALC-01, SRS-29, ERR-IMP-11, IS-14\
-**Status**: Terbuka\
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Penyimpanan data yang bahan/satuan/operand atau pemetaan PDO belum dapat dibuktikan.
 
 ## Kondisi sekarang
@@ -20,4 +20,4 @@ Tetapkan ambang anomali khusus bila berbeda dari ambang kewajaran 20%; validasi 
 
 ## Keputusan
 
-Menunggu arsitek/pemilik produk.
+K-30: ambang kewajaran berasal dari pengaturan; harga diseragamkan hanya pada Draf/Dikembalikan.
