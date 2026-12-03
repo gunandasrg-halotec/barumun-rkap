@@ -91,7 +91,8 @@ final class HttpMcp implements TransportMcp
         }
 
         if ($hasil['isError'] ?? false) {
-            throw new GalatMcp(503);
+            $pesan = $hasil['content'][0]['text'] ?? '';
+            throw new GalatMcp(503, false, is_string($pesan) && (bool) preg_match('/unknown tool|tool .*not found|tool not found/i', $pesan));
         }
         if (array_key_exists('structuredContent', $hasil)) {
             return $hasil['structuredContent'];
@@ -134,7 +135,9 @@ final class HttpMcp implements TransportMcp
                 continue;
             }
             if (isset($item['error'])) {
-                throw new GalatMcp(503);
+                $pesan = $item['error']['message'] ?? '';
+                $absen = $id === 2 && is_string($pesan) && preg_match('/unknown tool|tool .*not found|tool not found/i', $pesan);
+                throw new GalatMcp(503, false, (bool) $absen);
             }
             if (is_array($item['result'] ?? null)) {
                 return $item['result'];

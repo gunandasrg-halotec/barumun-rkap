@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Integrasi\GalatMcp;
+use App\Integrasi\KontrakPanen;
 use App\Integrasi\McpClient;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -30,7 +31,7 @@ final class RealisasiRkap
             ->pluck('unit_pdo_pengendali_ref');
         $unitPdo = collect($unit)->reject(fn ($u) => $u->jenis === 'proyek')->pluck('unit_ref')->merge($pengendali)
             ->filter(fn ($id) => is_string($id) && Str::isUuid($id))->unique()->values()->all();
-        $unitKebun = collect($unit)->where('jenis', 'kebun')->pluck('unit_ref')->filter()->unique()->values()->all();
+        $unitKebun = collect($unit)->where('jenis', 'kebun')->filter(fn ($u) => ! empty($u->unit_ref))->unique('unit_ref')->values()->all();
 
         if (in_array('pdo', $sumber, true) && $unitPdo !== []) {
             $this->pdo($hasil, $unitPdo, $tahun, $bulan);
@@ -90,20 +91,110 @@ final class RealisasiRkap
         }
     }
 
+    // MCP-08/09, ENT-30: referensi PDO disimpan di RKAP; Panen mengenal kode unit.
     private function panen(array &$hasil, array $units, int $tahun, int $bulan): void
     {
-        // shortcut: skema tool Panen belum diverifikasi; snapshot yang tersedia boleh dibaca, tanpa angka demo.
-        $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PANEN;
-        $baris = [];
-        foreach (['produksi_kg' => 'kg', 'pendapatan_sp' => 'pendapatan_sp'] as $jenis => $nama) {
-            foreach ($this->snapshot($tahun, $bulan, $jenis, $units) as $r) {
-                $kunci = $r->unit_ref.'/'.$r->bulan;
-                $baris[$kunci] ??= ['unit_ref' => $r->unit_ref, 'bulan' => $r->bulan, 'kg' => null, 'tandan' => null,
-                    'bjr' => null, 'hari_panen' => null, 'pendapatan_sp' => null, 'harga_tbs' => null];
-                $baris[$kunci][$nama] = (int) $r->nilai;
+        foreach ($units as $u) {
+            $kode = $u->unit_kode;
+            if (! isset(KontrakPanen::UNIT[$kode])) {
+                $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PANEN;
+
+                continue;
             }
+            $baris = [];
+            $terbaca = [];
+            $ambil = function (string $tool, array $args) use (&$hasil): array {
+                $paket = $this->mcp->panggilPanen($tool, $args);
+                if ($paket['sumber_basi']) {
+                    $hasil['meta']['sumber_basi'][] = $paket['sumber_basi'];
+                }
+
+                return $paket;
+            };
+            $buat = fn (int $m): array => ['unit_ref' => $u->unit_ref, 'bulan' => $m, 'kg' => null,
+                'tandan' => null, 'bjr' => null, 'hari_panen' => null, 'pendapatan_sp' => null, 'harga_tbs' => null];
+            $simpan = function (int $m, array $nilai, array $paket, string $tool) use ($u, $tahun, &$baris, &$terbaca): void {
+                $baris[$m] = $nilai;
+                if ($paket['sumber_basi']) {
+                    return;
+                }
+                $terbaca[$m] = true;
+                DB::transaction(function () use ($u, $tahun, $m, $nilai, $paket, $tool, &$baris): void {
+                    $periode = $this->periode($tahun, $m);
+                    foreach (['produksi_kg' => 'kg', 'pendapatan_sp' => 'pendapatan_sp'] as $jenis => $k) {
+                        $kunci = ['tahun' => $tahun, 'bulan' => $m, 'unit_ref' => $u->unit_ref, 'jenis' => $jenis, 'subkategori_ref' => null];
+                        $q = DB::table('realisasi_snapshot')->where($kunci);
+                        $lama = $q->first();
+                        $waktu = Carbon::parse($paket['diambil_pada']);
+                        if ($periode->ditutup_pada !== null || ($lama && Carbon::parse($lama->diambil_pada)->gt($waktu))) {
+                            $baris[$m][$k] = $lama ? (int) $lama->nilai : null;
+                        } elseif ($nilai[$k] === null) {
+                            $q->delete();
+                        } else {
+                            $kolom = ['nilai' => $nilai[$k], 'sumber_tool' => 'barumun-panen.'.$tool, 'diambil_pada' => $waktu];
+                            if ($lama) {
+                                $q->update([...$kolom, 'updated_at' => now()]);
+                            } else {
+                                DB::table('realisasi_snapshot')->insert([...KonteksRkap::kolom(), ...$kunci, ...$kolom]);
+                            }
+                        }
+                    }
+                });
+            };
+            try {
+                $tool = 'get_realisasi_bulanan';
+                $paket = $ambil($tool, ['unit' => $kode, 'tahun' => $tahun]);
+                $perBulan = array_column($paket['data'], null, 'bulan');
+                foreach (range(1, $bulan) as $m) {
+                    $r = $perBulan[$m] ?? [];
+                    $simpan($m, array_replace($buat($m), ['kg' => $r['kg_netto'] ?? null, 'tandan' => $r['janjang'] ?? null,
+                        'bjr' => $r['bjr'] ?? null, 'hari_panen' => $r['hari_panen'] ?? null, 'pendapatan_sp' => $r['pendapatan_sp'] ?? null,
+                        'harga_tbs' => $r['harga_rata_kg'] ?? null]), $paket, $tool);
+                }
+            } catch (GalatMcp $e) {
+                if ($e->toolTidakAda) {
+                    foreach (range(1, $bulan) as $m) {
+                        $awal = Carbon::create($tahun, $m, 1);
+                        try {
+                            $tool = 'get_production_summary';
+                            $paket = $ambil($tool, ['kebun' => $kode, 'start_date' => $awal->toDateString(), 'end_date' => $awal->endOfMonth()->toDateString()]);
+                            $r = $paket['data'][0] ?? [];
+                            $simpan($m, array_replace($buat($m), ['kg' => isset($r['total_ton']) ? (int) round($r['total_ton'] * 1000) : null,
+                                'tandan' => $r['total_janjang'] ?? null, 'bjr' => $r['avg_kg_per_tandan'] ?? null, 'hari_panen' => $r['hari_panen'] ?? null,
+                                'pendapatan_sp' => $r['pendapatan_tbs_rp'] ?? null]), $paket, $tool);
+                        } catch (GalatMcp) {
+                            $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PANEN;
+                            break;
+                        }
+                    }
+                } else {
+                    $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PANEN;
+                }
+            }
+            try {
+                $akhir = Carbon::create($tahun, $bulan, 1)->endOfMonth()->toDateString();
+                foreach ($ambil('get_harga_tbs_trend', ['kebun' => $kode, 'start_date' => $tahun.'-01-01', 'end_date' => $akhir, 'granularity' => 'month'])['data'] as $r) {
+                    $m = (int) substr($r['periode'], 5, 2);
+                    $baris[$m] ??= $buat($m);
+                    $baris[$m]['harga_tbs'] = $r['harga_rata2_kg'];
+                }
+            } catch (GalatMcp) {
+                $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PANEN;
+            }
+            foreach (['produksi_kg' => 'kg', 'pendapatan_sp' => 'pendapatan_sp'] as $jenis => $k) {
+                foreach ($this->snapshot($tahun, $bulan, $jenis, [$u->unit_ref]) as $snap) {
+                    if (! isset($terbaca[$snap->bulan])) {
+                        $baris[$snap->bulan] ??= $buat($snap->bulan);
+                        $baris[$snap->bulan][$k] = (int) $snap->nilai;
+                        if (! $snap->final) {
+                            $hasil['meta']['sumber_basi'][] = ['server' => McpClient::SERVER_PANEN, 'terakhir_sukses_pada' => Carbon::parse($snap->diambil_pada)->toISOString()];
+                        }
+                    }
+                }
+            }
+            ksort($baris);
+            array_push($hasil['panen'], ...array_values($baris));
         }
-        $hasil['panen'] = array_values($baris);
     }
 
     private function snapshot(int $tahun, int $bulan, string $jenis, array $unit): Collection

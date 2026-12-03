@@ -59,6 +59,7 @@ final class McpClient
         $tahun = $argumen['tahun'] ?? null;
         $tahunValid = is_int($tahun) && $tahun >= 1900 && $tahun <= 9999;
         $boleh = match ($tool) {
+            'get_realisasi_bulanan', 'get_production_summary', 'get_harga_tbs_trend', 'get_pemeliharaan_vs_rencana' => KontrakPanen::argumen($tool, $argumen),
             'list_blok', 'list_tarif_pekerjaan' => is_string($unit) && preg_match('/\A[A-Za-z0-9_-]{1,64}\z/', $unit)
                 && (count($argumen) === 1 || (count($argumen) === 2 && $tahunValid)),
             'list_hari_libur' => count($argumen) === 1 && $tahunValid,
@@ -79,7 +80,7 @@ final class McpClient
         $kunci = implode(':', ['rkap', $server, $tool, $fake ? 'fake' : 'http', hash('sha256', json_encode((object) $argumen))]);
         $tersimpan = $tool === 'get_wbd' ? null : Cache::get($kunci);
         if (! $paksa && $tersimpan && ($tersimpan['batas'] > now()->timestamp)) {
-            return ['data' => $tersimpan['data'], 'sumber_basi' => null, ...($tool === 'budget_usage' ? ['diambil_pada' => $tersimpan['tersimpan_pada']] : [])];
+            return ['data' => $tersimpan['data'], 'sumber_basi' => null, ...(($tool === 'budget_usage' || in_array($tool, KontrakPanen::TOOLS, true)) ? ['diambil_pada' => $tersimpan['tersimpan_pada']] : [])];
         }
 
         $mulai = hrtime(true);
@@ -99,7 +100,7 @@ final class McpClient
                 Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + $ttl]);
             }
 
-            return ['data' => $data, 'sumber_basi' => null, ...($tool === 'budget_usage' ? ['diambil_pada' => $waktu->toISOString()] : [])];
+            return ['data' => $data, 'sumber_basi' => null, ...(($tool === 'budget_usage' || in_array($tool, KontrakPanen::TOOLS, true)) ? ['diambil_pada' => $waktu->toISOString()] : [])];
         } catch (GalatMcp $e) {
             $galat = $e;
             if (! $tersimpan) {
@@ -131,6 +132,9 @@ final class McpClient
                 throw new GalatMcp(503);
             }
             $data = $data['data'];
+        }
+        if (in_array($tool, KontrakPanen::TOOLS, true)) {
+            return KontrakPanen::hasil($tool, $data, $argumen);
         }
         if ($tool === 'get_wbd') {
             return ValidasiWbd::hasil($data);

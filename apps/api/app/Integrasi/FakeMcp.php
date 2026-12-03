@@ -9,7 +9,7 @@ final class FakeMcp implements TransportMcp
     {
         $diizinkan = match ($server) {
             McpClient::SERVER => ['list_units', 'list_estates', 'list_subcategories', 'budget_usage'],
-            McpClient::SERVER_PANEN => ['list_blok', 'list_hari_libur', 'list_tarif_pekerjaan'],
+            McpClient::SERVER_PANEN => [...KontrakPanen::TOOLS, 'list_blok', 'list_hari_libur', 'list_tarif_pekerjaan'],
             McpClient::SERVER_PMO => ['get_wbd'],
             default => [],
         };
@@ -26,6 +26,22 @@ final class FakeMcp implements TransportMcp
         $data = json_decode(file_get_contents($path), true);
         if ($tool === 'get_wbd' && ($data['proyek'] ?? null) !== $argumen['project']) {
             throw new GalatMcp(503);
+        }
+
+        if ($tool === 'get_realisasi_bulanan') {
+            if ($data['tahun'] !== $argumen['tahun'] || $data['unit_kode'] !== $argumen['unit']) {
+                return ['unit_id' => 'DEMO-'.$argumen['unit'], 'unit_kode' => $argumen['unit'], 'tahun' => $argumen['tahun'],
+                    'bulan' => [], 'dihitung_pada' => $data['dihitung_pada']];
+            }
+        } elseif (in_array($tool, KontrakPanen::TOOLS, true)) {
+            $key = match ($tool) {
+                'get_production_summary' => 'per_kebun', 'get_harga_tbs_trend' => 'harga_realisasi', default => 'rencana',
+            };
+            if ($data['periode']['start_date'] !== $argumen['start_date'] || $data['periode']['end_date'] !== $argumen['end_date']
+                || $argumen['kebun'] !== 'KP') {
+                $data[$key] = [];
+            }
+            $data['periode'] = array_intersect_key($argumen, array_flip(['start_date', 'end_date', 'granularity']));
         }
 
         return match ($tool) {
