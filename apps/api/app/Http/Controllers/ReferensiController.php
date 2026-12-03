@@ -7,10 +7,17 @@ use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 // API-04/05, SRS-07, MCP-01..03
 final class ReferensiController
 {
+    // API-07, ENT-01
+    public function tahun(): JsonResponse
+    {
+        return ApiResponse::success(DB::table('tahun_anggaran')->orderByDesc('tahun')->get(['tahun', 'status']));
+    }
+
     public function unit(Request $request, McpClient $mcp): JsonResponse
     {
         try {

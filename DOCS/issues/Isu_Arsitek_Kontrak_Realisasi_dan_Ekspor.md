@@ -3,7 +3,7 @@
 - **Untuk**: Arsitek · **Dari**: Tim RKAP
 - **Tanggal**: 2026-11-27
 - **Acuan**: API-61..65, SRS-30..32/50, MCP-04/08/09/11/13/14, IS-11/12
-- **Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 - **Memblokir**: Integrasi realisasi Panen, PMO, dan Mekari; tidak memblokir laporan anggaran.
 
 ## Kondisi sekarang
@@ -19,4 +19,4 @@ Verifikasi skema resmi dan uji kontrak staging; jangan isi angka yang belum ters
 
 ## Keputusan
 
-Menunggu arsitek/pemilik produk.
+K-28/K-32: API-66..69 disahkan; periode yang dibuka manual hanya ditutup kembali oleh Manajer Keuangan.

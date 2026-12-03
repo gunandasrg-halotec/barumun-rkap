@@ -146,6 +146,22 @@ final class OtentikasiTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_job03_refreshes_configured_pdo_scope(): void
+    {
+        config(['rkap_auth.access_token' => 'layanan']);
+        $url = self::PDO_URL.'/api/v1/integration/users/'.self::ID.'/access';
+        Http::fake([$url => Http::response(['success' => true, 'data' => [
+            'id' => self::ID, 'name' => 'Uji', 'email' => self::EMAIL, 'role_code' => 'KERANI',
+            'unit_ids' => [self::UNIT_KP], 'is_active' => true,
+        ]])]);
+        $this->pdo();
+        $token = $this->masuk()->assertOk()->json('data.token');
+        $this->travel(61)->minutes();
+        $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$token])
+            ->assertOk()->assertJsonPath('data.peran', 'KERANI')->assertJsonPath('data.unit', [self::UNIT_KP]);
+        Http::assertSent(fn (Request $r) => $r->url() === $url && $r->hasHeader('Authorization', 'Bearer layanan'));
+    }
+
     public function test_job03_revokes_stale_pdo_tokens_without_pdo_credentials(): void
     {
         $this->pdo();
@@ -164,11 +180,11 @@ final class OtentikasiTest extends TestCase
         $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$token])->assertUnauthorized();
     }
 
-    public function test_srs06_prd_staff_are_scoped_even_when_profile_has_unit_refs(): void
+    public function test_srs06_prd_staff_see_all_units_even_when_profile_has_unit_refs(): void
     {
         $this->pdo(['role_code' => 'STAFF_KEUANGAN', 'unit_ids' => [self::UNIT_KP]]);
         $this->masuk()->assertOk()->assertJsonPath('data.unit', [self::UNIT_KP]);
-        self::assertFalse(PenggunaSesi::query()->firstOrFail()->punyaAksesSemuaUnit());
+        self::assertTrue(PenggunaSesi::query()->firstOrFail()->punyaAksesSemuaUnit());
     }
 
     private function seedFake(): void

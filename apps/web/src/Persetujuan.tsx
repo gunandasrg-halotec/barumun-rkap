@@ -118,7 +118,7 @@ export function PanelPersetujuan({ sesi, tahun, versi, daftarVersi, muatVersi, k
   </div>
 }
 const tingkatOpsi = [['pusat','Pusat biaya'], ['kelompok','Kelompok'], ['subkategori','Sub-kategori PDO'], ['baris','Baris rincian']] as const
-type Banding = { baris: { kunci: string; unit_kode: string; nama: string; nilai_lama: Angka; nilai_baru: Angka; selisih: Angka; persen: Angka }[] }
+type Banding = { baris: { kunci: string; jenis?: string; unit_kode: string; nama: string; nilai_lama: Angka; nilai_baru: Angka; selisih: Angka; persen: Angka }[] }
 function Perbandingan({ sesi, daftar, versi, kedaluwarsa }: { sesi: Sesi; daftar: VersiRkap[]; versi: VersiRkap; kedaluwarsa: () => void }) {
   const [pilihLama, setPilihLama] = useState('')
   const [pilihBaru, setPilihBaru] = useState('')
@@ -137,7 +137,7 @@ function Perbandingan({ sesi, daftar, versi, kedaluwarsa }: { sesi: Sesi; daftar
       </div>
       {!jalur ? <p>Pilih dua versi berbeda.</p> : hasil.galat ? <Galat pesan={hasil.galat} /> : !hasil.data ? <p role="status">Memuat perbandingan…</p> : hasil.data.baris.length === 0 ? <p>Tidak ada rincian untuk dibandingkan.</p> :
         <div className="tabel-data"><table><thead><tr>{['Uraian', 'Unit', lama?.kode, baru?.kode, 'Selisih', 'Perubahan'].map(k => <th key={k} scope="col">{k}</th>)}</tr></thead>
-          <tbody>{hasil.data.baris.map(r => <tr key={r.kunci}><th scope="row">{r.nama}</th><td>{r.unit_kode}</td>
+          <tbody>{hasil.data.baris.map(r => <tr key={r.kunci}><th scope="row">{r.nama}{['tambah', 'hapus'].includes(r.jenis ?? '') && ` · ${r.jenis}`}</th><td>{r.unit_kode}</td>
             {[r.nilai_lama, r.nilai_baru, r.selisih].map((n, i) => <td className="angka-anggaran" key={i}>{angka(n, true)}</td>)}
             <td className="angka-anggaran">{r.persen == null ? '—' : `${angka(r.persen)}%`}</td></tr>)}</tbody>
         </table></div>}

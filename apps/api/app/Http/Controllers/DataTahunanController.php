@@ -36,7 +36,7 @@ final class DataTahunanController
             if (! $unit || ! AksesRkap::boleh($request->user(), 'baca', strtolower($unit['id']))) {
                 $this->tolakUnit();
             }
-            $upah = $this->panen('list_tarif_pekerjaan', $unit['code'], $tahun);
+            $upah = $this->panen('list_tarif_pekerjaan', $unit['code']);
             $tarif = $upah['data'];
             $basi = $this->basi($basi, $upah['sumber_basi']);
         }
@@ -116,7 +116,7 @@ final class DataTahunanController
         $blokRef = $input['blok_ref'] ?? null;
         $blok = null;
         if ($blokRef !== null) {
-            $blokPanen = $this->panen('list_blok', $unit['code'], $tahun);
+            $blokPanen = $this->panen('list_blok', $unit['code']);
             $blok = collect($blokPanen['data'])->first(fn (array $row): bool => (string) $row['id'] === $blokRef && $row['aktif']);
             if (! $blok) {
                 throw ValidationException::withMessages(['blok_ref' => 'Blok tidak ditemukan atau tidak aktif pada unit ini.']);
@@ -195,10 +195,10 @@ final class DataTahunanController
         }
     }
 
-    private function panen(string $tool, string $unit, int $tahun): array
+    private function panen(string $tool, string $unit): array
     {
         try {
-            return $this->mcp->panggilPanen($tool, ['unit' => $unit, 'tahun' => $tahun]);
+            return $this->mcp->panggilPanen($tool, ['unit' => $unit]);
         } catch (GalatMcp $e) {
             $this->galatMcp($e);
         }

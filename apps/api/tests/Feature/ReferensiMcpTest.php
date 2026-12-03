@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\Otentikasi;
+use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
 use App\Models\McpCallLog;
 use App\Models\PenggunaSesi;
@@ -143,6 +144,23 @@ final class ReferensiMcpTest extends TestCase
             Http::assertNothingSent();
             self::assertSame(0, McpCallLog::count());
         }
+    }
+
+    public function test_pdo_mcp03_amplop_budget_usage_dan_penolakan_tahun_salah(): void
+    {
+        $args = ['year' => 2027, 'units' => [self::KP], 'month_from' => 1, 'month_to' => 1];
+        config(['mcp.fake' => true]);
+        $client = app(McpClient::class);
+        $hasil = $client->panggil('budget_usage', $args);
+        self::assertCount(1, $hasil['data']);
+        self::assertSame(25000, $hasil['data'][0]['realisasi']);
+        config(['mcp.fake' => false, 'mcp.pdo.url' => 'https://pdo.example.test/mcp', 'mcp.pdo.token' => 'uji']);
+        Http::fakeSequence()
+            ->push(['jsonrpc' => '2.0', 'id' => 1, 'result' => ['protocolVersion' => '2025-06-18']])
+            ->push('', 202)
+            ->push(['jsonrpc' => '2.0', 'id' => 2, 'result' => ['content' => [['type' => 'text', 'text' => '{"year":2026,"rows":[]}']]]]);
+        $this->expectException(GalatMcp::class);
+        $client->panggil('budget_usage', $args);
     }
 
     private function token(string $role, array $units = []): array

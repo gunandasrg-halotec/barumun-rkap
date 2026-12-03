@@ -45,7 +45,7 @@ final class ValidasiRkap
                 if ($areal->isEmpty()) {
                     $tambah('Areal statemen belum terisi.');
                 } else {
-                    $blok = $this->mcp->panggilPanen('list_blok', ['unit' => $u->unit_kode, 'tahun' => $u->tahun]);
+                    $blok = $this->mcp->panggilPanen('list_blok', ['unit' => $u->unit_kode]);
                     $terdaftar = array_column($blok['data'], 'aktif', 'id');
                     if ($blok['sumber_basi'] || $areal->contains(fn ($a) => empty($terdaftar[$a->blok_ref]))) {
                         $tambah('Referensi blok hilang, tidak aktif, atau belum segar.');
@@ -111,6 +111,7 @@ final class ValidasiRkap
 
     private function kewajaran(object $u, callable $tambah): void
     {
+        $ambang = Pengaturan::nilai('kewajaran_ambang_persen');
         $lama = DB::table('rkap_unit as u')->join('rkap_versi as v', 'v.id', '=', 'u.rkap_versi_id')
             ->join('tahun_anggaran as t', 't.id', '=', 'v.tahun_anggaran_id')
             ->where('u.unit_ref', $u->unit_ref)->where('t.tahun', $u->tahun - 1)
@@ -127,8 +128,8 @@ final class ValidasiRkap
                 $acuan = $rasioSejenis ? MesinAnggaran::rasio((string) BigDecimal::sum(...$rasioSejenis), count($rasioSejenis), 6) : null;
             }
             if ($rasio !== null && $acuan !== null && ! BigDecimal::of($acuan)->isZero()
-                && BigDecimal::of($rasio)->minus($acuan)->abs()->multipliedBy(100)->isGreaterThan(BigDecimal::of($acuan)->multipliedBy(20))) {
-                $tambah($kode.': biaya satuan menyimpang lebih dari 20% dari acuan.', 'peringatan');
+                && BigDecimal::of($rasio)->minus($acuan)->abs()->multipliedBy(100)->isGreaterThan(BigDecimal::of($acuan)->multipliedBy($ambang))) {
+                $tambah($kode.': biaya satuan menyimpang lebih dari '.$ambang.'% dari acuan.', 'peringatan');
             }
         }
     }

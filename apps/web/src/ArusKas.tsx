@@ -20,7 +20,9 @@ const kolom = ['Anggaran', 'Realisasi', 'Selisih']
 
 // API-63, SRS-30, BR-HO-01: tampilan biaya saja untuk HO; null berarti data belum ada.
 export function PanelArusKas(k: Konteks) {
-  const [filter, setFilter] = useState('semua')
+  const [lingkup, setLingkup] = useState('semua')
+  const [unit, setUnit] = useState('')
+  const filter = unit ? `unit:${unit}` : lingkup
   const [batas, setBatas] = useState(bulanAwal(k.tahun))
   const [rinci, setRinci] = useState(false)
   const refs = useData<Referensi>('/referensi/unit', k)
@@ -44,8 +46,12 @@ export function PanelArusKas(k: Konteks) {
     <section className="kartu">
       <div className="bar-data">
         <nav className="tab-data" aria-label="Filter kebun">
-          {opsi.map(o => <button key={o.kode} type="button" aria-pressed={o.kode === filter} onClick={() => setFilter(o.kode)}>{o.nama}</button>)}
+          {opsi.map(o => <button key={o.kode} type="button" aria-pressed={o.kode === lingkup} onClick={() => { setLingkup(o.kode); setUnit('') }}>{o.nama}</button>)}
         </nav>
+        {lingkup.startsWith('kebun:') && <label>Unit <select value={unit} onChange={e => setUnit(e.target.value)}>
+          <option value="">Semua unit kebun</option>
+          {kebun.find(o => `kebun:${o.code}` === lingkup)?.units.map(u => <option key={u.id} value={u.code}>Unit {u.code}</option>)}
+        </select></label>}
         <PilihBulan nilai={batas} atur={setBatas}/>
         {data?.versi && <TombolEkspor key={jalur} laporan="arus-kas" parameter={parameter} token={k.sesi.token} kedaluwarsa={k.kedaluwarsa}/>}
       </div>

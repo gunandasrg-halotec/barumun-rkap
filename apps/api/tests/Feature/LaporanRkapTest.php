@@ -70,7 +70,25 @@ final class LaporanRkapTest extends TestCase
         $this->getJson('/api/v1/laporan/serapan?tahun=2026&bulan_sd=2', $scoped)->assertOk()->assertJsonCount(1, 'data.baris')
             ->assertJsonPath('data.baris.0.total.anggaran', '10000')->assertJsonPath('data.baris.0.total.realisasi', '61000')
             ->assertJsonPath('data.baris.0.bulan.2.realisasi', null);
+        $this->getJson('/api/v1/laporan/arus-kas?tahun=2026&filter=unit:KP&bulan_sd=2', $scoped)->assertOk()->assertJsonPath('data.kartu.1.anggaran', '10000');
+        $this->getJson('/api/v1/laporan/arus-kas?tahun=2026&filter=unit:BN', $scoped)->assertNotFound();
         $this->getJson('/api/v1/laporan/serapan?tahun=2026&unit=BN', $scoped)->assertNotFound();
+    }
+
+    public function test_api60_draf_hanya_untuk_penyusun_dan_penyetuju(): void
+    {
+        $t = KonteksRkap::kolom();
+        DB::table('tahun_anggaran')->insert([...$t, 'tahun' => 2031, 'status' => 'dibuka', 'dibuka_pada' => now()]);
+        DB::table('rkap_versi')->insert([...KonteksRkap::kolom(), 'tahun_anggaran_id' => $t['id'], 'kode' => 'v0', 'status' => 'draf']);
+        foreach (['MANAJER_KEBUN', 'DIREKTUR_OPERASIONAL', 'STAFF_KEUANGAN', 'ADMIN'] as $peran) {
+            $this->app['auth']->forgetGuards();
+            $res = $this->getJson('/api/v1/laporan/dasbor?tahun=2031', $this->token($peran))->assertOk();
+            if (in_array($peran, ['ADMIN', 'STAFF_KEUANGAN'], true)) {
+                $res->assertJsonPath('data.versi', null)->assertJsonStructure(['data' => ['keterangan']]);
+            } else {
+                $res->assertJsonPath('data.label_versi', 'Draf — belum disahkan')->assertJsonPath('data.versi.kode', 'v0');
+            }
+        }
     }
 
     private function token(string $peran, array $unit = []): array

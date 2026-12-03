@@ -1,0 +1,68 @@
+{
+  "general_ledger": {
+    "header": {
+      "period": "01/01/2026 - 31/01/2026",
+      "currency": "(in IDR)"
+    },
+    "report": {
+      "accounts": [
+        {
+          "subheader": "(4-001) Pendapatan TBS BN",
+          "ending_balance": {
+            "debit_raw": 100,
+            "credit_raw": 1100,
+            "balance_raw": 31000
+          },
+          "content": [
+            {
+              "transaction": {
+                "date": "04/01/2026",
+                "debit_raw": 100,
+                "credit_raw": 0
+              }
+            },
+            {
+              "transaction": {
+                "date": "06/01/2026",
+                "debit_raw": 0,
+                "credit_raw": 1100
+              }
+            }
+          ],
+          "beginning_balance": {
+            "date": "31/12/2025",
+            "balance_raw": 30000
+          }
+        },
+        {
+          "subheader": "(4-002) Pendapatan TBS JM",
+          "ending_balance": {
+            "debit_raw": 50,
+            "credit_raw": 450,
+            "balance_raw": 30400
+          },
+          "content": [
+            {
+              "transaction": {
+                "date": "04/01/2026",
+                "debit_raw": 50,
+                "credit_raw": 0
+              }
+            },
+            {
+              "transaction": {
+                "date": "06/01/2026",
+                "debit_raw": 0,
+                "credit_raw": 450
+              }
+            }
+          ],
+          "beginning_balance": {
+            "date": "31/12/2025",
+            "balance_raw": 30000
+          }
+        }
+      ]
+    }
+  }
+}

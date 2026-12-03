@@ -165,7 +165,7 @@ function NormaUnit({ konteks, jalur, unit, data, bahan, kegiatan, satuan }: {
 type DaftarHarga = {
   harga: Harga[]
   riwayat: { id: string; aksi: string; pada: string; sebelum: Harga | null; sesudah: Harga | null }[]
-  tarif_upah: { kode_pekerjaan: string; nama: string; satuan: string; tarif: Nilai; berlaku_mulai: string }[]
+  tarif_upah: { kode_pekerjaan: string; nama: string; satuan: string; tarif: Nilai; berlaku_mulai: string | null }[]
 }
 
 // FR-DAT-06, API-13, MCP-07
@@ -219,7 +219,7 @@ function HargaKebun({ konteks, refs, bahan, satuan }: { konteks: Konteks; refs: 
         <option value="">Pilih unit</option>{kebun?.units.filter(u => u.is_active).map(u => <option key={u.id} value={u.id}>{u.code}</option>)}</select></label></div>
       <StatusData {...upah} />
       {upah.data?.tarif_upah.length ? <Tabel nama="Tarif upah pekerjaan" kolom={['Kode', 'Pekerjaan', 'Satuan', 'Tarif', 'Berlaku mulai']}
-        anak={upah.data.tarif_upah.map(t => <tr key={`${t.kode_pekerjaan}:${t.berlaku_mulai}`}><th scope="row">{t.kode_pekerjaan}</th><td>{t.nama}</td><td>{t.satuan}</td><td>{rp(t.tarif)}</td><td>{t.berlaku_mulai}</td></tr>)} />
+        anak={upah.data.tarif_upah.map(t => <tr key={`${t.kode_pekerjaan}:${t.berlaku_mulai}`}><th scope="row">{t.kode_pekerjaan}</th><td>{t.nama}</td><td>{t.satuan}</td><td>{rp(t.tarif)}</td><td>{t.berlaku_mulai ?? '—'}</td></tr>)} />
         : upah.data && <p>Belum ada tarif dari Aplikasi Panen.</p>}
     </section>
   </>

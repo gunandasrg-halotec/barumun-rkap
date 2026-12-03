@@ -1,10 +1,12 @@
 import { useCallback, useState, useSyncExternalStore } from 'react'
+import { BukaTahun } from './BukaTahun'
 import { PanelAnggaran } from './Anggaran'
 import { PanelImpor } from './Impor'
 import { PanelDasbor, PanelSerapan } from './Laporan'
 import { PanelArusKas } from './ArusKas'
 import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
 import { Galat, useDataAnggaran } from './anggaranBersama'
+import { PemetaanMekari } from './PemetaanMekari'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
@@ -48,7 +50,7 @@ function ruteAktif() {
 // SRS-04, NFR-02, NFR-08, API-01..03
 export function App() {
   const [rute, kodeUnit] = useSyncExternalStore(langgananRute, ruteAktif).split('/')
-  const [tahun, aturTahun] = useState('2027')
+  const [pilihanTahun, aturTahun] = useState('')
   // Token hanya berada dalam memori; memuat ulang halaman meminta login kembali.
   const [sesi, aturSesi] = useState<Sesi | null>(null)
   const [pesanMasuk, aturPesanMasuk] = useState('')
@@ -60,7 +62,10 @@ export function App() {
     aturPilihanVersi(undefined)
   }, [])
 
-  const tampilVersi = !!sesi && (['rkap', 'unit', 'umum', 'produksi', 'impor'].includes(rute) || (rute === 'persetujuan' && aksesPersetujuan(sesi.peran)))
+  const tahunApi = useDataAnggaran<{ tahun: number; status: string }[]>(sesi ? '/tahun' : null, sesi?.token ?? '', kedaluwarsa)
+  const opsiTahun = tahunApi.data ?? []
+  const tahun = opsiTahun.some(t => String(t.tahun) === pilihanTahun) ? pilihanTahun : String(opsiTahun[0]?.tahun ?? '')
+  const tampilVersi = !!tahun && !!sesi && (['rkap', 'unit', 'umum', 'produksi', 'impor'].includes(rute) || (rute === 'persetujuan' && aksesPersetujuan(sesi.peran)))
   const daftar = useDataAnggaran<{ versi: VersiRkap[] }>(tampilVersi ? `/versi?tahun=${tahun}` : null, sesi?.token ?? '', kedaluwarsa)
   const opsiVersi = daftar.data?.versi ?? []
   const versi = opsiVersi.find(v => pilihanVersi?.tahun === tahun && v.id === pilihanVersi.id)
@@ -91,7 +96,7 @@ export function App() {
   if (!sesi) return <FormMasuk masuk={aturSesi} pesan={pesanMasuk} />
 
   const menu = ['ADMIN', 'MANAJER_KEUANGAN'].includes(sesi.peran)
-    ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi] }] : navigasi
+    ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'}] }] : navigasi
   const daftarMenu = menu.flatMap(({ menu }) => menu)
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
@@ -153,20 +158,22 @@ export function App() {
             <h1>{judul}</h1>
           </div>
           <select className="tahun" aria-label="Tahun anggaran" value={tahun} onChange={e => aturTahun(e.target.value)}>
-            <option value="2027">Tahun Anggaran 2027</option>
-            <option value="2026">Tahun Anggaran 2026</option>
+            {opsiTahun.map(t => <option key={t.tahun} value={t.tahun}>Tahun Anggaran {t.tahun}</option>)}
           </select>
           {tampilVersi && versi && <select className="tahun" aria-label="Versi RKAP" value={versi.id} onChange={e => aturPilihanVersi({ tahun, id: e.target.value })}>
             {opsiVersi.map(v => <option key={v.id} value={v.id}>{v.kode} · {labelStatusVersi(v.status)}</option>)}
           </select>}
         </header>
         <main className="konten">
-          {aktif.id === 'pdo' ? (
+          {sesi.peran === 'MANAJER_KEUANGAN' && tahunApi.data && (aktif.id === 'rkap' || (!tahun && aktif.id === 'dasbor')) &&
+            <BukaTahun daftar={opsiTahun} token={sesi.token} kedaluwarsa={kedaluwarsa} dibuka={baru=>{aturTahun(baru); tahunApi.muat()}}/>}
+
+          {!tahun && aktif.id !== 'integrasi' ? <section className="kartu">{tahunApi.galat ? <Galat pesan={tahunApi.galat}/> : tahunApi.data ? 'Belum ada tahun anggaran.' : 'Memuat tahun anggaran…'}</section> : aktif.id === 'pdo' ? (
             <section className="kartu" aria-labelledby="pdo-di-aplikasi-sumber">
               <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>
               <p>RKAP menyediakan pagu dari versi yang berlaku. Buka aplikasi PDO untuk membuat pengajuan dan melihat pengecekan pagu.</p>
             </section>
-          ) : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
+          ) : aktif.id === 'mekari' ? <PemetaanMekari sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'dasbor' ? (
             <PanelDasbor key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />

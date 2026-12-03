@@ -62,10 +62,21 @@ final class MesinAnggaran
         return self::alokasi(self::integer($total), $bobot);
     }
 
-    // CALC-05/08: WBD mengikuti bulan mulai, sama untuk pohon dan pagu.
-    public static function fasingWbd(mixed $total, ?string $mulai): array
+    // CALC-05(f)/08: hanya bulan yang beririsan dengan tahun anggaran.
+    public static function fasingWbd(mixed $total, ?string $mulai, ?string $selesai, int $tahun, ?string $awalProyek): array
     {
-        return $mulai ? self::fasing($total, 'bulan_tertentu', [(int) substr($mulai, 5, 2)]) : array_fill(0, 12, 0);
+        $awal = $mulai ?? $selesai;
+        $akhir = $selesai ?? $mulai;
+        if ($awal === null) {
+            $awal = $akhir = max("$tahun-01-01", $awalProyek ?? "$tahun-01-01");
+        }
+        $awal = max($awal, "$tahun-01-01");
+        $akhir = min($akhir, "$tahun-12-31");
+        if ($awal > $akhir) {
+            return array_fill(0, 12, 0);
+        }
+
+        return self::fasing($total, 'bulan_tertentu', range((int) substr($awal, 5, 2), (int) substr($akhir, 5, 2)));
     }
 
     public static function produksi(mixed $target, mixed $luas, mixed $bjr, array $sebaran, array $kalender = []): array

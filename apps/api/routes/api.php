@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DataTahunanController;
 use App\Http\Controllers\IntegrasiController;
 use App\Http\Controllers\MasterDasarController;
+use App\Http\Controllers\MekariController;
+use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RevisiRkapController;
 use App\Http\Middleware\SegarkanSesi;
@@ -17,6 +19,7 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/tahun', [ReferensiController::class, 'tahun']);
     Route::get('/referensi/unit', [ReferensiController::class, 'unit']);
     Route::get('/referensi/subkategori', [ReferensiController::class, 'subkategori']);
     Route::get('/integrasi/status', [IntegrasiController::class, 'status'])->can('lihat-status-integrasi');
@@ -41,6 +44,10 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
         Route::put('/'.$master.'/{id}', [MasterDasarController::class, 'update'])->whereUuid('id')->defaults('master', $master);
         Route::delete('/'.$master.'/{id}', [MasterDasarController::class, 'destroy'])->whereUuid('id')->defaults('master', $master);
     }
+    Route::get('/pengaturan', [PengaturanController::class, 'index']);
+    Route::put('/pengaturan/{kunci}', [PengaturanController::class, 'simpan']);
+    Route::get('/mekari/pemetaan', [MekariController::class, 'baca']);
+    Route::put('/mekari/pemetaan', [MekariController::class, 'simpan']);
     require __DIR__.'/budget.php';
     require __DIR__.'/modul_anggaran.php';
     require __DIR__.'/impor.php';

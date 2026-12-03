@@ -18,7 +18,7 @@ enum Peran: string
     public function punyaAksesSemuaUnit(): bool
     {
         return match ($this) {
-            self::ManajerKeuangan, self::DirekturOperasional, self::DirekturKeuangan, self::Admin => true,
+            self::ManajerKeuangan, self::DirekturOperasional, self::DirekturKeuangan, self::Admin, self::StaffKeuangan, self::StaffPurchasing => true,
             default => false,
         };
     }

@@ -1,0 +1,22 @@
+{
+  "unit_id": "DEMO-SS-RPL",
+  "unit_kode": "SS-RPL",
+  "tarif": [
+    {
+      "pekerjaan_id": "PANEN-DEMO",
+      "nama_pekerjaan": "Panen (demo)",
+      "tarif": 170000,
+      "aktif": true,
+      "satuan": "ton",
+      "volume_default": 1
+    },
+    {
+      "pekerjaan_id": "PEMELIHARAAN-DEMO",
+      "nama_pekerjaan": "Pemeliharaan (demo)",
+      "tarif": 115000,
+      "aktif": true,
+      "satuan": "HK",
+      "volume_default": 1
+    }
+  ]
+}

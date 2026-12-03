@@ -3,7 +3,7 @@
 **Untuk**: Arsitek · **Dari**: Tim RKAP
 **Tanggal**: 2026-11-27
 **Acuan**: SRS v1.0 §2.1 (`SRS-02`), §8, §12
-**Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Tidak — fondasi Fase 0
 
 ## Kondisi sekarang
@@ -19,4 +19,5 @@ Sahkan kode galat HTTP umum. Sementara, gunakan `ERR-HTTP-<status>` untuk galat
 framework yang tidak memiliki kode domain, tanpa bocoran detail internal.
 
 ## Keputusan
-Menunggu arsitek.
+
+K-28: galat teknis memakai ERR-HTTP-<status>.

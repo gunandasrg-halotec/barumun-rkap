@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Domain\Hitung\GalatHitung;
+use App\Domain\Hitung\KalenderKerja;
 use App\Domain\Hitung\MesinAnggaran;
 use App\Integrasi\McpClient;
 use Brick\Math\BigDecimal;
@@ -18,6 +19,7 @@ final class PengolahanImpor
     public function pratinjau(object $unit, array $baris, array $pemetaan = []): array
     {
         $unitKode = $unit->kebun_kode;
+        $batasHarga = BigDecimal::of(100)->plus(Pengaturan::nilai('kewajaran_ambang_persen'));
         $lama = DB::table('harga_satuan')->where('tahun_anggaran_id', $unit->tahun_anggaran_id)
             ->where('ref_tidak_ditemukan', false)->get();
         $harga = $lama->where('kebun_kode', $unitKode)->keyBy('bahan_id');
@@ -40,6 +42,10 @@ final class PengolahanImpor
             $temuan[] = ['index' => $i, 'kode' => $kode, 'pesan' => $pesan, 'tingkat' => $tingkat];
         };
 
+        $rencana = $rkbBaru = [];
+        $blok = DB::table('areal_statemen')->where('tahun_anggaran_id', $unit->tahun_anggaran_id)
+            ->where('unit_ref', $unit->unit_ref ?? null)->get();
+        $masterKegiatan = $kegiatan->flatten(1)->keyBy('kode');
         foreach ($baris as $i => $row) {
             $d = $row['data_mentah'];
             $jenis = $d['jenis'] ?? 'hitung';
@@ -48,15 +54,47 @@ final class PengolahanImpor
             $hasil[$i] = ['lembar' => $row['lembar'], 'baris_excel' => $row['baris_excel'], 'data_mentah' => $d,
                 'hasil_pemetaan' => [], 'total_excel' => $excel, 'total_hitung' => null, 'selisih' => null];
             if (! in_array($jenis, ['hitung', 'nominal_bulanan'], true)) {
-                if ($d['hanya_pratinjau'] ?? false) {
-                    $hasil[$i]['hasil_pemetaan'] = ['jenis' => 'referensi'];
+                $tahun = filter_var($d['tahun'] ?? null, FILTER_VALIDATE_INT);
+                $bulan = filter_var($d['bulan'] ?? null, FILTER_VALIDATE_INT);
+                $rencanaTahun = $jenis === 'produksi' && $tahun === (int) $unit->tahun
+                    && (! isset($d['bagian_excel']) || ($d['rencana_excel'] ?? false));
+                if ($jenis === 'areal' || (($d['hanya_pratinjau'] ?? false) && ! $rencanaTahun)) {
+                    $acuan = $jenis === 'areal' ? $blok->firstWhere('blok_kode', $d['blok_kode'] ?? null) : null;
+                    $hasil[$i]['hasil_pemetaan'] = ['jenis' => 'referensi', 'luas_ha_acuan' => $acuan?->luas_ha, 'pokok_acuan' => $acuan?->pokok];
+
+                    continue;
+                }
+                if ($jenis === 'rkb' || $rencanaTahun) {
+                    if ($unit->jenis !== 'kebun' || $bulan < 1 || $bulan > 12) {
+                        $temu($i, 'ERR-IMP-02', 'Unit atau bulan untuk rencana tidak sah.');
+                    } elseif ($jenis === 'rkb') {
+                        $k = $masterKegiatan[$d['kegiatan_kode'] ?? ''] ?? null;
+                        $bl = $blok->where('blok_kode', $d['blok_kode'] ?? '')->values();
+                        $vol = $d['volume'] ?? null;
+                        if (! $k || $bl->count() !== 1 || ! $this->desimalValid($vol)
+                            || isset($rkbBaru[$k->id][$bl->first()->blok_ref][$bulan])) {
+                            $temu($i, 'ERR-IMP-02', 'RKB ganda, kegiatan/blok tidak cocok, atau volume tidak sah.');
+                        } else {
+                            $ref = $bl->first()->blok_ref;
+                            $rkbBaru[$k->id][$ref][$bulan] = $vol;
+                            $hasil[$i]['hasil_pemetaan'] = ['jenis' => 'rkb', 'kegiatan_id' => $k->id, 'blok_ref' => $ref,
+                                'bulan' => $bulan, 'volume' => self::angka($vol, 6)];
+                            $temu($i, 'FR-IMP-08', 'Konfirmasi penggantian RKB untuk kegiatan dan blok ini.', 'peringatan');
+                        }
+                    } elseif (isset($rencana[$bulan]) || ! $this->desimalValid($d['target_kg_ha'] ?? null)
+                        || ! $this->desimalValid($d['bjr'] ?? null) || BigDecimal::of($d['bjr'])->isZero()
+                        || ! $this->desimalValid($d['sebaran_persen'] ?? null) || BigDecimal::of($d['sebaran_persen'])->isGreaterThan(100)) {
+                        $temu($i, 'ERR-IMP-02', 'Rencana produksi ganda atau target, BJR, sebaran tidak sah.');
+                    } else {
+                        $rencana[$bulan] = ['index' => $i, ...$d];
+                    }
 
                     continue;
                 }
                 $kunci = ($d['tahun'] ?? '').':'.($d['bulan'] ?? '');
                 if ($jenis === 'produksi' && $unit->jenis === 'kebun' && is_numeric($d['kg'] ?? null)
-                    && in_array((int) ($d['bulan'] ?? 0), range(1, 12), true)
-                    && (int) ($d['tahun'] ?? 0) >= 1900 && (int) $d['tahun'] < $unit->tahun
+                    && in_array($bulan, range(1, 12), true)
+                    && $tahun >= 1900 && (int) $d['tahun'] < $unit->tahun
                     && BigDecimal::of($d['kg'])->isGreaterThanOrEqualTo(0) && BigDecimal::of($d['kg'])->isLessThanOrEqualTo(99999999999999)
                     && ! isset($histori[$kunci])) {
                     $hasil[$i]['hasil_pemetaan'] = ['jenis' => 'produksi', 'tahun' => (int) $d['tahun'],
@@ -143,7 +181,7 @@ final class PengolahanImpor
                             ->where('kebun_kode', '!=', $unitKode)->pluck('harga')->all();
                         $ambigu = ! isset($pemetaan[$i]['bahan_id']) && in_array($unit->unit_kode, ['BN', 'JM'], true)
                             && str_contains($bahanTeks, 'DOLOMIT') && BigDecimal::of($m['tarif'])->isEqualTo(147500);
-                        if ($ambigu || ($acuan && BigDecimal::of($m['tarif'])->multipliedBy(100)->isGreaterThan(BigDecimal::of(max($acuan))->multipliedBy(120)))) {
+                        if ($ambigu || ($acuan && BigDecimal::of($m['tarif'])->multipliedBy(100)->isGreaterThan(BigDecimal::of(max($acuan))->multipliedBy($batasHarga)))) {
                             $temu($i, 'ERR-IMP-11', 'Harga janggal; periksa identitas bahan dan satuan harga.', 'peringatan');
                         }
                         if ($ambigu) {
@@ -170,10 +208,55 @@ final class PengolahanImpor
             $hasil[$i]['hasil_pemetaan'] = $m;
         }
 
+        if ($rencana !== []) {
+            ksort($rencana);
+            $awal = reset($rencana);
+            $sebaran = array_column($rencana, 'sebaran_persen');
+            $target = array_column($rencana, 'target_kg_ha');
+            $lamaExcel = isset($awal['bagian_excel']);
+            $jumlah = BigDecimal::sum(...$sebaran);
+            if (count($rencana) !== 12 || ($lamaExcel ? $jumlah->minus(100)->abs()->isGreaterThan('0.000001') :
+                (! $jumlah->isEqualTo(100) || count(array_unique($target)) !== 1))) {
+                $temu($awal['index'], 'ERR-IMP-02', 'Rencana produksi memerlukan 12 bulan lengkap, target tahunan dan sebaran 100%.');
+            } else {
+                // Excel lama berisi produktivitas bulanan, bukan target kg/ha setahun.
+                $target = self::angka($lamaExcel ? BigDecimal::sum(...$target) : $target[0], 6);
+                $persen = array_map(fn ($n) => (string) BigDecimal::of($n)->dividedBy(100, 2),
+                    MesinAnggaran::fasing(10000, 'produksi', $sebaran));
+                $luas = (string) BigDecimal::sum(0, ...$blok->where('fase', 'TM')->pluck('luas_ha')->all());
+                $libur = $this->mcp->panggilPanen('list_hari_libur', ['tahun' => (int) $unit->tahun]);
+                $kalender = KalenderKerja::perBulan((int) $unit->tahun, $libur['data']);
+                $bulanProduksi = MesinAnggaran::produksi($target, $luas, 1, $persen, $kalender)['bulan'];
+                foreach ($bulanProduksi as $j => $b) {
+                    $d = $rencana[$b['bulan']];
+                    $hasil[$d['index']]['hasil_pemetaan'] = ['jenis' => 'produksi_rencana', ...$b, 'target_kg_ha' => $target,
+                        'bjr' => self::angka($d['bjr'], 6), 'tandan' => MesinAnggaran::rasio($b['kg'], $d['bjr'], 6),
+                        'sebaran_persen' => $persen[$j], 'luas_tm' => $luas];
+                    $temu($d['index'], 'FR-IMP-08', 'Konfirmasi penggantian rencana produksi unit.', 'peringatan');
+                }
+            }
+        }
         $rekap = $perKelompok = $seragam = [];
-        $rkb = DB::table('rkb')->where('rkap_unit_id', $unit->id)->selectRaw('kegiatan_id, bulan, SUM(volume) as volume')
-            ->groupBy('kegiatan_id', 'bulan')->get()->groupBy('kegiatan_id')->map(fn ($r) => $r->pluck('volume', 'bulan'));
+        $rkb = [];
+        $lamaRkb = DB::table('rkb')->where('rkap_unit_id', $unit->id)->get();
+        $rkbDiimpor = $rkbBaru;
+        foreach ($lamaRkb as $r) {
+            if (! isset($rkbDiimpor[$r->kegiatan_id][$r->blok_ref])) {
+                $rkbBaru[$r->kegiatan_id][$r->blok_ref][$r->bulan] = $r->volume;
+
+            }
+        }
+        foreach ($rkbBaru as $id => $grup) {
+            foreach ($grup as $bulan) {
+                foreach ($bulan as $b => $volume) {
+                    $rkb[$id][$b] = (string) BigDecimal::of($rkb[$id][$b] ?? 0)->plus($volume);
+                }
+            }
+        }
         $produksi = DB::table('produksi_rencana')->where('rkap_unit_id', $unit->id)->pluck('kg', 'bulan');
+        foreach ($bulanProduksi ?? [] as $b) {
+            $produksi[$b['bulan']] = $b['kg'];
+        }
         foreach ($hasil as $i => &$row) {
             $m = &$row['hasil_pemetaan'];
             if (! isset($m['pusat_biaya_kode'])) {
@@ -235,7 +318,7 @@ final class PengolahanImpor
     // API-44: replacement is scoped to previously imported rows, never the whole center.
     public function simpan(object $unit, array $baris, array $ringkasan, string $oleh, ?string $ip = null): void
     {
-        $kelompok = $baru = $bulan = $histori = [];
+        $kelompok = $baru = $bulan = $histori = $rencana = $rkb = [];
         $pusat = DB::table('pusat_biaya')->where('rkap_unit_id', $unit->id)->pluck('id', 'kode');
         $kodeTerpakai = array_unique(array_filter(array_column(array_column($baris, 'hasil_pemetaan'), 'pusat_biaya_kode')));
         $lama = DB::table('baris_rincian as b')->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
@@ -255,6 +338,18 @@ final class PengolahanImpor
                 continue;
             }
             $identitas = KonteksRkap::kolom($oleh);
+            if (in_array($m['jenis'], ['rkb', 'produksi_rencana'], true)) {
+                $jenis = $m['jenis'];
+                unset($m['jenis']);
+                $nilai = [...$identitas, ...$m, 'rkap_unit_id' => $unit->id];
+                if ($jenis === 'rkb') {
+                    $rkb[$m['kegiatan_id']][$m['blok_ref']][] = $nilai;
+                } else {
+                    $rencana[] = $nilai;
+                }
+
+                continue;
+            }
             if ($m['jenis'] === 'produksi') {
                 $histori[] = [...$identitas, 'unit_ref' => $unit->unit_ref, 'tahun' => $m['tahun'],
                     'bulan' => $m['bulan'], 'kg' => $m['kg'], 'sumber' => 'impor_excel'];
@@ -309,6 +404,16 @@ final class PengolahanImpor
         }
         foreach (array_chunk($bulan, 1000) as $bagian) {
             DB::table('baris_bulan')->insert($bagian);
+        }
+        if ($rencana !== []) {
+            DB::table('produksi_rencana')->where('rkap_unit_id', $unit->id)->delete();
+            DB::table('produksi_rencana')->insert($rencana);
+        }
+        foreach ($rkb as $id => $grup) {
+            foreach ($grup as $ref => $rows) {
+                DB::table('rkb')->where('rkap_unit_id', $unit->id)->where('kegiatan_id', $id)->where('blok_ref', $ref)->delete();
+                DB::table('rkb')->insert($rows);
+            }
         }
         foreach (array_chunk($histori, 500) as $bagian) {
             DB::table('produksi_histori')->upsert($bagian, ['unit_ref', 'tahun', 'bulan'], ['kg', 'sumber', 'updated_at', 'updated_by']);
@@ -429,6 +534,12 @@ final class PengolahanImpor
         }
 
         return $hasil;
+    }
+
+    private function desimalValid(mixed $nilai): bool
+    {
+        return is_numeric($nilai) && BigDecimal::of($nilai)->isGreaterThanOrEqualTo(0)
+            && BigDecimal::of($nilai)->isLessThanOrEqualTo('99999999999999');
     }
 
     private static function angka($nilai, int $skala): string

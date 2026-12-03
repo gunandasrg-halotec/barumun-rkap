@@ -1,0 +1,26 @@
+{
+  "unit_id": "DEMO-BN",
+  "unit_kode": "BN",
+  "blok": [
+    {
+      "id": "DEMO-BN-01",
+      "kode_blok": "DEMO-01",
+      "tahun_tanam": 2017,
+      "luas_ha": 25.5,
+      "status": "TM",
+      "jumlah_pokok": 3390,
+      "komposisi_pokok": null
+    },
+    {
+      "id": "DEMO-BN-02",
+      "kode_blok": "DEMO-02",
+      "tahun_tanam": 2026,
+      "luas_ha": 13,
+      "status": "TBM",
+      "jumlah_pokok": 1729,
+      "komposisi_pokok": null
+    }
+  ],
+  "total_luas_ha": 38.5,
+  "total_pokok": 5119
+}

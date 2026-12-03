@@ -6,6 +6,7 @@ use App\Auth\Otentikasi;
 use App\Jobs\ProsesImporExcel;
 use App\Models\PenggunaSesi;
 use App\Services\Impor\ParserExcel;
+use App\Services\KonteksRkap;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -132,6 +133,43 @@ final class ImporExcelApiTest extends TestCase
         Storage::disk()->assertExists(DB::table('impor_batch')->find($id)->berkas_s3_key);
     }
 
+    public function test_srs29a_konfirmasi_penggantian_rkb_dan_produksi(): void
+    {
+        $versi = $this->bukaRkap();
+        $akun = $this->token('MANAJER_KEBUN', [self::KP]);
+        $path = "/api/v1/versi/{$versi}/unit/KP/impor";
+        $unit = DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_ref', self::KP)->value('id');
+        $kolom = fn () => KonteksRkap::kolom(self::KP);
+        $kegiatan = $kolom();
+        DB::table('kegiatan')->insert([...$kegiatan, 'kode' => 'TM-UJI', 'nama' => 'Uji', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HA']);
+        foreach (['B1', 'B2'] as $blok) {
+            DB::table('areal_statemen')->insert([...$kolom(), 'unit_ref' => self::KP, 'tahun_anggaran_id' => DB::table('tahun_anggaran')->where('tahun', 2027)->value('id'),
+                'blok_ref' => $blok, 'blok_kode' => $blok, 'fase' => 'TM', 'luas_ha' => 1, 'pokok' => 10, 'snapshot_pada' => now()]);
+            DB::table('rkb')->insert([...$kolom(), 'rkap_unit_id' => $unit, 'kegiatan_id' => $kegiatan['id'], 'blok_ref' => $blok, 'bulan' => 6, 'volume' => 2]);
+        }
+        $this->unggah($akun, $path, ['luas_ha' => 99, 'blok_kode' => 'B1'], 'areal')->assertAccepted()
+            ->assertJsonPath('data.baris.0.hasil_pemetaan.jenis', 'referensi');
+        $this->assertDatabaseHas('areal_statemen', ['blok_ref' => 'B1', 'luas_ha' => 1]);
+        $histori = $this->unggah($akun, $path, ['tahun' => 2026, 'bulan' => 2, 'kg' => 5], 'produksi')->assertAccepted()->json('data.id');
+        $this->postJson("/api/v1/impor/{$histori}/simpan", [], $akun)->assertOk();
+        $this->assertDatabaseHas('produksi_histori', ['unit_ref' => self::KP, 'kg' => 5, 'sumber' => 'impor_excel']);
+        foreach ([
+            'rkb' => [['kegiatan_kode' => 'TM-UJI', 'blok_kode' => 'B1', 'bulan' => 2, 'volume' => 15]],
+            'produksi' => array_map(fn ($b) => ['tahun' => 2027, 'bulan' => $b, 'target_kg_ha' => 500,
+                'bjr' => 10, 'sebaran_persen' => $b === 1 ? 100 : 0], range(1, 12)),
+        ] as $jenis => $rows) {
+            $batch = $this->unggah($akun, $path, $rows, $jenis)->assertAccepted()->json('data');
+            $id = $batch['id'];
+            $this->postJson("/api/v1/impor/{$id}/simpan", [], $akun)->assertUnprocessable();
+            $this->postJson("/api/v1/impor/{$id}/konfirmasi", ['temuan_ids' => array_column($batch['temuan'], 'id')], $akun)->assertOk();
+            $this->postJson("/api/v1/impor/{$id}/simpan", [], $akun)->assertOk();
+        }
+        $this->assertDatabaseHas('rkb', ['blok_ref' => 'B1', 'bulan' => 2, 'volume' => 15]);
+        $this->assertDatabaseMissing('rkb', ['blok_ref' => 'B1', 'bulan' => 6]);
+        $this->assertDatabaseHas('rkb', ['blok_ref' => 'B2', 'bulan' => 6]);
+        $this->assertDatabaseHas('produksi_rencana', ['rkap_unit_id' => $unit, 'bulan' => 1, 'kg' => 1000]);
+    }
+
     private function bukaRkap(): string
     {
         $finance = $this->token('MANAJER_KEUANGAN', []);
@@ -155,10 +193,14 @@ final class ImporExcelApiTest extends TestCase
 
     private function unggah(array $akun, string $path, array $data, string $jenis = 'tm'): TestResponse
     {
-        $row = [...['kelompok' => 'Perawatan', 'uraian' => 'Babat', 'satuan' => 'ha', 'volume' => 1, 'tarif' => 100], ...$data];
-        $kolom = ParserExcel::KOLOM['tm'];
+        $rows = $data !== [] && array_is_list($data) ? $data : [$data];
+        $kolom = ParserExcel::KOLOM[$jenis] ?? ParserExcel::KOLOM['tm'];
         $buku = new Spreadsheet;
-        $buku->getActiveSheet()->fromArray([$kolom, array_map(fn ($k) => $row[$k] ?? null, $kolom)]);
+        $buku->getActiveSheet()->fromArray([$kolom]);
+        foreach ($rows as $i => $row) {
+            $row += ['kelompok' => 'Perawatan', 'uraian' => 'Babat', 'satuan' => 'ha', 'volume' => 1, 'tarif' => 100];
+            $buku->getActiveSheet()->fromArray([array_map(fn ($k) => $row[$k] ?? null, $kolom)], null, 'A'.($i + 2), true);
+        }
         $file = tempnam(sys_get_temp_dir(), 'rkap-uji-');
         try {
             (new Xlsx($buku))->save($file);

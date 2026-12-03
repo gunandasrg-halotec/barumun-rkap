@@ -30,7 +30,7 @@ final class AksesRkapTest extends TestCase
         foreach (['ASISTEN_KEBUN', 'KERANI', 'STAFF_KEUANGAN', 'STAFF_PURCHASING'] as $peran) {
             $pembaca = $this->pengguna($peran);
             self::assertTrue(AksesRkap::boleh($pembaca, 'baca', 'unit-1'));
-            self::assertFalse(AksesRkap::boleh($pembaca, 'baca', 'unit-2'));
+            self::assertSame(in_array($peran, ['STAFF_KEUANGAN', 'STAFF_PURCHASING'], true), AksesRkap::boleh($pembaca, 'baca', 'unit-2'));
             self::assertFalse(AksesRkap::boleh($pembaca, 'impor', 'unit-1'));
         }
     }

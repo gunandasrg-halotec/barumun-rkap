@@ -66,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 default => $status >= 500 ? 'Terjadi galat pada server.' : 'Permintaan tidak dapat diproses.',
             };
 
+            // SRS §12: ERR-HTTP-<status> untuk galat tanpa kode domain.
             return ApiResponse::error('ERR-HTTP-'.$status, $message, $status, headers: $headers);
         });
     })->create();

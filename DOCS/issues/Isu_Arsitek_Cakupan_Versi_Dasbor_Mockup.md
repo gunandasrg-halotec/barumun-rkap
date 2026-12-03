@@ -3,7 +3,7 @@
 **Untuk** : Arsitek · **Dari** : Tim Web  
 **Tanggal** : 2026-11-27  
 **Acuan** : PRD v1.0 (`FR-LAP-01`) · Mockup `dasbor` · SRS v1.0 §5.1 (`API-60`)  
-**Status** : Menunggu keputusan  
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir** : Tidak — tata letak tetap dapat diselaraskan.
 
 ## Kondisi sekarang
@@ -16,4 +16,5 @@ SRS §5.1 menyebut Dasbor memakai versi Berlaku. Mockup menampilkan versi Draf d
 Pertahankan versi Berlaku di kode. Selaraskan contoh Dasbor di mockup dengan SRS, atau tetapkan cakupan dan akses versi Draf di PRD/SRS jika Draf memang harus tampil.
 
 ## Keputusan
-Menunggu arsitek/pemilik produk.
+
+K-29: penyusun dan penyetuju dapat melihat draf terakhir bila belum ada versi Berlaku.

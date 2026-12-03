@@ -1,9 +1,26 @@
-[
-  {"id":"DEMO-KP-01","kode_blok":"DEMO-01","unit":"KP","tahun_tanam":2016,"luas_ha":18.5,"pokok":2460,"status":"TM","aktif":true,"produktif":2400,"sisipan":50,"jantan":3,"mati":7},
-  {"id":"DEMO-KP-02","kode_blok":"DEMO-02","unit":"KP","tahun_tanam":2025,"luas_ha":6.2,"pokok":825,"status":"TBM","aktif":true},
-  {"id":"DEMO-BN-01","kode_blok":"DEMO-01","unit":"BN","tahun_tanam":2017,"luas_ha":25.5,"pokok":3390,"status":"TM","aktif":true},
-  {"id":"DEMO-BN-02","kode_blok":"DEMO-02","unit":"BN","tahun_tanam":2026,"luas_ha":13,"pokok":1729,"status":"TBM","aktif":true},
-  {"id":"DEMO-JM-01","kode_blok":"DEMO-01","unit":"JM","tahun_tanam":2014,"luas_ha":15,"pokok":1995,"status":"TM","aktif":true},
-  {"id":"DEMO-SS-01","kode_blok":"DEMO-01","unit":"SS","tahun_tanam":2011,"luas_ha":23,"pokok":3059,"status":"TM","aktif":true},
-  {"id":"DEMO-SS-RPL-01","kode_blok":"DEMO-01","unit":"SS-RPL","tahun_tanam":2026,"luas_ha":10,"pokok":1330,"status":"TBM","aktif":true}
-]
+{
+  "unit_id": "DEMO-KP",
+  "unit_kode": "KP",
+  "blok": [
+    {
+      "id": "DEMO-KP-01",
+      "kode_blok": "DEMO-01",
+      "tahun_tanam": 2016,
+      "luas_ha": 18.5,
+      "status": "TM",
+      "jumlah_pokok": 2460,
+      "komposisi_pokok": null
+    },
+    {
+      "id": "DEMO-KP-02",
+      "kode_blok": "DEMO-02",
+      "tahun_tanam": 2025,
+      "luas_ha": 6.2,
+      "status": "TBM",
+      "jumlah_pokok": 825,
+      "komposisi_pokok": null
+    }
+  ],
+  "total_luas_ha": 24.7,
+  "total_pokok": 3285
+}

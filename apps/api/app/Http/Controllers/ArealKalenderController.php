@@ -78,7 +78,7 @@ final class ArealKalenderController
     private function blok(Request $request, int $tahun, string $unit, bool $ubah = false): array
     {
         $referensi = $this->unit($request, $unit, $ubah);
-        $hasil = $this->mcp->panggilPanen('list_blok', ['unit' => $referensi['unit']['code'], 'tahun' => $tahun]);
+        $hasil = $this->mcp->panggilPanen('list_blok', ['unit' => $referensi['unit']['code']]);
         $hasil['sumber_basi'] ??= $referensi['sumber_basi'];
         if ($ubah && $hasil['sumber_basi']) {
             throw new HttpResponseException(ApiResponse::error('ERR-MCP-01', 'Referensi masih basi. Coba kembali setelah sumber tersedia.', 503));

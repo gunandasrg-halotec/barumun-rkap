@@ -5,7 +5,7 @@ import { formatAngka } from './format'
 export type Konteks = { tahun: string; sesi: Sesi; kedaluwarsa: () => void }
 export type Unit = { id: string; code: string; name: string; is_active: boolean }
 export type Referensi = { unit: Unit[]; kebun: { id: string; code: string; name: string; units: Unit[] }[] }
-export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'].includes(peran)
+export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING'].includes(peran)
 
 export function useData<T>(jalur: string | null, { sesi, kedaluwarsa }: { sesi: Pick<Sesi, 'token'>; kedaluwarsa: () => void }) {
   const [versi, ubahVersi] = useState(0)

@@ -1,0 +1,17 @@
+{
+  "unit_id": "DEMO-SS",
+  "unit_kode": "SS",
+  "blok": [
+    {
+      "id": "DEMO-SS-01",
+      "kode_blok": "DEMO-01",
+      "tahun_tanam": 2011,
+      "luas_ha": 23,
+      "status": "TM",
+      "jumlah_pokok": 3059,
+      "komposisi_pokok": null
+    }
+  ],
+  "total_luas_ha": 23,
+  "total_pokok": 3059
+}

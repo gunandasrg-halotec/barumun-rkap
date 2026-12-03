@@ -6,6 +6,7 @@ use App\Http\ApiResponse;
 use App\Models\PenggunaFake;
 use App\Models\PenggunaSesi;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -52,10 +53,28 @@ final class Otentikasi
         });
     }
 
-    public function segarkanFake(PenggunaSesi $sesi): bool
+    public function segarkan(PenggunaSesi $sesi): bool
     {
         if (! self::fakeAktif()) {
-            return false;
+            $token = config('rkap_auth.access_token');
+            if (config('rkap_auth.driver') !== 'pdo' || ! is_string($token) || $token === '') {
+                return false;
+            }
+            try {
+                $response = $this->klienPdo()->withToken($token)->get('/api/v1/integration/users/'.$sesi->pdo_user_id.'/access');
+                if (! $response->successful() || $response->json('success') !== true) {
+                    return false;
+                }
+                [$id, $profil] = $this->identitasPdo($response->json('data'));
+                if ($id !== $sesi->pdo_user_id) {
+                    return false;
+                }
+                $sesi->update([...$profil, 'diperbarui_pada' => now()]);
+
+                return true;
+            } catch (ConnectionException|HttpResponseException) {
+                return false;
+            }
         }
 
         $fake = PenggunaFake::find($sesi->pdo_user_id);
@@ -84,7 +103,7 @@ final class Otentikasi
         return [$fake->id, $fake->identitas()];
     }
 
-    private function loginPdo(string $email, string $password): array
+    private function klienPdo(): PendingRequest
     {
         $url = rtrim((string) config('rkap_auth.pdo_url'), '/');
         $scheme = parse_url($url, PHP_URL_SCHEME);
@@ -96,8 +115,13 @@ final class Otentikasi
             throw $this->pdoTidakTersedia();
         }
 
-        $klien = Http::baseUrl($url)->acceptJson()->timeout(8)->connectTimeout(3)->withoutRedirecting();
+        return Http::baseUrl($url)->acceptJson()->timeout(8)->connectTimeout(3)->withoutRedirecting();
 
+    }
+
+    private function loginPdo(string $email, string $password): array
+    {
+        $klien = $this->klienPdo();
         try {
             $login = $klien->post('/api/v1/auth/login', ['email' => $email, 'password' => $password]);
             if ($login->status() === 401) {
@@ -119,6 +143,11 @@ final class Otentikasi
             throw $this->pdoTidakTersedia();
         }
 
+        return $this->identitasPdo($data);
+    }
+
+    private function identitasPdo(mixed $data): array
+    {
         $validator = Validator::make(is_array($data) ? $data : [], [
             'id' => ['required', 'uuid'],
             'name' => ['required', 'string', 'max:255'],

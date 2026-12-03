@@ -68,6 +68,15 @@ final class RealisasiRkapTest extends TestCase
         $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'realisasi_periode', 'aksi' => 'buka_ulang']);
         self::assertSame(25000, $layanan->ambil(2026, $unit, 1, ['pdo'])['pdo'][0]['realisasi']);
         $this->assertDatabaseHas('realisasi_snapshot', ['bulan' => 1, 'final' => false, 'nilai' => 25000]);
+        $route = '/api/v1/laporan/realisasi/tutup';
+        $this->app['auth']->forgetGuards();
+        $this->postJson($route, $payload, $this->token('ADMIN'))->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $headers = $this->token('MANAJER_KEUANGAN');
+        $this->postJson($route, $payload, $headers)->assertOk()->assertJsonPath('data.final', true);
+        $this->postJson($route, $payload, $headers)->assertConflict();
+        $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'realisasi_periode', 'aksi' => 'tutup']);
+        $this->assertDatabaseHas('realisasi_snapshot', ['bulan' => 1, 'final' => true]);
     }
 
     public function test_validasi_mcp04_menolak_unit_luar_cakupan_dan_baris_ganda(): void

@@ -21,8 +21,18 @@ final class LaporanRkap
     {
         $versi = PublikasiRkap::berlaku($tahun);
 
-        return $versi ? $this->anggaran->daftar($request, $versi->id)
-            : ['versi' => null, 'unit' => [], 'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'hpp' => null, 'profit_loss' => null]];
+        if ($versi) {
+            return $this->anggaran->daftar($request, $versi->id);
+        }
+        if (in_array($request->user()->peran, ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true)) {
+            $draf = DB::table('rkap_versi as v')->join('tahun_anggaran as t', 't.id', '=', 'v.tahun_anggaran_id')
+                ->where('t.tahun', $tahun)->where('v.status', 'draf')->orderByDesc('v.created_at')->orderByDesc('v.id')->value('v.id');
+            if ($draf !== null) {
+                return ['label_versi' => 'Draf — belum disahkan', ...$this->anggaran->daftar($request, $draf)];
+            }
+        }
+
+        return ['versi' => null, 'keterangan' => 'Belum ada RKAP Berlaku untuk tahun ini.',  'unit' => [], 'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'hpp' => null, 'profit_loss' => null]];
     }
 
     public function serapan(Request $request, int $tahun, ?string $unit, int $bulan): array
@@ -79,11 +89,15 @@ final class LaporanRkap
         $hasil = $this->realisasi->ambil($tahun, [$u], 12, ['panen']);
         $aktual = array_column($hasil['panen'], null, 'bulan');
         $kunci = array_flip(['kg', 'tandan', 'bjr', 'hari_panen', 'harga_tbs']);
+        foreach ($aktual as $bulan => $row) {
+            $nilai = array_intersect_key($row, $kunci);
+            $aktual[$bulan] = array_filter($nilai, fn ($v) => $v !== null) === [] ? null : $nilai;
+        }
 
         return ['versi' => $versi, 'unit' => ['unit_kode' => $u->unit_kode],
             'bulan' => array_map(fn ($i) => ['bulan' => $i,
                 'anggaran' => isset($rencana[$i]) ? array_intersect_key((array) $rencana[$i], $kunci) : null,
-                'realisasi' => isset($aktual[$i]) ? array_intersect_key($aktual[$i], $kunci) : null], range(1, 12)),
+                'realisasi' => $aktual[$i] ?? null], range(1, 12)),
             'meta' => $hasil['meta']];
     }
 
@@ -241,8 +255,15 @@ final class LaporanRkap
         $aKg = $versi ? array_map(fn ($n) => $ton($n ?? 0), $seri($anggaranKg)) : $kosong;
         $rKg = array_map($ton, $seri($rilKg));
         $sp = $seri($rilSp);
-        // IS-11: transfer tidak diperkirakan dari SP.
-        $transfer = $seri($rilTransfer);
+        $unitKebun = $units->where('jenis', 'kebun')->pluck('unit_ref')->unique()->count();
+        foreach ($hasil['mekari'] as $r) {
+            $rilTransfer[$r['bulan'] - 1][] = $r['nilai'];
+        }
+        $transfer = array_map(function ($i) use ($rilTransfer, $unitKebun) {
+            $v = $rilTransfer[$i] ?? [];
+
+            return count($v) === $unitKebun && $v !== [] && ! in_array(null, $v, true) ? array_sum($v) : null;
+        }, range(0, 11));
         $pend = ArusKas::baris('total_pendapatan', 'Total pendapatan (Mekari)', $aPend, $transfer, $bulan);
         $bagian['pendapatan'] = ['kode' => 'pendapatan', 'nama' => 'Pendapatan', 'baris' => [
             ArusKas::baris('produksi', 'Produksi TBS', $aKg, $rKg, $bulan, 'ton'),
@@ -258,7 +279,7 @@ final class LaporanRkap
             $cash, ArusKas::baris('cash_kumulatif', 'Posisi cash kumulatif', ArusKas::kumulatif($aCash), ArusKas::kumulatif($rCash), $bulan, kumulatif: true),
         ]];
 
-        return [...$data, 'anggaran_kosong' => false, 'pendapatan_mekari_status' => 'belum dipetakan',
+        return [...$data, 'anggaran_kosong' => false, 'pendapatan_mekari_status' => ($unitKebun === 0 || ! empty($hasil['mekari_belum_dipetakan'])) ? 'belum dipetakan' : null,
             'kartu' => [ArusKas::kartu('pendapatan', 'Pendapatan (transfer)', $pend), $kartu[0], ArusKas::kartu('surplus', 'Surplus / Minus', $cash)],
             'bagian' => [$bagian['pendapatan'], $bagian['biaya'], $bagian['posisi_cash']]];
     }
@@ -281,7 +302,10 @@ final class LaporanRkap
                 $q->where('u.unit_kode', strtoupper($unit));
             }
         }
-        if ($filter === 'ho') {
+        if (str_starts_with($filter, 'unit:')) {
+            $unit = strtoupper(substr($filter, 5));
+            $q->where('u.unit_kode', $unit);
+        } elseif ($filter === 'ho') {
             $q->where('u.jenis', 'ho');
         } elseif (str_starts_with($filter, 'kebun:')) {
             $q->where('u.jenis', '!=', 'ho')->where('u.kebun_kode', strtoupper(substr($filter, 6)));

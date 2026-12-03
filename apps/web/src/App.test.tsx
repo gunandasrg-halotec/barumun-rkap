@@ -14,6 +14,7 @@ function buatApi(peran = 'MANAJER_KEBUN', statusHttp = 200) {
   const profil = { pengguna: { id: 'u1', nama: 'Pengguna Uji', email: 'uji@example.test' }, peran, unit: ['KP'] }
   const request = vi.fn(async (jalur: string) => {
     if (jalur === '/api/v1/auth/login') return Response.json({ success: true, data: { ...profil, token: 'token-uji' } })
+    if (jalur === '/api/v1/tahun') return Response.json({ success: true, data: [{ tahun: 2031, status: 'dibuka' }, { tahun: 2030, status: 'ditutup' }] })
     if (jalur === '/api/v1/me') return Response.json({ success: true, data: profil })
     if (jalur === '/api/v1/auth/logout') return Response.json({ success: true, data: null })
     if (jalur === '/api/v1/integrasi/status' && statusHttp === 200) {
@@ -84,7 +85,7 @@ it('API-06: peran lain tidak bisa memanggil status dari rute langsung', async ()
   render(<App />)
   await masuk()
   expect(screen.queryByRole('link', { name: 'Status Integrasi' })).toBeNull()
-  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2027' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2031' })).toBeTruthy()
   expect(request.mock.calls.map(([jalur]) => jalur)).not.toContain('/api/v1/integrasi/status')
 })
 
@@ -101,15 +102,15 @@ it('SRS-04: navigasi dan tahun tanpa kode PRD', async () => {
   render(<App />)
   const pengguna = await masuk()
   const navigasi = screen.getByRole('navigation', { name: 'Navigasi utama' })
-  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2027' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2031' })).toBeTruthy()
   expect(within(navigasi).getByRole('link', { name: 'Dasbor' }).getAttribute('aria-current')).toBe('page')
   expect(screen.queryByRole('checkbox', { name: 'Kode PRD' })).toBeNull()
   expect(screen.queryByText('FR-LAP-01')).toBeNull()
-  await pengguna.selectOptions(screen.getByRole('combobox', { name: 'Tahun anggaran' }), '2026')
-  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2026' })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'RKAP 2026' })).toBeTruthy()
+  await pengguna.selectOptions(screen.getByRole('combobox', { name: 'Tahun anggaran' }), '2030')
+  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2030' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'RKAP 2030' })).toBeTruthy()
   await pengguna.click(within(navigasi).getByRole('link', { name: 'Harga Satuan' }))
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan 2026' })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan 2030' })).toBeTruthy())
   expect(screen.queryByText('FR-DAT-06')).toBeNull()
 })
 
@@ -129,4 +130,27 @@ it('NFR-02: angka dan Rupiah memakai locale id-ID tanpa desimal Rupiah', () => {
   expect(formatAngka(1234.5)).toBe('1.234,5')
   expect(formatRupiah(1234.4).replace(/\s/g, '')).toBe('Rp1.234')
   expect(formatRupiah(999999999999999999n).replace(/\s/g, '')).toBe('Rp999.999.999.999.999.999')
+})
+
+it.each([{awal:[]},{awal:[2030]}])('FR-RKP-01: manajer membuka tahun baru dari daftar $awal',async({awal})=>{
+  const tahun:number[]=[...awal]
+  const profil={pengguna:{id:'u',nama:'Manajer',email:'uji@example.test'},peran:'MANAJER_KEUANGAN',unit:[]}
+  const request=vi.fn(async(jalur:string,init:RequestInit)=>{
+    if(jalur.endsWith('/tahun') && init.method==='POST'){tahun.push(2031);return Response.json({success:true,data:{tahun:2031}})}
+    const data=jalur.endsWith('/tahun') ? tahun.map(t=>({tahun:t,status:'dibuka'}))
+      : jalur.endsWith('/auth/login') ? {...profil,token:'uji'} : jalur.endsWith('/me') ? profil : jalur.includes('/unit?') ? {versi:{id:'v0',kode:'v0',status:'draf'},unit:[],total:{}} : {versi:[]}
+    return Response.json({success:true,data})
+  })
+  vi.stubGlobal('fetch',request)
+  window.history.replaceState(null,'','/#/rkap')
+  render(<App/>)
+  const user=await masuk()
+  const detail=(await screen.findByText('Buka tahun anggaran baru')).closest('details')!
+  if(!detail.open) await user.click(screen.getByText('Buka tahun anggaran baru'))
+  await user.type(screen.getByRole('spinbutton',{name:'Tahun baru'}),'2031')
+  if(tahun.includes(2030)) await user.click(screen.getByLabelText('Salin dari 2030'))
+  const copy=tahun.includes(2030)
+  await user.click(screen.getByRole('button',{name:'Buka tahun anggaran'}))
+  await waitFor(()=>expect((screen.getByLabelText('Tahun anggaran') as HTMLSelectElement).value).toBe('2031'))
+  expect(request).toHaveBeenCalledWith('/api/v1/tahun',expect.objectContaining({method:'POST',body:JSON.stringify(copy?{tahun:2031,salin_dari:2030}:{tahun:2031})}))
 })

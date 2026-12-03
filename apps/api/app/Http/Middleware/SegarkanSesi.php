@@ -24,8 +24,7 @@ final class SegarkanSesi
             return ApiResponse::error('ERR-HTTP-401', 'Token RKAP diperlukan.', 401);
         }
 
-        if ($sesi->cakupanBasi() && ! $this->auth->segarkanFake($sesi)) {
-            // shortcut: PDO tidak punya kontrak refresh tanpa token pengguna; login ulang sampai kontrak tersedia.
+        if ($sesi->cakupanBasi() && ! $this->auth->segarkan($sesi)) {
             $token->delete();
 
             return ApiResponse::error('ERR-HTTP-401', 'Peran dan cakupan unit perlu diperbarui. Silakan masuk kembali.', 401);

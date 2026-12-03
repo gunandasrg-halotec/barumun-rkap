@@ -3,7 +3,7 @@
 - **Untuk**: Arsitek · **Dari**: Tim RKAP
 - **Tanggal**: 2026-11-27
 - **Acuan**: API-50..55, CALC-08/09, SRS-22..26, RKT-03/04, BR-APR-03, mockup Persetujuan
-- **Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 - **Memblokir**: Tidak; konfirmasi sebelum integrasi produksi.
 
 ## Kondisi sekarang
@@ -19,4 +19,4 @@ Dokumentasikan GET `/versi` untuk pemilih berizin dan GET `/internal/versi` untu
 
 ## Keputusan
 
-Menunggu arsitek/pemilik produk.
+K-28/K-29: API-32 disahkan; WBD dibagi rata selama jadwal, dan banding lintas tahun memakai identitas bisnis baris.

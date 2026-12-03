@@ -3,7 +3,7 @@
 **Untuk**: Arsitek dan tim PDO · **Dari**: Tim RKAP
 **Tanggal**: 2026-11-27
 **Acuan**: PRD v1.0 §4 · SRS RKAP v1.0 SRS-06/07/21, MCP-01 · SRS PDO PDO-API-02
-**Status**: Terbuka
+**Status: Diputuskan (K-28–K-34)**
 **Memblokir**: Tidak — pengujian lokal dengan fixture
 
 ## Kondisi sekarang
@@ -16,4 +16,4 @@ Terapkan pembatasan unit dari PRD sampai ada keputusan pemilik produk. Untuk MCP
 
 ## Keputusan
 
-Menunggu arsitek dan tim PDO.
+K-28: STAFF_KEUANGAN dan STAFF_PURCHASING membaca semua unit.
