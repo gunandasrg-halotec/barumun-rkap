@@ -18,6 +18,7 @@ final class BandingAnggaran
                 'kunci' => $kunci,
                 'unit_kode' => $baris['unit_kode'],
                 'nama' => $baris['nama'],
+                'jenis' => ! isset($lama[$kunci]) ? 'tambah' : (! isset($baru[$kunci]) ? 'hapus' : 'pasangan'),
                 'nilai_lama' => (string) $awal,
                 'nilai_baru' => (string) $akhir,
                 'selisih' => (string) $selisih,
@@ -29,12 +30,13 @@ final class BandingAnggaran
         return $hasil;
     }
 
-    public static function agregat(iterable $data, string $tingkat): array
+    public static function agregat(iterable $data, string $tingkat, ?array $asalBersama = null): array
     {
         $hasil = [];
         foreach ($data as $r) {
             [$key, $nama] = match ($tingkat) {
-                'baris' => [$r->baris, $r->uraian],
+                'baris' => [$asalBersama !== null && ! isset($asalBersama[$r->baris])
+                    ? [$r->pusat, $r->kegiatan_id, $r->bahan_id, $r->uraian] : $r->baris, $r->uraian],
                 'kelompok' => [[$r->pusat, $r->kelompok], $r->kelompok_nama],
                 'subkategori' => [$r->subkategori_ref, $r->subkategori_nama ?? $r->subkategori_ref ?? 'Belum dipetakan'],
                 'pusat' => [$r->pusat, $r->pusat_nama],

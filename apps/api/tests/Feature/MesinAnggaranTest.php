@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Hitung\BandingAnggaran;
 use App\Domain\Hitung\GalatHitung;
 use App\Domain\Hitung\MesinAnggaran;
 use App\Domain\Hitung\RingkasanAnggaran;
@@ -19,6 +20,15 @@ final class MesinAnggaranTest extends TestCase
         self::assertSame(10, MesinAnggaran::fasingWbd(10, null, null, 2027, '2027-03-10')[2]);
         self::assertSame(10, MesinAnggaran::fasingWbd(10, null, null, 2027, null)[0]);
         self::assertSame([5, 5], array_slice(MesinAnggaran::fasingWbd(10, '2026-11-01', '2027-02-01', 2027, null), 0, 2));
+    }
+
+    public function test_calc09_banding_lintas_tahun(): void
+    {
+        $baris = fn ($id, $nama) => (object) ['baris' => $id, 'unit_kode' => 'BN', 'pusat' => 'TM',
+            'kegiatan_id' => 'k1', 'bahan_id' => null, 'uraian' => $nama, 'total' => 10];
+        $lama = BandingAnggaran::agregat([$baris('a', 'A'), $baris('b', 'B')], 'baris', []);
+        $baru = BandingAnggaran::agregat([$baris('c', 'A'), $baris('d', 'C')], 'baris', []);
+        self::assertSame(['pasangan', 'hapus', 'tambah'], array_column(BandingAnggaran::banding($lama, $baru), 'jenis'));
     }
 
     public function test_calc04_biaya_tm_per_hektare_memakai_biaya_tm_dan_luas_areal(): void

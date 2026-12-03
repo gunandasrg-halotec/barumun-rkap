@@ -81,9 +81,14 @@ final class RevisiRkap
         $baru = KonteksRkap::versi($request, $b);
         $data = $this->baris($request, array_unique([$lama->id, $baru->id]));
 
+        $awal = $data->get($lama->id, collect());
+        $akhir = $data->get($baru->id, collect());
+        $lintas = $tingkat === 'baris' && $lama->tahun !== $baru->tahun;
+        $bersama = $lintas ? array_flip(array_intersect($awal->pluck('baris')->all(), $akhir->pluck('baris')->all())) : null;
+
         return ['lama' => self::metadata($lama), 'baru' => self::metadata($baru), 'tingkat' => $tingkat,
-            'baris' => BandingAnggaran::banding(BandingAnggaran::agregat($data->get($lama->id, []), $tingkat),
-                BandingAnggaran::agregat($data->get($baru->id, []), $tingkat))];
+            'baris' => BandingAnggaran::banding(BandingAnggaran::agregat($awal, $tingkat, $bersama),
+                BandingAnggaran::agregat($akhir, $tingkat, $bersama))];
     }
 
     private function baris(Request $request, array $versi): Collection
@@ -101,13 +106,13 @@ final class RevisiRkap
             ->join('baris_rincian as b', 'b.kelompok_id', '=', 'g.id')
             ->selectRaw("u.rkap_versi_id, u.unit_kode, p.kode as pusat, p.nama as pusat_nama,
                 COALESCE(g.templat_kelompok_kode, g.no::text || ':' || g.nama) as kelompok, g.nama as kelompok_nama,
-                COALESCE(b.asal_baris_id, b.id)::text as baris, b.uraian, b.subkategori_ref, b.subkategori_nama, b.total");
+                COALESCE(b.asal_baris_id, b.id)::text as baris, b.kegiatan_id, b.bahan_id, b.uraian, b.subkategori_ref, b.subkategori_nama, b.total");
         $wbd = $unit()->join('proyek_tanam_ulang as p', 'p.rkap_unit_id', '=', 'u.id')
             ->join('wbd_kelompok as g', 'g.proyek_id', '=', 'p.id')
             ->join('wbd_item as i', 'i.wbd_kelompok_id', '=', 'g.id')
             ->where('g.dihapus', false)->where('i.dihapus', false)
             ->selectRaw("u.rkap_versi_id, u.unit_kode, 'INV' as pusat, 'Investasi/Tanam Ulang' as pusat_nama,
-                g.kode as kelompok, g.nama as kelompok_nama, g.kode || ':' || i.kode as baris, i.uraian, i.subkategori_ref,
+                g.kode as kelompok, g.nama as kelompok_nama, g.kode || ':' || i.kode as baris, null as kegiatan_id, null as bahan_id, i.uraian, i.subkategori_ref,
                 null as subkategori_nama, i.biaya as total");
 
         return $rincian->unionAll($wbd)->get()->groupBy('rkap_versi_id');
