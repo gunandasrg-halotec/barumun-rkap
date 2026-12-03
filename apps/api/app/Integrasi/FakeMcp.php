@@ -10,7 +10,7 @@ final class FakeMcp implements TransportMcp
         $diizinkan = match ($server) {
             McpClient::SERVER => ['list_units', 'list_estates', 'list_subcategories', 'budget_usage'],
             McpClient::SERVER_PANEN => [...KontrakPanen::TOOLS, 'list_blok', 'list_hari_libur', 'list_tarif_pekerjaan'],
-            McpClient::SERVER_PMO => ['get_wbd'],
+            McpClient::SERVER_PMO => ['get_wbd', 'get_realisasi_biaya_bulanan', 'budget_vs_realization'],
             default => [],
         };
         if (! in_array($tool, $diizinkan, true)) {
@@ -24,7 +24,12 @@ final class FakeMcp implements TransportMcp
         }
 
         $data = json_decode(file_get_contents($path), true);
-        if ($tool === 'get_wbd' && ($data['proyek'] ?? null) !== $argumen['project']) {
+        if ($tool === 'get_wbd' && ! in_array($argumen['project'], [$data['proyek']['id'], $data['proyek']['nama']], true)) {
+            throw new GalatMcp(503);
+        }
+
+        if (in_array($tool, ['get_realisasi_biaya_bulanan', 'budget_vs_realization'], true)
+            && ($data['proyek'] !== $argumen['project'] || $data['tahun'] !== $argumen['tahun'])) {
             throw new GalatMcp(503);
         }
 

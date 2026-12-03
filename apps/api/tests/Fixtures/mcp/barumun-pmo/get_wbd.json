@@ -1,6 +1,8 @@
 {
-  "proyek": "Tanam Ulang Sosa 2026",
-  "baseline": "v10",
+  "proyek": {
+    "id": "sosa-2026",
+    "nama": "Tanam Ulang Sosa 2026"
+  },
   "kelompok": [
     {
       "kode": "I",
@@ -72,7 +74,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "I",
+      "biaya": 232765000
     },
     {
       "kode": "II",
@@ -95,7 +99,7 @@
           "uraian": "Bahan: Metsul (Ally 24 Dwg)",
           "satuan": "Kg",
           "volume": 4.48,
-          "tarif": 399999.99999999994,
+          "tarif": 400000.0,
           "biaya": 1792000,
           "mulai": null,
           "selesai": null
@@ -117,7 +121,7 @@
           "uraian": "Bahan: Parakuat (Gramoxone)",
           "satuan": "Ltr",
           "volume": 35.84,
-          "tarif": 59999.99999999999,
+          "tarif": 60000.0,
           "biaya": 2150400,
           "mulai": null,
           "selesai": null
@@ -133,7 +137,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "II",
+      "biaya": 16599200
     },
     {
       "kode": "III",
@@ -392,7 +398,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "III",
+      "biaya": 515900430
     },
     {
       "kode": "V",
@@ -618,7 +626,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "V",
+      "biaya": 19337100
     },
     {
       "kode": "VI",
@@ -866,7 +876,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "VI",
+      "biaya": 45002800
     },
     {
       "kode": "VII",
@@ -938,7 +950,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "VII",
+      "biaya": 29593000
     },
     {
       "kode": "VIII",
@@ -1032,7 +1046,9 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "VIII",
+      "biaya": 39438400
     },
     {
       "kode": "IX",
@@ -1071,7 +1087,16 @@
           "mulai": null,
           "selesai": null
         }
-      ]
+      ],
+      "id": "IX",
+      "biaya": 94500000
     }
-  ]
+  ],
+  "versi": {
+    "version_number": 10,
+    "status": "APPROVED",
+    "is_active": true
+  },
+  "total": 993135930,
+  "peringatan": []
 }

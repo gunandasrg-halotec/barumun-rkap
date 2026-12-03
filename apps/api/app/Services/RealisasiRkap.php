@@ -29,7 +29,7 @@ final class RealisasiRkap
         $proyek = collect($unit)->where('jenis', 'proyek')->pluck('id')->filter()->values()->all();
         $pengendali = DB::table('proyek_tanam_ulang')->whereIn('rkap_unit_id', $proyek)->whereNotNull('unit_pdo_pengendali_ref')
             ->pluck('unit_pdo_pengendali_ref');
-        $unitPdo = collect($unit)->reject(fn ($u) => $u->jenis === 'proyek')->pluck('unit_ref')->merge($pengendali)
+        $unitPdo = collect($unit)->reject(fn ($u) => $u->jenis === 'proyek')->pluck('unit_ref')->merge($hasil['rpl_sumber'] === 'pdo' ? $pengendali : [])
             ->filter(fn ($id) => is_string($id) && Str::isUuid($id))->unique()->values()->all();
         $unitKebun = collect($unit)->where('jenis', 'kebun')->filter(fn ($u) => ! empty($u->unit_ref))->unique('unit_ref')->values()->all();
 
@@ -40,7 +40,9 @@ final class RealisasiRkap
             $this->panen($hasil, $unitKebun, $tahun, $bulan);
         }
         if (in_array('pmo', $sumber, true) && $proyek !== [] && $hasil['rpl_sumber'] === 'pmo') {
-            $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PMO;
+            foreach (DB::table('proyek_tanam_ulang')->whereIn('rkap_unit_id', $proyek)->get() as $p) {
+                $this->pmo($hasil, $p, $tahun, $bulan);
+            }
         }
         if (in_array('mekari', $sumber, true)) {
             // IS-11/12: tanpa pemetaan tag/akun, nilai tidak dapat diatribusikan ke unit.
@@ -48,6 +50,60 @@ final class RealisasiRkap
         }
 
         return $hasil;
+    }
+
+    // KD-02: nama proyek berjalan, bukan pmo_proyek_sumber_ref (templat proyek tahun lain).
+    private function pmo(array &$hasil, object $proyek, int $tahun, int $bulan): void
+    {
+        $unit = $proyek->rkap_unit_id;
+        $tool = 'get_realisasi_biaya_bulanan';
+        $gagal = false;
+        try {
+            $bulanan = $this->mcp->biayaPmo($tool, $proyek->nama, $tahun);
+            $pembanding = $this->mcp->biayaPmo('budget_vs_realization', $proyek->nama, $tahun);
+            $basi = $bulanan['sumber_basi'] ?? $pembanding['sumber_basi'];
+            if ($basi) {
+                $hasil['meta']['sumber_basi'][] = $basi;
+            } elseif ($bulanan['data']['proyek'] !== $proyek->nama || $pembanding['data']['proyek'] !== $proyek->nama
+                || $bulanan['data']['total'] != $pembanding['data']['total_biaya_realisasi']) {
+                throw new GalatMcp(502);
+            } else {
+                $nilai = array_column($bulanan['data']['bulan'], 'realisasi', 'bulan');
+                $waktu = Carbon::parse($bulanan['diambil_pada']);
+                DB::transaction(function () use ($tahun, $bulan, $unit, $nilai, $waktu, $tool): void {
+                    foreach (range(1, $bulan) as $m) {
+                        if ($this->periode($tahun, $m)->ditutup_pada !== null) {
+                            continue;
+                        }
+                        $key = ['unit_ref' => $unit, 'tahun' => $tahun, 'bulan' => $m,
+                            'jenis' => 'biaya_pmo', 'subkategori_ref' => null];
+                        $q = DB::table('realisasi_snapshot')->where($key);
+                        $old = $q->first();
+                        if ($old && ($old->final || Carbon::parse($old->diambil_pada)->gt($waktu))) {
+                            continue;
+                        }
+                        $data = ['nilai' => (int) round($nilai[$m] ?? 0), 'diambil_pada' => $waktu,
+                            'sumber_tool' => McpClient::SERVER_PMO.'.'.$tool];
+                        if ($old) {
+                            $q->update([...$data, 'updated_at' => now()]);
+                        } else {
+                            $q->insert([...KonteksRkap::kolom(), ...$key, ...$data]);
+                        }
+                    }
+                });
+            }
+        } catch (GalatMcp) {
+            $gagal = true;
+            $hasil['meta']['sumber_tidak_tersedia'][] = McpClient::SERVER_PMO;
+        }
+        $rows = $this->snapshot($tahun, $bulan, 'biaya_pmo', [$unit]);
+        if ($gagal && $rows->isNotEmpty()) {
+            $hasil['meta']['sumber_basi'][] = ['server' => McpClient::SERVER_PMO,
+                'terakhir_sukses_pada' => Carbon::parse($rows->max('diambil_pada'))->toISOString()];
+        }
+        foreach ($rows as $r) {
+            $hasil['pmo'][] = ['rkap_unit_id' => $unit, 'bulan' => (int) $r->bulan, 'nilai' => (int) $r->nilai];
+        }
     }
 
     private function pdo(array &$hasil, array $units, int $tahun, int $bulan): void
@@ -249,7 +305,7 @@ final class RealisasiRkap
             $versi = PublikasiRkap::berlaku($tahun);
             if ($versi !== null) {
                 $unit = DB::table('rkap_unit')->where('rkap_versi_id', $versi->id)->get()->all();
-                $this->ambil($tahun, $unit, $bulan, ['pdo']);
+                $this->ambil($tahun, $unit, $bulan, ['pdo', 'panen', 'pmo']);
             }
         }
         if ($jam->day >= 10) {

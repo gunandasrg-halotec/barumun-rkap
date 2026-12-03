@@ -26,6 +26,16 @@ final class McpClient
         return $this->panggilServer(self::SERVER_PMO, 'get_wbd', ['project' => $proyek], true)['data'];
     }
 
+    public function biayaPmo(string $tool, string $project, int $tahun): array
+    {
+        if (! in_array($tool, ['get_realisasi_biaya_bulanan', 'budget_vs_realization'], true)
+            || trim($project) === '' || strlen($project) > 255 || $tahun < 1900 || $tahun > 9999) {
+            throw new InvalidArgumentException('Tool atau argumen MCP tidak diizinkan.');
+        }
+
+        return $this->panggilServer(self::SERVER_PMO, $tool, compact('project', 'tahun'), false);
+    }
+
     public function panggil(string $tool, array $argumen = [], bool $paksa = false): array
     {
         $boleh = match ($tool) {
@@ -80,7 +90,7 @@ final class McpClient
         $kunci = implode(':', ['rkap', $server, $tool, $fake ? 'fake' : 'http', hash('sha256', json_encode((object) $argumen))]);
         $tersimpan = $tool === 'get_wbd' ? null : Cache::get($kunci);
         if (! $paksa && $tersimpan && ($tersimpan['batas'] > now()->timestamp)) {
-            return ['data' => $tersimpan['data'], 'sumber_basi' => null, ...(($tool === 'budget_usage' || in_array($tool, KontrakPanen::TOOLS, true)) ? ['diambil_pada' => $tersimpan['tersimpan_pada']] : [])];
+            return ['data' => $tersimpan['data'], 'sumber_basi' => null, ...(in_array($tool, ['budget_usage', 'get_realisasi_biaya_bulanan', ...KontrakPanen::TOOLS], true) ? ['diambil_pada' => $tersimpan['tersimpan_pada']] : [])];
         }
 
         $mulai = hrtime(true);
@@ -92,7 +102,7 @@ final class McpClient
             $waktu = now();
             $ttl = match ($tool) {
                 'list_hari_libur' => 86400,
-                'budget_usage' => 600,
+                'budget_usage', 'get_realisasi_biaya_bulanan', 'budget_vs_realization' => 600,
                 default => 3600,
             };
             // TTL berlaku untuk kesegaran, bukan cadangan saat gangguan.
@@ -100,7 +110,7 @@ final class McpClient
                 Cache::forever($kunci, ['data' => $data, 'tersimpan_pada' => $waktu->toISOString(), 'batas' => $waktu->timestamp + $ttl]);
             }
 
-            return ['data' => $data, 'sumber_basi' => null, ...(($tool === 'budget_usage' || in_array($tool, KontrakPanen::TOOLS, true)) ? ['diambil_pada' => $waktu->toISOString()] : [])];
+            return ['data' => $data, 'sumber_basi' => null, ...(in_array($tool, ['budget_usage', 'get_realisasi_biaya_bulanan', ...KontrakPanen::TOOLS], true) ? ['diambil_pada' => $waktu->toISOString()] : [])];
         } catch (GalatMcp $e) {
             $galat = $e;
             if (! $tersimpan) {
@@ -135,6 +145,9 @@ final class McpClient
         }
         if (in_array($tool, KontrakPanen::TOOLS, true)) {
             return KontrakPanen::hasil($tool, $data, $argumen);
+        }
+        if (in_array($tool, ['get_realisasi_biaya_bulanan', 'budget_vs_realization'], true)) {
+            return ValidasiBiayaPmo::hasil($tool, $data, $argumen);
         }
         if ($tool === 'get_wbd') {
             return ValidasiWbd::hasil($data);

@@ -10,10 +10,16 @@ final class ValidasiWbd
     public static function hasil(mixed $data): array
     {
         $validasi = Validator::make(is_array($data) ? $data : [], [
-            'proyek' => 'required|string|max:255',
-            'baseline' => 'required|string|max:255',
+            'proyek.id' => 'required|string|max:255',
+            'proyek.nama' => 'required|string|max:255',
+            'versi.version_number' => 'required|integer|min:1',
+            'versi.status' => 'required|string',
+            'versi.is_active' => 'required|boolean',
+            'total' => 'required|numeric|min:0',
+            'peringatan' => 'sometimes|array|list|max:500',
+            'peringatan.*' => 'string',
             'kelompok' => 'present|array|list|max:100',
-            'kelompok.*' => 'array:kode,nama,item',
+            'kelompok.*' => 'array:id,kode,nama,biaya,item',
             'kelompok.*.kode' => 'required|string|max:64|distinct',
             'kelompok.*.nama' => 'required|string|max:255',
             'kelompok.*.item' => 'present|array|list|max:500',
