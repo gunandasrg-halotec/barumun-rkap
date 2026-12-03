@@ -70,6 +70,8 @@ final class LaporanRkapTest extends TestCase
         $this->getJson('/api/v1/laporan/serapan?tahun=2026&bulan_sd=2', $scoped)->assertOk()->assertJsonCount(1, 'data.baris')
             ->assertJsonPath('data.baris.0.total.anggaran', '10000')->assertJsonPath('data.baris.0.total.realisasi', '61000')
             ->assertJsonPath('data.baris.0.bulan.2.realisasi', null);
+        $this->getJson('/api/v1/laporan/arus-kas?tahun=2026&filter=unit:KP&bulan_sd=2', $scoped)->assertOk()->assertJsonPath('data.kartu.1.anggaran', '10000');
+        $this->getJson('/api/v1/laporan/arus-kas?tahun=2026&filter=unit:BN', $scoped)->assertNotFound();
         $this->getJson('/api/v1/laporan/serapan?tahun=2026&unit=BN', $scoped)->assertNotFound();
     }
 

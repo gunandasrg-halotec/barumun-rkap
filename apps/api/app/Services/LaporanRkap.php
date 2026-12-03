@@ -291,7 +291,10 @@ final class LaporanRkap
                 $q->where('u.unit_kode', strtoupper($unit));
             }
         }
-        if ($filter === 'ho') {
+        if (str_starts_with($filter, 'unit:')) {
+            $unit = strtoupper(substr($filter, 5));
+            $q->where('u.unit_kode', $unit);
+        } elseif ($filter === 'ho') {
             $q->where('u.jenis', 'ho');
         } elseif (str_starts_with($filter, 'kebun:')) {
             $q->where('u.jenis', '!=', 'ho')->where('u.kebun_kode', strtoupper(substr($filter, 6)));

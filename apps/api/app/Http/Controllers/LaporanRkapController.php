@@ -35,7 +35,7 @@ final class LaporanRkapController
     public function arusKas(Request $request): JsonResponse
     {
         $d = $request->validate([
-            'filter' => ['sometimes', 'required', 'string', 'regex:/^(semua|ho|kebun:[A-Z0-9_-]{1,40})$/iD'],
+            'filter' => ['sometimes', 'required', 'string', 'regex:/^(semua|ho|(?:kebun|unit):[A-Z0-9_-]{1,40})$/iD'],
             'rinci_unit' => 'sometimes|required|boolean',
         ]);
 
