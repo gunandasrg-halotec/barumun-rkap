@@ -45,12 +45,9 @@ final class PaguRkap
                 $tambah($ref, $b->subkategori_ref, $b->nama, $b->bulan, $b->nilai);
             }
         }
-        $items = DB::table('wbd_item as i')->join('wbd_kelompok as g', 'g.id', '=', 'i.wbd_kelompok_id')
-            ->join('proyek_tanam_ulang as p', 'p.id', '=', 'g.proyek_id')->where('p.rkap_versi_id', $versi->id)
-            ->where('g.dihapus', false)->where('i.dihapus', false)
-            ->get(['p.unit_pdo_pengendali_ref', 'i.subkategori_ref', 'i.rencana_mulai', 'i.biaya']);
+        $items = PenyusunanRkap::itemWbd()->where('p.rkap_versi_id', $versi->id)->get();
         foreach ($items as $item) {
-            $fasing = MesinAnggaran::fasingWbd($item->biaya, $item->rencana_mulai);
+            $fasing = MesinAnggaran::fasingWbd($item->biaya, $item->rencana_mulai, $item->rencana_selesai, $item->tahun, $item->awal_proyek);
             foreach ($fasing as $i => $nilai) {
                 $tambah($item->unit_pdo_pengendali_ref, $item->subkategori_ref, $nama[$item->subkategori_ref] ?? null, $i + 1, $nilai);
             }

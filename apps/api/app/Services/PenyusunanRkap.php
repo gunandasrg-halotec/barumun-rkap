@@ -8,6 +8,7 @@ use App\Http\ApiResponse;
 use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
 use Brick\Math\BigDecimal;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -210,19 +211,29 @@ final class PenyusunanRkap
 
     private function agregatWbd(string $unit): array
     {
-        $rows = DB::table('wbd_item as i')->join('wbd_kelompok as g', 'g.id', '=', 'i.wbd_kelompok_id')
-            ->join('proyek_tanam_ulang as p', 'p.id', '=', 'g.proyek_id')->where('p.rkap_unit_id', $unit)
-            ->where('g.dihapus', false)->where('i.dihapus', false)->select('g.id as kelompok', 'g.nama', 'i.id', 'i.uraian', 'i.biaya', 'i.rencana_mulai')->get()->groupBy('kelompok');
+        $rows = self::itemWbd()->where('p.rkap_unit_id', $unit)->get()->groupBy('kelompok');
         $grup = [];
         foreach ($rows as $id => $items) {
             $baris = $items->map(function ($i): array {
                 return ['id' => $i->id, 'uraian' => $i->uraian, 'total' => $i->biaya,
-                    'bulan' => MesinAnggaran::fasingWbd($i->biaya, $i->rencana_mulai)];
+                    'bulan' => MesinAnggaran::fasingWbd($i->biaya, $i->rencana_mulai, $i->rencana_selesai, $i->tahun, $i->awal_proyek)];
             })->all();
             $grup[] = ['id' => $id, 'nama' => $items[0]->nama, ...RingkasanAnggaran::agregat($baris), 'baris' => $baris];
         }
 
         return $grup;
+    }
+
+    public static function itemWbd(): Builder
+    {
+        return DB::table('wbd_item as i')->join('wbd_kelompok as g', 'g.id', '=', 'i.wbd_kelompok_id')
+            ->join('proyek_tanam_ulang as p', 'p.id', '=', 'g.proyek_id')
+            ->join('rkap_versi as v', 'v.id', '=', 'p.rkap_versi_id')
+            ->join('tahun_anggaran as t', 't.id', '=', 'v.tahun_anggaran_id')
+            ->where('g.dihapus', false)->where('i.dihapus', false)
+            ->select('g.id as kelompok', 'g.nama', 'i.id', 'i.uraian', 'i.biaya', 'i.rencana_mulai', 'i.rencana_selesai',
+                'p.unit_pdo_pengendali_ref', 'i.subkategori_ref', 't.tahun')
+            ->selectRaw('MIN(COALESCE(i.rencana_mulai, i.rencana_selesai)) OVER (PARTITION BY p.id) AS awal_proyek');
     }
 
     public static function bulan(string $id): array
