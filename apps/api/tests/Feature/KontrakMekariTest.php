@@ -9,6 +9,12 @@ use Tests\TestCase;
 
 final class KontrakMekariTest extends TestCase
 {
+    public function test_daftar_akun_parsial_ditolak(): void
+    {
+        $this->expectException(GalatMcp::class);
+        Mekari::hasil(Mekari::AKUN, ['accounts' => [], 'total_count' => 1], []);
+    }
+
     public function test_mcp13_membedakan_mutasi_bn_dan_jm_serta_menolak_periode_lain(): void
     {
         $fake = new FakeMcp;

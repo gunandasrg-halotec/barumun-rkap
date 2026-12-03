@@ -13,7 +13,7 @@ final class Mekari
     {
         if ($tool === self::AKUN) {
             $rows = $data['accounts'] ?? null;
-            if (! is_array($rows) || ! array_is_list($rows)) {
+            if (! is_array($rows) || ! array_is_list($rows) || ($data['total_count'] ?? null) !== count($rows)) {
                 throw new GalatMcp(502);
             }
             $hasil = [];
@@ -37,10 +37,17 @@ final class Mekari
         $hasil = [];
         foreach ($rows as $r) {
             if (! preg_match('/^\(([^)]+)\)/', $r['subheader'] ?? '', $m) || isset($hasil[$m[1]])
-                || ! is_numeric($r['ending_balance']['credit_raw'] ?? null) || ! is_numeric($r['ending_balance']['debit_raw'] ?? null)) {
+                || ! is_array($r['content'] ?? null) || ! array_is_list($r['content'])) {
                 throw new GalatMcp(502);
             }
-            $hasil[$m[1]] = (int) round($r['ending_balance']['credit_raw'] * 100) - (int) round($r['ending_balance']['debit_raw'] * 100);
+            $hasil[$m[1]] = 0;
+            foreach ($r['content'] as $row) {
+                $tx = $row['transaction'] ?? [];
+                if (! is_numeric($tx['credit_raw'] ?? null) || ! is_numeric($tx['debit_raw'] ?? null)) {
+                    throw new GalatMcp(502);
+                }
+                $hasil[$m[1]] += (int) round($tx['credit_raw'] * 100) - (int) round($tx['debit_raw'] * 100);
+            }
         }
 
         return $hasil;
