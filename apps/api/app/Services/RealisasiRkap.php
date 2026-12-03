@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Integrasi\GalatMcp;
 use App\Integrasi\KontrakPanen;
 use App\Integrasi\McpClient;
+use App\Integrasi\Mekari;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -45,11 +46,62 @@ final class RealisasiRkap
             }
         }
         if (in_array('mekari', $sumber, true)) {
-            // IS-11/12: tanpa pemetaan tag/akun, nilai tidak dapat diatribusikan ke unit.
-            $hasil['meta']['sumber_tidak_tersedia'][] = 'mekari-jurnal';
+            $this->mekari($hasil, $unitKebun, $tahun, $bulan);
         }
 
         return $hasil;
+    }
+
+    // K-33: jangan melaporkan subtotal parsial sebagai pendapatan seluruh kebun.
+    private function mekari(array &$hasil, array $units, int $tahun, int $bulan): void
+    {
+        $peta = DB::table('mekari_pemetaan')->whereIn('unit_ref', $units)
+            ->where(['jenis' => 'pendapatan_tbs', 'aktif' => true])->get()->groupBy('unit_ref');
+        $hasil['mekari_belum_dipetakan'] = array_values(array_diff($units, $peta->keys()->all()));
+        foreach (range(1, $bulan) as $m) {
+            foreach ($peta as $unit => $accounts) {
+                $key = ['unit_ref' => $unit, 'tahun' => $tahun, 'bulan' => $m, 'jenis' => 'pendapatan_transfer', 'subkategori_ref' => null];
+                $snap = DB::table('realisasi_snapshot')->where($key);
+                $nilai = null;
+                if (! (clone $snap)->where('final', true)->exists()) {
+                    try {
+                        $cents = 0;
+                        foreach ($accounts->chunk(100) as $part) {
+                            $paket = $this->mcp->mutasiMekari($part->pluck('akun_id')->all(), $tahun, $m);
+                            if ($paket['sumber_basi']) {
+                                $hasil['meta']['sumber_basi'][] = $paket['sumber_basi'];
+                                throw new GalatMcp(503);
+                            }
+                            $codes = $part->pluck('akun_kode')->all();
+                            if (array_diff(array_keys($paket['data']), $codes) || array_diff($codes, array_keys($paket['data']))) {
+                                throw new GalatMcp(502);
+                            }
+                            $cents += array_sum($paket['data']);
+                        }
+                        $nilai = (int) round($cents / 100);
+                        DB::transaction(function () use ($tahun, $m, $snap, $key, $nilai): void {
+                            if ($this->periode($tahun, $m)->ditutup_pada !== null) {
+                                return;
+                            }
+                            $data = ['nilai' => $nilai, 'diambil_pada' => now(),
+                                'sumber_tool' => 'mekari-jurnal.'.Mekari::MUTASI];
+                            if ($snap->exists()) {
+                                $snap->where('final', false)->update([...$data, 'updated_at' => now()]);
+                            } else {
+                                $snap->insert([...KonteksRkap::kolom(), ...$key, ...$data]);
+                            }
+                        });
+                    } catch (GalatMcp) {
+                        $hasil['meta']['sumber_tidak_tersedia'][] = 'mekari-jurnal';
+                        if ($old = (clone $snap)->first()) {
+                            $hasil['meta']['sumber_basi'][] = ['server' => 'mekari-jurnal', 'terakhir_sukses_pada' => Carbon::parse($old->diambil_pada)->toISOString()];
+                        }
+                    }
+                }
+                $v = $snap->value('nilai');
+                $hasil['mekari'][] = ['unit_ref' => $unit, 'bulan' => $m, 'nilai' => $v === null ? null : (int) $v];
+            }
+        }
     }
 
     // KD-02: nama proyek berjalan, bukan pmo_proyek_sumber_ref (templat proyek tahun lain).
@@ -305,7 +357,7 @@ final class RealisasiRkap
             $versi = PublikasiRkap::berlaku($tahun);
             if ($versi !== null) {
                 $unit = DB::table('rkap_unit')->where('rkap_versi_id', $versi->id)->get()->all();
-                $this->ambil($tahun, $unit, $bulan, ['pdo', 'panen', 'pmo']);
+                $this->ambil($tahun, $unit, $bulan, ['pdo', 'panen', 'pmo', 'mekari']);
             }
         }
         if ($jam->day >= 10) {

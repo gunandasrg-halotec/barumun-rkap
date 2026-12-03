@@ -1,0 +1,1 @@
+{"general_ledger":{"header":{"period":"01/01/2026 - 31/01/2026","currency":"(in IDR)"},"report":{"accounts":[{"subheader":"(4-001) Pendapatan TBS BN","ending_balance":{"debit_raw":100,"credit_raw":1100}},{"subheader":"(4-002) Pendapatan TBS JM","ending_balance":{"debit_raw":50,"credit_raw":450}}]}}}

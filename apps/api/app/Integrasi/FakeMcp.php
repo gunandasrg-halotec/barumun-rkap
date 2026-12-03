@@ -11,6 +11,7 @@ final class FakeMcp implements TransportMcp
             McpClient::SERVER => ['list_units', 'list_estates', 'list_subcategories', 'budget_usage'],
             McpClient::SERVER_PANEN => [...KontrakPanen::TOOLS, 'list_blok', 'list_hari_libur', 'list_tarif_pekerjaan'],
             McpClient::SERVER_PMO => ['get_wbd', 'get_realisasi_biaya_bulanan', 'budget_vs_realization'],
+            'mekari-jurnal' => [Mekari::AKUN, Mekari::MUTASI],
             default => [],
         };
         if (! in_array($tool, $diizinkan, true)) {
@@ -60,6 +61,17 @@ final class FakeMcp implements TransportMcp
                 $data[$key] = [];
             }
             $data['periode'] = array_intersect_key($argumen, array_flip(['start_date', 'end_date', 'granularity']));
+        }
+        if ($tool === Mekari::MUTASI) {
+            $gl = &$data['general_ledger'];
+            if ($gl['header']['period'] !== $argumen['start_date'].' - '.$argumen['end_date']) {
+                throw new GalatMcp(503);
+            }
+            $ids = explode(',', $argumen['account_id']);
+            $akun = json_decode(file_get_contents(dirname($path).'/accounts_list.json'), true)['accounts'];
+            $codes = collect($akun)->whereIn('id', $ids)->pluck('number')->all();
+            $gl['report']['accounts'] = array_values(array_filter($gl['report']['accounts'],
+                fn ($r) => array_any($codes, fn ($c) => str_starts_with($r['subheader'], '('.$c.')'))));
         }
 
         return match ($tool) {

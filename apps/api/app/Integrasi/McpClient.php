@@ -3,6 +3,7 @@
 namespace App\Integrasi;
 
 use App\Models\McpCallLog;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -24,6 +25,26 @@ final class McpClient
         }
 
         return $this->panggilServer(self::SERVER_PMO, 'get_wbd', ['project' => $proyek], true)['data'];
+    }
+
+    public function akunMekari(): array
+    {
+        return $this->panggilServer('mekari-jurnal', Mekari::AKUN, ['include_archive' => false], false);
+    }
+
+    public function mutasiMekari(array $ids, int $tahun, int $bulan): array
+    {
+        if ($ids === [] || count($ids) > 100 || ! array_all($ids, fn ($v) => is_string($v) && preg_match('/^[1-9][0-9]{0,18}$/D', $v))
+            || $tahun < 1900 || $tahun > 9999 || $bulan < 1 || $bulan > 12) {
+            throw new InvalidArgumentException('Argumen mutasi akun tidak sah.');
+        }
+        sort($ids, SORT_STRING);
+        $awal = Carbon::createMidnightDate($tahun, $bulan, 1);
+
+        return $this->panggilServer('mekari-jurnal', Mekari::MUTASI, [
+            'account_id' => implode(',', $ids), 'compare_type' => 'custom',
+            'start_date' => $awal->format('d/m/Y'), 'end_date' => $awal->endOfMonth()->format('d/m/Y'),
+        ], false);
     }
 
     public function biayaPmo(string $tool, string $project, int $tahun): array
@@ -102,7 +123,7 @@ final class McpClient
             $waktu = now();
             $ttl = match ($tool) {
                 'list_hari_libur' => 86400,
-                'budget_usage', 'get_realisasi_biaya_bulanan', 'budget_vs_realization' => 600,
+                'budget_usage', 'get_realisasi_biaya_bulanan', 'budget_vs_realization', Mekari::MUTASI => 600,
                 default => 3600,
             };
             // TTL berlaku untuk kesegaran, bukan cadangan saat gangguan.
@@ -148,6 +169,9 @@ final class McpClient
         }
         if (in_array($tool, KontrakPanen::TOOLS, true)) {
             return KontrakPanen::hasil($tool, $data, $argumen);
+        }
+        if (in_array($tool, [Mekari::AKUN, Mekari::MUTASI], true)) {
+            return Mekari::hasil($tool, $data, $argumen);
         }
         if (in_array($tool, ['get_realisasi_biaya_bulanan', 'budget_vs_realization'], true)) {
             return ValidasiBiayaPmo::hasil($tool, $data, $argumen);

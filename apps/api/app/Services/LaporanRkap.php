@@ -255,8 +255,15 @@ final class LaporanRkap
         $aKg = $versi ? array_map(fn ($n) => $ton($n ?? 0), $seri($anggaranKg)) : $kosong;
         $rKg = array_map($ton, $seri($rilKg));
         $sp = $seri($rilSp);
-        // IS-11: transfer tidak diperkirakan dari SP.
-        $transfer = $seri($rilTransfer);
+        $unitKebun = $units->where('jenis', 'kebun')->pluck('unit_ref')->unique()->count();
+        foreach ($hasil['mekari'] as $r) {
+            $rilTransfer[$r['bulan'] - 1][] = $r['nilai'];
+        }
+        $transfer = array_map(function ($i) use ($rilTransfer, $unitKebun) {
+            $v = $rilTransfer[$i] ?? [];
+
+            return count($v) === $unitKebun && $v !== [] && ! in_array(null, $v, true) ? array_sum($v) : null;
+        }, range(0, 11));
         $pend = ArusKas::baris('total_pendapatan', 'Total pendapatan (Mekari)', $aPend, $transfer, $bulan);
         $bagian['pendapatan'] = ['kode' => 'pendapatan', 'nama' => 'Pendapatan', 'baris' => [
             ArusKas::baris('produksi', 'Produksi TBS', $aKg, $rKg, $bulan, 'ton'),
@@ -272,7 +279,7 @@ final class LaporanRkap
             $cash, ArusKas::baris('cash_kumulatif', 'Posisi cash kumulatif', ArusKas::kumulatif($aCash), ArusKas::kumulatif($rCash), $bulan, kumulatif: true),
         ]];
 
-        return [...$data, 'anggaran_kosong' => false, 'pendapatan_mekari_status' => 'belum dipetakan',
+        return [...$data, 'anggaran_kosong' => false, 'pendapatan_mekari_status' => ($unitKebun === 0 || ! empty($hasil['mekari_belum_dipetakan'])) ? 'belum dipetakan' : null,
             'kartu' => [ArusKas::kartu('pendapatan', 'Pendapatan (transfer)', $pend), $kartu[0], ArusKas::kartu('surplus', 'Surplus / Minus', $cash)],
             'bagian' => [$bagian['pendapatan'], $bagian['biaya'], $bagian['posisi_cash']]];
     }
