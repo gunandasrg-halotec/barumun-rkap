@@ -31,7 +31,7 @@ Data dasar Panen memerlukan `MCP_PANEN_URL` dan `MCP_PANEN_TOKEN` di mode nyata.
 Seeder tahun hanya untuk lingkungan lokal/tes; pembukaan tahun melalui API menyusul Fase 3.
 
 Jalankan `php artisan schedule:work` di terminal lain untuk JOB-02/03 lokal.
-Sesi PDO meminta login ulang setelah 60 menit sampai kontrak penyegaran tersedia.
+Isi PDO_INTEGRASI_RKAP_TOKEN untuk penyegaran akses via PDO-API-08. Tanpa token atau bila penyegaran gagal, pengguna harus masuk ulang.
 
 Impor Excel (API-40..44, JOB-01) memerlukan bucket S3 privat dan pekerja antrean
 `php artisan queue:work redis --timeout=60`. Untuk demo tanpa MinIO, atur
