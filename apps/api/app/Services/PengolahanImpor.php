@@ -18,6 +18,7 @@ final class PengolahanImpor
     public function pratinjau(object $unit, array $baris, array $pemetaan = []): array
     {
         $unitKode = $unit->kebun_kode;
+        $batasHarga = BigDecimal::of(100)->plus(Pengaturan::nilai('kewajaran_ambang_persen'));
         $lama = DB::table('harga_satuan')->where('tahun_anggaran_id', $unit->tahun_anggaran_id)
             ->where('ref_tidak_ditemukan', false)->get();
         $harga = $lama->where('kebun_kode', $unitKode)->keyBy('bahan_id');
@@ -143,7 +144,7 @@ final class PengolahanImpor
                             ->where('kebun_kode', '!=', $unitKode)->pluck('harga')->all();
                         $ambigu = ! isset($pemetaan[$i]['bahan_id']) && in_array($unit->unit_kode, ['BN', 'JM'], true)
                             && str_contains($bahanTeks, 'DOLOMIT') && BigDecimal::of($m['tarif'])->isEqualTo(147500);
-                        if ($ambigu || ($acuan && BigDecimal::of($m['tarif'])->multipliedBy(100)->isGreaterThan(BigDecimal::of(max($acuan))->multipliedBy(120)))) {
+                        if ($ambigu || ($acuan && BigDecimal::of($m['tarif'])->multipliedBy(100)->isGreaterThan(BigDecimal::of(max($acuan))->multipliedBy($batasHarga)))) {
                             $temu($i, 'ERR-IMP-11', 'Harga janggal; periksa identitas bahan dan satuan harga.', 'peringatan');
                         }
                         if ($ambigu) {

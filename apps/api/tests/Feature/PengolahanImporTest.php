@@ -43,6 +43,13 @@ final class PengolahanImporTest extends TestCase
             'uraian' => 'Bahan: Dolomit', 'satuan' => 'Karung', 'volume' => 2, 'tarif' => $tarif, 'total' => $tarif * 2,
         ]], [43000, 34500, 147500], [0, 1, 2]);
         $olah = app(PengolahanImpor::class);
+        DB::table('harga_satuan')->insert([...KonteksRkap::kolom($oleh), 'tahun_anggaran_id' => $tahun['id'],
+            'kebun_ref' => (string) Str::uuid(), 'kebun_kode' => 'KP', 'bahan_id' => $dolomit['id'],
+            'harga' => 40000, 'satuan_kode' => 'SAK', 'sumber' => 'manual']);
+        $anomali = fn () => array_column($olah->pratinjau($konteks, [$baris[0]])['temuan'], 'kode');
+        self::assertNotContains('ERR-IMP-11', $anomali()); // +7,5% < default 20%.
+        DB::table('pengaturan')->where('kunci', 'kewajaran_ambang_persen')->update(['nilai' => '5']);
+        self::assertContains('ERR-IMP-11', $anomali());
         $awal = $olah->pratinjau($konteks, $baris);
         self::assertContains('ERR-IMP-10', array_column($awal['temuan'], 'kode'));
         self::assertSame('43000.000000', $awal['ringkasan']['harga_tertinggi'][$dolomit['id']]);
