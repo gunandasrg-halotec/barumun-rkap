@@ -46,7 +46,7 @@ final class RealisasiRkap
             }
         }
         if (in_array('mekari', $sumber, true)) {
-            $this->mekari($hasil, $unitKebun, $tahun, $bulan);
+            $this->mekari($hasil, array_column($unitKebun, 'unit_ref'), $tahun, $bulan);
         }
 
         return $hasil;

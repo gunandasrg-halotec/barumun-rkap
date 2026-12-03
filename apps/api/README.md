@@ -20,7 +20,7 @@ php artisan rkap:seed-tahun-demo
 php -d upload_max_filesize=10M -d post_max_size=12M -S 127.0.0.1:8000 -t public
 ```
 
-`GET /up` memeriksa proses Laravel. API domain memakai prefiks `/api/v1`. Galat teknis memakai amplop SRS-02 dengan kode sementara `ERR-HTTP-<status>`; kode domain tetap mengikuti SRS §12.
+`GET /up` memeriksa proses Laravel. API domain memakai prefiks `/api/v1`. Galat teknis memakai amplop SRS-02 dengan kode `ERR-HTTP-<status>`; kode domain tetap mengikuti SRS §12.
 
 `App\Services\AuditLog::append()` mencatat audit dalam transaksi pemanggil. PostgreSQL menolak UPDATE, DELETE, dan TRUNCATE pada tabel `audit_log`. Kirim hanya field bisnis yang relevan, bukan kredensial atau token.
 
