@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Hitung\KalenderKerja;
 use App\Domain\Hitung\MesinAnggaran;
 use App\Http\ApiResponse;
+use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
 use App\Services\AuditLog;
@@ -117,7 +118,17 @@ final class ProduksiRkbController
         $u = $this->konteks->unit($request, $versi, $unit);
         abort_unless($u->jenis === 'kebun', 404);
 
-        return ApiResponse::success(['baris' => $this->barisRkb($u)]);
+        // PNN-K-05: LPH mencakup seluruh periode rencana, bukan alokasi bulanan.
+        $baris = $this->barisRkb($u);
+        try {
+            $hasil = $this->mcp->panggilPanen('get_pemeliharaan_vs_rencana', [
+                'kebun' => $u->unit_kode, 'start_date' => $u->tahun.'-01-01', 'end_date' => $u->tahun.'-12-31',
+            ]);
+
+            return $this->respons(['baris' => $baris, 'realisasi' => $hasil['data'], 'realisasi_basi' => $hasil['sumber_basi'] !== null], $hasil['sumber_basi']);
+        } catch (GalatMcp) {
+            return ApiResponse::success(['baris' => $baris, 'realisasi' => null]);
+        }
     }
 
     public function simpanRkb(Request $request, string $versi, string $unit): JsonResponse

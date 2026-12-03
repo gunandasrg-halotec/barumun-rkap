@@ -157,12 +157,14 @@ function WbdDraft(k:Konteks & {id:string}) {
   </>
 }
 
+type AktualRkb = {rkp_id:string; pekerjaan:string; blok:string|null; periode:string; realisasi:Bilangan|null; satuan:string|null; target:Bilangan|null; pct_tercapai:Bilangan|null; hk_realisasi:Bilangan|null}
+
 type BarisRkb = { kegiatan_id: string; blok_ref: string; bulan: number; volume: Bilangan }
 
 // API-27, FR-RKP-07
 export function PanelRkb(k: Konteks) {
   const jalur=`${refJalur(k)}/rkb`
-  const {data,galat,muat}=useDataAnggaran<BarisRkb[] | {baris:BarisRkb[]}>(jalur,k.token,k.kedaluwarsa)
+  const {data,galat,muat}=useDataAnggaran<BarisRkb[] | {baris:BarisRkb[]; realisasi?:AktualRkb[]|null; realisasi_basi?:boolean}>(jalur,k.token,k.kedaluwarsa)
   const {data:kegiatan}=useDataAnggaran<{id:string;nama:string}[]>('/kegiatan',k.token,k.kedaluwarsa)
   const {data:areal}=useDataAnggaran<{blok:Blok[]}>(`/tahun/${k.tahun}/areal?unit=${k.unit.unit_ref}`,k.token,k.kedaluwarsa)
   const baris=Array.isArray(data)?data:data?.baris ?? []
@@ -174,6 +176,14 @@ export function PanelRkb(k: Konteks) {
         {baris.map(b=><tr key={`${b.kegiatan_id}:${b.blok_ref}:${b.bulan}`}><th>{kegiatan?.find(x=>x.id===b.kegiatan_id)?.nama ?? b.kegiatan_id}</th>
           <td>{areal?.blok.find(x=>x.id===b.blok_ref)?.kode_blok ?? b.blok_ref}</td><td>{bulan[b.bulan-1]}</td><td>{angka(b.volume)}</td></tr>)}
       </tbody></table></div>
+      <h3>Realisasi pemeliharaan dari Panen</h3>
+      {Array.isArray(data) || data.realisasi == null ? <p>Data Panen tidak tersedia.</p> : <>
+        {data.realisasi_basi && <p>Menampilkan data Panen terakhir yang tersedia.</p>}
+        {data.realisasi.length === 0 ? <p>Belum ada realisasi pemeliharaan.</p> :
+          <div className="tabel-data"><table><thead><tr>{['Kegiatan','Blok','Periode rencana','Target','Realisasi','Tercapai (%)','HK realisasi'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>
+            {data.realisasi.map(r=><tr key={r.rkp_id}><th>{r.pekerjaan}</th><td>{r.blok ?? '—'}</td><td>{r.periode}</td><td>{angka(r.target)}</td><td>{angka(r.realisasi)} {r.satuan}</td><td>{angka(r.pct_tercapai)}</td><td>{angka(r.hk_realisasi)}</td></tr>)}
+          </tbody></table></div>}
+      </>}
       {k.bolehUbah && k.peran==='MANAJER_KEBUN' && <FormAnggaran kedaluwarsa={k.kedaluwarsa} kirim={async f=>{
         const baru={kegiatan_id:string(f,'kegiatan_id'),blok_ref:string(f,'blok_ref'),bulan:Number(f.get('bulan')),volume:Number(f.get('volume'))}
         const tanpa=baris.filter(b=>!(b.kegiatan_id===baru.kegiatan_id && b.blok_ref===baru.blok_ref && b.bulan===baru.bulan))
