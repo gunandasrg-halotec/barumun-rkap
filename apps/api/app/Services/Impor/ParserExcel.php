@@ -46,10 +46,6 @@ final class ParserExcel
             $nama = $reader->listWorksheetNames($path);
             if ($jenis === 'excel_kebun_2027') {
                 $nama = array_filter($nama, fn ($lembar) => isset($peta[$this->namaLembar($lembar)]));
-                $adaBiaya = count(array_filter($nama, fn ($lembar) => ! in_array($peta[$this->namaLembar($lembar)], ['areal', 'produksi'], true))) > 0;
-                if ($adaBiaya) {
-                    $nama = array_filter($nama, fn ($lembar) => $peta[$this->namaLembar($lembar)] !== 'areal');
-                }
             } else {
                 $nama = array_slice($nama, 0, 1);
             }
@@ -79,7 +75,7 @@ final class ParserExcel
                     },
                     default => $this->baku($lembar, $jenis),
                 };
-                if ($baris === []) {
+                if ($baris === [] && ! ($jenis === 'excel_kebun_2027' && $pusat === 'areal' && count($nama) > 1)) {
                     $hasil['temuan'][] = $this->temuan('ERR-IMP-01', "Struktur atau data pada lembar {$lembar->getTitle()} tidak dikenali.");
                 }
                 array_push($hasil['baris'], ...$baris);
@@ -414,6 +410,7 @@ final class ParserExcel
                     $data[$nama] = $this->nilai($lembar, $c + 1 + $i, $r);
                 }
                 $data['bagian_excel'] = $bagian;
+                $data['rencana_excel'] = preg_match('/\b(RKAP|RENCANA|TARGET) PRODUKSI\b/i', $bagian) === 1;
                 $data['keterangan'] = $this->nilai($lembar, $c + 7, $r);
                 $data['hanya_pratinjau'] = preg_match('/\bDATA REALISASI PRODUKSI\b/i', $bagian) !== 1
                     || stripos((string) $data['keterangan'], 'estimasi') !== false;

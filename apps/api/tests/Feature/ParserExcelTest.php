@@ -110,7 +110,7 @@ final class ParserExcelTest extends TestCase
     private function cari(array $baris, string $pusat, int $nomor): array
     {
         foreach ($baris as $row) {
-            if ($row['baris_excel'] === $nomor && $row['data_mentah']['pusat_biaya_kode'] === $pusat) {
+            if ($row['baris_excel'] === $nomor && ($row['data_mentah']['pusat_biaya_kode'] ?? null) === $pusat) {
                 return $row['data_mentah'];
             }
         }
