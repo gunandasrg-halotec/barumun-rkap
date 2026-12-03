@@ -18,6 +18,7 @@ Route::post('/auth/login', [AuthController::class, 'login'])->middleware('thrott
 Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::get('/tahun', [ReferensiController::class, 'tahun']);
     Route::get('/referensi/unit', [ReferensiController::class, 'unit']);
     Route::get('/referensi/subkategori', [ReferensiController::class, 'subkategori']);
     Route::get('/integrasi/status', [IntegrasiController::class, 'status'])->can('lihat-status-integrasi');

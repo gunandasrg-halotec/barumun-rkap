@@ -14,6 +14,7 @@ function buatApi(peran = 'MANAJER_KEBUN', statusHttp = 200) {
   const profil = { pengguna: { id: 'u1', nama: 'Pengguna Uji', email: 'uji@example.test' }, peran, unit: ['KP'] }
   const request = vi.fn(async (jalur: string) => {
     if (jalur === '/api/v1/auth/login') return Response.json({ success: true, data: { ...profil, token: 'token-uji' } })
+    if (jalur === '/api/v1/tahun') return Response.json({ success: true, data: [{ tahun: 2031, status: 'dibuka' }, { tahun: 2030, status: 'ditutup' }] })
     if (jalur === '/api/v1/me') return Response.json({ success: true, data: profil })
     if (jalur === '/api/v1/auth/logout') return Response.json({ success: true, data: null })
     if (jalur === '/api/v1/integrasi/status' && statusHttp === 200) {
@@ -84,7 +85,7 @@ it('API-06: peran lain tidak bisa memanggil status dari rute langsung', async ()
   render(<App />)
   await masuk()
   expect(screen.queryByRole('link', { name: 'Status Integrasi' })).toBeNull()
-  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2027' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2031' })).toBeTruthy()
   expect(request.mock.calls.map(([jalur]) => jalur)).not.toContain('/api/v1/integrasi/status')
 })
 
@@ -101,15 +102,15 @@ it('SRS-04: navigasi dan tahun tanpa kode PRD', async () => {
   render(<App />)
   const pengguna = await masuk()
   const navigasi = screen.getByRole('navigation', { name: 'Navigasi utama' })
-  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2027' })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2031' })).toBeTruthy()
   expect(within(navigasi).getByRole('link', { name: 'Dasbor' }).getAttribute('aria-current')).toBe('page')
   expect(screen.queryByRole('checkbox', { name: 'Kode PRD' })).toBeNull()
   expect(screen.queryByText('FR-LAP-01')).toBeNull()
-  await pengguna.selectOptions(screen.getByRole('combobox', { name: 'Tahun anggaran' }), '2026')
-  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2026' })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'RKAP 2026' })).toBeTruthy()
+  await pengguna.selectOptions(screen.getByRole('combobox', { name: 'Tahun anggaran' }), '2030')
+  expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2030' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'RKAP 2030' })).toBeTruthy()
   await pengguna.click(within(navigasi).getByRole('link', { name: 'Harga Satuan' }))
-  await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan 2026' })).toBeTruthy())
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan 2030' })).toBeTruthy())
   expect(screen.queryByText('FR-DAT-06')).toBeNull()
 })
 

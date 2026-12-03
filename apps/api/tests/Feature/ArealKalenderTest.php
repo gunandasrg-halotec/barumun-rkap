@@ -22,6 +22,13 @@ final class ArealKalenderTest extends TestCase
         $this->withoutMockingConsoleOutput();
     }
 
+    public function test_api07_mendaftar_tahun_terbaru_dahulu(): void
+    {
+        $this->artisan('rkap:seed-tahun-demo');
+        $response = $this->getJson('/api/v1/tahun', $this->token('KERANI', []))->assertOk();
+        $response->assertJsonPath('data.0.tahun', 2027)->assertJsonPath('data.1.tahun', 2026)->assertJsonStructure(['data' => [['tahun', 'status']]]);
+    }
+
     public function test_api10_11_memvalidasi_blok_mengaudit_dan_menyalin_fase(): void
     {
         config(['mcp.fake' => true]);

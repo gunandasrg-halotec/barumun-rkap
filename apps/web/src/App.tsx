@@ -48,7 +48,7 @@ function ruteAktif() {
 // SRS-04, NFR-02, NFR-08, API-01..03
 export function App() {
   const [rute, kodeUnit] = useSyncExternalStore(langgananRute, ruteAktif).split('/')
-  const [tahun, aturTahun] = useState('2027')
+  const [pilihanTahun, aturTahun] = useState('')
   // Token hanya berada dalam memori; memuat ulang halaman meminta login kembali.
   const [sesi, aturSesi] = useState<Sesi | null>(null)
   const [pesanMasuk, aturPesanMasuk] = useState('')
@@ -60,7 +60,10 @@ export function App() {
     aturPilihanVersi(undefined)
   }, [])
 
-  const tampilVersi = !!sesi && (['rkap', 'unit', 'umum', 'produksi', 'impor'].includes(rute) || (rute === 'persetujuan' && aksesPersetujuan(sesi.peran)))
+  const tahunApi = useDataAnggaran<{ tahun: number; status: string }[]>(sesi ? '/tahun' : null, sesi?.token ?? '', kedaluwarsa)
+  const opsiTahun = tahunApi.data ?? []
+  const tahun = opsiTahun.some(t => String(t.tahun) === pilihanTahun) ? pilihanTahun : String(opsiTahun[0]?.tahun ?? '')
+  const tampilVersi = !!tahun && !!sesi && (['rkap', 'unit', 'umum', 'produksi', 'impor'].includes(rute) || (rute === 'persetujuan' && aksesPersetujuan(sesi.peran)))
   const daftar = useDataAnggaran<{ versi: VersiRkap[] }>(tampilVersi ? `/versi?tahun=${tahun}` : null, sesi?.token ?? '', kedaluwarsa)
   const opsiVersi = daftar.data?.versi ?? []
   const versi = opsiVersi.find(v => pilihanVersi?.tahun === tahun && v.id === pilihanVersi.id)
@@ -153,15 +156,14 @@ export function App() {
             <h1>{judul}</h1>
           </div>
           <select className="tahun" aria-label="Tahun anggaran" value={tahun} onChange={e => aturTahun(e.target.value)}>
-            <option value="2027">Tahun Anggaran 2027</option>
-            <option value="2026">Tahun Anggaran 2026</option>
+            {opsiTahun.map(t => <option key={t.tahun} value={t.tahun}>Tahun Anggaran {t.tahun}</option>)}
           </select>
           {tampilVersi && versi && <select className="tahun" aria-label="Versi RKAP" value={versi.id} onChange={e => aturPilihanVersi({ tahun, id: e.target.value })}>
             {opsiVersi.map(v => <option key={v.id} value={v.id}>{v.kode} · {labelStatusVersi(v.status)}</option>)}
           </select>}
         </header>
         <main className="konten">
-          {aktif.id === 'pdo' ? (
+          {!tahun && aktif.id !== 'integrasi' ? <section className="kartu">{tahunApi.galat ? <Galat pesan={tahunApi.galat}/> : tahunApi.data ? 'Belum ada tahun anggaran.' : 'Memuat tahun anggaran…'}</section> : aktif.id === 'pdo' ? (
             <section className="kartu" aria-labelledby="pdo-di-aplikasi-sumber">
               <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>
               <p>RKAP menyediakan pagu dari versi yang berlaku. Buka aplikasi PDO untuk membuat pengajuan dan melihat pengecekan pagu.</p>
