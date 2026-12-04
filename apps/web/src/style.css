@@ -153,6 +153,10 @@ h1 { font-size: 19px; font-weight: 850; }
 .tabel-data .grup-anggaran th { background: var(--mint); }
 /* SRS-30 (K-35): subtotal OPEX/CAPEX dan baris total. */
 .tabel-data .baris-total th, .tabel-data .baris-total td { font-weight: 700; }
+/* FR-LAP-08: tabel Anggaran per pos — kode pos, baris item biaya, dan unit asal. */
+.anggaran-tahunan .kode-pos { font-variant-numeric: tabular-nums; color: var(--hijau-tua, #0f6b45); font-weight: 700; }
+.anggaran-tahunan .baris-item td { background: #f3f8f5; }
+.anggaran-tahunan .baris-terbuka th { background: #e3f1e8; }
 .angka-anggaran { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right !important; }
 .kpi-anggaran small { display: block; color: var(--redup); }
 .anggaran .tautan-anggaran, .anggaran th a { color: var(--hijau); text-decoration: underline; text-underline-offset: 3px; }

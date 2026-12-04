@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\ApiResponse;
+use App\Services\AnggaranTahunan;
 use App\Services\LaporanRkap;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// API-60..64, SRS-30/31.
+// API-60..64, API-70, SRS-30/31/37.
 final class LaporanRkapController
 {
     public function __construct(private LaporanRkap $laporan) {}
@@ -41,6 +42,22 @@ final class LaporanRkapController
 
         return ApiResponse::success($this->laporan->arusKas($request, $this->tahun($request), strtolower($d['filter'] ?? 'semua'),
             $this->bulan($request), (bool) ($d['rinci_unit'] ?? false)));
+    }
+
+    // API-70, SRS-37, FR-LAP-08.
+    public function anggaranTahunan(Request $request, AnggaranTahunan $anggaran): JsonResponse
+    {
+        $d = $request->validate([
+            'filter' => ['sometimes', 'required', 'string', 'regex:/^(semua|ho|ternak|(?:kebun|unit):[A-Z0-9_-]{1,40})$/iD'],
+            'tampilan' => 'sometimes|required|in:pos,unit,bulan',
+            'rinci' => ['sometimes', 'required', 'string', 'max:4'],
+        ]);
+        $filter = strtolower($d['filter'] ?? 'semua');
+        $tampilan = $d['tampilan'] ?? 'pos';
+        // SRS-37: kolom per unit hanya untuk konsolidasi atau satu kebun.
+        abort_if($tampilan === 'unit' && ! ($filter === 'semua' || str_starts_with($filter, 'kebun:')), 422);
+
+        return ApiResponse::success($anggaran->laporan($request, $this->tahun($request), $filter, $tampilan, $d['rinci'] ?? null));
     }
 
     public function konsolidasi(Request $request): JsonResponse

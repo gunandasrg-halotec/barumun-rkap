@@ -72,8 +72,18 @@ final class EksporLaporan
             $param = json_decode($job->parameter, true, 512, JSON_THROW_ON_ERROR);
             $request = Request::create('/', 'GET', $param);
             $request->setUserResolver(fn () => $user);
-            $data = $job->laporan === 'rkap-unit' ? $this->lembar->unit($request, $param) : $this->lembar->arusKas($request, $param);
-            $this->tulis->buat($file, $job->format, 'RKAP '.$param['tahun'].' - '.($job->laporan === 'rkap-unit' ? 'Anggaran unit' : 'Arus kas bulanan'), $data);
+            // SRS-32/SRS-37: susunan lembar mengikuti jenis laporan.
+            $data = match ($job->laporan) {
+                'rkap-unit' => $this->lembar->unit($request, $param),
+                'anggaran-tahunan' => $this->lembar->anggaranTahunan($request, $param),
+                default => $this->lembar->arusKas($request, $param),
+            };
+            $nama = match ($job->laporan) {
+                'rkap-unit' => 'Anggaran unit',
+                'anggaran-tahunan' => 'Anggaran Tahunan',
+                default => 'Arus kas bulanan',
+            };
+            $this->tulis->buat($file, $job->format, 'RKAP '.$param['tahun'].' - '.$nama, $data);
             $dibaca = fopen($file, 'rb');
             if ($dibaca === false) {
                 throw new RuntimeException('Berkas ekspor tidak dapat dibaca.');

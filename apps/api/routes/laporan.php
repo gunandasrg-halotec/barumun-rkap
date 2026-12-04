@@ -9,4 +9,6 @@ Route::prefix('laporan')->controller(LaporanRkapController::class)->group(functi
     Route::get('/produksi', 'produksi');
     Route::get('/arus-kas', 'arusKas');
     Route::get('/konsolidasi', 'konsolidasi');
+    // API-70, FR-LAP-08
+    Route::get('/anggaran-tahunan', 'anggaranTahunan');
 });
