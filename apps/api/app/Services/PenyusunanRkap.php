@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Domain\Hitung\AgregatPos;
 use App\Domain\Hitung\MesinAnggaran;
+use App\Domain\Hitung\PosAnggaran;
 use App\Domain\Hitung\RingkasanAnggaran;
 use App\Http\ApiResponse;
 use App\Integrasi\McpClient;
@@ -22,9 +24,19 @@ final class PenyusunanRkap
     public const PUSAT = [
         'TM' => 'Pemeliharaan TM', 'TBM1' => 'Pemeliharaan TBM I', 'TBM2' => 'Pemeliharaan TBM II',
         'TBM3' => 'Pemeliharaan TBM III', 'BIB' => 'Bibitan', 'PNN' => 'Panen', 'ANG' => 'Angkutan TBS',
-        'TRK' => 'Traksi & kendaraan', 'TRN' => 'Ternak', 'GSK' => 'Gaji staf & karyawan kebun',
-        'BUM' => 'Biaya umum', 'INV' => 'Investasi & tanam ulang',
+        'TRK' => 'Traksi & kendaraan', 'TRN' => 'Ternak', 'PTR' => 'Pendapatan ternak',
+        'GSK' => 'Gaji staf & karyawan kebun', 'BUM' => 'Biaya umum', 'PDL' => 'Pendapatan lain-lain',
+        'INV' => 'Investasi & tanam ulang', 'INN' => 'Investasi non-tanaman',
         'HGS' => 'Head Office - gaji staf', 'HBU' => 'Head Office - biaya umum',
+        'HBB' => 'Head Office - beban bunga & bank',
+    ];
+
+    // SRS-09: pusat biaya yang diizinkan per jenis unit (ERR-RKP-02).
+    public const PUSAT_JENIS = [
+        'kebun' => ['TM', 'TBM1', 'TBM2', 'TBM3', 'BIB', 'PNN', 'ANG', 'TRK', 'GSK', 'BUM', 'INN', 'PDL'],
+        'ho' => ['HGS', 'HBU', 'HBB', 'INN'],
+        'proyek' => ['INV'],
+        'ternak' => ['TRN', 'PTR', 'INN'],
     ];
 
     public function buka(Request $request, McpClient $mcp): array
@@ -80,12 +92,8 @@ final class PenyusunanRkap
     {
         $row = [...KonteksRkap::kolom($oleh), 'rkap_versi_id' => $versi, 'unit_ref' => $ref, 'unit_kode' => $kode, 'kebun_kode' => $kebun, 'jenis' => $jenis];
         DB::table('rkap_unit')->insert($row);
-        $kodePusat = match ($jenis) {
-            'kebun' => array_diff(array_keys(self::PUSAT), ['INV', 'HGS', 'HBU']),
-            'ho' => ['HGS', 'HBU'], 'proyek' => ['INV'],
-        };
         if ($pusat) {
-            foreach ($kodePusat as $kode) {
+            foreach (self::PUSAT_JENIS[$jenis] as $kode) {
                 $p = [...KonteksRkap::kolom($oleh), 'rkap_unit_id' => $row['id'], 'kode' => $kode, 'nama' => self::PUSAT[$kode],
                     'fase' => in_array($kode, ['TM', 'TBM1', 'TBM2', 'TBM3'], true) ? $kode : null,
                     'basis' => match ($kode) {
@@ -96,7 +104,9 @@ final class PenyusunanRkap
                 ];
                 DB::table('pusat_biaya')->insert($p);
                 if (! in_array($kode, ['GSK', 'BUM', 'INV'], true)) {
-                    DB::table('kelompok_kegiatan')->insert([...KonteksRkap::kolom($oleh), 'pusat_biaya_id' => $p['id'], 'nama' => self::PUSAT[$kode]]);
+                    // SRS-09a: kelompok baru langsung mendapat pos anggaran default.
+                    DB::table('kelompok_kegiatan')->insert([...KonteksRkap::kolom($oleh), 'pusat_biaya_id' => $p['id'],
+                        'nama' => self::PUSAT[$kode], 'pos_anggaran_kode' => PosAnggaran::bawaan($kode)]);
                 }
             }
         }
@@ -139,28 +149,38 @@ final class PenyusunanRkap
         if (! $request->user()->punyaAksesSemuaUnit()) {
             $units->whereIn('unit_ref', $request->user()->unit_refs);
         }
-        $biaya = $hpp = $pendapatan = BigDecimal::zero();
+        $biaya = $hpp = $pendapatan = $opex = $capex = $opexKebun = BigDecimal::zero();
         $kg = 0;
         $hasil = [];
         foreach ($units->orderBy('unit_kode')->get() as $u) {
             $baris = $this->ringkasan($u, $v->tahun_anggaran_id);
             $biaya = $biaya->plus($baris['biaya']);
             $pendapatan = $pendapatan->plus($baris['pendapatan'] ?? 0);
+            $opex = $opex->plus($baris['opex']);
+            $capex = $capex->plus($baris['capex']);
+            // BR-HIT-06: angka gabungan = Σ biaya unit berproduksi ÷ Σ kg, bukan rata-rata angka unit.
             $hpp = $hpp->plus($baris['kg'] > 0 ? $baris['biaya_hpp'] : 0);
+            $opexKebun = $opexKebun->plus($baris['kg'] > 0 ? $baris['biaya_opex_kebun'] : 0);
             $kg += $baris['kg'] ?? 0;
-            unset($baris['biaya_hpp']);
+            unset($baris['biaya_hpp'], $baris['biaya_opex_kebun']);
             $hasil[] = $baris;
         }
 
         return ['versi' => array_intersect_key((array) $v, array_flip(['id', 'kode', 'status', 'tahun'])), 'unit' => $hasil,
             'total' => ['kg' => $kg, 'pendapatan' => (string) $pendapatan, 'biaya' => (string) $biaya,
-                'hpp' => MesinAnggaran::rasio((string) $hpp, $kg), 'profit_loss' => (string) $pendapatan->minus($biaya)]];
+                'opex' => (string) $opex, 'capex' => (string) $capex,
+                'cop_kebun' => MesinAnggaran::rasio((string) $opexKebun, $kg),
+                'hpp_lapangan' => MesinAnggaran::rasio((string) $hpp, $kg),
+                'hpp' => MesinAnggaran::rasio((string) $hpp, $kg),
+                'laba' => (string) $pendapatan->minus($opex),
+                'profit_loss' => (string) $pendapatan->minus($opex)]];
     }
 
     private function ringkasan(object $u, string $tahun): array
     {
-        $pusat = $this->pohon($u)['pusat_biaya'];
-        $pos = array_column($pusat, 'total', 'kode');
+        $pohon = $this->pohon($u);
+        $pusat = $pohon['pusat_biaya'];
+        $totalPusat = array_column($pusat, 'total', 'kode');
         $tanaman = $u->jenis === 'kebun';
         $kg = $tanaman ? DB::table('produksi_rencana')->where('rkap_unit_id', $u->id)->pluck('kg')->all() : [];
         $luas = $tanaman ? DB::table('areal_statemen')->where('tahun_anggaran_id', $tahun)
@@ -171,7 +191,7 @@ final class PenyusunanRkap
         return [
             ...(array) $u,
             'proyek_id' => $u->jenis === 'proyek' ? DB::table('proyek_tanam_ulang')->where('rkap_unit_id', $u->id)->value('id') : null,
-            ...RingkasanAnggaran::unit($pos, $kg, $luas, $harga, $u->jenis),
+            ...RingkasanAnggaran::unit($totalPusat, $pohon['pos_anggaran'], $kg, $luas, $harga, $u->jenis),
         ];
     }
 
@@ -206,7 +226,24 @@ final class PenyusunanRkap
             $pusat[] = [...(array) $p, ...RingkasanAnggaran::agregat($grup), 'kelompok' => $grup];
         }
 
-        return ['unit' => (array) $u, 'pusat_biaya' => $pusat, ...RingkasanAnggaran::agregat($pusat)];
+        return ['unit' => (array) $u, 'pusat_biaya' => $pusat, 'pos_anggaran' => self::posDariPohon($pusat),
+            ...RingkasanAnggaran::agregat($pusat)];
+    }
+
+    /** CALC-10: total per pos anggaran dari pohon; kelompok tanpa pos → `belum_terpetakan`. */
+    public static function posDariPohon(array $pusat): array
+    {
+        $pos = [];
+        foreach ($pusat as $p) {
+            foreach ($p['kelompok'] as $g) {
+                // Item WBD (ENT-22) tidak punya kelompok_kegiatan; seluruhnya pos C3 (BR-STR-01).
+                $kode = $p['kode'] === 'INV' ? 'C3' : ($g['pos_anggaran_kode'] ?? null);
+                $kode ??= AgregatPos::KUNCI_BELUM;
+                $pos[$kode] = (string) BigDecimal::of($pos[$kode] ?? 0)->plus($g['total']);
+            }
+        }
+
+        return $pos;
     }
 
     private function agregatWbd(string $unit): array

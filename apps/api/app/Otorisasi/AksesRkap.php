@@ -20,7 +20,7 @@ final class AksesRkap
             'areal', 'rkb', 'norma' => $diCakupan && $peran === 'MANAJER_KEBUN',
             'harga', 'asumsi', 'ho', 'biaya-umum', 'investasi', 'ajukan', 'revisi' => $peran === 'MANAJER_KEUANGAN',
             'setujui', 'tolak' => in_array($peran, ['DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true),
-            'satuan', 'templat' => $peran === 'ADMIN',
+            'satuan', 'templat', 'pos-anggaran' => $peran === 'ADMIN',
             'pengaturan', 'lihat-status-integrasi' => in_array($peran, ['ADMIN', 'MANAJER_KEUANGAN'], true),
             default => false,
         };

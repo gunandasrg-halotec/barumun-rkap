@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Hitung\MesinAnggaran;
+use App\Domain\Hitung\PosAnggaran;
 use App\Http\ApiResponse;
 use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
@@ -104,8 +105,10 @@ final class BiayaUmumController
             $g = DB::table('kelompok_kegiatan')->where('pusat_biaya_id', $pusat)->where('templat_kelompok_kode', $kode)->value('id');
             if ($g === null) {
                 $data = KonteksRkap::kolom($oleh);
+                // SRS-09a: pos anggaran default kelompok templat biaya umum (ENT-23).
                 DB::table('kelompok_kegiatan')->insert([...$data, 'pusat_biaya_id' => $pusat, 'templat_kelompok_kode' => $kode,
-                    'no' => $kelompok['kelompok_no'], 'urutan' => $kelompok['kelompok_no'], 'nama' => $kelompok['nama']]);
+                    'no' => $kelompok['kelompok_no'], 'urutan' => $kelompok['kelompok_no'], 'nama' => $kelompok['nama'],
+                    'pos_anggaran_kode' => PosAnggaran::bawaan($kelompok['pusat_biaya_kode'], null, (int) $kelompok['kelompok_no'])]);
                 $g = $data['id'];
             }
             $data = KonteksRkap::kolom($oleh);

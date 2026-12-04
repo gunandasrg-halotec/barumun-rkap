@@ -34,11 +34,11 @@ final class MesinAnggaranTest extends TestCase
     public function test_calc04_biaya_tm_per_hektare_memakai_biaya_tm_dan_luas_areal(): void
     {
         $biaya = ['TM' => 301, 'PNN' => 100];
-        $kebun = RingkasanAnggaran::unit($biaya, [], '2.50', null, 'kebun');
+        $kebun = RingkasanAnggaran::unit($biaya, [], [], '2.50', null, 'kebun');
         self::assertSame('120', $kebun['biaya_tm_per_ha']);
         self::assertSame('2.50', $kebun['luas_tm']);
-        self::assertNull(RingkasanAnggaran::unit($biaya, [], '0', null, 'kebun')['biaya_tm_per_ha']);
-        self::assertNull(RingkasanAnggaran::unit($biaya, [], null, null, 'ho')['biaya_tm_per_ha']);
+        self::assertNull(RingkasanAnggaran::unit($biaya, [], [], '0', null, 'kebun')['biaya_tm_per_ha']);
+        self::assertNull(RingkasanAnggaran::unit($biaya, [], [], null, null, 'ho')['biaya_tm_per_ha']);
     }
 
     public function test_srs12_ekstrak_excel_dengan_kebutuhan_per_rotasi(): void

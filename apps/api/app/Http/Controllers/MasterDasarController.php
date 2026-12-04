@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Hitung\PosAnggaran;
 use App\Http\ApiResponse;
 use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
 use App\Services\PenyimpananDataDasar;
+use App\Services\PenyusunanRkap;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -58,8 +60,10 @@ final class MasterDasarController
             'nama' => ['required', 'string', 'max:120'],
             ...match ($tabel) {
                 'kegiatan' => [
-                    'pusat_biaya_kode' => ['required', Rule::in(['TM', 'TBM1', 'TBM2', 'TBM3', 'BIB', 'PNN', 'ANG', 'TRK', 'TRN', 'GSK', 'BUM', 'INV', 'HGS', 'HBU'])],
+                    'pusat_biaya_kode' => ['required', Rule::in(array_keys(PenyusunanRkap::PUSAT))],
                     'satuan_basis' => ['required', 'string', Rule::exists('satuan', 'kode')],
+                    // FR-RKP-16, SRS-09a: pos anggaran default kelompok Pemeliharaan TM berasal dari master kegiatan.
+                    'pos_anggaran_default' => ['nullable', Rule::in(PosAnggaran::kode())],
                     'subkategori_ref_default' => ['nullable', 'uuid'],
                     'aktif' => ['sometimes', 'boolean'],
                 ],
