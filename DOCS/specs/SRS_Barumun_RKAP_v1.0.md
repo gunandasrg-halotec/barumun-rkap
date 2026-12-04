@@ -144,7 +144,7 @@ Snapshot nama diperbarui oleh JOB-02 (sinkron referensi); bila referensi hilang 
 | ENT-11 | `satuan` | `kode`, `nama`, `sinonim[]` (Pkk=Pokok, Pc=Pcs=Bh, Ltr=Liter, …) | FR-DAT-05 |
 | ENT-12 | `harga_satuan` | `tahun_anggaran_id`, `kebun_kode`, `bahan_id`, `satuan_kode`, `harga`, `sumber` (`manual`,`impor_termahal`), `catatan` — unik (`tahun`,`kebun`,`bahan`) | BR-HRG-01/02 |
 | ENT-13 | `norma_dosis` | `tahun_anggaran_id`, `unit_ref`, `blok_ref` (opsional), `bahan_id`/`kegiatan_id`, `semester`, `dosis`, `satuan`, `sumber` (`PPKS`,`norma`) | BR-HRG-04, FR-DAT-07 |
-| ENT-14 | `asumsi_tahunan` | `tahun_anggaran_id`, `kunci` (`harga_tbs`, `kenaikan_upah`, `umk`, `faktor_upah_mandor`, …), `kebun_kode` (untuk `harga_tbs`), `nilai`, `satuan` | FR-DAT-09, BR-PND-01 |
+| ENT-14 | `asumsi_tahunan` | `tahun_anggaran_id`, `kunci` (`harga_tbs`, `kenaikan_upah`, `umk`, `faktor_upah_mandor`, …), `kebun_kode` (untuk `harga_tbs` dan `target_potongan_sortasi` % — K-37), `nilai`, `satuan` | FR-DAT-09, BR-PND-01 |
 | ENT-15 | `areal_statemen` | `tahun_anggaran_id`, `unit_ref`, `blok_ref`, `blok_kode`, `fase` (`TM`,`TBM1`,`TBM2`,`TBM3`,`BIBITAN`,`TANAM_ULANG`), `luas_ha` (snapshot Panen), `pokok` (snapshot Panen), `snapshot_pada` — snapshot hanya untuk ketertelusuran, bukan master; fase diisi/disalin penyusun, tidak dinaikkan otomatis; ancak tidak dikelola (K-31) | FR-DAT-03, K-22 |
 | ENT-16 | `luas_non_tanaman` | `tahun_anggaran_id`, `unit_ref`, `jenis` (`kantor`,`perumahan`,`bibitan`,`jalan`,`lain`), `luas_ha` | FR-DAT-03 |
 | ENT-17 | `rkb` | `rkap_unit_id`, `kegiatan_id`, `blok_ref`, `bulan`, `volume` | FR-RKP-07 |
@@ -403,7 +403,7 @@ server itu hari ini; *baru* = **tool tambahan** yang harus ditambahkan pemilik a
 | MCP-05 | Blok | `barumun-panen.list_blok` | baru (Lampiran B-1) | `unit`, `tahun` | 1 jam | API-10 |
 | MCP-06 | Hari libur | `barumun-panen.list_hari_libur` | baru (B-2) | `tahun` | 1 hari | API-15, CALC-06 |
 | MCP-07 | Tarif upah pekerjaan | `barumun-panen.list_tarif_pekerjaan` | baru (B-3) | `unit`, `tahun` | 1 jam | CALC-01 |
-| MCP-08 | Realisasi produksi & pendapatan versi SP (per unit, bulanan) | `barumun-panen.get_realisasi_bulanan` (baru — PNN-T-04); cadangan: `get_production_summary` per bulan, `get_production_trend`, `get_production_vs_target` (PNN-K-01..03) | baru / ada | unit, tahun | 10 menit | API-62, API-63 |
+| MCP-08 | Realisasi produksi & pendapatan versi SP (per unit, bulanan), termasuk berat kirim & potongan sortasi dari SP PKS (K-37) | `barumun-panen.get_realisasi_bulanan` (baru — PNN-T-04); cadangan: `get_production_summary` per bulan, `get_production_trend`, `get_production_vs_target` (PNN-K-01..03) | baru / ada | unit, tahun | 10 menit | API-62, API-63 |
 | MCP-09 | Realisasi harga TBS | `barumun-panen.get_harga_tbs_trend` | ada | unit, periode | 1 jam | API-62 |
 | MCP-10 | Struktur WBD proyek | `barumun-pmo.get_wbd` | baru (B-5) | `project`, `baseline` | — (sekali saat salin) | API-28 |
 | MCP-11 | Realisasi biaya tanam ulang per bulan & progres | `barumun-pmo.get_realisasi_biaya_bulanan` (baru — PMO-T-02); `budget_vs_realization`, `project_dashboard` (PMO-K-02/03) | baru / ada | `project`, `tahun` | 10 menit | API-63 (IS-12) |
@@ -561,8 +561,11 @@ dipantau web.
   Filter `unit:<kode>`/`kebun:<kode>`: tanpa B dan T. EBITDA hanya dikirim pada `filter=semua`.
 - Blok `asumsi`: harga TBS per kebun (ENT-14), luas TM, produksi kg, serta upah HK, harga pupuk utama, dan BBM dari
   ENT-12/ENT-14 bila ada. Blok `kpi` (BR-STR-02): `cop_kebun`, `hpp_lapangan`, `harga_jual`, `biaya_produksi_per_ha`,
-  `ebitda_per_ha` (filter semua) atau `laba_kotor_per_ha`, `capex`, `capex_per_ha`; `harga_bersih` dan
-  `potongan_sortasi_persen` dikirim `null` sampai IS-16 tersedia.
+  `ebitda_per_ha` (filter semua) atau `laba_kotor_per_ha`, `capex`, `capex_per_ha`, serta (K-37)
+  `potongan_sortasi_persen` {anggaran = ENT-14 `target_potongan_sortasi` kebun, realisasi s.d. bulan = Σ `potongan_kg` ÷
+  Σ `kg_kirim` dari MCP-08} dan `harga_bersih` {anggaran = (P1 − A2) ÷ kg × (1 − target ÷ 100); realisasi = (Σ
+  `pendapatan_sp` − realisasi A2) ÷ Σ `kg_kirim`}. Nilai gabungan ditimbang dengan kg; `null` bila target belum
+  ditetapkan atau belum ada realisasi.
 - Ekspor Excel/PDF lewat API-65 (`laporan = anggaran-tahunan`) dengan susunan yang sama.
 
 **SRS-31 — Serapan (FR-LAP-02, API-61).** Per unit × sub-kategori × bulan: anggaran (ENT-29 atau baris versi berlaku),
@@ -685,7 +688,7 @@ sebelum tool dirilis.
 | ~~IS-11~~ | MCP-13, ENT-32 | **Ditutup (K-33)** — akun pendapatan per unit kebun |
 | ~~IS-12~~ | SRS-30 `rpl_sumber_realisasi` | **Ditutup — `pmo` (K-29)** |
 | ~~IS-15~~ | ENT-04 unit `ternak` | **Ditutup (K-36)** — unit PDO `KP-Ternak` |
-| IS-16 | SRS-37 KPI `harga_bersih`, `potongan_sortasi_persen` | Dikirim `null`; butuh tool tambahan Aplikasi Panen |
+| ~~IS-16~~ | SRS-37 KPI `harga_bersih`, `potongan_sortasi_persen` | **Ditutup (K-37)** — field tambahan PNN-T-04 dan ENT-14 `target_potongan_sortasi` |
 | ~~IS-17~~ | ENT-30/32 realisasi P2, P3, B3 | **Ditutup (K-36)** — dari Mekari lewat ENT-32 (`pos_anggaran_kode`), MCP-13 |
 | IS-14 | Baris biaya umum tanpa sub-kategori PDO yang tepat | Dipetakan ke sub-kategori terdekat dan ditandai; pagu sub-kategori baru setelah SRS PDO `PDO-MST` diterapkan |
 
@@ -748,6 +751,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | K-37: ENT-14 `target_potongan_sortasi`; MCP-08 field berat kirim & potongan; SRS-37 KPI potongan sortasi & harga bersih; IS-16 ditutup. |
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |

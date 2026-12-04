@@ -484,7 +484,7 @@ V.anggaran = () => {
      + kpiC('Biaya produksi / ha TM',haTM?jt(A/haTM):'—',fmt(haTM,2)+' ha TM')
      + kpiC(agFilter==='Semua'?'EBITDA / ha TM':'Laba kotor / ha TM',haTM?jt((agFilter==='Semua'?ebitda:fLK(kodes))/haTM):'—',agFilter==='Semua'?'EBITDA '+jt(ebitda):'laba kotor '+jt(fLK(kodes)))
      + kpiC('CAPEX',jt(capex),haTM?jt(capex/haTM)+'/ha TM':'');
-  return trace(['FR-LAP-08','BR-STR-01','BR-STR-02','BR-HIT-06','BR-HIT-07','BR-TRK-01','BR-HO-01','K-35'])+`
+  return trace(['FR-LAP-08','BR-STR-01','BR-STR-02','BR-HIT-06','BR-HIT-07','BR-TRK-01','BR-HO-01','K-35','K-37'])+`
   <div class="card" style="margin-bottom:16px"><div class="row">
     <div><div class="small muted" style="font-weight:700;margin-bottom:4px">Tampilan</div><div class="tabs" style="margin:0">${AG_FILTERS.map(([k,l])=>`<button class="${k===agFilter?'on':''}" onclick="agFilter='${k}';render()">${l}</button>`).join('')}</div></div>
     <div class="sp"></div>
@@ -494,7 +494,10 @@ V.anggaran = () => {
   </div></div>
   ${isHO||isTRK?'':`<div class="card" style="margin-bottom:16px"><h3>Asumsi dasar</h3><div class="sub" style="margin:0">Harga TBS per kebun ${tc('BR-PND-01')}: ${hargaList} · Luas TM ${fmt(haTM,2)} ha · Produksi ${fmt(kg/1000)} ton. Upah HK, harga pupuk utama, dan BBM ditarik dari <a href="#/harga">Harga Satuan</a> kebun ${tc('FR-DAT-09')}.</div></div>`}
   <div class="grid ${isHO?'g2':isTRK?'g3':'g6'}" style="margin-bottom:16px">${kpis}</div>
-  ${isHO||isTRK?'':`<div class="note info" style="margin-bottom:16px">KPI harga bersih (harga jual − potongan sortasi − angkut eksternal) dan rasio potongan sortasi tampil setelah datanya tersedia dari Aplikasi Panen ${tc('IS-16')}.</div>`}
+  ${isHO||isTRK?'':`<div class="card" style="margin-bottom:16px"><h3>KPI kebun penjual TBS ${tc('BR-STR-02')} ${tc('K-37')}</h3><div class="tw" style="max-height:none"><table><thead><tr><th>KPI</th><th class="num">Anggaran</th><th>Dasar</th></tr></thead><tbody>
+    <tr><td>Potongan sortasi</td><td class="num"><span class="muted">belum ditetapkan</span></td><td class="small">Target per kebun di <a href="#/kalender">Asumsi</a>; realisasi = potongan ÷ berat kirim (bruto − tara) dari SP PKS di Aplikasi Panen — kebun tidak punya timbangan</td></tr>
+    <tr><td>Harga bersih</td><td class="num">${kg?rp((tot('P1')-tot('A2'))/kg)+'/kg':'—'}<div class="small muted">sebelum potongan sortasi</div></td><td class="small">(Penjualan TBS − pengangkutan A2) ÷ kg × (1 − target potongan); realisasi dari pendapatan SP dan berat kirim SP</td></tr>
+  </tbody></table></div></div>`}
   <div class="card"><div class="row" style="margin-bottom:10px"><h3>Anggaran per pos</h3><span class="muted small">Klik pos untuk melihat pusat biaya › kelompok kegiatan asalnya ${tc('FR-RKP-16')}</span></div>
   <div class="tw"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>
   <p class="small muted">Versi yang ditampilkan sama dengan dasbor (Draf terakhir bila belum ada versi Berlaku). KP dari pohon anggaran; BN & JM dari Excel RKAP 2027; Sosa, Head Office, dan proyek tanam ulang belum diisi. Pos kelompok Pemeliharaan TM: pemupukan & jangkos → A3; jalan & parit → A5; gaji mandor, pemeliharaan tanaman, tunas, lain-lain → A4.</p></div>`;

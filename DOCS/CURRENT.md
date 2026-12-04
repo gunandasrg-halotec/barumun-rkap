@@ -24,6 +24,7 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-12-04 | K-37: KPI potongan sortasi & harga bersih (IS-16 ditutup). PRD, SRS RKAP, SRS Tool MCP Panen (PNN-T-04 field tambahan), dan mockup disunting di tempat. |
 | 2026-12-04 | K-36: unit ternak `KP-Ternak` (IS-15 ditutup); semua realisasi pendapatan dan beban bunga dari Mekari (IS-17 ditutup). PRD, SRS RKAP, dan mockup disunting di tempat. |
 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: PRD v1.0 disunting di tempat (BR-HIT-06/07, BR-STR-01/02, BR-TRK-01, FR-RKP-15/16, FR-LAP-08 halaman Anggaran Tahunan, unit Ternak); mockup v0.1 (layar `#/anggaran`, dasbor & daftar RKAP OPEX/CAPEX, arus kas OPEX/CAPEX, unit Ternak) dan SRS RKAP v1.0 (ENT-35, SRS-09/09a, CALC-04/10, API-70/71, SRS-36) disunting di tempat. |
 | 2026-12-03 | SRS Penyempurnaan PDO v1.0 disunting di tempat menjawab permintaan `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md`: endpoint `/integration/*` baru (memakai ulang logika lama), kontrak bersama PDO-API-U-01/02, respons berbentuk objek, definisi `final` & status di PDO-API-05, rincian `INTEGRASI_RKAP` + PDO-ROL-03. |

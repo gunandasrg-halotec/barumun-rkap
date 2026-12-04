@@ -184,9 +184,14 @@ BR-HIT-07; **Total CAPEX** = C1…C4. Biaya yang kelompoknya belum punya pos tam
 diperingatkan saat validasi (FR-VAL-01).
 
 **BR-STR-02 — KPI anggaran (K-35).** Halaman anggaran tahunan menampilkan: COP kebun Rp/kg (BR-HIT-06), HPP lapangan
-Rp/kg, harga jual TBS Rp/kg, biaya produksi kebun Rp/ha TM, EBITDA per ha TM, dan CAPEX per ha. KPI harga bersih
-(harga jual − potongan sortasi − biaya angkut eksternal) dan rasio potongan sortasi menunggu data dari Aplikasi Panen
-(IS-16).
+Rp/kg, harga jual TBS Rp/kg, biaya produksi kebun Rp/ha TM, EBITDA per ha TM, CAPEX per ha, serta dua KPI kebun penjual
+TBS (K-37):
+- **Potongan sortasi** (%) = potongan PKS ÷ berat TBS yang dikirim (bruto − tara). Kebun tidak memiliki timbangan;
+  seluruh berat (bruto, tara, potongan, netto) dan harga berasal dari **surat pengantar (SP) yang diterbitkan PKS**
+  pembeli dan dicatat di Aplikasi Panen. Anggaran = **target potongan sortasi** per kebun (asumsi tahunan, FR-DAT-09).
+- **Harga bersih** (Rp/kg TBS dikirim) = (pendapatan penjualan TBS − biaya pengangkutan A2) ÷ berat TBS yang dikirim.
+  Realisasi memakai pendapatan versi SP dan berat dari SP; anggaran = (P1 − A2) ÷ kg produksi × (1 − target potongan
+  sortasi).
 
 **BR-HIT-08 — Baris nominal bulanan (gaji staf & biaya umum, K-26).** Pusat biaya *Gaji staf & karyawan kebun* dan *Biaya umum* mengikuti templat RKAP Biaya Umum: setiap item diisi **nominal per bulan** (Jan–Des), tanpa volume × tarif. Jumlah setahun = penjumlahan 12 bulan; fasing = nilai bulanan yang diisi (BR-FAS-01 e). Item tetap harus berada di bawah kelompok templat dan terpetakan ke satu sub-kategori PDO (FR-RKP-05). Layar menyediakan bantuan isi *rata 12 bulan* dari satu nilai bulan.
 
@@ -285,7 +290,7 @@ biaya, dan sub-kategori PDO.
 | FR-DAT-06 | Mengelola **daftar harga bahan/alat/BBM/jasa** per kebun per tahun (BR-HRG-01). **Tarif upah pekerjaan** dibaca dari Aplikasi Panen (TarifPekerjaan, per unit) lewat MCP dan tidak disimpan ulang di RKAP (K-22); UMK & faktor upah mandor adalah asumsi tahunan (FR-DAT-09). |
 | FR-DAT-07 | Mengelola **norma & dosis**: rekomendasi pupuk per blok per semester, norma kerja. |
 | FR-DAT-08 | **Kalender kerja**: hari libur dibaca dari Aplikasi Panen (HariLibur) lewat MCP (K-22); RKAP menghitung hari efektif per bulan (BR-PRD-02). |
-| FR-DAT-09 | Mengelola **asumsi tahunan**: harga TBS Rp/kg per kebun (satu angka setahun — BR-PND-01), kenaikan upah, dsb. |
+| FR-DAT-09 | Mengelola **asumsi tahunan**: harga TBS Rp/kg per kebun (satu angka setahun — BR-PND-01), **target potongan sortasi** % per kebun (BR-STR-02, K-37), kenaikan upah, dsb. |
 
 ### 9.2 Impor Excel (K-11)
 
@@ -400,6 +405,7 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | Target produksi bulanan per unit | **RKAP** (K-22) | Aplikasi Panen membaca target dari tool `barumun-rkap.get_target_produksi` (RKAP Berlaku); tabel TargetProduksi di Panen tidak lagi diisi manual — perubahan di Aplikasi Panen |
 | Realisasi produksi (berat netto PKS, janjang, BJR, hari panen) | Aplikasi Panen | `barumun-panen.get_production_summary`, `get_production_trend`, `get_production_vs_target`, `get_production_by_blok` (ada) |
 | Realisasi harga TBS | Aplikasi Panen | `barumun-panen.get_harga_tbs_trend` (ada) |
+| Realisasi berat kirim, potongan sortasi, dan netto per bulan (dari SP PKS) | Aplikasi Panen | `barumun-panen.get_realisasi_bulanan` — field tambahan (K-37) |
 | Realisasi pemeliharaan vs rencana (volume, HK) | Aplikasi Panen | `barumun-panen.get_pemeliharaan_vs_rencana` (ada) — bahan realisasi RKB |
 | Realisasi pendapatan TBS — **versi surat pengantar (SP)** | Aplikasi Panen | `barumun-panen.get_production_summary` (pendapatan TBS = berat netto × harga SP) (K-23) |
 | Realisasi pendapatan TBS — **versi transfer pabrik** | Mekari Jurnal | `mekari-jurnal` — mutasi **akun pendapatan TBS per unit kebun** (K-23, K-33) |
@@ -457,7 +463,7 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | IS-14 | Kelompok templat biaya umum yang belum punya sub-kategori PDO yang tepat (K-26): jalan/jembatan/saluran air utama, perlengkapan & peralatan kecil (ATK), pajak (PBB), penerangan (genset, listrik), air; BPJS karyawan tercatat di BIAYA UMUM › BANTUAN; perjalanan dinas ada di dua sub-kategori (ANGKUTAN, PERJALANAN, DAN PENGINAPAN dan OPERASIONAL); operator genset di PEMELIHARAAN RUMAH. | Usulan: tambah sub-kategori BIAYA UMUM › JALAN & JEMBATAN UTAMA, PERLENGKAPAN & ATK, PAJAK, PENERANGAN, AIR; pindahkan BPJS ke KARYAWAN › BPJS; satukan perjalanan dinas; pindahkan operator genset ke PENERANGAN. Masuk SRS Penyempurnaan PDO (K-04). Sampai dirapikan, pagu kelompok tersebut belum dapat dikendalikan di PDO. |
 | IS-10 | Cara PDO mewakili proyek tanam ulang di lokasi baru (K-17): unit PDO baru per lokasi (mis. `JM-RPL`) atau satu unit RPL yang dipindah lokasinya? Dan sampai tahap mana biaya dicatat di proyek (s.d. tanam/kacangan) sebelum blok kembali menjadi TBM I unit induk? | Satu unit PDO per proyek per lokasi (`<UNIT>-RPL`), supaya histori Sosa dan JM tidak tercampur; proyek mencakup s.d. tanam & kacangan tahun berjalan, pemeliharaan tahun berikutnya masuk Pemel. TBM unit induk. |
 | ~~IS-15~~ | Unit Ternak | **Ditutup (K-36)**: unit PDO ternak = **`KP-Ternak`**; pagu memakai sub-kategori PDO yang dipakai unit itu. Pendapatan ternak dianggarkan nominal per bulan per jenis penjualan (usulan awal, dapat disesuaikan tim keuangan). |
-| IS-16 | Data untuk KPI harga bersih dan potongan sortasi (BR-STR-02): potongan sortasi PKS pembeli dan biaya angkut eksternal per pengiriman. | Diambil dari Aplikasi Panen (SP/timbangan) lewat tool MCP tambahan; sampai tersedia, KPI tersebut tidak ditampilkan. |
+| ~~IS-16~~ | Data KPI harga bersih & potongan sortasi | **Ditutup (K-37)**: KPI dipakai. Kebun tidak punya timbangan; berat bruto, tara, potongan, netto, dan harga diambil dari SP yang diterbitkan PKS dan dicatat di Aplikasi Panen — ditambahkan sebagai field `get_realisasi_bulanan`. Biaya angkut = realisasi pos A2. |
 | ~~IS-17~~ | Sumber realisasi pos di luar PDO | **Ditutup (K-36)**: **semua realisasi pendapatan bersumber dari Mekari** — PDO hanya untuk pengajuan anggaran bulanan dan pencatatan realisasi biaya, tidak mencatat pendapatan. Realisasi penjualan TBS versi transfer (K-33), pendapatan lain-lain, pendapatan ternak, serta beban bunga & bank diambil dari mutasi akun Mekari yang dipetakan ke unit dan pos anggaran. |
 | IS-09 | Pembayaran Hutang Dagang (PHD) di PDO bukan beban periode; apakah dianggarkan di RKAP? | Dianggarkan terpisah sebagai pos arus kas, tidak masuk HPP. |
 
@@ -497,6 +503,7 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-04 | K-37: IS-16 ditutup — KPI potongan sortasi dan harga bersih dipakai (BR-STR-02); target potongan sortasi di asumsi tahunan (FR-DAT-09); data dari SP PKS di Aplikasi Panen (§10). |
 | 1.0 | 2026-12-04 | K-36: IS-15 ditutup (unit ternak = `KP-Ternak`, BR-TRK-01); IS-17 ditutup (semua realisasi pendapatan dan beban bunga dari Mekari; §10). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: §3 ruang lingkup; istilah Pusat biaya, Pos anggaran, OPEX/CAPEX, Unit Ternak; BR-HIT-05; BR-HIT-06 HPP lapangan + COP kebun; BR-HIT-07 laba rugi tanpa CAPEX (TBM, bibitan, tanam ulang, investasi non-tanaman) dengan EBITDA konsolidasi; BR-STR-01/02 baru; BR-TRK-01 unit Ternak; FR-RKP-01, -12; FR-VAL-01; FR-RKP-15/16 baru (pendapatan lain-lain, investasi non-tanaman, beban bunga, unit Ternak, pos anggaran per kelompok); FR-LAP-01 kartu dasbor; FR-LAP-07 biaya dipisah OPEX/CAPEX; FR-LAP-08 halaman Anggaran Tahunan; IS-15–17. |
 | 1.0 | 2026-12-02 | K-34: BN dan JM terpisah secara anggaran pendapatan, biaya, dan realisasinya — definisi Unit (§5) dan filter per unit di FR-LAP-07. |

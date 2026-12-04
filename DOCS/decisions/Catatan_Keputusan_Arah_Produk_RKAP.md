@@ -198,3 +198,10 @@ bulanan dan pencatatan realisasi biaya, dan tidak mencatat pendapatan. Realisasi
 pendapatan lain-lain, pendapatan ternak, serta beban bunga & bank diambil dari mutasi akun Mekari yang dipetakan ke
 unit dan pos anggaran (perluasan K-33; IS-17 ditutup). → PRD BR-TRK-01, §10, IS-15, IS-17; SRS ENT-30, ENT-32, MCP-13/14,
 SRS-30.
+
+**K-37 — KPI potongan sortasi dan harga bersih (2026-12-04).** Kedua KPI dipakai di halaman Anggaran Tahunan
+(IS-16 ditutup). Kebun tidak memiliki timbangan; seluruh berat (bruto, tara, potongan, netto) dan harga berasal dari
+**surat pengantar (SP) yang diterbitkan PKS** dan dicatat di Aplikasi Panen. Potongan sortasi % = potongan ÷ (bruto −
+tara); harga bersih = (pendapatan TBS − biaya angkut A2) ÷ berat dikirim. Anggaran memakai **target potongan sortasi**
+per kebun di asumsi tahunan. Tool Panen `get_realisasi_bulanan` ditambah field berat kirim dan potongan.
+→ PRD BR-STR-02, FR-DAT-09, §10, IS-16; SRS ENT-14, MCP-08, SRS-37; SRS Tool MCP Panen PNN-T-04.

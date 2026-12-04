@@ -104,11 +104,17 @@ Satu panggilan untuk seluruh realisasi bulanan satu unit satu tahun, agar RKAP t
 **Definisi** (sama persis dengan `get_production_summary`): `kg_netto` = berat netto PKS (bruto − tara − potongan)
 menurut tanggal Traksi; `pendapatan_sp` = `pendapatan_tbs_rp` (berat netto × harga pada surat pengantar).
 
+**Field tambahan (K-37).** Kebun tidak memiliki timbangan; semua berat berasal dari surat pengantar (SP) yang
+diterbitkan PKS pembeli. Per bulan ditambahkan, dari baris SP yang sama dengan `kg_netto`:
+`kg_kirim` = Σ (bruto − tara), `potongan_kg` = Σ potongan sortasi, `potongan_persen` = potongan_kg ÷ kg_kirim × 100
+(2 desimal; `null` bila kg_kirim = 0). Berlaku `kg_netto = kg_kirim − potongan_kg`.
+
 **Keluaran:**
 ```json
 { "unit_kode": "JM", "tahun": 2026,
   "bulan": [ { "bulan": 1, "kg_netto": 4790, "janjang": 1626, "hari_panen": 5, "bjr": 2.51,
-               "pendapatan_sp": 0, "harga_rata_kg": 0, "trip_pks": 0 } ],
+               "pendapatan_sp": 0, "harga_rata_kg": 0, "trip_pks": 0,
+               "kg_kirim": 4890, "potongan_kg": 100, "potongan_persen": 2.04 } ],
   "dihitung_pada": "2026-12-02T08:00:00+07:00" }
 ```
 Bulan yang belum berjalan tidak dicantumkan. `harga_rata_kg` = pendapatan_sp ÷ kg_netto (tertimbang).
@@ -143,11 +149,14 @@ identik), luas/pokok KP II A dan II C, dan nama blok TBM KP dengan Excel RKAP 20
 3. `list_tarif_pekerjaan(unit="KP")` memuat tarif HK Rp 65.000/hk.
 4. `get_realisasi_bulanan(unit="KP", tahun=2026)` bulan 10: `kg_netto` = 332.170 dan `pendapatan_sp` = Rp 1.023.991.940
    (sama dengan `get_production_summary` 1–31 Okt 2026).
-5. Tool baru menolak argumen SQL/teks bebas dan unit tak dikenal (PNN-ERR-01/03).
-6. Uji kontrak RKAP (SRS RKAP SRS-50) lulus terhadap server staging.
+5. `get_realisasi_bulanan`: setiap bulan memenuhi `kg_netto = kg_kirim − potongan_kg`; total setahun cocok dengan
+   penjumlahan SP PKS di Aplikasi Panen (K-37).
+6. Tool baru menolak argumen SQL/teks bebas dan unit tak dikenal (PNN-ERR-01/03).
+7. Uji kontrak RKAP (SRS RKAP SRS-50) lulus terhadap server staging.
 
 ## Riwayat dokumen
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | Disunting di tempat (K-37): PNN-T-04 field tambahan `kg_kirim`, `potongan_kg`, `potongan_persen` dari SP PKS; uji 5. |
 | 1.0 | 2026-12-02 | Terbit pertama atas permintaan pemilik produk; menggantikan rincian Lampiran B-1..B-4, B-8 SRS RKAP. |
