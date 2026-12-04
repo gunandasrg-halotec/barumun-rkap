@@ -200,12 +200,16 @@ final class RealisasiRkap
                 $i = $row['unit_id'].'/'.$row['subcategory_id'].'/'.$row['month'];
                 $baris[$i] = ['unit_ref' => $row['unit_id'], 'unit_kode' => $row['unit_code'],
                     'subkategori_ref' => $row['subcategory_id'], 'bulan' => $row['month'],
-                    'pengajuan' => $row['diajukan'], 'realisasi' => $tutup->has($row['month']) ? null : $row['realisasi']];
+                    'pengajuan' => $row['diajukan'],
+                    // MCP-04 (PDO-MCP-03): `ditransfer` tidak disnapshot — selalu dari PDO (X-01).
+                    'ditransfer' => $row['ditransfer'] ?? null,
+                    'realisasi' => $tutup->has($row['month']) ? null : $row['realisasi']];
             }
             foreach ($snapshot as $row) {
                 $i = $row->unit_ref.'/'.$row->subkategori_ref.'/'.$row->bulan;
                 if (! $segar || $row->final) {
-                    $baris[$i] ??= ['unit_ref' => $row->unit_ref, 'subkategori_ref' => $row->subkategori_ref, 'bulan' => $row->bulan, 'pengajuan' => null];
+                    $baris[$i] ??= ['unit_ref' => $row->unit_ref, 'subkategori_ref' => $row->subkategori_ref,
+                        'bulan' => $row->bulan, 'pengajuan' => null, 'ditransfer' => null];
                     $baris[$i]['realisasi'] = (int) $row->nilai;
                 }
             }

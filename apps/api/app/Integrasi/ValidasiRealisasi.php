@@ -28,6 +28,16 @@ final class ValidasiRealisasi
                 }
                 $nilai[$field] = $r[$field];
             }
+            // PDO-MCP-03 / MCP-04: `ditransfer` adalah field tambahan. Toleran sebelum X-01 rilis —
+            // bila tidak ada di respons PDO, nilainya `null` dan layar menulis "—" (SRS-31).
+            if (array_key_exists('ditransfer', $r) && ! is_int($r['ditransfer']) && $r['ditransfer'] !== null) {
+                throw new GalatMcp(502);
+            }
+            $nilai['ditransfer'] = $r['ditransfer'] ?? null;
+            // `ditransfer` tidak boleh melebihi pengajuan final (PDO-MCP-03).
+            if (is_int($nilai['ditransfer']) && is_int($nilai['final']) && $nilai['ditransfer'] > $nilai['final']) {
+                throw new GalatMcp(502);
+            }
             $hasil[] = ['unit_id' => $unit, 'unit_code' => $r['unit_code'], 'subcategory_id' => $sub,
                 'month' => $bulan, ...$nilai];
         }

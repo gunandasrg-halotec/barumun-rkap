@@ -58,27 +58,47 @@ final class LaporanRkap
             }
             $data = &$rows[$b['unit_ref']][$b['subkategori_ref']][$b['bulan']];
             $data['pengajuan'] = $b['pengajuan'];
+            // SRS-31, MCP-04: bulan pengelompokan = bulan periode PDO.
+            $data['ditransfer'] = $b['ditransfer'] ?? null;
             $data['realisasi'] = $b['realisasi'];
             unset($data);
         }
         $baris = [];
+        $kartuTotal = ['pengajuan' => [], 'ditransfer' => []];
         foreach ($rows as $id => $kategori) {
             foreach ($kategori as $sub => $r) {
                 $bulanData = array_map(fn ($i) => ($r[$i] ?? []) + ['anggaran' => $versi ? 0 : null,
-                    'pengajuan' => null, 'realisasi' => null], range(1, 12));
+                    'pengajuan' => null, 'ditransfer' => null, 'realisasi' => null], range(1, 12));
+                $bulanData = array_map(fn (array $b): array => [...$b, 'belum_ditransfer' => self::belum($b)], $bulanData);
                 $total = [];
-                foreach (['anggaran', 'pengajuan', 'realisasi'] as $kunci) {
+                foreach (['anggaran', 'pengajuan', 'ditransfer', 'realisasi'] as $kunci) {
                     $total[$kunci] = ArusKas::jumlah(array_column(array_slice($bulanData, 0, $bulan), $kunci));
                 }
                 $total['anggaran_setahun'] = ArusKas::jumlah(array_column($bulanData, 'anggaran'));
+                $total['belum_ditransfer'] = self::belum($total);
                 $total['serapan'] = $total['realisasi'] !== null && $total['anggaran'] !== null
                     ? MesinAnggaran::rasio((string) BigDecimal::of($total['realisasi'])->multipliedBy(100), $total['anggaran']) : null;
+                foreach (['pengajuan', 'ditransfer'] as $kunci) {
+                    $kartuTotal[$kunci][] = $total[$kunci];
+                }
                 $baris[] = ['unit_kode' => $ref[$id], 'subcategory_id' => $sub, 'subcategory_name' => $nama[$sub] ?? null,
                     'bulan' => $bulanData, 'total' => $total];
             }
         }
+        // SRS-31: kartu ringkasan Ditransfer s.d. <bulan> — nilai, % dari pengajuan, belum ditransfer.
+        $pengajuan = ArusKas::jumlah($kartuTotal['pengajuan']);
+        $ditransfer = ArusKas::jumlah($kartuTotal['ditransfer']);
+        $kartu = [
+            'kode' => 'ditransfer', 'nama' => 'Ditransfer', 'bulan_sd' => $bulan,
+            'nilai' => $ditransfer, 'pengajuan' => $pengajuan,
+            'persen_pengajuan' => $ditransfer !== null && $pengajuan !== null && BigDecimal::of($pengajuan)->isPositive()
+                ? MesinAnggaran::rasio((string) BigDecimal::of($ditransfer)->multipliedBy(100), $pengajuan) : null,
+            'belum_ditransfer' => self::belum(['pengajuan' => $pengajuan, 'ditransfer' => $ditransfer]),
+            // X-01: sumber PDO belum mengirim `ditransfer`; layar menulis "—" dengan catatan sumber.
+            'tersedia' => $ditransfer !== null,
+        ];
 
-        return ['versi' => $versi, 'bulan_sd' => $bulan, 'baris' => $baris, 'meta' => $hasil['meta']];
+        return ['versi' => $versi, 'bulan_sd' => $bulan, 'baris' => $baris, 'kartu' => $kartu, 'meta' => $hasil['meta']];
     }
 
     public function produksi(Request $request, int $tahun, string $unit): array
@@ -350,6 +370,17 @@ final class LaporanRkap
         return [...$data, 'anggaran_kosong' => false, 'pendapatan_mekari_status' => ($unitKebun === 0 || ! empty($hasil['mekari_belum_dipetakan'])) ? 'belum dipetakan' : null,
             'kartu' => [ArusKas::kartu('pendapatan', 'Pendapatan (transfer)', $pend), $kartu[0], ArusKas::kartu('surplus', 'Surplus / Minus', $cash)],
             'bagian' => [$bagian['pendapatan'], $bagian['biaya'], $bagian['posisi_cash']]];
+    }
+
+    /** SRS-31: selisih pengajuan − ditransfer; `null` bila salah satu belum tersedia. */
+    private static function belum(array $nilai): ?string
+    {
+        if ($nilai['pengajuan'] === null || ($nilai['ditransfer'] ?? null) === null) {
+            return null;
+        }
+        $selisih = BigDecimal::of($nilai['pengajuan'])->minus($nilai['ditransfer']);
+
+        return $selisih->isPositive() ? (string) $selisih : null;
     }
 
     private function cakupan(Request $request, int $tahun, ?string $unit = null, string $filter = 'semua'): array

@@ -133,3 +133,45 @@ it('API-63: subtotal OPEX dan CAPEX ditebalkan dan mendahului total biaya', asyn
   expect(urut).toEqual(['Pemeliharaan TM', 'Subtotal Biaya operasional (OPEX)', 'Pemeliharaan TBM I',
     'Subtotal Investasi (CAPEX)', 'Total biaya'])
 })
+
+// S1-13: FR-LAP-02, SRS-31 — kolom dan kartu Ditransfer.
+it('API-61: kolom Ditransfer, keterangan "belum", dan kartu ringkasan', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
+    versi, bulan_sd: 2,
+    kartu: { nilai: 30000, pengajuan: 35000, persen_pengajuan: 85.71, belum_ditransfer: 5000, tersedia: true },
+    baris: [{ unit_kode: 'KP', subcategory_id: 'x', subcategory_name: 'Pemeliharaan',
+      total: { anggaran_setahun: 60000, anggaran: 10000, pengajuan: 35000, ditransfer: 30000,
+        belum_ditransfer: 5000, realisasi: 25000, serapan: 250 },
+      bulan: [{ anggaran: 5000, pengajuan: 35000, ditransfer: 30000, belum_ditransfer: 5000, realisasi: 25000 }],
+      status: 'melampaui_bulan' }],
+  })))
+  render(<PanelSerapan {...konteks}/>)
+  const tabel = await screen.findByRole('region', { name: 'Serapan per sub-kategori' })
+  // Urutan kolom FR-LAP-02: Anggaran setahun, Pagu s.d., Pengajuan, Ditransfer, Realisasi, Serapan, Status.
+  const luar = tabel.querySelector('table')!
+  expect(Array.from(luar.querySelectorAll(':scope > thead th'), t => t.textContent)).toEqual(
+    ['Sub-kategori PDO', 'Anggaran setahun', 'Pagu s.d. Des', 'Pengajuan', 'Ditransfer', 'Realisasi', 'Serapan', 'Status'])
+  const baris = luar.querySelector(':scope > tbody > tr')!
+  expect(Array.from(baris.querySelectorAll(':scope > td'))[3].textContent).toContain('belum')
+  // Kartu ringkasan Ditransfer s.d. <bulan> dengan % dari pengajuan dan sisa.
+  const kartu = screen.getByText('Ditransfer s.d. Des').closest('section')!
+  expect(kartu.textContent).toContain('85,71% dari pengajuan')
+  expect(kartu.textContent).toContain('belum')
+})
+
+it('API-61: sebelum X-01 rilis, Ditransfer tampil "—" dengan catatan sumber', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
+    versi, bulan_sd: 2,
+    kartu: { nilai: null, pengajuan: 35000, persen_pengajuan: null, belum_ditransfer: null, tersedia: false },
+    baris: [{ unit_kode: 'KP', subcategory_id: 'x', subcategory_name: 'Pemeliharaan',
+      total: { anggaran_setahun: 60000, anggaran: 10000, pengajuan: 35000, ditransfer: null,
+        belum_ditransfer: null, realisasi: 25000, serapan: 250 },
+      bulan: [{ anggaran: 5000, pengajuan: 35000, ditransfer: null, realisasi: 25000 }], status: 'dalam' }],
+  })))
+  render(<PanelSerapan {...konteks}/>)
+  const tabel = await screen.findByRole('region', { name: 'Serapan per sub-kategori' })
+  const baris = tabel.querySelector('table')!.querySelector(':scope > tbody > tr')!
+  expect(Array.from(baris.querySelectorAll(':scope > td'))[3].textContent).toBe('—')
+  expect(screen.getByText(/belum dikirim aplikasi PDO/)).toBeTruthy()
+  expect(screen.getByText('Ditransfer s.d. Des').closest('section')!.textContent).toContain('—')
+})
