@@ -56,7 +56,7 @@ body.notrace .trace,body.notrace .tc{display:none}
 .card h3{margin:0 0 2px;font-size:15px;font-weight:800}
 .card .sub{color:var(--muted);font-size:12.5px;margin-bottom:12px}
 .grid{display:grid;gap:16px}
-.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
@@ -151,7 +151,7 @@ label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:1
 .bu-in{width:86px;text-align:right;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;background:#fff}
 .bu td,.bu th{padding:6px 6px}.bu td:first-child,.bu th:first-child{min-width:260px;position:sticky;left:0;background:#fff;z-index:2}.bu th:first-child{background:#f7faf7;z-index:3}.bu tr.grp td:first-child{background:#f2faf5}.bu tr.tot td:first-child{background:#eef5f0}.pos{color:var(--green)}
 .drop{border:2px dashed #b9cdbf;border-radius:16px;padding:22px;text-align:center;background:#fbfdfb;color:var(--muted)}
-@media (max-width:1150px){.g4,.g5{grid-template-columns:repeat(2,1fr)}.g3,.g21{grid-template-columns:1fr}}
+@media (max-width:1150px){.g4,.g5,.g6{grid-template-columns:repeat(2,1fr)}.g3,.g21{grid-template-columns:1fr}}
 @media (max-width:860px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.g2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -251,15 +251,20 @@ const KP_TREE = [
    {k:'HK pekerja main nursery',t:58500000,f:'rata',pdo:'PEMELIHARAAN/BHL › BIBITAN',n:2},
    {k:'Pemupukan, semprot & merumput',t:8839767,f:'rata',pdo:'beberapa (lihat rincian)',n:38},
    {k:'Lain-lain (BBM & servis mesin air)',t:25020000,f:'rata',pdo:'PEMBELIAN BAHAN BAKAR MINYAK › BIBITAN',n:6}]},
- {id:'tr',pb:'Ternak (82 ekor)',per:'ekor',basis:82,kel:[
-   {k:'Gaji anak kandang & petugas',t:179600000,f:'rata',pdo:'TERNAK › GEMBALA',n:4},
-   {k:'Pemeliharaan ternak',t:62080000,f:'rata',pdo:'PEMBELIAN BAHAN/BARANG › TERNAK',n:6},
-   {k:'Lain-lain (kandang)',t:16000000,f:'semester',pdo:'PEMBELIAN BAHAN/BARANG › TERNAK',n:1}]},
  {id:'tk',pb:'Traksi & kendaraan',kosong:true},
  {id:'gs',pb:'Gaji staf & karyawan kebun',kosong:true,tpl:'umum'},
  {id:'bu',pb:'Biaya umum',kosong:true,tpl:'umum'},
 ];
 const pbTotal = p => p.kosong ? 0 : sum(p.kel.map(k=>k.t));
+// Unit usaha Ternak — terpisah dari unit kebun, PDO ternak sendiri (K-35, BR-TRK-01). Angka dari Excel RKAP Ternak KP 2027.
+const TRK_TREE = [
+ {id:'tr',pb:'Ternak (82 ekor)',per:'ekor',basis:82,kel:[
+   {k:'Gaji anak kandang & petugas',t:179600000,f:'rata',pdo:'TERNAK › GEMBALA',n:4},
+   {k:'Pemeliharaan ternak',t:62080000,f:'rata',pdo:'PEMBELIAN BAHAN/BARANG › TERNAK',n:6},
+   {k:'Lain-lain (kandang)',t:16000000,f:'semester',pdo:'PEMBELIAN BAHAN/BARANG › TERNAK',n:1}]},
+ {id:'pt',pb:'Pendapatan ternak',kosong:true},
+];
+const TRK_TOTAL = sum(TRK_TREE.map(pbTotal));
 const KP_TOTAL = sum(KP_TREE.map(pbTotal));
 const KP_HPP = (pbTotal(KP_TREE[0])+pbTotal(KP_TREE[1])+pbTotal(KP_TREE[2]))/sum(KP.kg);
 
@@ -304,12 +309,13 @@ const DETAIL = {
 const calc = r => {const kr=r.v*r.d/r.kv, ky=kr*r.r, t=ky*r.tf*(r.al||1); return {kr,ky,t};};
 
 const UNITS = [
- {kebun:'Kota Pinang',kode:'KP',nama:'Kota Pinang',st:'Siap',biaya:KP_TOTAL,kg:3527000,prog:100,ket:'Semua pusat biaya teknis terisi; traksi, gaji staf, biaya umum menunggu templat'},
+ {kebun:'Kota Pinang',kode:'KP',nama:'Kota Pinang',st:'Siap',biaya:KP_TOTAL,kg:3527000,prog:100,ket:'Semua pusat biaya teknis terisi; traksi, gaji staf, biaya umum menunggu templat · ternak pindah ke unit Ternak (K-35)'},
  {kebun:'Binanga',kode:'BN',nama:'Binanga',st:'Draf',biaya:1423070087,kg:638950,prog:70,ket:'Impor TM: 1 galat menunggu konfirmasi bahan'},
  {kebun:'Binanga',kode:'JM',nama:'Janji Matogu',st:'Draf',biaya:660899276,kg:282000,prog:60,ket:'Unit anggaran terpisah; harga mengikuti Kebun Binanga'},
  {kebun:'Sosa',kode:'SS',nama:'Sosa',st:'Belum mulai',biaya:0,kg:0,prog:0,ket:'Excel RKAP belum disusun'},
  {kebun:'Binanga',kode:'RPL-27',nama:'Proyek Tanam Ulang 2027 — Janji Matogu',st:'Draf',biaya:0,kg:0,prog:30,proj:true,ket:'Struktur WBD awal dari PMO (Tanam Ulang Sosa 2026); volume belum disesuaikan · unit PDO pengendali belum ditetapkan (IS-10)'},
- {kebun:'Head Office',kode:'HO',nama:'Head Office',st:'Belum mulai',biaya:0,kg:0,prog:0,ket:'Templat HO menyusul (K-12)'},
+ {kebun:'Ternak',kode:'TRK',nama:'Unit Usaha Ternak',st:'Draf',biaya:TRK_TOTAL,kg:0,prog:50,ternak:true,ket:'Unit usaha terpisah dengan PDO ternak sendiri (K-35); kode unit mengikuti PDO (IS-15); pendapatan ternak belum diisi'},
+ {kebun:'Head Office',kode:'HO',nama:'Head Office',st:'Belum mulai',biaya:0,kg:0,prog:0,ket:'Templat HO menyusul (K-12); termasuk beban bunga & bank (K-35)'},
 ];
 
 /* =====================================================================
@@ -334,6 +340,7 @@ const NAV = [
  {sec:'RKAP'},
  {h:'dasbor',ic:'◧',t:'Dasbor'},
  {h:'rkap',ic:'▤',t:'RKAP 2027'},
+ {h:'anggaran',ic:'☰',t:'Anggaran Tahunan'},
  {h:'unit',ic:'▦',t:'Anggaran Unit'},
  {h:'produksi',ic:'▲',t:'Produksi & Pendapatan'},
  {h:'bulanan',ic:'▥',t:'Anggaran & Realisasi'},
@@ -368,16 +375,20 @@ V.dasbor = () => {
   const pend = sum(UNITS.map(unitPend));
   const PU = UNITS.filter(u=>u.kg);
   const hppAll = sum(PU.map(u=>unitBiayaHpp(u.kode)))/sum(PU.map(u=>u.kg));
-  const pl = pend - tot;
+  const KODES = UNITS.map(u=>u.kode);
+  const opex = sum(KODES.map(opexUnit)), capex = sum(KODES.map(capexUnit));
+  const copAll = sum(PU.map(u=>posSum(posUnit(u.kode),'A')))/sum(PU.map(u=>u.kg));
+  const pl = pend - opex; // EBITDA: tanpa CAPEX (BR-HIT-07, K-35)
   const maxB = Math.max(...UNITS.map(u=>u.biaya));
-  return trace(['FR-LAP-01','BR-HIT-05','BR-HIT-06','BR-HIT-07','BR-PND-01'])+`
+  return trace(['FR-LAP-01','BR-HIT-05','BR-HIT-06','BR-HIT-07','BR-PND-01','BR-STR-01','K-35'])+`
   <div class="note info" style="margin-bottom:16px"><span class="badge b-draft">Draf — belum disahkan</span> Belum ada RKAP 2027 versi Berlaku, sehingga dasbor menampilkan versi Draf terakhir (hanya untuk penyusun &amp; penyetuju; peran lain melihat keterangan "RKAP belum disahkan") ${tc('FR-LAP-01')} ${tc('K-29')}. 1 dari 6 unit/proyek siap diajukan. Angka di bawah hanya mencakup bagian yang sudah diisi (KP, BN, JM; Sosa, HO, dan investasi belum).</div>
-  <div class="grid g5">
+  <div class="grid g6">
     <div class="card kpi"><div class="lbl">Produksi TBS</div><div class="val">${fmt(kg/1000)} ton</div><div class="hint">${PU.map(u=>u.kode+' '+fmt(u.kg/1000)).join(' · ')} ton</div></div>
-    <div class="card kpi"><div class="lbl">Pendapatan TBS</div><div class="val">${jt(pend)}</div><div class="hint">KP Rp ${fmt(HARGA_TBS_KEBUN['Kota Pinang'])} · Binanga Rp ${fmt(HARGA_TBS_KEBUN['Binanga'])} (contoh) · Sosa belum ${tc('BR-PND-01')}</div></div>
-    <div class="card kpi"><div class="lbl">Total biaya (terisi)</div><div class="val">${jt(tot)}</div><div class="hint">KP, BN, JM · tanpa HO & investasi</div></div>
-    <div class="card kpi"><div class="lbl">HPP</div><div class="val">${rp(hppAll)}/kg</div><div class="hint">${PU.map(u=>u.kode+' '+fmt(unitHpp(u))).join(' · ')} ${tc('BR-HIT-06')}</div></div>
-    <div class="card kpi"><div class="lbl">Profit / Loss</div><div class="val" style="color:${pl<0?'var(--red)':'var(--green)'}">${jt(pl)}</div><div class="hint">Pendapatan − total biaya · margin ${fmt(pl/pend*100,1)}% ${tc('BR-HIT-07')}</div></div>
+    <div class="card kpi"><div class="lbl">Pendapatan</div><div class="val">${jt(pend)}</div><div class="hint">Penjualan TBS · KP Rp ${fmt(HARGA_TBS_KEBUN['Kota Pinang'])} · Binanga Rp ${fmt(HARGA_TBS_KEBUN['Binanga'])} (contoh) · pendapatan lain-lain & ternak belum diisi</div></div>
+    <div class="card kpi"><div class="lbl">Biaya operasional (OPEX)</div><div class="val">${jt(opex)}</div><div class="hint">Biaya produksi kebun A1–A6 + ternak + HO ${tc('BR-STR-01')}</div></div>
+    <div class="card kpi"><div class="lbl">COP kebun</div><div class="val">${rp(copAll)}/kg</div><div class="hint">HPP lapangan ${rp(hppAll)}/kg ${tc('BR-HIT-06')}</div></div>
+    <div class="card kpi"><div class="lbl">Laba (EBITDA)</div><div class="val" style="color:${pl<0?'var(--red)':'var(--green)'}">${jt(pl)}</div><div class="hint">Pendapatan − OPEX · margin ${fmt(pl/pend*100,1)}% ${tc('BR-HIT-07')}</div></div>
+    <div class="card kpi"><div class="lbl">CAPEX</div><div class="val">${jt(capex)}</div><div class="hint">TBM, bibitan, tanam ulang, non-tanaman · tidak masuk laba rugi</div></div>
   </div>
   <div class="grid g21 mt">
     <div class="card"><h3>Status penyusunan per unit</h3><div class="sub">Unit harus berstatus <b>Siap</b> sebelum RKAP konsolidasi dapat diajukan ${tc('BR-APR-01')}</div>
@@ -399,12 +410,12 @@ V.rkap = () => {
     <button class="btn" ${dis(isPenyusun())} onclick="openProyek()">＋ Proyek tanam ulang</button>
     <button class="btn" ${dis(isPenyusun())} onclick="toast('Salin RKAP 2026 sebagai titik awal (FR-RKP-01)')">Salin dari 2026</button>
     <button class="btn pri" ${dis(role==='MANAJER_KEUANGAN')} onclick="location.hash='#/persetujuan'">Ajukan RKAP</button></div>
-  <div class="tw"><table><thead><tr><th>Kebun ${tc('K-08')} / unit / proyek</th><th>Status</th><th class="num">Produksi (kg)</th><th class="num">Ton/ha</th><th class="num">Pendapatan</th><th class="num">Rp/kg</th><th class="num">Biaya</th><th class="num">HPP (Rp/kg)</th><th class="num">Profit / Loss</th><th></th></tr></thead><tbody>
-  ${['Kota Pinang','Binanga','Sosa','Head Office'].map(kb=>{const us=UNITS.filter(u=>u.kebun===kb);return `<tr class="grp"><td colspan="10">${kb==='Head Office'?'Head Office':'Kebun '+kb} <span class="small muted" style="font-weight:600">${kb==='Head Office'?'· hanya biaya, tanpa pendapatan '+tc('BR-HO-01'):'· satu daftar harga satuan '+tc('BR-HRG-01')}${kb==='Head Office'?'':' · harga TBS '+(HARGA_TBS_KEBUN[kb]?'Rp '+fmt(HARGA_TBS_KEBUN[kb])+'/kg'+(kb==='Binanga'?' (contoh)':''):'belum ditetapkan')+' '+tc('K-18')}</span></td></tr>`+us.map(u=>`<tr><td style="padding-left:22px;min-width:210px;max-width:300px;white-space:normal"><b>${u.nama}</b> <span class="muted small">${u.kode}</span>${u.proj?' <span class="badge b-pur">Proyek tanam ulang</span>':''}<div class="small muted">${u.ket}</div><div class="small" style="margin-top:2px">Isi: ${u.kode==='KP'?'Areal ✓ · Produksi ✓ · 7/10 pusat biaya':u.biaya?'Areal ✓ · Produksi ✓ · TM/Panen/Angkutan':'—'}</div></td><td><span class="badge ${stBadge(u.st)}">${u.st}</span></td>${u.kode==='HO'?`<td></td><td></td><td></td><td></td><td class="num">${u.biaya?jt(u.biaya):'—'}</td><td></td><td></td>`:`<td class="num">${u.kg?fmt(u.kg):'—'}</td><td class="num">${unitTonHa(u)?fmt(unitTonHa(u),2)+`<div class="small muted">${fmt(LUAS_TM[u.kode],2)} ha TM</div>`:'—'}</td><td class="num">${!u.kg?'—':HARGA_TBS_KEBUN[kb]?jt(unitPend(u)):'<span class="small muted">harga TBS belum ditetapkan</span>'}</td><td class="num">${unitPend(u)?fmt(unitPend(u)/u.kg):'—'}</td><td class="num">${u.biaya?jt(u.biaya):'—'}</td><td class="num">${unitHpp(u)?fmt(unitHpp(u)):'—'}</td><td class="num">${unitPend(u)||u.biaya?`<span style="color:${unitPend(u)-u.biaya<0?'var(--red)':'var(--green)'};font-weight:700">${jt(unitPend(u)-u.biaya)}</span>`:'—'}</td>`}<td><div class="row" style="flex-wrap:nowrap"><a class="btn sm" href="#/unit/${u.kode}">Buka</a><a class="btn sm" href="#/impor">Impor</a></div></td></tr>`).join('');}).join('')}
-  ${(()=>{const PU=UNITS.filter(u=>u.kg), kg=sum(PU.map(u=>u.kg)), ha=sum(PU.map(u=>LUAS_TM[u.kode]||0)), pd=sum(UNITS.map(unitPend)), bi=sum(UNITS.map(u=>u.biaya)), hb=sum(PU.map(u=>unitBiayaHpp(u.kode)));
-    return `<tr class="tot"><td colspan="2">Total RKAP (bagian terisi)</td><td class="num">${fmt(kg)}</td><td class="num">${fmt(kg/1000/ha,2)}</td><td class="num">${jt(pd)}</td><td class="num">${fmt(pd/kg)}</td><td class="num">${jt(bi)}</td><td class="num">${fmt(hb/kg)}</td><td class="num" style="color:${pd-bi<0?'var(--red)':'var(--green)'}">${jt(pd-bi)}</td><td></td></tr>`;})()}
+  <div class="tw"><table><thead><tr><th>Kebun ${tc('K-08')} / unit / proyek</th><th>Status</th><th class="num">Produksi (kg)</th><th class="num">Ton/ha</th><th class="num">Pendapatan</th><th class="num">Rp/kg</th><th class="num">OPEX</th><th class="num">CAPEX</th><th class="num">COP kebun (Rp/kg)</th><th class="num">Laba</th><th></th></tr></thead><tbody>
+  ${['Kota Pinang','Binanga','Sosa','Ternak','Head Office'].map(kb=>{const us=UNITS.filter(u=>u.kebun===kb);return `<tr class="grp"><td colspan="11">${kb==='Head Office'?'Head Office':kb==='Ternak'?'Unit Usaha Ternak':'Kebun '+kb} <span class="small muted" style="font-weight:600">${kb==='Head Office'?'· hanya biaya, tanpa pendapatan '+tc('BR-HO-01'):kb==='Ternak'?'· unit usaha terpisah, PDO sendiri '+tc('BR-TRK-01'):'· satu daftar harga satuan '+tc('BR-HRG-01')}${kb==='Head Office'||kb==='Ternak'?'':' · harga TBS '+(HARGA_TBS_KEBUN[kb]?'Rp '+fmt(HARGA_TBS_KEBUN[kb])+'/kg'+(kb==='Binanga'?' (contoh)':''):'belum ditetapkan')+' '+tc('K-18')}</span></td></tr>`+us.map(u=>`<tr><td style="padding-left:22px;min-width:210px;max-width:300px;white-space:normal"><b>${u.nama}</b> <span class="muted small">${u.kode}</span>${u.proj?' <span class="badge b-pur">Proyek tanam ulang</span>':''}<div class="small muted">${u.ket}</div><div class="small" style="margin-top:2px">Isi: ${u.kode==='KP'?'Areal ✓ · Produksi ✓ · 6/9 pusat biaya':u.biaya?'Areal ✓ · Produksi ✓ · TM/Panen/Angkutan':'—'}</div></td><td><span class="badge ${stBadge(u.st)}">${u.st}</span></td>${u.kode==='HO'?`<td></td><td></td><td></td><td></td><td class="num">${opexUnit(u.kode)?jt(opexUnit(u.kode)):'—'}</td><td class="num">${capexUnit(u.kode)?jt(capexUnit(u.kode)):'—'}</td><td></td><td></td>`:u.ternak?`<td></td><td></td><td class="num"><span class="small muted">pendapatan ternak belum diisi</span></td><td></td><td class="num">${jt(opexUnit(u.kode))}<div class="small muted">${rp(opexUnit(u.kode)/82)}/ekor</div></td><td class="num">—</td><td></td><td class="num"><span style="color:var(--red);font-weight:700">${jt(-opexUnit(u.kode))}</span></td>`:`<td class="num">${u.kg?fmt(u.kg):'—'}</td><td class="num">${unitTonHa(u)?fmt(unitTonHa(u),2)+`<div class="small muted">${fmt(LUAS_TM[u.kode],2)} ha TM</div>`:'—'}</td><td class="num">${!u.kg?'—':HARGA_TBS_KEBUN[kb]?jt(unitPend(u)):'<span class="small muted">harga TBS belum ditetapkan</span>'}</td><td class="num">${unitPend(u)?fmt(unitPend(u)/u.kg):'—'}</td><td class="num">${opexUnit(u.kode)?jt(opexUnit(u.kode)):'—'}</td><td class="num">${capexUnit(u.kode)?jt(capexUnit(u.kode)):'—'}</td><td class="num">${copUnit(u)?fmt(copUnit(u))+`<div class="small muted">HPP lap. ${fmt(unitHpp(u))}</div>`:'—'}</td><td class="num">${u.proj?'<span class="small muted">CAPEX saja</span>':unitPend(u)||opexUnit(u.kode)?`<span style="color:${unitPend(u)-opexUnit(u.kode)<0?'var(--red)':'var(--green)'};font-weight:700">${jt(unitPend(u)-opexUnit(u.kode))}</span>`:'—'}</td>`}<td><div class="row" style="flex-wrap:nowrap"><a class="btn sm" href="#/unit/${u.kode}">Buka</a><a class="btn sm" href="#/impor">Impor</a></div></td></tr>`).join('');}).join('')}
+  ${(()=>{const PU=UNITS.filter(u=>u.kg), kg=sum(PU.map(u=>u.kg)), ha=sum(PU.map(u=>LUAS_TM[u.kode]||0)), pd=sum(UNITS.map(unitPend)), bi=sum(UNITS.map(u=>opexUnit(u.kode))), cx=sum(UNITS.map(u=>capexUnit(u.kode))), hb=sum(PU.map(u=>posSum(posUnit(u.kode),'A')));
+    return `<tr class="tot"><td colspan="2">Total RKAP (bagian terisi)</td><td class="num">${fmt(kg)}</td><td class="num">${fmt(kg/1000/ha,2)}</td><td class="num">${jt(pd)}</td><td class="num">${fmt(pd/kg)}</td><td class="num">${jt(bi)}</td><td class="num">${jt(cx)}</td><td class="num">${fmt(hb/kg)}</td><td class="num" style="color:${pd-bi<0?'var(--red)':'var(--green)'}">${jt(pd-bi)}</td><td></td></tr>`;})()}
   </tbody></table></div>
-  <div class="note info mt">Ton/ha = produksi ÷ luas TM areal statemen. Rp/kg = harga TBS kebun ${tc('BR-PND-01')}. HPP = (Pemeliharaan TM + Panen + Angkutan TBS) ÷ kg ${tc('BR-HIT-06')}. Profit/Loss = pendapatan − total biaya unit, termasuk TBM, bibitan, dan ternak ${tc('BR-HIT-07')}.</div>
+  <div class="note info mt">Ton/ha = produksi ÷ luas TM areal statemen. Rp/kg = harga TBS kebun ${tc('BR-PND-01')}. <b>OPEX</b> = biaya produksi kebun A1–A6 (+ ternak, + HO); <b>CAPEX</b> = pemeliharaan TBM, bibitan, tanam ulang, investasi non-tanaman — tidak masuk laba rugi ${tc('BR-STR-01')}. <b>COP kebun</b> = A1–A6 ÷ kg; HPP lapangan = (Pemel. TM + Panen + Angkutan) ÷ kg ${tc('BR-HIT-06')}. <b>Laba</b> = pendapatan − OPEX ${tc('BR-HIT-07')}. Rincian per pos: <a href="#/anggaran">Anggaran Tahunan</a>.</div>
   <div class="note info mt">JM berada di Kebun Binanga (dikelola tim Binanga, harga satuan sama) tetapi tetap <b>unit anggaran terpisah</b>: anggaran, pagu PDO, dan laporan JM tidak digabung dengan BN ${tc('K-14')}. Proyek tanam ulang mengikuti kebun lokasinya ${tc('K-17')}.</div>`;
 };
 
@@ -417,6 +428,77 @@ function openProyek(){
   <div class="note small mt">Blok terpilih berubah fase menjadi <b>Tanam Ulang</b> di areal statemen unit induk. Tahapan biaya: persiapan areal & tumbang, pembibitan sawit & mucuna, tanam, kacangan, jaga areal, traksi/alat berat. Ditandai belanja modal.</div>
   <div class="row mt"><div class="sp"></div><button class="btn" onclick="closeAll()">Batal</button><button class="btn pri" onclick="closeAll();toast('Proyek dibuat (mockup)')">Buat proyek</button></div>`);
 }
+
+/* ---- Anggaran Tahunan — struktur pos anggaran OPEX/CAPEX (FR-LAP-08, BR-STR-01/02, K-35) ---------------
+   Baris = pos anggaran; tiap pos dapat dibuka ke pusat biaya › kelompok kegiatan asalnya.
+   Angka dari pohon anggaran KP/BN/JM/Ternak di mockup ini; pos yang belum ada isinya ditandai "belum diisi". */
+let agFilter='Semua', agKolomUnit=false, agOpen=new Set();
+const AG_UNITS = ['KP','BN','JM','SS','TRK','HO','RPL-27'];
+const AG_FILTERS = [['Semua','Konsolidasi'],['KP','Kota Pinang'],['BN','Binanga'],['JM','Janji Matogu'],['SS','Sosa'],['TRK','Ternak'],['HO','Head Office']];
+V.anggaran = () => {
+  setHead('Anggaran Tahunan 2027','Struktur pos anggaran · Pendapatan → OPEX → EBITDA → CAPEX → KPI');
+  const kodes = agFilter==='Semua' ? AG_UNITS : [agFilter];
+  const R = {}; AG_UNITS.forEach(k=>R[k]=posUnit(k));
+  const tot = (pk,ks=kodes) => sum(ks.map(k=>R[k][pk]));
+  const grpT = (g,ks=kodes) => sum(POS.filter(x=>x.g===g).map(x=>tot(x.k,ks)));
+  const units = kodes.map(k=>UNITS.find(u=>u.kode===k)).filter(Boolean);
+  const kg = sum(units.map(u=>u.kg)), haTM = sum(kodes.map(k=>LUAS_TM[k]||0));
+  const pend = grpT('P'), A = grpT('A'), T = tot('T'), B12 = tot('B1')+tot('B2'), B3 = tot('B3');
+  const ebitda = pend - A - T - B12, lspp = ebitda - B3, capex = grpT('C');
+  const showG = g => agFilter==='Semua' || (agFilter==='HO' ? ['B','C'].includes(g) : agFilter==='TRK' ? ['P','T'].includes(g) : ['P','A','C'].includes(g));
+  const isHO = agFilter==='HO', isTRK = agFilter==='TRK';
+  const cols = agKolomUnit && agFilter==='Semua' ? AG_UNITS : null;
+  const v = n => n ? jt(n) : '<span class="muted">—</span>';
+  const ncol = cols ? cols.length+1 : 4;
+  const cells = (pk, fnVal) => cols
+    ? cols.map(k=>`<td class="num">${v(fnVal?fnVal([k]):R[k][pk])}</td>`).join('')+`<td class="num"><b>${v(fnVal?fnVal(AG_UNITS):tot(pk,AG_UNITS))}</b></td>`
+    : (()=>{const n=fnVal?fnVal(kodes):tot(pk); const ps=POS.find(x=>x.k===pk)||{};
+        return `<td class="num">${v(n)}</td><td class="num">${n&&haTM&&(ps.per==='ha'||!fnVal&&ps.g==='A')?fmt(n/haTM):'<span class="muted">—</span>'}</td><td class="num">${n&&kg&&['A','P'].includes(ps.g)?fmt(n/kg):'<span class="muted">—</span>'}</td><td class="num">${n&&pend?fmt(n/pend*100,1)+'%':'<span class="muted">—</span>'}</td>`;})();
+  const posRow = x => {
+    const n = tot(x.k), src = kodes.flatMap(k=>R[k]._src[x.k].map(s=>({...s,u:k}))), o = agOpen.has(x.k);
+    const kosong = !n && !(x.k==='P1');
+    let h = `<tr class="${src.length?'click':''} ${o?'opn':''}" ${src.length?`onclick="agOpen.has('${x.k}')?agOpen.delete('${x.k}'):agOpen.add('${x.k}');render()"`:''}><td style="padding-left:22px">${src.length?'<span class="chev">▸</span>':'<span class="chev"> </span>'}<span class="mono small muted">${x.k}</span> ${x.n}${x.ket?` <span class="small muted">· ${x.ket}</span>`:''}${kosong?` <span class="small muted">· belum diisi</span>`:''}</td>${cells(x.k)}</tr>`;
+    if(o) src.forEach(s=>{ h+=`<tr><td style="padding-left:58px" class="small">${s.u} › ${esc(s.pb)} › ${esc(s.k)}</td>${cols?cols.map(k=>`<td class="num small">${k===s.u?jt(s.t):''}</td>`).join('')+`<td class="num small">${jt(s.t)}</td>`:`<td class="num small">${jt(s.t)}</td><td colspan="3"></td>`}</tr>`; });
+    return h;
+  };
+  const sec = t => `<tr class="grp"><td colspan="${ncol+1}">${t}</td></tr>`;
+  const res = (lbl,fn,cls='tot',neg=true) => `<tr class="${cls}"><td>${lbl}</td>${cells(null,fn)}</tr>`;
+  const fP = ks=>grpT('P',ks), fA = ks=>grpT('A',ks), fLK = ks=>grpT('P',ks)-tot('P3',ks)-grpT('A',ks);
+  const fEB = ks=>grpT('P',ks)-grpT('A',ks)-tot('T',ks)-tot('B1',ks)-tot('B2',ks), fL = ks=>fEB(ks)-tot('B3',ks), fC = ks=>grpT('C',ks);
+  let body='';
+  if(showG('P')) body += sec('PENDAPATAN') + POS.filter(x=>x.g==='P'&&(!isTRK||x.k==='P3')&&(agFilter==='Semua'||isTRK||x.k!=='P3')).map(posRow).join('') + res('Total pendapatan',fP);
+  if(showG('A')) body += sec('BIAYA OPERASIONAL (OPEX) — A. Biaya produksi kebun') + POS.filter(x=>x.g==='A').map(posRow).join('') + res('Total biaya produksi kebun',fA) + res('Laba kotor kebun <span class="small muted">(P1 + P2 − A)</span>',fLK);
+  if(showG('T')) body += sec('BIAYA OPERASIONAL (OPEX) — Ternak '+tc('BR-TRK-01')) + POS.filter(x=>x.g==='T').map(posRow).join('') + (isTRK?res('Laba ternak <span class="small muted">(P3 − T)</span>',ks=>tot('P3',ks)-tot('T',ks)):'');
+  if(showG('B')) body += sec('BIAYA OPERASIONAL (OPEX) — B. G&amp;A Head Office '+tc('BR-HO-01')) + POS.filter(x=>x.g==='B').map(posRow).join('');
+  if(agFilter==='Semua') body += res('EBITDA <span class="small muted">(pendapatan − OPEX di luar bunga)</span>',fEB) + res('Laba sebelum penyusutan &amp; pajak <span class="small muted">(EBITDA − B3)</span>',fL);
+  if(showG('C')) body += sec('BELANJA MODAL (CAPEX) — tidak masuk laba rugi '+tc('BR-HIT-07')) + POS.filter(x=>x.g==='C').map(posRow).join('') + res('Total CAPEX',fC);
+  const head = cols ? `<tr><th>Pos anggaran</th>${cols.map(k=>`<th class="num">${k==='TRK'?'Ternak':k}</th>`).join('')}<th class="num">Total</th></tr>`
+                    : `<tr><th>Pos anggaran</th><th class="num">Rp setahun</th><th class="num">Rp/ha TM</th><th class="num">Rp/kg TBS</th><th class="num">% pendapatan</th></tr>`;
+  const hargaList = Object.entries(HARGA_TBS_KEBUN).map(([k,h])=>`${k}: ${h?'Rp '+fmt(h)+'/kg'+(k==='Binanga'?' (contoh)':''):'<span class="muted">belum ditetapkan</span>'}`).join(' · ');
+  const kpiC = (l,vv,h) => `<div class="card kpi"><div class="lbl">${l}</div><div class="val">${vv}</div><div class="hint">${h}</div></div>`;
+  const kpis = isHO ? kpiC('G&amp;A Head Office',jt(tot('B1')+tot('B2')+tot('B3')),'belum disusun — templat HO menyusul (K-12)')+kpiC('CAPEX HO',jt(capex),'investasi non-tanaman HO')
+    : isTRK ? kpiC('Biaya ternak',jt(T),rp(T/82)+'/ekor · 82 ekor')+kpiC('Pendapatan ternak','<span class="muted">—</span>','belum diisi (IS-15)')+kpiC('Laba ternak',jt(tot('P3')-T),'P3 − T')
+    : kpiC('COP kebun',kg?rp(A/kg)+'/kg':'—',`A1–A6 ÷ kg TBS ${tc('BR-HIT-06')}`)
+     + kpiC('HPP lapangan',kg?rp((tot('A1')+tot('A2')+sum(kodes.map(k=>unitTree(k).filter(p=>p.pb==='Pemeliharaan TM').map(pbTotal).reduce((a,b)=>a+b,0))))/kg)+'/kg':'—','(Pemel. TM + Panen + Angkutan) ÷ kg')
+     + kpiC('Harga jual TBS',kg?rp(tot('P1')/kg)+'/kg':'—','rata-rata tertimbang harga kebun')
+     + kpiC('Biaya produksi / ha TM',haTM?jt(A/haTM):'—',fmt(haTM,2)+' ha TM')
+     + kpiC(agFilter==='Semua'?'EBITDA / ha TM':'Laba kotor / ha TM',haTM?jt((agFilter==='Semua'?ebitda:fLK(kodes))/haTM):'—',agFilter==='Semua'?'EBITDA '+jt(ebitda):'laba kotor '+jt(fLK(kodes)))
+     + kpiC('CAPEX',jt(capex),haTM?jt(capex/haTM)+'/ha TM':'');
+  return trace(['FR-LAP-08','BR-STR-01','BR-STR-02','BR-HIT-06','BR-HIT-07','BR-TRK-01','BR-HO-01','K-35'])+`
+  <div class="card" style="margin-bottom:16px"><div class="row">
+    <div><div class="small muted" style="font-weight:700;margin-bottom:4px">Tampilan</div><div class="tabs" style="margin:0">${AG_FILTERS.map(([k,l])=>`<button class="${k===agFilter?'on':''}" onclick="agFilter='${k}';render()">${l}</button>`).join('')}</div></div>
+    <div class="sp"></div>
+    ${agFilter==='Semua'?`<label class="small"><input type="checkbox" ${agKolomUnit?'checked':''} onchange="agKolomUnit=this.checked;render()"> Unit sebagai kolom</label>`:''}
+    <button class="btn sm" onclick="agOpen=new Set(POS.map(x=>x.k));render()">Buka semua</button>
+    <button class="btn sm" onclick="toast('Ekspor Excel/PDF (FR-LAP-08)')">Ekspor</button>
+  </div></div>
+  ${isHO||isTRK?'':`<div class="card" style="margin-bottom:16px"><h3>Asumsi dasar</h3><div class="sub" style="margin:0">Harga TBS per kebun ${tc('BR-PND-01')}: ${hargaList} · Luas TM ${fmt(haTM,2)} ha · Produksi ${fmt(kg/1000)} ton. Upah HK, harga pupuk utama, dan BBM ditarik dari <a href="#/harga">Harga Satuan</a> kebun ${tc('FR-DAT-09')}.</div></div>`}
+  <div class="grid ${isHO?'g2':isTRK?'g3':'g6'}" style="margin-bottom:16px">${kpis}</div>
+  ${isHO||isTRK?'':`<div class="note info" style="margin-bottom:16px">KPI harga bersih (harga jual − potongan sortasi − angkut eksternal) dan rasio potongan sortasi tampil setelah datanya tersedia dari Aplikasi Panen ${tc('IS-16')}.</div>`}
+  <div class="card"><div class="row" style="margin-bottom:10px"><h3>Anggaran per pos</h3><span class="muted small">Klik pos untuk melihat pusat biaya › kelompok kegiatan asalnya ${tc('FR-RKP-16')}</span></div>
+  <div class="tw"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>
+  <p class="small muted">Versi yang ditampilkan sama dengan dasbor (Draf terakhir bila belum ada versi Berlaku). KP dari pohon anggaran; BN & JM dari Excel RKAP 2027; Sosa, Head Office, dan proyek tanam ulang belum diisi. Pos kelompok Pemeliharaan TM: pemupukan & jangkos → A3; jalan & parit → A5; gaji mandor, pemeliharaan tanaman, tunas, lain-lain → A4.</p></div>`;
+};
 
 let showMonths=false; let openPB = new Set(['tm']);
 V.unit = (code='KP') => {
@@ -445,7 +527,7 @@ V.unit = (code='KP') => {
   });
   return trace(['FR-RKP-02','FR-RKP-03','FR-RKP-05','FR-RKP-06','FR-RKP-12','BR-HIT-03','BR-HIT-05','BR-FAS-01','FR-VAL-01'])+unitSwitch('KP')+`
   <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="lbl">Total biaya KP</div><div class="val">${jt(KP_TOTAL)}</div><div class="hint">7 dari 10 pusat biaya terisi</div></div>
+    <div class="card kpi"><div class="lbl">Total biaya KP</div><div class="val">${jt(KP_TOTAL)}</div><div class="hint">6 dari 9 pusat biaya terisi · ternak di unit Ternak (K-35)</div></div>
     <div class="card kpi"><div class="lbl">Biaya TM per ha</div><div class="val">${rp(pbTotal(KP_TREE[0])/162.87)}</div><div class="hint">Pemeliharaan TM ÷ 162,87 ha</div></div>
     <div class="card kpi"><div class="lbl">HPP</div><div class="val">${rp(KP_HPP)}/kg</div><div class="hint">${fmt(3527000)} kg TBS</div></div>
     <div class="card kpi"><div class="lbl">Status unit</div><div class="val" style="font-size:20px"><span class="badge b-ok" style="font-size:14px">Siap</span></div><div class="hint">Semua baris punya sub-kategori PDO & fasing = total</div></div>
@@ -460,7 +542,7 @@ V.unit = (code='KP') => {
     <p class="small muted">Nominal tidak dapat diketik langsung; selalu hasil penjumlahan baris rincian ${tc('BR-HIT-03')}.</p>
   </div>`;
 };
-function unitSwitch(cur,prodOnly,route='unit'){return `<div class="tabs">${UNITS.filter(u=>!prodOnly||(u.kode!=='HO'&&!u.proj)).map(u=>`<button class="${u.kode===cur?'on':''}" onclick="location.hash='#/${route}/${u.kode}'">${u.kode}</button>`).join('')}</div>`;}
+function unitSwitch(cur,prodOnly,route='unit'){return `<div class="tabs">${UNITS.filter(u=>!prodOnly||(u.kode!=='HO'&&!u.proj&&!u.ternak)).map(u=>`<button class="${u.kode===cur?'on':''}" onclick="location.hash='#/${route}/${u.kode}'">${u.kode}</button>`).join('')}</div>`;}
 function togglePB(id){openPB.has(id)?openPB.delete(id):openPB.add(id);render();}
 
 let selRow=0;
@@ -538,7 +620,8 @@ V.produksi = () => {
 /* ---- Biaya per bulan (FR-LAP-07) ---------------------------------------
    KP: dari pohon anggaran KP_TREE. BN & JM: total kelompok dari Excel RKAP 2027 (impor BN belum disimpan,
    angka apa adanya), fasing memakai metode yang sama dengan KP (sebaran produksi contoh = KP). */
-const REP_PB = ['Pemeliharaan TM','Panen','Angkutan TBS','Pemeliharaan TBM','Bibitan','Ternak','Traksi & kendaraan','Gaji staf & karyawan kebun','Biaya umum','Investasi & tanam ulang','Head Office — gaji staf','Head Office — biaya umum'];
+const REP_PB = ['Pemeliharaan TM','Panen','Angkutan TBS','Traksi & kendaraan','Gaji staf & karyawan kebun','Biaya umum','Ternak','Head Office — gaji staf','Head Office — biaya umum','Head Office — beban bunga & bank','Pemeliharaan TBM','Bibitan','Investasi & tanam ulang','Investasi non-tanaman'];
+const CAPEX_PB = ['Pemeliharaan TBM','Bibitan','Investasi & tanam ulang','Investasi non-tanaman']; // K-35: CAPEX tetap mengurangi posisi cash
 const pbRep = n => n.startsWith('Pemeliharaan TBM')?'Pemeliharaan TBM':n.startsWith('Bibitan')?'Bibitan':n.startsWith('Ternak')?'Ternak':n;
 const BN_TREE = [
  {pb:'Pemeliharaan TM',kel:[{t:22448013,f:'rata'},{t:118690000,f:'rkbJalan'},{t:39959117,f:'rot2'},{t:322408225,f:'rkbPupuk'},{t:61035000,f:'prod'},{t:22350000,f:'rkbTunas'},{t:8052725,f:'rata'}]},
@@ -554,18 +637,44 @@ const JM_TREE = [
 // ---- Indikator per unit (FR-RKP-12, BR-HIT-06, BR-HIT-07, BR-PND-01). Luas TM 2027 dari Excel RKAP Produksi (areal statemen).
 const LUAS_TM = {KP:162.87, BN:29.34, JM:31.92};
 const PB_HPP = ['Pemeliharaan TM','Panen','Angkutan TBS'];
-const unitTree = k => k==='KP'?KP_TREE:k==='BN'?BN_TREE:k==='JM'?JM_TREE:[];
+const unitTree = k => k==='KP'?KP_TREE:k==='BN'?BN_TREE:k==='JM'?JM_TREE:k==='TRK'?TRK_TREE:[];
 const unitBiayaHpp = k => sum(unitTree(k).filter(p=>PB_HPP.includes(p.pb)).map(pbTotal));
 const unitHpp = u => u.kg ? unitBiayaHpp(u.kode)/u.kg : null;
 const unitPend = u => u.kg && HARGA_TBS_KEBUN[u.kebun] ? u.kg*HARGA_TBS_KEBUN[u.kebun] : 0;
 const unitTonHa = u => u.kg && LUAS_TM[u.kode] ? u.kg/1000/LUAS_TM[u.kode] : null;
+// ---- Struktur pos anggaran OPEX/CAPEX (BR-STR-01, K-35) -------------------------------------------
+const POS = [
+ {k:'P1',n:'Penjualan TBS',g:'P'},{k:'P2',n:'Pendapatan lain-lain',g:'P',ket:'bibit, limbah batang, sewa alat'},{k:'P3',n:'Pendapatan ternak',g:'P'},
+ {k:'A1',n:'Panen & potong buah',g:'A',per:'kg'},{k:'A2',n:'Pengangkutan TBS',g:'A',per:'kg',ket:'angkutan + traksi'},{k:'A3',n:'Pemupukan',g:'A',per:'ha'},
+ {k:'A4',n:'Pemeliharaan tanaman & areal',g:'A',per:'ha'},{k:'A5',n:'Infrastruktur kebun',g:'A',per:'ha',ket:'jalan, jembatan, parit, perumahan'},{k:'A6',n:'Biaya umum kebun',g:'A',per:'ha',ket:'gaji staf & karyawan, biaya umum'},
+ {k:'T',n:'Biaya ternak',g:'T'},
+ {k:'B1',n:'Gaji & tunjangan Head Office',g:'B'},{k:'B2',n:'Biaya umum & administrasi HO',g:'B'},{k:'B3',n:'Beban bunga & bank',g:'B'},
+ {k:'C1',n:'Pemeliharaan TBM',g:'C',per:'ha'},{k:'C2',n:'Bibitan',g:'C'},{k:'C3',n:'Tanam ulang (WBD)',g:'C'},{k:'C4',n:'Investasi non-tanaman',g:'C',ket:'bangunan, truk, alat berat'},
+];
+// Pos per kelompok Pemeliharaan TM (urutan kelompok sama di KP, BN, JM): gaji mandor, jalan & parit, pem. tanaman, pupuk, jangkos, tunas, lain-lain
+const TM_POS = ['A4','A5','A4','A3','A3','A4','A4'];
+const kelPos = (p,ki) => p.pb==='Pemeliharaan TM'?TM_POS[ki]:p.pb.startsWith('Panen')?'A1':(p.pb.startsWith('Angkutan')||p.pb.startsWith('Traksi'))?'A2'
+  :p.pb.startsWith('Pemeliharaan TBM')?'C1':p.pb.startsWith('Bibitan')?'C2':p.pb.startsWith('Ternak')?'T':(p.pb.startsWith('Gaji staf')||p.pb==='Biaya umum')?'A6':p.pb.startsWith('Investasi')?'C3':'?';
+const KEL_NAMA = {'Pemeliharaan TM':KP_TREE[0].kel.map(k=>k.k),'Panen':KP_TREE[1].kel.map(k=>k.k),'Angkutan TBS':KP_TREE[2].kel.map(k=>k.k)};
+const posUnit = kode => { // {pos: total, _src: {pos:[{pb,k,t}]}}
+  const r={_src:{}}; POS.forEach(x=>{r[x.k]=0;r._src[x.k]=[];});
+  const u=UNITS.find(x=>x.kode===kode)||{};
+  r.P1=unitPend(u);
+  (kode==='TRK'?TRK_TREE:unitTree(kode)).forEach(p=>{ if(p.kosong) return; p.kel.forEach((k,ki)=>{const ps=kelPos(p,ki); r[ps]+=k.t; r._src[ps].push({pb:p.pb,k:k.k||(KEL_NAMA[p.pb]||[])[ki]||('kelompok '+(ki+1)),t:k.t});}); });
+  return r;
+};
+const posSum = (r,g) => sum(POS.filter(x=>x.g===g).map(x=>r[x.k]));
+const opexUnit = kode => {const r=posUnit(kode); return posSum(r,'A')+posSum(r,'T')+r.B1+r.B2+r.B3;};
+const capexUnit = kode => posSum(posUnit(kode),'C');
+const copUnit = u => u.kg ? posSum(posUnit(u.kode),'A')/u.kg : null;  // COP kebun (BR-HIT-06)
 const BULANAN_SRC = [
  {kebun:'Kota Pinang',kode:'KP',nama:'Kota Pinang',tree:KP_TREE},
  {kebun:'Binanga',kode:'BN',nama:'Binanga',tree:BN_TREE},
  {kebun:'Binanga',kode:'JM',nama:'Janji Matogu',tree:JM_TREE},
  {kebun:'Binanga',kode:'RPL-27',nama:'Proyek Tanam Ulang 2027 — JM',tree:[],kosongPb:['Investasi & tanam ulang']},
  {kebun:'Sosa',kode:'SS',nama:'Sosa',tree:[]},
- {kebun:'Head Office',kode:'HO',nama:'Head Office',tree:[],kosongPb:['Head Office — gaji staf','Head Office — biaya umum']},
+ {kebun:'Ternak',kode:'TRK',nama:'Unit Usaha Ternak',tree:TRK_TREE},
+ {kebun:'Head Office',kode:'HO',nama:'Head Office',tree:[],kosongPb:['Head Office — gaji staf','Head Office — biaya umum','Head Office — beban bunga & bank']},
 ];
 function unitMonthly(u){
   const m={};
@@ -632,12 +741,17 @@ V.bulanan = () => {
   const filled = REP_PB.filter(pb=>D.some(d=>d.bA[pb]));
   const empty = REP_PB.filter(pb=>!filled.includes(pb) && (bulFilter==='Head Office' ? pb.startsWith('Head Office') : !pb.startsWith('Head Office') || bulFilter==='Semua'));
   let biayaRows='';
-  filled.forEach(pb=>{
-    const us=D.filter(d=>d.bA[pb]);
-    biayaRows+=cfRow(pb,us.reduce((a,d)=>add(a,d.bA[pb]),Z),us.reduce((a,d)=>add(a,d.bR[pb]),N),{good:'down',ind:1});
-    if(bulPerUnit) us.forEach(d=>{ biayaRows+=cfRow(`<span style="padding-left:16px">${d.u.nama} <span class="muted">${d.u.kode}</span></span>`,d.bA[pb],d.bR[pb],{good:'down',ind:1,sm:'small'}); });
-  });
-  empty.forEach(pb=>{ biayaRows+=`<tr class="empty"><td style="padding-left:22px">${pb}</td><td colspan="40" class="small">belum diisi ${tc('K-12')}</td></tr>`; });
+  const grp = (list,lbl) => { // OPEX / CAPEX dipisah (FR-LAP-07, K-35)
+    let a=Z, r=N, rows='';
+    list.forEach(pb=>{
+      const us=D.filter(d=>d.bA[pb]); const A_=us.reduce((x,d)=>add(x,d.bA[pb]),Z), R_=us.reduce((x,d)=>add(x,d.bR[pb]),N);
+      a=add(a,A_); r=add(r,R_); rows+=cfRow(pb,A_,R_,{good:'down',ind:1});
+      if(bulPerUnit) us.forEach(d=>{ rows+=cfRow(`<span style="padding-left:16px">${d.u.nama} <span class="muted">${d.u.kode}</span></span>`,d.bA[pb],d.bR[pb],{good:'down',ind:1,sm:'small'}); });
+    });
+    empty.filter(pb=>CAPEX_PB.includes(pb)===(lbl==='CAPEX')).forEach(pb=>{ rows+=`<tr class="empty"><td style="padding-left:22px">${pb}</td><td colspan="40" class="small">belum diisi ${tc('K-12')}</td></tr>`; });
+    return `<tr class="grp"><td style="padding-left:12px">${lbl==='CAPEX'?'Investasi (CAPEX)':'Biaya operasional (OPEX)'}</td><td colspan="40"></td></tr>`+rows+(list.length?cfRow('Total '+lbl,a,r,{good:'down',ind:1,bold:1}):'');
+  };
+  biayaRows = grp(filled.filter(pb=>!CAPEX_PB.includes(pb)),'OPEX') + grp(filled.filter(pb=>CAPEX_PB.includes(pb)),'CAPEX');
   const selRow = pT.map((v,i)=>v==null||pR[i]==null?null:v-pR[i]);
   const isHO = bulFilter==='Head Office'; // HO bukan unit penghasil pendapatan: hanya biaya (BR-HO-01)
   const sumRows = isHO ? sec('BIAYA') + biayaRows + cfRow('Total biaya',bA,bR,{good:'down',cls:'tot'}) :
@@ -648,7 +762,7 @@ V.bulanan = () => {
     cfRow(`<span class="small">Selisih Mekari − SP ${tc('BR-PND-02')}</span>`,null,selRow,{ind:1,sm:'small'}) +
     cfRow('Total pendapatan <span class="small muted">(Mekari)</span>',pA,pT,{cls:'tot'}) +
     sec('BIAYA') + biayaRows +
-    cfRow('Total biaya',bA,bR,{good:'down',cls:'tot'}) +
+    cfRow('Total biaya <span class="small muted">(OPEX + CAPEX)</span>',bA,bR,{good:'down',cls:'tot'}) +
     sec('POSISI CASH') +
     cfRow('Posisi cash bulan berjalan <span class="small muted">(pendapatan − biaya)</span>',sA,sR,{cls:'tot'}) +
     cfRow('Posisi cash s.d. bulan ini <span class="small muted">(kumulatif)</span>',cum(sA),cum(sR),{cls:'tot',tot:'last'});
@@ -1036,7 +1150,7 @@ V.kalender = () => {
 
 V.trace = () => {
   setHead('Peta Layar ↔ PRD','Alat bantu menjaga PRD – Mockup – SRS – Kode tetap selaras');
-  const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01'],['RKAP 2027','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Unit (Level 1)','#/unit','FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07/08'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender & Asumsi','#/kalender','FR-DAT-08/09, BR-PRD-02']];
+  const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01, BR-STR-01'],['RKAP 2027','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Tahunan','#/anggaran','FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, BR-TRK-01, FR-RKP-16, K-35'],['Anggaran Unit (Level 1)','#/unit','FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07/08'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender & Asumsi','#/kalender','FR-DAT-08/09, BR-PRD-02']];
   const notIn=['FR-LAP-05 (rekap konsolidasi)','FR-LAP-06 (perbandingan tahun lalu)','FR-RKP-07 (layar RKB per blok × bulan)','FR-RKP-13 (komentar per baris)','FR-VAL-02 (peringatan kewajaran — hanya ambang di Asumsi)'];
   return trace(['NFR-09'])+`<div class="card"><h3>Layar dan kode PRD yang diwujudkan</h3><div class="sub">Acuan: product/PRD_Barumun_RKAP_v1.0.md · Layar ini dan tanda kode PRD hanya ada di mockup, tidak di aplikasi (K-32)</div>
   <div class="tw"><table><thead><tr><th>Layar</th><th>Kode PRD</th></tr></thead><tbody>${M.map(m=>`<tr class="click" onclick="location.hash='${m[1]}'"><td><b>${m[0]}</b></td><td class="mono">${m[2]}</td></tr>`).join('')}</tbody></table></div></div>
