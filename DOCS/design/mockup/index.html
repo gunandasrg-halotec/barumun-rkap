@@ -339,8 +339,8 @@ function toast(msg){const t=document.createElement('div');t.textContent=msg;t.st
 const NAV = [
  {sec:'RKAP'},
  {h:'dasbor',ic:'◧',t:'Dasbor'},
- {h:'rkap',ic:'▤',t:'RKAP 2027'},
  {h:'anggaran',ic:'☰',t:'Anggaran Tahunan'},
+ {h:'rkap',ic:'▤',t:'RKAP 2027'},
  {h:'unit',ic:'▦',t:'Anggaran Unit'},
  {h:'produksi',ic:'▲',t:'Produksi & Pendapatan'},
  {h:'bulanan',ic:'▥',t:'Anggaran & Realisasi'},
@@ -435,6 +435,42 @@ function openProyek(){
 let agFilter='Semua', agKolomUnit=false, agOpen=new Set();
 const AG_UNITS = ['KP','BN','JM','SS','KP-Ternak','HO','RPL-27'];
 const AG_FILTERS = [['Semua','Konsolidasi'],['KP','Kota Pinang'],['BN','Binanga'],['JM','Janji Matogu'],['SS','Sosa'],['KP-Ternak','Ternak'],['HO','Head Office']];
+
+// Pos yang relevan per tampilan (BR-HO-01, BR-TRK-01, SRS-37): HO = B + C4; Ternak = P3 + T + C4; unit/kebun = P1–P2, A, C1–C4.
+const agShowG = (f,g) => f==='Semua' ? true : f==='HO' ? ['B','C'].includes(g) : f==='KP-Ternak' ? ['P','T','C'].includes(g) : f==='RPL-27' ? g==='C' : ['P','A','C'].includes(g);
+const agPosOk = (f,x) => f==='Semua' ? true : f==='HO' ? (x.g==='B'||x.k==='C4') : f==='KP-Ternak' ? ['P3','T','C4'].includes(x.k)
+  : f==='RPL-27' ? x.k==='C3' : f==='KEBUN' ? (['P1','P2'].includes(x.k)||x.g==='A'||x.g==='C') : (['P1','P2'].includes(x.k)||x.g==='A'||(x.g==='C'&&x.k!=='C3'));
+// Baris ekspor satu lembar: [pos, uraian, Rp setahun, Rp/ha TM, Rp/kg TBS, % pendapatan]
+function agSheetRows(f, kodes){
+  const R={}; kodes.forEach(k=>R[k]=posUnit(k));
+  const tot=pk=>sum(kodes.map(k=>R[k][pk])), grp=g=>sum(POS.filter(x=>x.g===g&&agPosOk(f,x)).map(x=>tot(x.k)));
+  const units=kodes.map(k=>UNITS.find(u=>u.kode===k)).filter(Boolean), kg=sum(units.map(u=>u.kg)), ha=sum(kodes.map(k=>LUAS_TM[k]||0));
+  const pend=grp('P'); const out=[];
+  const line=(kode,nama,n,ps={})=>out.push([kode,nama,Math.round(n||0),n&&ha&&(ps.per==='ha'||ps.g==='A')?Math.round(n/ha):'',n&&kg&&['A','P'].includes(ps.g)?Math.round(n/kg):'',n&&pend?+(n/pend*100).toFixed(1):'']);
+  const posLines=g=>POS.filter(x=>x.g===g&&agPosOk(f,x)).forEach(x=>{line(x.k,x.n,tot(x.k),x); kodes.forEach(k=>R[k]._src[x.k].forEach(sr=>out.push(['','   '+k+' › '+sr.pb+' › '+sr.k,Math.round(sr.t),'','',''])));});
+  const head=t=>out.push(['',t,'','','','']);
+  if(agShowG(f,'P')){head('PENDAPATAN');posLines('P');line('','Total pendapatan',pend);}
+  if(agShowG(f,'A')){head('OPEX — A. Biaya produksi kebun');posLines('A');line('','Total biaya produksi kebun',grp('A'),{g:'A'});line('','Laba kotor kebun (P1 + P2 − A)',tot('P1')+tot('P2')-grp('A'));}
+  if(agShowG(f,'T')){head('OPEX — Ternak');posLines('T');if(f==='KP-Ternak')line('','Laba ternak (P3 − T)',tot('P3')-tot('T'));}
+  if(agShowG(f,'B')){head('OPEX — B. G&A Head Office');posLines('B');}
+  if(f==='Semua'){const eb=pend-grp('A')-tot('T')-tot('B1')-tot('B2');line('','EBITDA',eb);line('','Laba sebelum penyusutan & pajak',eb-tot('B3'));}
+  if(agShowG(f,'C')){head('CAPEX — tidak masuk laba rugi');posLines('C');line('','Total CAPEX',grp('C'));}
+  return out;
+}
+function agExport(){
+  const go=()=>{
+    const wb=XLSX.utils.book_new(), hdr=['Pos','Uraian','Rp setahun','Rp/ha TM','Rp/kg TBS','% pendapatan'];
+    const add=(nama,f,kodes)=>{const ws=XLSX.utils.aoa_to_sheet([[`Anggaran Tahunan 2027 — ${nama}`],['RKAP Awal (v0) · Draf — belum disahkan · mockup, angka contoh'],[],hdr,...agSheetRows(f,kodes)]);ws['!cols']=[{wch:6},{wch:64},{wch:16},{wch:12},{wch:11},{wch:12}];XLSX.utils.book_append_sheet(wb,ws,nama.slice(0,31));};
+    add('Konsolidasi','Semua',AG_UNITS);
+    add('Kebun Binanga','KEBUN',['BN','JM','RPL-27']); // proyek tanam ulang ikut kebun lokasinya (K-17)
+    AG_FILTERS.filter(([k])=>k!=='Semua').forEach(([k,l])=>add(k===l?k:`${k} ${l}`.replace('KP-Ternak Ternak','KP-Ternak').slice(0,31),k,[k]));
+    add('RPL-27 Tanam Ulang','RPL-27',['RPL-27']);
+    try{XLSX.writeFile(wb,'Anggaran_Tahunan_2027.xlsx');toast('Excel dibuat: Konsolidasi, Kebun Binanga, dan tab per unit');}catch(e){toast('Unduhan diblokir di tampilan ini — buka mockup langsung di browser');}
+  };
+  if(window.XLSX) return go();
+  const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  sc.onload=go; sc.onerror=()=>toast('Pustaka Excel tidak dapat dimuat (perlu internet)'); document.head.appendChild(sc);
+}
 V.anggaran = () => {
   setHead('Anggaran Tahunan 2027','Struktur pos anggaran · Pendapatan → OPEX → EBITDA → CAPEX → KPI');
   const kodes = agFilter==='Semua' ? AG_UNITS : [agFilter];
@@ -445,7 +481,7 @@ V.anggaran = () => {
   const kg = sum(units.map(u=>u.kg)), haTM = sum(kodes.map(k=>LUAS_TM[k]||0));
   const pend = grpT('P'), A = grpT('A'), T = tot('T'), B12 = tot('B1')+tot('B2'), B3 = tot('B3');
   const ebitda = pend - A - T - B12, lspp = ebitda - B3, capex = grpT('C');
-  const showG = g => agFilter==='Semua' || (agFilter==='HO' ? ['B','C'].includes(g) : agFilter==='KP-Ternak' ? ['P','T'].includes(g) : ['P','A','C'].includes(g));
+  const showG = g => agShowG(agFilter,g);
   const isHO = agFilter==='HO', isTRK = agFilter==='KP-Ternak';
   const cols = agKolomUnit && agFilter==='Semua' ? AG_UNITS : null;
   const v = n => n ? jt(n) : '<span class="muted">—</span>';
@@ -471,7 +507,7 @@ V.anggaran = () => {
   if(showG('T')) body += sec('BIAYA OPERASIONAL (OPEX) — Ternak '+tc('BR-TRK-01')) + POS.filter(x=>x.g==='T').map(posRow).join('') + (isTRK?res('Laba ternak <span class="small muted">(P3 − T)</span>',ks=>tot('P3',ks)-tot('T',ks)):'');
   if(showG('B')) body += sec('BIAYA OPERASIONAL (OPEX) — B. G&amp;A Head Office '+tc('BR-HO-01')) + POS.filter(x=>x.g==='B').map(posRow).join('');
   if(agFilter==='Semua') body += res('EBITDA <span class="small muted">(pendapatan − OPEX di luar bunga)</span>',fEB) + res('Laba sebelum penyusutan &amp; pajak <span class="small muted">(EBITDA − B3)</span>',fL);
-  if(showG('C')) body += sec('BELANJA MODAL (CAPEX) — tidak masuk laba rugi '+tc('BR-HIT-07')) + POS.filter(x=>x.g==='C').map(posRow).join('') + res('Total CAPEX',fC);
+  if(showG('C')) body += sec('BELANJA MODAL (CAPEX) — tidak masuk laba rugi '+tc('BR-HIT-07')) + POS.filter(x=>agPosOk(agFilter,x)).filter(x=>x.g==='C').map(posRow).join('') + res('Total CAPEX',fC);
   const head = cols ? `<tr><th>Pos anggaran</th>${cols.map(k=>`<th class="num">${k==='KP-Ternak'?'Ternak':k}</th>`).join('')}<th class="num">Total</th></tr>`
                     : `<tr><th>Pos anggaran</th><th class="num">Rp setahun</th><th class="num">Rp/ha TM</th><th class="num">Rp/kg TBS</th><th class="num">% pendapatan</th></tr>`;
   const hargaList = Object.entries(HARGA_TBS_KEBUN).map(([k,h])=>`${k}: ${h?'Rp '+fmt(h)+'/kg'+(k==='Binanga'?' (contoh)':''):'<span class="muted">belum ditetapkan</span>'}`).join(' · ');
@@ -490,8 +526,8 @@ V.anggaran = () => {
     <div class="sp"></div>
     ${agFilter==='Semua'?`<label class="small"><input type="checkbox" ${agKolomUnit?'checked':''} onchange="agKolomUnit=this.checked;render()"> Unit sebagai kolom</label>`:''}
     <button class="btn sm" onclick="agOpen=new Set(POS.map(x=>x.k));render()">Buka semua</button>
-    <button class="btn sm" onclick="toast('Ekspor Excel/PDF (FR-LAP-08)')">Ekspor</button>
-  </div></div>
+    <button class="btn sm pri" onclick="agExport()">Ekspor Excel</button>
+  </div><div class="small muted" style="margin-top:8px">Ekspor Excel berisi tab <b>Konsolidasi</b>, tab per kebun yang punya lebih dari satu unit (<b>Kebun Binanga</b>), dan tab per unit (${AG_UNITS.join(', ')}) ${tc('FR-LAP-08')}.</div></div>
   ${isHO||isTRK?'':`<div class="card" style="margin-bottom:16px"><h3>Asumsi dasar</h3><div class="sub" style="margin:0">Harga TBS per kebun ${tc('BR-PND-01')}: ${hargaList} · Luas TM ${fmt(haTM,2)} ha · Produksi ${fmt(kg/1000)} ton. Upah HK, harga pupuk utama, dan BBM ditarik dari <a href="#/harga">Harga Satuan</a> kebun ${tc('FR-DAT-09')}.</div></div>`}
   <div class="grid ${isHO?'g2':isTRK?'g3':'g6'}" style="margin-bottom:16px">${kpis}</div>
   ${isHO||isTRK?'':`<div class="card" style="margin-bottom:16px"><h3>KPI kebun penjual TBS ${tc('BR-STR-02')} ${tc('K-37')}</h3><div class="tw" style="max-height:none"><table><thead><tr><th>KPI</th><th class="num">Anggaran</th><th>Dasar</th></tr></thead><tbody>

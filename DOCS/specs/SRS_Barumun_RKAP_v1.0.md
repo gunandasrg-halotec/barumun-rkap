@@ -558,7 +558,8 @@ dipantau web.
   atau `kebun:<kode>`.
 - `tampilan=bulan`: 12 kolom bulan + total.
 - Filter `ho`: hanya B1–B3 dan C4 HO (BR-HO-01). Filter `ternak`: hanya P3, T, laba ternak, C4 ternak (BR-TRK-01).
-  Filter `unit:<kode>`/`kebun:<kode>`: tanpa B dan T. EBITDA hanya dikirim pada `filter=semua`.
+  Filter `unit:<kode>` (unit `kebun`): P1, P2, A1–A6, C1, C2, C4 — tanpa B, T, dan C3. Filter `kebun:<kode>`: seperti
+  unit kebun ditambah C3 dari unit `proyek` yang lokasinya di kebun itu (K-17). Unit `proyek`: hanya C3. EBITDA hanya dikirim pada `filter=semua`.
 - Blok `asumsi`: harga TBS per kebun (ENT-14), luas TM, produksi kg, serta upah HK, harga pupuk utama, dan BBM dari
   ENT-12/ENT-14 bila ada. Blok `kpi` (BR-STR-02): `cop_kebun`, `hpp_lapangan`, `harga_jual`, `biaya_produksi_per_ha`,
   `ebitda_per_ha` (filter semua) atau `laba_kotor_per_ha`, `capex`, `capex_per_ha`, serta (K-37)
@@ -566,7 +567,10 @@ dipantau web.
   Σ `kg_kirim` dari MCP-08} dan `harga_bersih` {anggaran = (P1 − A2) ÷ kg × (1 − target ÷ 100); realisasi = (Σ
   `pendapatan_sp` − realisasi A2) ÷ Σ `kg_kirim`}. Nilai gabungan ditimbang dengan kg; `null` bila target belum
   ditetapkan atau belum ada realisasi.
-- Ekspor Excel/PDF lewat API-65 (`laporan = anggaran-tahunan`) dengan susunan yang sama.
+- Ekspor lewat API-65 (`laporan = anggaran-tahunan`). **Excel**: satu berkas, lembar berurutan `Konsolidasi` → satu
+  lembar per kebun dengan > 1 unit (`Kebun <nama>`) → satu lembar per unit (`<kode> <nama>`, ≤ 31 karakter), dengan
+  aturan pos per filter di atas. Kolom: Pos, Uraian, Rp setahun, Rp/ha TM, Rp/kg TBS, % pendapatan; setiap pos diikuti
+  baris rincian `unit › pusat biaya › kelompok`. Judul lembar memuat tahun, kode & status versi. **PDF**: tampilan layar.
 
 **SRS-31 — Serapan (FR-LAP-02, API-61).** Per unit × sub-kategori × bulan: anggaran (ENT-29 atau baris versi berlaku),
 pengajuan (status diajukan s.d. final, bulanan + Tambahan), realisasi, serapan % = realisasi ÷ anggaran s.d. bulan.
@@ -751,6 +755,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | SRS-37: pos per filter (unit kebun tanpa C3; kebun termasuk C3 proyek di lokasinya; proyek hanya C3) dan susunan ekspor Excel per lembar. |
 | 1.0 | 2026-12-04 | K-37: ENT-14 `target_potongan_sortasi`; MCP-08 field berat kirim & potongan; SRS-37 KPI potongan sortasi & harga bersih; IS-16 ditutup. |
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
