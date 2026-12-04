@@ -153,9 +153,12 @@ final class DataTahunanController
         abort_unless(AksesRkap::boleh($request->user(), 'asumsi'), 403);
         $input = $request->validate([
             'kunci' => 'required|string|regex:/^[a-z][a-z0-9_]{0,39}$/D',
-            'kebun_kode' => 'required_if:kunci,harga_tbs|prohibited_unless:kunci,harga_tbs|nullable|string|max:40',
+            // ENT-14 (K-37): `harga_tbs` dan `target_potongan_sortasi` ditetapkan per kebun.
+            'kebun_kode' => 'required_if:kunci,harga_tbs,target_potongan_sortasi|prohibited_unless:kunci,harga_tbs,target_potongan_sortasi|nullable|string|max:40',
             'nilai' => self::ANGKA,
-            'satuan' => ['required', 'string', 'max:40', Rule::when($request->input('kunci') === 'harga_tbs', Rule::in(['Rp/kg']))],
+            'satuan' => ['required', 'string', 'max:40',
+                Rule::when($request->input('kunci') === 'harga_tbs', Rule::in(['Rp/kg'])),
+                Rule::when($request->input('kunci') === 'target_potongan_sortasi', Rule::in(['%']))],
         ]);
         [$kebun, $basi] = isset($input['kebun_kode']) ? $this->kebun($request, $input['kebun_kode']) : [null, null];
         $kunci = ['tahun_anggaran_id' => TahunAnggaran::idUntuk($tahun), 'kunci' => $input['kunci'], 'kebun_ref' => $kebun['id'] ?? null];

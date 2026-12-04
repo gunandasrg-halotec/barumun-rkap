@@ -19,7 +19,11 @@ export type Tahunan = {
   hasil: Record<string, Angka>
   unit: UnitTahunan[]
   asumsi: { harga_tbs: Record<string, Angka>; luas_tm: Angka; luas_tbm: Angka; produksi_kg: Angka } & Record<string, Angka | Record<string, Angka>>
-  kpi: Record<string, Angka>
+  kpi: Record<string, Angka> & {
+    // BR-STR-02 (K-37): KPI kebun penjual TBS.
+    potongan_sortasi_persen?: { anggaran: Angka; realisasi: Angka }
+    harga_bersih?: { anggaran: Angka; realisasi: Angka }
+  }
   rinci?: { pos: string; item: { pusat_biaya: string; kelompok: string; nilai: Angka; unit: { unit: string; nilai: Angka }[] }[] }
   meta?: MetaLaporan
 }
@@ -96,6 +100,27 @@ export function PanelAnggaranTahunan(k: Konteks) {
           {data.asumsi.harga_bbm != null && <> · BBM {angka(data.asumsi.harga_bbm as Angka, true)}</>}.</p>
       </section>}
       <Statistik data={kpiTampil(data, filter)} />
+      {filter !== 'ho' && filter !== 'ternak' && <section className="kartu">
+        <h2>KPI kebun penjual TBS</h2>
+        <p>Kebun tidak memiliki timbangan — seluruh berat dan harga berasal dari surat pengantar (SP) PKS pembeli.</p>
+        <div className="tabel-data"><table>
+          <thead><tr><th>KPI</th><th>Anggaran</th><th>Realisasi</th><th>Dasar</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Potongan sortasi</th>
+              <td className="angka-anggaran">{data.kpi.potongan_sortasi_persen?.anggaran == null
+                ? 'belum ditetapkan' : `${angka(data.kpi.potongan_sortasi_persen.anggaran)}%`}</td>
+              <td className="angka-anggaran">{data.kpi.potongan_sortasi_persen?.realisasi == null
+                ? '—' : `${angka(data.kpi.potongan_sortasi_persen.realisasi)}%`}</td>
+              <td className="sub-dasbor">Target per kebun di Kalender &amp; Asumsi; realisasi = potongan ÷ berat kirim (bruto − tara) dari SP PKS.</td></tr>
+            <tr><th scope="row">Harga bersih</th>
+              <td className="angka-anggaran">{data.kpi.harga_bersih?.anggaran == null
+                ? '—' : `${angka(data.kpi.harga_bersih.anggaran, true)}/kg`}</td>
+              <td className="angka-anggaran">{data.kpi.harga_bersih?.realisasi == null
+                ? '—' : `${angka(data.kpi.harga_bersih.realisasi, true)}/kg`}</td>
+              <td className="sub-dasbor">(Penjualan TBS − pengangkutan A2) ÷ kg × (1 − target potongan); realisasi dari pendapatan SP dan berat kirim SP.</td></tr>
+          </tbody>
+        </table></div>
+      </section>}
       <section className="kartu">
         <div className="bar-data">
           <div><h2>Anggaran per pos</h2>

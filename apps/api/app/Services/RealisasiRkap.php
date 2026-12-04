@@ -241,8 +241,10 @@ final class RealisasiRkap
 
                 return $paket;
             };
+            // K-37 (PNN-T-04): kg_kirim dan potongan_kg dari SP PKS — `null` sampai X-02 rilis.
             $buat = fn (int $m): array => ['unit_ref' => $u->unit_ref, 'bulan' => $m, 'kg' => null,
-                'tandan' => null, 'bjr' => null, 'hari_panen' => null, 'pendapatan_sp' => null, 'harga_tbs' => null];
+                'tandan' => null, 'bjr' => null, 'hari_panen' => null, 'pendapatan_sp' => null, 'harga_tbs' => null,
+                'kg_kirim' => null, 'potongan_kg' => null];
             $simpan = function (int $m, array $nilai, array $paket, string $tool) use ($u, $tahun, &$baris, &$terbaca): void {
                 $baris[$m] = $nilai;
                 if ($paket['sumber_basi']) {
@@ -279,7 +281,8 @@ final class RealisasiRkap
                     $r = $perBulan[$m] ?? [];
                     $simpan($m, array_replace($buat($m), ['kg' => $r['kg_netto'] ?? null, 'tandan' => $r['janjang'] ?? null,
                         'bjr' => $r['bjr'] ?? null, 'hari_panen' => $r['hari_panen'] ?? null, 'pendapatan_sp' => $r['pendapatan_sp'] ?? null,
-                        'harga_tbs' => $r['harga_rata_kg'] ?? null]), $paket, $tool);
+                        'harga_tbs' => $r['harga_rata_kg'] ?? null,
+                        'kg_kirim' => $r['kg_kirim'] ?? null, 'potongan_kg' => $r['potongan_kg'] ?? null]), $paket, $tool);
                 }
             } catch (GalatMcp $e) {
                 if ($e->toolTidakAda) {

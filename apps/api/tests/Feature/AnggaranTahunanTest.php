@@ -78,7 +78,9 @@ final class AnggaranTahunanTest extends TestCase
         self::assertSame('900.00', $data['kpi']['hpp_lapangan']);
         self::assertSame('2000.00', $data['kpi']['harga_jual']);
         self::assertSame('29000', $data['kpi']['capex_per_ha']);
-        self::assertNull($data['kpi']['potongan_sortasi_persen']);
+        // K-37: target belum ditetapkan di fixture ini.
+        self::assertNull($data['kpi']['potongan_sortasi_persen']['anggaran']);
+        self::assertNull($data['kpi']['potongan_sortasi_persen']['realisasi']);
     }
 
     public function test_api70_aturan_pos_per_filter_srs37(): void
