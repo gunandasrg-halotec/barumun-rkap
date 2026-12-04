@@ -29,13 +29,18 @@ final class Otentikasi
     /** @return array{PenggunaSesi, string} */
     public function login(string $email, string $password): array
     {
+        $local = DB::table('admin_lokal')->where('email', strtolower($email))->first();
+        if ($local && (strlen($password) > 72 || ! Hash::check($password, $local->password_hash))) {
+            throw $this->kredensialSalah();
+        }
         [$id, $identitas] = match (true) {
+            (bool) $local => [$local->id, ['nama' => 'Admin RKAP', 'email' => $local->email, 'peran' => 'ADMIN', 'unit_refs' => []]],
             self::fakeAktif() => $this->loginFake($email, $password),
             config('rkap_auth.driver') === 'pdo' => $this->loginPdo($email, $password),
             default => throw $this->pdoTidakTersedia(),
         };
 
-        return DB::transaction(function () use ($id, $identitas): array {
+        return DB::transaction(function () use ($id, $identitas, $local): array {
             $sesi = PenggunaSesi::query()->firstOrCreate(
                 ['pdo_user_id' => $id],
                 [...$identitas, 'diperbarui_pada' => now()],
@@ -49,7 +54,7 @@ final class Otentikasi
 
             $sesi->update([...$identitas, 'diperbarui_pada' => now()]);
 
-            return [$sesi, $sesi->createToken(self::namaToken(), expiresAt: now()->addHours(8))->plainTextToken];
+            return [$sesi, $sesi->createToken($local ? 'RKAP lokal' : self::namaToken(), expiresAt: now()->addHours(8))->plainTextToken];
         });
     }
 
@@ -127,17 +132,29 @@ final class Otentikasi
             if ($login->status() === 401) {
                 throw $this->kredensialSalah();
             }
-            $token = $login->json('data.token');
+            $token = $login->json('data.access_token') ?? $login->json('data.token');
             if (! $login->successful() || $login->json('success') !== true
                 || ! is_string($token) || ! preg_match('/\A[^\s\x00-\x1f\x7f]+\z/', $token)) {
                 throw $this->pdoTidakTersedia();
             }
 
             $whoami = $klien->withToken($token)->get('/api/v1/integration/whoami');
+            $legacy = $whoami->status() === 404;
+            if ($legacy) {
+                $whoami = $klien->withToken($token)->get('/api/v1/auth/me');
+            }
             if (! $whoami->successful() || $whoami->json('success') !== true) {
                 throw $this->pdoTidakTersedia();
             }
             $data = $whoami->json('data');
+            if ($legacy && is_array($data)) {
+                $data['name'] = $data['full_name'] ?? null;
+                $data['role_code'] = $data['role']['code'] ?? null;
+                $data['unit_ids'] = array_values(array_filter([
+                    $data['plantation_unit']['id'] ?? null,
+                    $data['linked_plantation_unit']['id'] ?? null,
+                ], static fn ($id) => $id !== null));
+            }
         } catch (ConnectionException) {
             // Jangan laporkan body/headers yang dapat mengandung kredensial PDO.
             throw $this->pdoTidakTersedia();

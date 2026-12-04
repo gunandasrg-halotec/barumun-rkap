@@ -7,6 +7,7 @@ use App\Auth\Peran;
 use App\Http\ApiResponse;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -19,7 +20,9 @@ final class SegarkanSesi
     {
         $sesi = $request->user();
         $token = $sesi->currentAccessToken();
-        if (! $token instanceof PersonalAccessToken || $token->name !== Otentikasi::namaToken()
+        $lokal = $token instanceof PersonalAccessToken && $token->name === 'RKAP lokal'
+            && $sesi->peran === 'ADMIN' && DB::table('admin_lokal')->where('id', $sesi->pdo_user_id)->exists();
+        if (! $token instanceof PersonalAccessToken || (! $lokal && $token->name !== Otentikasi::namaToken())
             || (! Otentikasi::fakeAktif() && config('rkap_auth.driver') !== 'pdo')) {
             return ApiResponse::error('ERR-HTTP-401', 'Token RKAP diperlukan.', 401);
         }
