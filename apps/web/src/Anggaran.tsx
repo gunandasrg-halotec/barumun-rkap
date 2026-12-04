@@ -2,7 +2,11 @@ import { Fragment, useState } from 'react'
 import { api, GalatApi } from './api'
 import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Angka, type Konteks, type PropsAnggaran, type Unit } from './anggaranBersama'
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
+import { PanelNominalBulanan } from './NominalBulanan'
 import { TombolEkspor } from './Ekspor'
+
+// CALC-02: pusat biaya yang diisi sebagai nominal per bulan di luar templat biaya umum.
+const PUSAT_NOMINAL = ['PDL', 'PTR', 'HBB']
 
 type Daftar = { versi: { id: string; kode: string; status: string; tahun: number }; unit: Unit[]; total: Unit }
 
@@ -79,6 +83,7 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
   const [validasi, setValidasi] = useState<Validasi>()
   const [pesan, setPesan] = useState('')
   const [tampilRkb, setTampilRkb] = useState(false)
+  const [nominal, setNominal] = useState<string>()
   async function validasiUnit() {
     setPesan('')
     try { setValidasi(await api<Validasi>(`${jalur}/validasi`, { token:k.token })) }
@@ -112,7 +117,11 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
       {data && <div className="tabel-data"><table><thead><tr><th>Pusat biaya / kelompok kegiatan</th><th>Total setahun</th>{bulanAktif && bulan.map(b=><th key={b}>{b}</th>)}</tr></thead><tbody>
         {data.pusat_biaya.map(p=><Fragment key={p.id}>
           <tr className="grup-anggaran"><th><button type="button" aria-expanded={terbuka.includes(p.id)} onClick={()=>setTerbuka(x=>x.includes(p.id)?x.filter(id=>id!==p.id):[...x,p.id])}>{terbuka.includes(p.id)?'▾':'▸'} {p.nama}</button></th>{sel(p)}</tr>
-          {terbuka.includes(p.id) && p.kelompok.map(g=><Fragment key={g.id}>
+          {/* FR-RKP-15 (a)/(c): pusat biaya nominal bulanan diisi di grid tersendiri, bukan Level 2. */}
+          {terbuka.includes(p.id) && PUSAT_NOMINAL.includes(p.kode) && <tr><td colSpan={bulanAktif ? 14 : 2}>
+            <button className="tombol-data" type="button" onClick={()=>setNominal(x=>x===p.kode?undefined:p.kode)}>
+              {nominal===p.kode ? 'Tutup nominal bulanan' : 'Isi nominal bulanan'}</button></td></tr>}
+          {terbuka.includes(p.id) && !PUSAT_NOMINAL.includes(p.kode) && p.kelompok.map(g=><Fragment key={g.id}>
             <tr><th>{g.nama} {k.bolehUbah && <button className="tombol-data" type="button" onClick={()=>setDetail({kelompok:g})}>＋ Rincian</button>}</th>{sel(g)}</tr>
             {g.baris.map(b=><tr key={b.id}><td className="anak-anggaran"><button className="tautan-anggaran" type="button" onClick={()=>setDetail({kelompok:g,id:b.id})}>{b.uraian}</button></td>{sel(b)}</tr>)}
           </Fragment>)}
@@ -120,6 +129,7 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
       </tbody></table></div>}
       <p className="mt-2">Nominal dihitung dari rincian, bukan diisi langsung pada Level 1.</p>
     </section>
+    {nominal && <PanelNominalBulanan key={nominal} {...k} pusat={nominal} />}
     {tampilRkb && <PanelRkb {...k} />}
     {detail && <Rincian key={detail.id || detail.kelompok.id} {...k} {...detail} tutup={()=>setDetail(undefined)} muat={()=>{muat(); k.muatRingkasan()}} />}
   </>
