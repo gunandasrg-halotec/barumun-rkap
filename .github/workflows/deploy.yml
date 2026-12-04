@@ -1,0 +1,162 @@
+# SRS-01, SRS-22, SRS-35, SRS-36, NFR-09
+name: CD
+
+# Otomatis setiap kali CI di main lulus (setelah variabel repositori CD_AKTIF=true), atau manual
+# lewat Actions → CD → Run workflow.
+#
+# Gambar API dan hasil build web dibangun DI GITHUB — server bersama Barumun hanya punya sisa RAM
+# ±0,9 GB dan PHP 8.3, sedangkan RKAP butuh PHP 8.4. Gambar dikirim lewat SSH (`docker save` →
+# `docker load`), lalu infra/deploy/rilis.sh: cadangan database → reset kode ke commit rilis →
+# pasang dist web → jalankan kontainer rkap-api pada gambar rilis → migrate --force → cek kesehatan
+# → kembali ke rilis sebelumnya bila gagal. Berkas .env di server tidak disentuh.
+#
+# PENTING: pengembalian tidak membatalkan migrasi yang sudah berjalan; pakai cadangan
+# ${DEPLOY_DIR}/.rilis/ atau runbook infra/backup/README.md.
+#
+# Pengaturan (Settings → Environments → production):
+#   Secrets  : SSH_PRIVATE_KEY (BPN.pem untuk server bersama Barumun), SSH_KNOWN_HOSTS
+#   Variables: SSH_HOST, SSH_USER, DEPLOY_DIR, SITE_URL,
+#              API_HEALTH_URL, MCP_HEALTH_URL, SERVICE_WORKER, SERVICE_SCHEDULER, SERVICE_MCP (opsional)
+# Pengaturan (Settings → Variables): CD_AKTIF=true untuk menyalakan rilis otomatis.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA commit yang dirilis (kosong = commit terbaru di main). Harus sudah lulus CI.
+        required: false
+
+permissions:
+  contents: read
+  actions: read # membaca hasil CI untuk SHA yang dirilis
+
+concurrency:
+  group: rilis-rkap
+  cancel-in-progress: false
+
+jobs:
+  rilis:
+    if: github.event_name == 'workflow_dispatch' || (vars.CD_AKTIF == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    env:
+      SSH_HOST: ${{ vars.SSH_HOST }}
+      SSH_USER: ${{ vars.SSH_USER }}
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/rkap.barumun-plantation.com' }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
+      MCP_HEALTH_URL: ${{ vars.MCP_HEALTH_URL }}
+      SERVICE_WORKER: ${{ vars.SERVICE_WORKER }}
+      SERVICE_SCHEDULER: ${{ vars.SERVICE_SCHEDULER }}
+      SERVICE_MCP: ${{ vars.SERVICE_MCP }}
+      LEWATI_CADANGAN: ${{ vars.LEWATI_CADANGAN }}
+    steps:
+      - name: Tentukan SHA
+        id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="${{ inputs.sha || github.event.workflow_run.head_sha }}"
+          [ -n "$SHA" ] || SHA="$(gh api repos/${{ github.repository }}/commits/main --jq .sha)"
+          echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
+          echo "Merilis ${SHA}"
+
+      - name: Pastikan konfigurasi terisi
+        env:
+          KUNCI: ${{ secrets.SSH_PRIVATE_KEY }}
+          HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for v in SSH_HOST SSH_USER; do [ -n "${!v}" ] || { echo "::error::Variabel '$v' belum diisi (Settings → Environments → production). Lihat infra/deploy/README.md."; exit 1; }; done
+          [ -n "$KUNCI" ] && [ -n "$HOSTS" ] || { echo "::error::Secret SSH_PRIVATE_KEY / SSH_KNOWN_HOSTS belum diisi."; exit 1; }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.sha.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Pastikan SHA ini sudah lulus CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OK="$(gh run list --repo "${{ github.repository }}" --workflow CI --commit "${{ steps.sha.outputs.sha }}" --status success --json databaseId --jq 'length')"
+          [ "$OK" -ge 1 ] || { echo "::error::Commit ${{ steps.sha.outputs.sha }} belum lulus CI; tidak dirilis."; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Bangun web
+        working-directory: apps/web
+        run: npm ci && npm run build
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Bangun gambar API
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: rkap-api:${{ steps.sha.outputs.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+
+      - name: Siapkan SSH
+        env:
+          KUNCI: ${{ secrets.SSH_PRIVATE_KEY }}
+          HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KUNCI" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n  ServerAliveInterval 20\n' "$SSH_HOST" "$SSH_USER" > ~/.ssh/config
+
+      - name: Kirim gambar, kode, dan skrip ke server
+        run: |
+          SHA="${{ steps.sha.outputs.sha }}"
+          ssh server 'install -m 700 -d ~/.rkap-rilis; df -h / | tail -1'
+          docker save "rkap-api:${SHA}" | gzip -1 | ssh server 'gunzip | docker load'
+          git branch -f rilis "$SHA"
+          git bundle create /tmp/rilis.bundle rilis
+          scp -q /tmp/rilis.bundle server:/tmp/rkap-rilis.bundle
+          tar -czf /tmp/web.tar.gz apps/web/dist
+          scp -q /tmp/web.tar.gz server:/tmp/rkap-web.tar.gz
+          scp -q infra/deploy/umum.sh infra/deploy/rilis.sh server:~/.rkap-rilis/
+
+      - name: Pasang di server
+        run: |
+          ssh server "SHA='${{ steps.sha.outputs.sha }}' DIR='${DEPLOY_DIR}' \
+            BUNDLE=/tmp/rkap-rilis.bundle WEB=/tmp/rkap-web.tar.gz \
+            API_HEALTH_URL='${API_HEALTH_URL}' MCP_HEALTH_URL='${MCP_HEALTH_URL}' \
+            SERVICE_WORKER='${SERVICE_WORKER}' SERVICE_SCHEDULER='${SERVICE_SCHEDULER}' \
+            SERVICE_MCP='${SERVICE_MCP}' LEWATI_CADANGAN='${LEWATI_CADANGAN}' \
+            bash ~/.rkap-rilis/rilis.sh"
+
+      - name: Uji dari luar (kesehatan situs)
+        if: vars.SITE_URL != ''
+        run: |
+          for i in $(seq 1 20); do
+            KODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${SITE_URL%/}/" || true)"
+            [ "$KODE" = 200 ] && { echo "situs sehat (HTTP $KODE)"; exit 0; }
+            echo "menunggu situs (${i}/20, HTTP ${KODE})…"; sleep 6
+          done
+          echo "::error::${SITE_URL} tidak merespons sehat setelah rilis."; exit 1
+
+      - name: Ringkasan
+        if: always()
+        run: |
+          {
+            echo "### Rilis RKAP"
+            echo "- Commit: \`${{ steps.sha.outputs.sha }}\`"
+            echo "- Gambar: \`rkap-api:${{ steps.sha.outputs.sha }}\`"
+            echo "- Folder server: \`${DEPLOY_DIR}\`"
+            echo "- Hasil: **${{ job.status }}**"
+            echo "- Kembalikan: Actions → Kembalikan rilis"
+          } >> "$GITHUB_STEP_SUMMARY"

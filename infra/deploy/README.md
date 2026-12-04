@@ -1,5 +1,78 @@
 # Deploy RKAP — SRS-01/22/35/36
 
+## Rilis otomatis (CI/CD)
+
+Tiga alur kerja GitHub Actions, mengikuti pola repositori `mcp-panen` dan `barumun-simanter`:
+
+- **CI** (`.github/workflows/ci.yml`) — setiap PR dan setiap push ke `main`: `composer install`,
+  `pint --test`, `phpunit`, uji `migrate → migrate:rollback → migrate`, `npm ci`, `lint`, `test`,
+  dan `build` untuk `apps/web` dan `apps/mcp`, serta `docker compose config` untuk `infra/docker`.
+- **CD** (`.github/workflows/deploy.yml`) — berjalan otomatis setelah CI di `main` lulus **bila
+  variabel `CD_AKTIF=true`**, atau manual lewat **Actions → CD → Run workflow** (isi SHA bila ingin
+  merilis commit tertentu). CD menolak SHA yang belum lulus CI.
+- **Kembalikan rilis** (`.github/workflows/rollback.yml`) — manual: **Actions → Kembalikan rilis**.
+  Kosongkan SHA untuk kembali ke rilis sebelumnya.
+
+Skrip sisi server ada di repositori ini: [`rilis.sh`](rilis.sh), [`kembalikan.sh`](kembalikan.sh),
+dan fungsi bersama [`umum.sh`](umum.sh). Workflow mengirimnya lewat `scp` setiap kali berjalan, jadi
+skrip yang dipakai selalu sama dengan commit yang dirilis.
+
+### Bentuk produksi saat ini
+
+`https://rkap.barumun-plantation.com` berjalan di server bersama Barumun (`/var/www/rkap.barumun-plantation.com`):
+
+| Bagian | Cara jalan |
+| :--- | :--- |
+| Web | nginx menyajikan `apps/web/dist` langsung dari folder deploy |
+| API | kontainer `rkap-api` dari gambar `rkap-api:<sha>`, `127.0.0.1:18480`, jaringan `rkap-private`, konfigurasi dari `--env-file apps/api/.env` |
+| Basis data & cache | kontainer `rkap-db` (postgres:16) dan `rkap-redis` pada jaringan yang sama |
+
+Gambar API dibangun dari [`apps/api/Dockerfile`](../../apps/api/Dockerfile) (PHP 8.4 + Apache).
+**Build dilakukan di GitHub, bukan di server**: server hanya punya sisa RAM ±0,9 GB, dan PHP-nya 8.3
+sedangkan RKAP butuh 8.4. Gambar dikirim lewat `docker save | ssh … docker load`, hasil build web
+lewat `scp`, seperti `barumun-simanter`.
+
+Alur CD di server: cadangan database dari kontainer `rkap-db` → kirim kode sebagai **git bundle**
+lewat SSH (server tidak memegang kredensial GitHub) → `git reset --hard` ke commit rilis → pasang
+`apps/web/dist` → jalankan ulang kontainer API pada gambar rilis → `php artisan migrate --force` di
+dalam kontainer → `config/route/view:cache` → cek kesehatan → **kembali ke rilis sebelumnya bila cek
+gagal**. Berkas `.env` di server tidak disentuh, dan rilis dibatalkan bila ada perubahan lokal pada
+berkas yang dilacak git di folder deploy. Rilis aktif dan sebelumnya dicatat di
+`${DEPLOY_DIR}/.rilis/`; tiga gambar, hasil build web, dan cadangan terakhir disimpan.
+
+> **Pengembalian hanya mengembalikan kode.** Migrasi yang sudah berjalan tidak dibatalkan — rilis
+> lama harus dapat berjalan di atas skema yang lebih baru (migrasi hanya bertambah). Bila skema
+> benar-benar harus turun, pakai cadangan `${DEPLOY_DIR}/.rilis/sebelum-<sha>.sql.gz` (tiga terakhir
+> disimpan) atau [runbook SRS-36](../backup/README.md).
+
+Pengaturan di **Settings → Environments → production**:
+
+| Nama | Jenis | Isi |
+| :--- | :--- | :--- |
+| `SSH_PRIVATE_KEY` | Secret | Isi kunci privat, tanpa passphrase. Untuk server bersama Barumun: isi `BPN.pem` apa adanya. Untuk server khusus: kunci deploy tersendiri, seperti `mcp-panen` / `mcp-pdo` / `barumun-simanter`. |
+| `SSH_KNOWN_HOSTS` | Secret | Keluaran `ssh-keyscan 54.206.23.51`. |
+| `SSH_HOST`, `SSH_USER` | Variable | `54.206.23.51` dan `ubuntu` untuk server bersama. |
+| `DEPLOY_DIR` | Variable | Folder deploy (default `/var/www/rkap.barumun-plantation.com`). |
+| `API_HEALTH_URL` | Variable | Cek API dari server; default `http://127.0.0.1:18480/api/v1/me` (sehat bila 200/401, diminta dengan `Accept: application/json`). |
+| `MCP_HEALTH_URL` | Variable | URL `/healthz` server MCP RKAP di loopback. Kosong = dilewati (saat ini MCP RKAP belum berjalan di server). |
+| `SITE_URL` | Variable | `https://rkap.barumun-plantation.com` untuk uji dari luar. Kosong = dilewati. |
+| `SERVICE_WORKER`, `SERVICE_SCHEDULER`, `SERVICE_MCP` | Variable | Unit systemd yang di-`restart`. Kosong = dilewati (saat ini belum ada unit RKAP di server). |
+| `LEWATI_CADANGAN` | Variable | `true` hanya bila server belum punya `pg_dump`; jangan dipakai di produksi. |
+
+Di **Settings → Secrets and variables → Actions → Variables** tambahkan `CD_AKTIF=true` agar rilis
+berjalan otomatis setiap CI di `main` lulus. Selama `CD_AKTIF` belum `true`, CD hanya bisa dijalankan
+manual dan `main` tetap hijau.
+
+Akun deploy perlu akses tulis ke folder deploy dan keanggotaan grup `docker`; `sudo -n systemctl
+restart <unit>` hanya bila variabel `SERVICE_*` diisi. Server **tidak** perlu PHP, Composer, atau
+Node — semuanya dibangun di GitHub.
+
+> **Sebelum CD pertama:** folder deploy harus bersih dari perubahan lokal pada berkas yang dilacak
+> git. Per 5 Desember 2026 masih ada tiga berkas yang disunting langsung di server
+> (`apps/api/app/Auth/Otentikasi.php`, `apps/api/app/Http/Middleware/SegarkanSesi.php`,
+> `apps/api/tests/Feature/OtentikasiTest.php` — login admin lokal dan kecocokan API PDO lama).
+> Perubahan itu belum ada di repositori; commit dulu ke `main`, atau CD akan menolak berjalan.
+
 ## Siapkan
 
 1. Gunakan PHP 8.4, Node 22, PostgreSQL 15, Redis, dan bucket S3 privat (blokir akses publik).

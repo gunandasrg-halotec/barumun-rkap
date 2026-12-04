@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# SRS-01/22/35: fungsi bersama untuk rilis dan pengembalian di server bersama Barumun.
+# Di-source oleh rilis.sh dan kembalikan.sh; tidak dijalankan sendiri.
+#
+# API berjalan sebagai kontainer `rkap-api` dari gambar `rkap-api:<sha>` pada jaringan
+# `rkap-private` (bersama `rkap-db` dan `rkap-redis`); web disajikan nginx dari apps/web/dist.
+# Gambar dan dist dibangun di GitHub — server hanya punya sisa RAM ±0,9 GB.
+
+KONTAINER="${KONTAINER:-rkap-api}"
+GAMBAR="${GAMBAR:-rkap-api}"
+JARINGAN="${JARINGAN:-rkap-private}"
+PORT_API="${PORT_API:-18480}"
+
+git_rkap() {
+  if [ -w .git ]; then
+    git -c safe.directory="$PWD" "$@"
+  else
+    sudo -n git -c safe.directory="$PWD" "$@"
+  fi
+}
+
+# Tag gambar yang sedang dipakai kontainer, mis. "98ab5eb" dari "rkap-api:98ab5eb".
+tag_berjalan() {
+  docker inspect "$KONTAINER" --format '{{.Config.Image}}' 2>/dev/null | sed "s|^${GAMBAR}:||"
+}
+
+# Jalankan ulang kontainer API pada tag tertentu. `.env` server tetap jadi sumber konfigurasi.
+jalankan_api() {
+  local tag="$1"
+  docker image inspect "${GAMBAR}:${tag}" >/dev/null 2>&1 || {
+    echo "::error::Gambar ${GAMBAR}:${tag} tidak ada di server."
+    return 1
+  }
+  docker rm -f "$KONTAINER" >/dev/null 2>&1 || true
+  docker run -d --name "$KONTAINER" --restart unless-stopped \
+    --network "$JARINGAN" -p "127.0.0.1:${PORT_API}:80" \
+    --env-file "$PWD/apps/api/.env" "${GAMBAR}:${tag}" >/dev/null
+  echo "Kontainer ${KONTAINER} berjalan pada ${GAMBAR}:${tag}."
+}
+
+# Migrasi dan cache dijalankan di dalam kontainer (server tidak punya PHP 8.4).
+migrasi() { docker exec "$KONTAINER" php artisan migrate --force; }
+
+muat_ulang() {
+  docker exec "$KONTAINER" php artisan config:cache
+  docker exec "$KONTAINER" php artisan route:cache
+  docker exec "$KONTAINER" php artisan view:cache
+  for unit in "${SERVICE_WORKER:-}" "${SERVICE_SCHEDULER:-}" "${SERVICE_MCP:-}"; do
+    [ -n "$unit" ] || continue
+    echo "Memulai ulang $unit"
+    sudo -n systemctl restart "$unit"
+  done
+}
+
+# Pasang hasil build web untuk tag tertentu (nginx menyajikannya langsung).
+pasang_web() {
+  local tag="$1" berkas=".rilis/web-$1.tar.gz"
+  [ -f "$berkas" ] || { echo "::error::Hasil build web untuk ${tag} tidak ada di $PWD/.rilis."; return 1; }
+  rm -rf apps/web/dist
+  tar -xzf "$berkas"
+  echo "apps/web/dist untuk ${tag} terpasang."
+}
+
+simpan_web() {
+  local tag="$1" sumber="$2"
+  mkdir -p .rilis
+  cp -f "$sumber" ".rilis/web-${tag}.tar.gz"
+  ls -1t .rilis/web-*.tar.gz 2>/dev/null | tail -n +4 | xargs -r rm -f
+}
+
+# API sehat bila menjawab 401 untuk permintaan JSON tanpa token (rute dan kerangka hidup).
+# Tanpa header Accept, Laravel mengalihkan ke rute `login` yang tidak ada dan menjawab 500.
+cek_url() {
+  local url="$1" nama="$2" kode
+  if [ -z "$url" ]; then
+    echo "Lewati cek $nama (URL tidak diatur)."
+    return 0
+  fi
+  for i in $(seq 1 20); do
+    kode="$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' --max-time 5 "$url" || true)"
+    case "$kode" in
+      200 | 401)
+        echo "$nama sehat (HTTP $kode)"
+        return 0
+        ;;
+    esac
+    echo "menunggu $nama (${i}/20, HTTP ${kode})…"
+    sleep 3
+  done
+  echo "::error::$nama tidak sehat setelah 60 detik ($url)."
+  return 1
+}
+
+sehat() {
+  cek_url "${API_HEALTH_URL:-http://127.0.0.1:${PORT_API}/api/v1/me}" API \
+    && cek_url "${MCP_HEALTH_URL:-}" MCP
+}
+
+catat_rilis() {
+  mkdir -p .rilis
+  printf '%s\n' "$2" > .rilis/SEBELUMNYA
+  printf '%s\n' "$1" > .rilis/RILIS_AKTIF
+}
+
+# Simpan tiga gambar terakhir saja (disk server ±11 GB, satu gambar ±724 MB).
+pangkas_gambar() {
+  docker images "$GAMBAR" --format '{{.Tag}}\t{{.CreatedAt}}' \
+    | sort -k2 -r | tail -n +4 | cut -f1 \
+    | while read -r t; do [ -n "$t" ] && docker rmi "${GAMBAR}:${t}" >/dev/null 2>&1 || true; done
+}

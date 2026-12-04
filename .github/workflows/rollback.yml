@@ -1,0 +1,77 @@
+# SRS-01, SRS-35, SRS-36
+name: Kembalikan rilis
+
+# Mengembalikan kode di server ke rilis sebelumnya (atau SHA tertentu yang masih ada di checkout server).
+# Migrasi basis data TIDAK dibatalkan: rilis lama harus dapat berjalan di atas skema yang lebih baru
+# (migrasi hanya bertambah). Bila skema benar-benar harus turun, pulihkan dari
+# ${DEPLOY_DIR}/.rilis/sebelum-<sha>.sql.gz atau runbook infra/backup/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: SHA tujuan. Kosong = rilis sebelumnya (.rilis/SEBELUMNYA di server).
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rilis-rkap
+  cancel-in-progress: false
+
+jobs:
+  kembalikan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      SSH_HOST: ${{ vars.SSH_HOST }}
+      SSH_USER: ${{ vars.SSH_USER }}
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/rkap.barumun-plantation.com' }}
+      API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
+      MCP_HEALTH_URL: ${{ vars.MCP_HEALTH_URL }}
+      SERVICE_WORKER: ${{ vars.SERVICE_WORKER }}
+      SERVICE_SCHEDULER: ${{ vars.SERVICE_SCHEDULER }}
+      SERVICE_MCP: ${{ vars.SERVICE_MCP }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pastikan konfigurasi terisi
+        env:
+          KUNCI: ${{ secrets.SSH_PRIVATE_KEY }}
+          HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          for v in SSH_HOST SSH_USER; do [ -n "${!v}" ] || { echo "::error::Variabel '$v' belum diisi (Settings → Environments → production)."; exit 1; }; done
+          [ -n "$KUNCI" ] && [ -n "$HOSTS" ] || { echo "::error::Secret SSH_PRIVATE_KEY / SSH_KNOWN_HOSTS belum diisi."; exit 1; }
+
+      - name: Siapkan SSH
+        env:
+          KUNCI: ${{ secrets.SSH_PRIVATE_KEY }}
+          HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KUNCI" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
+          printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n  ServerAliveInterval 20\n' "$SSH_HOST" "$SSH_USER" > ~/.ssh/config
+
+      - name: Jalankan pengembalian di server
+        env:
+          TUJUAN: ${{ inputs.sha }}
+        run: |
+          ssh server 'install -m 700 -d ~/.rkap-rilis'
+          scp -q infra/deploy/umum.sh infra/deploy/kembalikan.sh server:~/.rkap-rilis/
+          ssh server "DIR='${DEPLOY_DIR}' TUJUAN='${TUJUAN}' \
+            API_HEALTH_URL='${API_HEALTH_URL}' MCP_HEALTH_URL='${MCP_HEALTH_URL}' \
+            SERVICE_WORKER='${SERVICE_WORKER}' SERVICE_SCHEDULER='${SERVICE_SCHEDULER}' \
+            SERVICE_MCP='${SERVICE_MCP}' bash ~/.rkap-rilis/kembalikan.sh"
+
+      - name: Ringkasan
+        if: always()
+        run: |
+          {
+            echo "### Pengembalian rilis RKAP"
+            echo "- Tujuan: \`${{ inputs.sha || 'rilis sebelumnya' }}\`"
+            echo "- Folder server: \`${DEPLOY_DIR}\`"
+            echo "- Hasil: **${{ job.status }}**"
+            echo "- Migrasi basis data **tidak** dibatalkan."
+          } >> "$GITHUB_STEP_SUMMARY"

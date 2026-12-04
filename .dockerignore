@@ -1,0 +1,11 @@
+# Jangan masukkan rahasia, hasil build, dan dependensi ke konteks build.
+**/.env
+**/.env.*
+!**/.env.example
+**/vendor/
+**/node_modules/
+**/dist/
+apps/api/storage/logs/*
+apps/api/bootstrap/cache/*
+.git/
+Claude outputs/
