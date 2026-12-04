@@ -65,9 +65,10 @@ digabung tidak dihitung dua kali).
 **Keluaran:**
 ```json
 { "year": 2027, "rows": [ { "unit_id": "…", "unit_code": "JM", "subcategory_id": "…", "month": 3,
-                             "diajukan": 12500000, "final": 12500000, "realisasi": 11800000 } ] }
+                             "diajukan": 12500000, "final": 12500000, "ditransfer": 11000000, "realisasi": 10800000 } ] }
 ```
-Per unit — BN dan JM tidak pernah digabung (K-34).
+Per unit — BN dan JM tidak pernah digabung (K-34). Field `ditransfer` (penambahan field, PDO-API-05) = dana yang
+sudah ditransfer HO ke kebun untuk baris PDO tersebut; bisa lebih kecil dari `final`.
 
 ### PDO-MCP-04 — `list_roles` (PRD §10)
 
@@ -92,7 +93,8 @@ adalah **REST**, bukan tool MCP, karena menyangkut identitas per pengguna (SRS R
 
 1. `list_estates` → Binanga = {BN, JM}, Sosa = {SS, SS-RPL}, Kota Pinang = {KP}, Head Office = {HO}.
 2. `list_subcategories` memuat sub-kategori hasil perapian master (PDO-MST-01/02) setelah migrasi dijalankan.
-3. `budget_usage` untuk satu unit & bulan uji = total baris PDO bulanan + Tambahan aktif (tanpa potongan, tanpa PHD).
+3. `budget_usage` untuk satu unit & bulan uji = total baris PDO bulanan + Tambahan aktif (tanpa potongan, tanpa PHD);
+   `ditransfer` = total `transfer_summary` (bagian sudah ditransfer) PDO final pada unit & bulan yang sama, dan ≤ `final`.
 4. Akun `INTEGRASI_RKAP` mendapat 403 pada setiap endpoint tulis; tool baru tidak menerima argumen di luar skema.
 5. Uji kontrak RKAP (SRS RKAP SRS-50) lulus terhadap server staging.
 
@@ -100,4 +102,5 @@ adalah **REST**, bukan tool MCP, karena menyangkut identitas per pengguna (SRS R
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | Disunting di tempat: PDO-MCP-03 `budget_usage` menambah field `ditransfer` (Serapan vs PDO, FR-LAP-02). |
 | 1.0 | 2026-12-02 | Terbit pertama atas permintaan pemilik produk; merinci kontrak tool PDO-MCP-01..04 dari SRS Penyempurnaan PDO. |

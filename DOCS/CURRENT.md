@@ -24,6 +24,11 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-12-04 | `planning/Sprint1_Backlog_RKAP.md` dan `planning/Sprint1_Planning_RKAP.md`: seluruh revisi 2026-12-04 dijadikan Sprint 1 (14 story, 63 poin; periode 7–18 Des 2026) untuk dikerjakan Claude Code. Dokumen berlaku tidak berubah. |
+| 2026-12-04 | Serapan vs PDO: angka **yang ditransfer** (HO ke kebun) ditambahkan di antara pengajuan dan realisasi. PRD FR-PDO-02/FR-LAP-02, SRS RKAP SRS-31/API-61/MCP-04, SRS Penyempurnaan PDO PDO-API-04/05, SRS Tool MCP PDO PDO-MCP-03 (field `ditransfer`), dan mockup disunting di tempat. |
+| 2026-12-04 | NFR-12: menu vertikal dapat disembunyikan/ditampilkan (tombol ☰ di bilah atas, Ctrl/⌘ + B). PRD, SRS-04, mockup disunting di tempat. |
+| 2026-12-04 | Menu utama: **Overview** (Dasbor, Anggaran Tahunan, Anggaran per Unit/Kebun, Anggaran & Realisasi) dan **Penyusunan** (Draft RKAP, Produksi & Pendapatan, Impor Excel, Persetujuan) — PRD NFR-11 baru, SRS-04. Mode Presentasi untuk tabel Ringkasan per bulan (FR-LAP-07, SRS-30). PRD, SRS, mockup disunting di tempat. |
+| 2026-12-04 | Anggaran Tahunan — tabel Anggaran per pos: rincian dikelompokkan per item biaya (unit di bawah item); mode Presentasi layar penuh dengan unit sebagai kolom (Rp, Rp/ha TM, Rp/kg TBS per unit; unit belum diisi tampil kosong). PRD FR-LAP-08, SRS-37, mockup disunting di tempat. |
 | 2026-12-04 | Anggaran Tahunan: menu dipindah ke bawah Dasbor; ekspor Excel per lembar (Konsolidasi, Kebun Binanga, per unit); pos CAPEX per jenis unit (HO & Ternak hanya C4). PRD FR-LAP-08, SRS-37, mockup disunting di tempat. |
 | 2026-12-04 | K-37: KPI potongan sortasi & harga bersih (IS-16 ditutup). PRD, SRS RKAP, SRS Tool MCP Panen (PNN-T-04 field tambahan), dan mockup disunting di tempat. |
 | 2026-12-04 | K-36: unit ternak `KP-Ternak` (IS-15 ditutup); semua realisasi pendapatan dan beban bunga dari Mekari (IS-17 ditutup). PRD, SRS RKAP, dan mockup disunting di tempat. |
