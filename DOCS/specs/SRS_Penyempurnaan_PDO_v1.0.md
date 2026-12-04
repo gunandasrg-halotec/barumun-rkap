@@ -148,7 +148,7 @@ untuk angka yang sama:
 | :--- | :--- | :--- |
 | PDO-API-02 `estates` | `estates` (PDO-KBN-01) + `PlantationUnitController@index` | unit dikelompokkan per kebun; unit nonaktif ikut dengan `is_active = false` |
 | PDO-API-03 `subcategories` | `GET /v1/expense-subcategories` | kategori ikut dibawa; `item_count` = jumlah `expense_items` aktif per sub-kategori |
-| PDO-API-04 `budget-usage` | `GET /v1/pdo/{pdo}/pengajuan-breakdown` (diajukan), `GET /v1/reports/realization` (realisasi) | agregasi per unit × sub-kategori × bulan; baru |
+| PDO-API-04 `budget-usage` | `GET /v1/pdo/{pdo}/pengajuan-breakdown` (diajukan), ringkasan transfer dana (ditransfer), `GET /v1/reports/realization` (realisasi) | agregasi per unit × sub-kategori × bulan; baru |
 | PDO-API-06 `roles` | `UserController@roles` (`GET /v1/roles`) | dibungkus `{roles: [...]}` |
 
 Endpoint lama tidak diubah perilakunya.
@@ -171,7 +171,7 @@ Endpoint lama tidak diubah perilakunya.
 | PDO-API-01 | `GET /integration/whoami` | `{id, name, email, role_code, unit_ids[], unit_codes[], estate_codes[], is_active}` — unit termasuk `linked_unit_id` (dan unit sekebun bila PDO-KBN-03 aktif) | SRS RKAP SRS-05 (login RKAP) |
 | PDO-API-02 | `GET /integration/estates` (tanpa parameter) | `data = {kebun: [{id, code, name, units: [{id, code, name, is_active}]}]}` | MCP-02 |
 | PDO-API-03 | `GET /integration/subcategories?include_inactive=0\|1` | `data = {subkategori: [{id, code, name, category: {id, code, name}, is_active, item_count}]}`. MCP selalu mengirim `include_inactive`; `0` = hanya `is_active = true` | MCP-03 |
-| PDO-API-04 | `GET /integration/budget-usage?year=&units[]=&month_from=&month_to=` — semua parameter wajib: `year` 1900–9999, `units[]` 1–100 UUID unit, `month_from`/`month_to` 1–12 dengan `month_to ≥ month_from`; salah → 422 | `data = {year, rows: [{unit_id, unit_code, subcategory_id, month, diajukan, final, realisasi}]}` (PDO-API-05). Kombinasi tanpa angka sama sekali tidak dicantumkan | MCP-04, BR-PGU-01 |
+| PDO-API-04 | `GET /integration/budget-usage?year=&units[]=&month_from=&month_to=` — semua parameter wajib: `year` 1900–9999, `units[]` 1–100 UUID unit, `month_from`/`month_to` 1–12 dengan `month_to ≥ month_from`; salah → 422 | `data = {year, rows: [{unit_id, unit_code, subcategory_id, month, diajukan, final, ditransfer, realisasi}]}` (PDO-API-05). Kombinasi tanpa angka sama sekali tidak dicantumkan | MCP-04, BR-PGU-01 |
 | PDO-API-05 | — (definisi) | lihat di bawah | |
 | PDO-API-06 | `GET /integration/roles` (tanpa parameter) | `data = {roles: [{code, name}]}` | PRD §10 "daftar peran" |
 | PDO-API-08 | `GET /integration/users/{id}/access` (hanya `INTEGRASI_RKAP`) | `{id, name, email, role_code, unit_ids[], unit_codes[], estate_codes[], is_active}` untuk pengguna tertentu — dipakai RKAP menyegarkan peran & cakupan tiap 60 menit tanpa menyimpan token pengguna | SRS RKAP SRS-05 langkah 4, JOB-03 (K-28) |
@@ -188,6 +188,11 @@ Endpoint lama tidak diubah perilakunya.
   karena MCP tidak mengirim filter status.
 - `diajukan` dan `final` memakai Σ `pdo_details.amount` per baris, **bukan** `pdo_headers.grand_total_amount`
   (yang memuat potongan panjar).
+- `ditransfer` = Σ entri transfer dana HO → kebun berstatus `committed` (semua tujuan: rekening kebun, pribadi, vendor)
+  yang terkait baris `pdo_details` per item → sub-kategori, per bulan periode PDO — logika yang sama dengan ringkasan
+  transfer PDO yang ada (`transfer_summary`). Entri `draft` tidak dihitung. Nilainya ≤ `final`; selisih = belum ditransfer.
+  PDO ditutup setiap akhir bulan dan dana operasional ditransfer pada bulan periode PDO-nya, sehingga bulan periode PDO
+  sama dengan bulan transfer (tidak ada transfer mendahului bulan PDO).
 - `realisasi` = Σ nilai `realization_entries` per item → sub-kategori, per bulan periode PDO.
 - Dikecualikan: item `is_deduction` (potongan panjar), `is_fund_return`, dan kategori yang dikecualikan dari pagu
   (PDO-PGU-09). Dikelompokkan per `expense_items.subcategory_id` saat ini.
@@ -367,6 +372,7 @@ periode, dengan justifikasi).
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | Disunting di tempat: PDO-API-04/05 menambah angka `ditransfer` (transfer HO → kebun per sub-kategori × bulan) untuk Serapan vs PDO di RKAP (FR-PDO-02, FR-LAP-02). |
 | 1.0 | 2026-12-03 | Disunting di tempat menjawab `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md`: endpoint `/integration/*` dibuat baru dan memakai ulang logika yang ada (PDO-API-U-01); kontrak bersama envelope, galat, dan serialisasi query (PDO-API-U-02); bentuk respons PDO-API-02/03/04/06 menjadi objek; definisi `final` dan status yang dihitung di PDO-API-05; parameter `budget_usage` wajib; rincian hak `INTEGRASI_RKAP` dan PDO-ROL-03 (ganti akun MCP `ADMIN`); uji 7–8. |
 | 1.0 | 2026-12-02 | Disunting di tempat (K-28, K-32): PDO-API-08 penyegaran akses pengguna untuk RKAP; PDO-MCP-01..04 ditegaskan sebagai tool tambahan di server MCP PDO yang sudah berjalan. |
 | 1.0 | 2026-11-27 | Terbit pertama, diturunkan dari PRD RKAP v1.0 atas instruksi pemilik produk. |

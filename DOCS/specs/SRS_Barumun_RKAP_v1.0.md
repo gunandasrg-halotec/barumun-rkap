@@ -68,7 +68,11 @@ biaya umum, yang dikirim ulang ke API saat disimpan dan memakai hasil API).
 
 **SRS-04 — Tema & tampilan.** Mengikuti PDO: hijau `#0f6b45`, sidebar `#0c3d2c`, latar `#f5f7f3`, font Inter,
 radius kartu 18 px. Format angka Indonesia (titik ribuan, koma desimal), Rupiah tanpa desimal (NFR-02). Mockup
-v0.1 adalah acuan normatif tata letak; Lampiran A memetakan layar ↔ endpoint.
+v0.1 adalah acuan normatif tata letak; Lampiran A memetakan layar ↔ endpoint. Menu samping mengikuti NFR-11: Overview
+(Dasbor, Anggaran Tahunan, Anggaran per Unit/Kebun, Anggaran & Realisasi) → Penyusunan (Draft RKAP, Produksi &
+Pendapatan, Impor Excel, Persetujuan) → Pengendalian → Data Dasar. Sidebar dapat disembunyikan (NFR-12): tombol ☰ di bilah atas atau Ctrl/⌘ + B;
+status disimpan di `localStorage` (`rkap.sideOff`) — preferensi tampilan, tidak disimpan di server. Mode **Presentasi** (FR-LAP-07, FR-LAP-08) adalah
+lapisan layar penuh di klien (Fullscreen API; Esc keluar) yang memakai respons API yang sama — tanpa endpoint baru.
 
 ### 2.2 Autentikasi dan otorisasi
 
@@ -360,7 +364,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | Kode | Metode & path | Fungsi | Rujukan |
 | :--- | :--- | :--- | :--- |
 | API-60 | `GET /laporan/dasbor?tahun=` | Kartu Produksi, Pendapatan, OPEX, COP kebun (+ HPP lapangan), Laba (EBITDA), CAPEX (K-35) + rincian unit + status. Versi Berlaku; bila belum ada: versi Draf terakhir dengan `label_versi = "Draf — belum disahkan"` untuk MANAJER_KEBUN, MANAJER_KEUANGAN, DIREKTUR_*; peran lain menerima `versi = null` dan keterangan belum disahkan | FR-LAP-01 |
-| API-61 | `GET /laporan/serapan?tahun=&unit=&bulan_sd=` | Anggaran vs pengajuan vs realisasi PDO per unit × sub-kategori × bulan | FR-LAP-02 |
+| API-61 | `GET /laporan/serapan?tahun=&unit=&bulan_sd=` | Anggaran vs pengajuan vs ditransfer vs realisasi PDO per unit × sub-kategori × bulan | FR-LAP-02 |
 | API-62 | `GET /laporan/produksi?tahun=&unit=` | Produksi RKAP vs realisasi (kg, janjang, BJR, hari panen) | FR-LAP-03 |
 | API-63 | `GET /laporan/arus-kas?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho&bulan_sd=&rinci_unit=` | Anggaran & realisasi per bulan format arus kas (SRS-30) | FR-LAP-07 |
 | API-64 | `GET /laporan/konsolidasi?tahun=&tingkat=pusat|kategori|subkategori` | Rekap konsolidasi | FR-LAP-05 |
@@ -369,7 +373,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | API-67 | `GET /ekspor/{id}/unduh` (URL bertanda tangan, 24 jam) | Unduh hasil ekspor | FR-LAP-04, SRS-35 |
 | API-68 | `POST /laporan/realisasi/buka-ulang` `{tahun, bulan, alasan}` | Buka ulang periode realisasi final (MANAJER_KEUANGAN, diaudit) | BR-PND-02, SRS-30 |
 | API-69 | `POST /laporan/realisasi/tutup` `{tahun, bulan}` | Tutup kembali periode yang dibuka ulang (MANAJER_KEUANGAN, diaudit) | BR-PND-02, SRS-30 |
-| API-70 | `GET /laporan/anggaran-tahunan?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho|ternak&tampilan=pos|unit|bulan&rinci=<pos>` | Anggaran tahunan dalam struktur pos anggaran (SRS-37, CALC-10); `rinci` mengembalikan pusat biaya › kelompok asal pos | FR-LAP-08 |
+| API-70 | `GET /laporan/anggaran-tahunan?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho|ternak&tampilan=pos|unit|bulan&rinci=<pos>` | Anggaran tahunan dalam struktur pos anggaran (SRS-37, CALC-10); `rinci` mengembalikan item biaya (pusat biaya › kelompok) asal pos beserta nilai per unit | FR-LAP-08 |
 | API-71 | `GET/PUT /kelompok/{id}/pos-anggaran` | Lihat/ubah pos anggaran kelompok (ADMIN; diaudit); master default lewat API-12 (`kegiatan.pos_anggaran_default`) | FR-RKP-16 |
 
 ---
@@ -399,7 +403,7 @@ server itu hari ini; *baru* = **tool tambahan** yang harus ditambahkan pemilik a
 | MCP-01 | Unit kebun | `barumun-pdo.list_units` | ada | — | 1 jam | API-04, JOB-02 |
 | MCP-02 | Kebun & anggotanya | `barumun-pdo.list_estates` | baru (SRS PDO `PDO-MCP-01`) | — | 1 jam | API-04 |
 | MCP-03 | Kategori › sub-kategori | `barumun-pdo.list_subcategories` | baru (`PDO-MCP-02`) | `include_inactive` | 1 jam | API-05, impor |
-| MCP-04 | Pengajuan & realisasi per unit × sub-kategori × bulan | `barumun-pdo.budget_usage` | baru (`PDO-MCP-03`) | `year`, `units[]`, `month_from`, `month_to` | 10 menit | API-61, API-63 |
+| MCP-04 | Pengajuan, ditransfer & realisasi per unit × sub-kategori × bulan | `barumun-pdo.budget_usage` | baru (`PDO-MCP-03`) | `year`, `units[]`, `month_from`, `month_to` | 10 menit | API-61, API-63 |
 | MCP-05 | Blok | `barumun-panen.list_blok` | baru (Lampiran B-1) | `unit`, `tahun` | 1 jam | API-10 |
 | MCP-06 | Hari libur | `barumun-panen.list_hari_libur` | baru (B-2) | `tahun` | 1 hari | API-15, CALC-06 |
 | MCP-07 | Tarif upah pekerjaan | `barumun-panen.list_tarif_pekerjaan` | baru (B-3) | `unit`, `tahun` | 1 jam | CALC-01 |
@@ -541,6 +545,8 @@ dipantau web.
   dikendalikan `pengaturan.rpl_sumber_realisasi` (`pmo` = pakai PMO dan kecualikan unit RPL dari realisasi PDO;
   `pdo` = sebaliknya). **Ditetapkan `pmo` (K-29, IS-12 ditutup).**
 - Bulan yang belum memiliki realisasi: sel realisasi & selisih kosong (`null`), bukan 0.
+- Mode **Presentasi** (FR-LAP-07): tabel yang sama ditampilkan layar penuh (SRS-04); ganti filter/rinci per unit memanggil
+  ulang API-63 dengan parameter yang sama seperti layar biasa.
 - Snapshot bulan ditutup (BR-PND-02): JOB-06 menandai ENT-30 `final = true` untuk bulan sebelumnya pada tanggal 10
   bulan berjalan; nilai final tidak berubah walau sumber berubah, kecuali dibuka ulang oleh MANAJER_KEUANGAN (API-68,
   diaudit). Periode yang dibuka ulang ditutup kembali oleh MANAJER_KEUANGAN (API-69, diaudit) dan **tidak** ditutup
@@ -555,7 +561,11 @@ dipantau web.
   baris `belum_terpetakan` bila ada; kolom `nilai`, `rp_ha`, `rp_kg`, `persen_pendapatan` (CALC-10). Pos tanpa nilai
   dikirim dengan `nilai: 0` dan `terisi: false` (layar menulis "belum diisi").
 - `tampilan=unit`: kolom per unit (urutan `kebun` → `ternak` → `ho` → `proyek`) + total; hanya untuk `filter=semua`
-  atau `kebun:<kode>`.
+  atau `kebun:<kode>`. Setiap sel unit memuat `nilai`, `rp_ha` (÷ luas TM unit), `rp_kg` (÷ kg TBS unit) dengan aturan
+  CALC-10 yang sama; kolom total juga `persen_pendapatan`. Unit tanpa nilai tetap dikirim dengan `terisi: false`
+  (layar menampilkan kolom kosong). Dipakai juga oleh mode **Presentasi** layar penuh (FR-LAP-08).
+- `rinci=<pos>` mengembalikan **item biaya** (`pusat_biaya` › `kelompok`, dikelompokkan lintas unit) dengan `nilai`
+  subtotal dan `unit[]` {`unit`, `nilai`} di bawahnya; pada `tampilan=unit` nilai item dipecah per kolom unit.
 - `tampilan=bulan`: 12 kolom bulan + total.
 - Filter `ho`: hanya B1–B3 dan C4 HO (BR-HO-01). Filter `ternak`: hanya P3, T, laba ternak, C4 ternak (BR-TRK-01).
   Filter `unit:<kode>` (unit `kebun`): P1, P2, A1–A6, C1, C2, C4 — tanpa B, T, dan C3. Filter `kebun:<kode>`: seperti
@@ -573,7 +583,9 @@ dipantau web.
   baris rincian `unit › pusat biaya › kelompok`. Judul lembar memuat tahun, kode & status versi. **PDF**: tampilan layar.
 
 **SRS-31 — Serapan (FR-LAP-02, API-61).** Per unit × sub-kategori × bulan: anggaran (ENT-29 atau baris versi berlaku),
-pengajuan (status diajukan s.d. final, bulanan + Tambahan), realisasi, serapan % = realisasi ÷ anggaran s.d. bulan.
+pengajuan (status diajukan s.d. final, bulanan + Tambahan), **ditransfer** (`ditransfer` MCP-04: transfer HO ke kebun
+berstatus committed untuk PDO tersebut, per bulan periode PDO; ≤ pengajuan final, selisihnya = belum ditransfer), realisasi,
+serapan % = realisasi ÷ anggaran s.d. bulan.
 Semua angka PDO dari MCP-04.
 
 **SRS-32 — Ekspor (FR-LAP-04).** Excel dan PDF dengan susunan lembar kebun (Areal Statemen, Produksi, Pemel. TM, Panen,
@@ -755,6 +767,10 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | SRS-31, API-61, MCP-04: angka `ditransfer` (transfer HO ke kebun) di laporan serapan. |
+| 1.0 | 2026-12-04 | SRS-04: sidebar dapat disembunyikan (NFR-12). |
+| 1.0 | 2026-12-04 | SRS-04: menu samping NFR-11 (Overview, Penyusunan) dan mode Presentasi sebagai lapisan klien; SRS-30: mode Presentasi tabel ringkasan per bulan. |
+| 1.0 | 2026-12-04 | SRS-37, API-70: `rinci` per item biaya dengan nilai per unit; `tampilan=unit` memuat Rp/ha TM dan Rp/kg TBS per unit, unit tanpa nilai `terisi: false` (mode Presentasi FR-LAP-08). |
 | 1.0 | 2026-12-04 | SRS-37: pos per filter (unit kebun tanpa C3; kebun termasuk C3 proyek di lokasinya; proyek hanya C3) dan susunan ekspor Excel per lembar. |
 | 1.0 | 2026-12-04 | K-37: ENT-14 `target_potongan_sortasi`; MCP-08 field berat kirim & potongan; SRS-37 KPI potongan sortasi & harga bersih; IS-16 ditutup. |
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
