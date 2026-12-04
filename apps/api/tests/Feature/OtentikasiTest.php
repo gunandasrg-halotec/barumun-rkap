@@ -59,6 +59,22 @@ final class OtentikasiTest extends TestCase
         $this->assertDatabaseHas('pengguna_sesi', ['pdo_user_id' => self::ID, 'peran' => 'MANAJER_KEBUN']);
     }
 
+    public function test_api01_pdo_legacy_me_keeps_unit_scope(): void
+    {
+        Http::fake([
+            '*/auth/login' => Http::response(['success' => true, 'data' => ['access_token' => 'valid']]),
+            '*/integration/whoami' => Http::response([], 404),
+            '*/auth/me' => Http::response(['success' => true, 'data' => [
+                'id' => self::ID, 'email' => self::EMAIL, 'full_name' => 'Kerani',
+                'is_active' => true, 'role' => ['code' => 'KERANI'],
+                'plantation_unit' => ['id' => self::UNIT_BN],
+                'linked_plantation_unit' => ['id' => self::UNIT_JM],
+            ]]),
+        ]);
+        $this->masuk()->assertOk()->assertJsonPath('data.peran', 'KERANI')
+            ->assertJsonPath('data.unit', [self::UNIT_BN, self::UNIT_JM]);
+    }
+
     public function test_api01_wrong_credentials_have_domain_error(): void
     {
         Http::fake([self::PDO_URL.'/api/v1/auth/login' => Http::response([], 401)]);
@@ -201,7 +217,7 @@ final class OtentikasiTest extends TestCase
     private function pdo(array $override = []): void
     {
         Http::fake([
-            self::PDO_URL.'/api/v1/auth/login' => Http::response(['success' => true, 'data' => ['token' => 'pdo-token-sementara']]),
+            self::PDO_URL.'/api/v1/auth/login' => Http::response(['success' => true, 'data' => ['access_token' => 'pdo-token-sementara']]),
             self::PDO_URL.'/api/v1/integration/whoami' => Http::response(['success' => true, 'data' => [
                 'id' => self::ID,
                 'name' => 'Manajer Kebun',
