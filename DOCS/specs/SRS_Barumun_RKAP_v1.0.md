@@ -160,9 +160,9 @@ Snapshot nama diperbarui oleh JOB-02 (sinkron referensi); bila referensi hilang 
 | ENT-27 | `persetujuan_log` | `rkap_versi_id`, `aksi` (`ajukan`,`setujui`,`tolak`,`sahkan`,`arsipkan`), `peran`, `pengguna_id`, `alasan`, `pada` — append-only | FR-APR-03 |
 | ENT-28 | `komentar` | `objek_jenis` (`baris`,`kelompok`,`unit`), `objek_id`, `isi`, `oleh/pada`, `selesai` | FR-RKP-13 |
 | ENT-29 | `pagu` | `rkap_versi_id`, `unit_ref`, `subkategori_ref`, `bulan`, `nilai` — dimaterialisasi saat versi *Disahkan* | FR-PDO-01, BR-PGU-* |
-| ENT-30 | `realisasi_snapshot` | `unit_ref`, `tahun`, `bulan`, `jenis` (`produksi_kg`,`pendapatan_sp`,`pendapatan_transfer`,`biaya_pdo`,`biaya_pmo`,`biaya_mekari`), `subkategori_ref` (opsional), `nilai`, `sumber_tool`, `diambil_pada`, `final` (bool — bulan ditutup) | BR-PND-02, FR-LAP-02/03/07, NFR-10 |
+| ENT-30 | `realisasi_snapshot` | `unit_ref`, `tahun`, `bulan`, `jenis` (`produksi_kg`,`pendapatan_sp`,`pendapatan_transfer`,`pendapatan_lain`,`pendapatan_ternak`,`beban_bunga`,`biaya_pdo`,`biaya_pmo`,`biaya_mekari`), `subkategori_ref` (opsional), `nilai`, `sumber_tool`, `diambil_pada`, `final` (bool — bulan ditutup) | BR-PND-02, FR-LAP-02/03/07, NFR-10 |
 | ENT-31 | `mcp_call_log` | `server`, `tool`, `argumen` (jsonb, tanpa rahasia), `durasi_ms`, `status` (`ok`,`timeout`,`galat`), `pesan_galat`, `pada` | NFR-10 |
-| ENT-32 | `mekari_pemetaan` | `unit_ref`, `jenis` (`pendapatan_tbs`,`biaya`), `akun_id`, `akun_kode`, `akun_nama` (snapshot dari Mekari), `aktif` — satu unit kebun (KP, BN, JM, SS) dapat dipetakan ke ≥ 1 akun pendapatan; dikelola ADMIN/MANAJER_KEUANGAN, diaudit | K-33, IS-12 |
+| ENT-32 | `mekari_pemetaan` | `unit_ref`, `jenis` (`pendapatan_tbs`,`pendapatan_lain`,`pendapatan_ternak`,`beban_bunga`,`biaya`), `pos_anggaran_kode` (P1/P2/P3/B3; K-36), `akun_id`, `akun_kode`, `akun_nama` (snapshot dari Mekari), `aktif` — satu unit (KP, BN, JM, SS, `KP-Ternak`, HO) dapat dipetakan ke ≥ 1 akun pendapatan; dikelola ADMIN/MANAJER_KEUANGAN, diaudit | K-33, IS-12 |
 | ENT-33 | `pengaturan` | `kunci`, `nilai` — mis. `kewajaran_ambang_persen` (FR-VAL-02), `rpl_sumber_realisasi` (IS-12) | FR-VAL-02 |
 | ENT-35 | `pos_anggaran` | `kode` (`P1`…`P3`, `A1`…`A6`, `T`, `B1`…`B3`, `C1`…`C4`), `nama`, `golongan` (`pendapatan`,`opex_kebun`,`opex_ternak`,`opex_ho`,`capex`), `ukuran` (`rp`,`rp_ha`,`rp_kg`,`rp_pokok`,`rp_ekor`), `urutan` — data seed baku BR-STR-01, tidak diubah lewat layar | BR-STR-01, K-35 |
 | ENT-34 | `audit_log` | `objek_jenis`, `objek_id`, `aksi`, `sebelum` (jsonb), `sesudah` (jsonb), `oleh`, `pada`, `ip` — append-only | NFR-04 |
@@ -408,7 +408,7 @@ server itu hari ini; *baru* = **tool tambahan** yang harus ditambahkan pemilik a
 | MCP-10 | Struktur WBD proyek | `barumun-pmo.get_wbd` | baru (B-5) | `project`, `baseline` | — (sekali saat salin) | API-28 |
 | MCP-11 | Realisasi biaya tanam ulang per bulan & progres | `barumun-pmo.get_realisasi_biaya_bulanan` (baru — PMO-T-02); `budget_vs_realization`, `project_dashboard` (PMO-K-02/03) | baru / ada | `project`, `tahun` | 10 menit | API-63 (IS-12) |
 | MCP-12 | Realisasi pemeliharaan vs rencana | `barumun-panen.get_pemeliharaan_vs_rencana` | ada | unit, periode | 1 jam | FR-RKP-07 (kolom realisasi RKB) |
-| MCP-13 | Pendapatan TBS versi transfer **per unit kebun** | `mekari-jurnal.general_ledger_get_api_v1_general_ledger` (mutasi per akun) — cadangan `profit_loss_list` per bulan — untuk akun pendapatan unit di ENT-32; daftar akun untuk layar pemetaan: `accounts_list` | ada (K-33) | periode bulan, akun | 10 menit | API-63 |
+| MCP-13 | **Semua realisasi pendapatan** (TBS versi transfer, pendapatan lain-lain, pendapatan ternak) dan beban bunga & bank **per unit** — PDO tidak mencatat pendapatan (K-36) | `mekari-jurnal.general_ledger_get_api_v1_general_ledger` (mutasi per akun) — cadangan `profit_loss_list` per bulan — untuk akun yang dipetakan di ENT-32 (per unit & pos); daftar akun untuk layar pemetaan: `accounts_list` | ada (K-33) | periode bulan, akun | 10 menit | API-63 |
 | MCP-14 | Biaya di luar PDO | `mekari-jurnal.profit_loss_list` / `journal_entries_list` + ENT-32 | ada; pemetaan **IS-12** | periode, akun/tag | 1 jam | API-63 |
 
 Argumen tool *ada* mengikuti skema masing-masing server saat ini; uji integrasi (SRS-50) memastikan nama
@@ -536,7 +536,8 @@ dipantau web.
   status (`sesuai_atau_di_atas` / `di_bawah` untuk pendapatan & surplus; `dalam` / `melebihi` untuk biaya).
   Capaian % = `null` bila anggaran ≤ 0.
 - Sumber realisasi: produksi & pendapatan SP = MCP-08; pendapatan Mekari = MCP-13; biaya = MCP-04 (realisasi PDO)
-  ditambah MCP-11 untuk proyek tanam ulang dan MCP-14 untuk biaya di luar PDO. Aturan anti hitung ganda tanam ulang
+  ditambah MCP-11 untuk proyek tanam ulang dan MCP-14 untuk biaya di luar PDO. Pendapatan lain-lain, pendapatan ternak, dan
+  beban bunga & bank = MCP-13 (akun Mekari per unit & pos, K-36); tidak ada pendapatan dari PDO. Aturan anti hitung ganda tanam ulang
   dikendalikan `pengaturan.rpl_sumber_realisasi` (`pmo` = pakai PMO dan kecualikan unit RPL dari realisasi PDO;
   `pdo` = sebaliknya). **Ditetapkan `pmo` (K-29, IS-12 ditutup).**
 - Bulan yang belum memiliki realisasi: sel realisasi & selisih kosong (`null`), bukan 0.
@@ -683,9 +684,9 @@ sebelum tool dirilis.
 | IS-10 | ENT-20 `unit_pdo_pengendali_ref` | Wajib diisi sebelum siap (SRS-33) |
 | ~~IS-11~~ | MCP-13, ENT-32 | **Ditutup (K-33)** — akun pendapatan per unit kebun |
 | ~~IS-12~~ | SRS-30 `rpl_sumber_realisasi` | **Ditutup — `pmo` (K-29)** |
-| IS-15 | ENT-04 unit `ternak`: kode unit PDO ternak, sub-kategori PDO ternak, rincian pendapatan ternak | Unit ternak memakai unit PDO ternak yang ada; pendapatan ternak nominal per bulan per jenis penjualan |
+| ~~IS-15~~ | ENT-04 unit `ternak` | **Ditutup (K-36)** — unit PDO `KP-Ternak` |
 | IS-16 | SRS-37 KPI `harga_bersih`, `potongan_sortasi_persen` | Dikirim `null`; butuh tool tambahan Aplikasi Panen |
-| IS-17 | ENT-30 realisasi P2, P3, B3 (tidak lewat PDO) | Belum ada realisasi; rencana dari Mekari per akun dengan pemetaan pos ↔ akun seperti ENT-32 |
+| ~~IS-17~~ | ENT-30/32 realisasi P2, P3, B3 | **Ditutup (K-36)** — dari Mekari lewat ENT-32 (`pos_anggaran_kode`), MCP-13 |
 | IS-14 | Baris biaya umum tanpa sub-kategori PDO yang tepat | Dipetakan ke sub-kategori terdekat dan ditandai; pagu sub-kategori baru setelah SRS PDO `PDO-MST` diterapkan |
 
 ---
@@ -747,6 +748,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
 | 1.0 | 2026-12-02 | K-34: API-63/SRS-30 filter `unit:<kode>` — anggaran & realisasi BN dan JM terpisah. |

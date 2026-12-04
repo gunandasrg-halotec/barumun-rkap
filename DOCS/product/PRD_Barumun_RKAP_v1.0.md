@@ -192,7 +192,7 @@ Rp/kg, harga jual TBS Rp/kg, biaya produksi kebun Rp/ha TM, EBITDA per ha TM, da
 
 **BR-HO-01 — Head Office hanya biaya (K-25).** HO bukan unit penghasil pendapatan. Setiap tampilan rincian HO hanya menampilkan anggaran, realisasi, dan selisih **biaya** (serta sisa anggaran setahun); produksi, pendapatan, Rp/kg, HPP, surplus/minus, posisi cash, dan profit/loss tidak ditampilkan. Pada tampilan konsolidasi (seluruh RKAP, dasbor), biaya HO tetap mengurangi pendapatan perusahaan.
 
-**BR-TRK-01 — Unit Ternak (K-35).** Ternak adalah unit usaha tersendiri, bukan pusat biaya di dalam unit kebun.
+**BR-TRK-01 — Unit Ternak (K-35, K-36).** Ternak adalah unit usaha tersendiri — unit PDO **`KP-Ternak`** — bukan pusat biaya di dalam unit kebun.
 Unit Ternak punya RKAP sendiri: pendapatan ternak (nominal per bulan) dan biaya ternak (baris rincian, ukuran Rp/ekor),
 dipetakan ke sub-kategori PDO unit Ternak untuk pagu. Unit Ternak tidak menampilkan produksi TBS, ton/ha, HPP, maupun
 COP. Pada tampilan konsolidasi, pendapatan dan biaya ternak masuk P3 dan T. Kebun tidak lagi menganggarkan ternak di
@@ -403,6 +403,8 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | Realisasi pemeliharaan vs rencana (volume, HK) | Aplikasi Panen | `barumun-panen.get_pemeliharaan_vs_rencana` (ada) — bahan realisasi RKB |
 | Realisasi pendapatan TBS — **versi surat pengantar (SP)** | Aplikasi Panen | `barumun-panen.get_production_summary` (pendapatan TBS = berat netto × harga SP) (K-23) |
 | Realisasi pendapatan TBS — **versi transfer pabrik** | Mekari Jurnal | `mekari-jurnal` — mutasi **akun pendapatan TBS per unit kebun** (K-23, K-33) |
+| Realisasi pendapatan lain-lain (P2) dan pendapatan ternak (P3) | Mekari Jurnal | `mekari-jurnal` — mutasi akun pendapatan yang dipetakan ke unit dan pos (K-36). PDO tidak mencatat pendapatan |
+| Realisasi beban bunga & bank (B3) | Mekari Jurnal | `mekari-jurnal` — mutasi akun beban bunga/administrasi bank yang dipetakan ke Head Office (K-36) |
 | Biaya di luar PDO | Mekari Jurnal | `mekari-jurnal` (jurnal/akun) — IS-12 |
 | Struktur awal WBD tanam ulang | Aplikasi PMO | Tool MCP PMO baru `get_wbd` (daftar lengkap kelompok & item beserta satuan, volume, biaya, jadwal); tool yang ada (`find_tasks`, `budget_vs_realization`) hanya memuat sebagian kolom (K-24) |
 | WBD proyek tanam ulang (anggaran) | **RKAP** | PMO mengimpor dari `barumun-rkap.get_wbd_proyek` (FR-RKP-14) |
@@ -454,9 +456,9 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | IS-08 | Templat Excel untuk bagian yang belum ada (pendapatan, traksi, investasi, Sosa, SS-RPL, HO) (K-12). Templat gaji staf & biaya umum kebun sudah diterima (K-26). | Disusun bersama mockup; divalidasi tim keuangan Barumun. |
 | IS-14 | Kelompok templat biaya umum yang belum punya sub-kategori PDO yang tepat (K-26): jalan/jembatan/saluran air utama, perlengkapan & peralatan kecil (ATK), pajak (PBB), penerangan (genset, listrik), air; BPJS karyawan tercatat di BIAYA UMUM › BANTUAN; perjalanan dinas ada di dua sub-kategori (ANGKUTAN, PERJALANAN, DAN PENGINAPAN dan OPERASIONAL); operator genset di PEMELIHARAAN RUMAH. | Usulan: tambah sub-kategori BIAYA UMUM › JALAN & JEMBATAN UTAMA, PERLENGKAPAN & ATK, PAJAK, PENERANGAN, AIR; pindahkan BPJS ke KARYAWAN › BPJS; satukan perjalanan dinas; pindahkan operator genset ke PENERANGAN. Masuk SRS Penyempurnaan PDO (K-04). Sampai dirapikan, pagu kelompok tersebut belum dapat dikendalikan di PDO. |
 | IS-10 | Cara PDO mewakili proyek tanam ulang di lokasi baru (K-17): unit PDO baru per lokasi (mis. `JM-RPL`) atau satu unit RPL yang dipindah lokasinya? Dan sampai tahap mana biaya dicatat di proyek (s.d. tanam/kacangan) sebelum blok kembali menjadi TBM I unit induk? | Satu unit PDO per proyek per lokasi (`<UNIT>-RPL`), supaya histori Sosa dan JM tidak tercampur; proyek mencakup s.d. tanam & kacangan tahun berjalan, pemeliharaan tahun berikutnya masuk Pemel. TBM unit induk. |
-| IS-15 | Unit Ternak (K-35): kode unit Ternak di PDO, daftar sub-kategori PDO ternak, dan apakah pendapatan ternak dianggarkan per jenis (penjualan sapi, susu, dll.) atau satu nominal per bulan. | Kode mengikuti unit Ternak yang sudah ada di PDO; pendapatan satu nominal per bulan per jenis penjualan. Ditetapkan bersama tim keuangan. |
+| ~~IS-15~~ | Unit Ternak | **Ditutup (K-36)**: unit PDO ternak = **`KP-Ternak`**; pagu memakai sub-kategori PDO yang dipakai unit itu. Pendapatan ternak dianggarkan nominal per bulan per jenis penjualan (usulan awal, dapat disesuaikan tim keuangan). |
 | IS-16 | Data untuk KPI harga bersih dan potongan sortasi (BR-STR-02): potongan sortasi PKS pembeli dan biaya angkut eksternal per pengiriman. | Diambil dari Aplikasi Panen (SP/timbangan) lewat tool MCP tambahan; sampai tersedia, KPI tersebut tidak ditampilkan. |
-| IS-17 | Sumber realisasi untuk pos yang tidak lewat PDO: pendapatan lain-lain, pendapatan ternak, dan beban bunga & bank (K-35). | Dari Mekari per akun, dengan pemetaan pos ↔ akun seperti K-33. |
+| ~~IS-17~~ | Sumber realisasi pos di luar PDO | **Ditutup (K-36)**: **semua realisasi pendapatan bersumber dari Mekari** — PDO hanya untuk pengajuan anggaran bulanan dan pencatatan realisasi biaya, tidak mencatat pendapatan. Realisasi penjualan TBS versi transfer (K-33), pendapatan lain-lain, pendapatan ternak, serta beban bunga & bank diambil dari mutasi akun Mekari yang dipetakan ke unit dan pos anggaran. |
 | IS-09 | Pembayaran Hutang Dagang (PHD) di PDO bukan beban periode; apakah dianggarkan di RKAP? | Dianggarkan terpisah sebagai pos arus kas, tidak masuk HPP. |
 
 ## Lampiran A — Contoh pemetaan baris RKAP ke sub-kategori PDO (kondisi master PDO saat ini)
@@ -495,6 +497,7 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-04 | K-36: IS-15 ditutup (unit ternak = `KP-Ternak`, BR-TRK-01); IS-17 ditutup (semua realisasi pendapatan dan beban bunga dari Mekari; §10). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: §3 ruang lingkup; istilah Pusat biaya, Pos anggaran, OPEX/CAPEX, Unit Ternak; BR-HIT-05; BR-HIT-06 HPP lapangan + COP kebun; BR-HIT-07 laba rugi tanpa CAPEX (TBM, bibitan, tanam ulang, investasi non-tanaman) dengan EBITDA konsolidasi; BR-STR-01/02 baru; BR-TRK-01 unit Ternak; FR-RKP-01, -12; FR-VAL-01; FR-RKP-15/16 baru (pendapatan lain-lain, investasi non-tanaman, beban bunga, unit Ternak, pos anggaran per kelompok); FR-LAP-01 kartu dasbor; FR-LAP-07 biaya dipisah OPEX/CAPEX; FR-LAP-08 halaman Anggaran Tahunan; IS-15–17. |
 | 1.0 | 2026-12-02 | K-34: BN dan JM terpisah secara anggaran pendapatan, biaya, dan realisasinya — definisi Unit (§5) dan filter per unit di FR-LAP-07. |
 | 1.0 | 2026-12-02 | IS-11 ditutup (K-33): pendapatan versi transfer per unit kebun dari akun pendapatan unit di Mekari (BN dan JM terpisah); §10 diperbarui. |

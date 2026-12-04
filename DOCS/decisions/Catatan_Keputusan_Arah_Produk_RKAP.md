@@ -192,3 +192,9 @@ sudah punya PDO ternak sendiri), masuk OPEX;
 Struktur disajikan sebagai halaman Anggaran Tahunan, bukan buku RKAP. CAPEX tetap mengurangi posisi cash.
 → PRD §3, §5, BR-HIT-05/06/07, BR-STR-01/02, BR-TRK-01, FR-RKP-01/12/15/16, FR-VAL-01, FR-LAP-01/07/08, IS-15–17.
 
+**K-36 — Unit ternak dan sumber realisasi pendapatan (2026-12-04).** (1) Unit usaha ternak di PDO adalah **`KP-Ternak`**
+(IS-15 ditutup). (2) **Semua realisasi pendapatan bersumber dari Mekari**: PDO adalah aplikasi pengajuan anggaran
+bulanan dan pencatatan realisasi biaya, dan tidak mencatat pendapatan. Realisasi penjualan TBS versi transfer,
+pendapatan lain-lain, pendapatan ternak, serta beban bunga & bank diambil dari mutasi akun Mekari yang dipetakan ke
+unit dan pos anggaran (perluasan K-33; IS-17 ditutup). → PRD BR-TRK-01, §10, IS-15, IS-17; SRS ENT-30, ENT-32, MCP-13/14,
+SRS-30.
