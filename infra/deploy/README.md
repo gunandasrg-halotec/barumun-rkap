@@ -35,7 +35,8 @@ Pengaturan di **Settings → Secrets and variables → Actions**:
 | `SERVICE_API`, `SERVICE_WORKER`, `SERVICE_SCHEDULER`, `SERVICE_MCP` | Variable | Unit systemd yang di-`restart`. Kosong = dilewati. |
 | `LEWATI_CADANGAN` | Variable | `true` hanya bila server belum punya `pg_dump`; jangan dipakai di produksi. |
 
-Akun deploy perlu `sudo -n systemctl restart <unit>` tanpa kata sandi untuk unit di atas, dan akses
+Selama `SSH_HOST` belum diisi, job CD **dilewati** (bukan gagal), sehingga `main` tetap hijau sebelum
+server tersedia. Akun deploy perlu `sudo -n systemctl restart <unit>` tanpa kata sandi untuk unit di atas, dan akses
 tulis ke folder deploy. Server wajib punya PHP 8.4, Node 22, Composer, dan klien PostgreSQL 15.
 
 ## Siapkan

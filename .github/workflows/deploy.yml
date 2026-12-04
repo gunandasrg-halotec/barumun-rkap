@@ -35,8 +35,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Selama variabel SSH_HOST belum diisi, CD dilewati (bukan gagal) agar `main` tidak merah.
   rilis:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: vars.SSH_HOST != '' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
