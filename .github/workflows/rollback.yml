@@ -27,10 +27,9 @@ jobs:
     env:
       SSH_HOST: ${{ vars.SSH_HOST }}
       SSH_USER: ${{ vars.SSH_USER }}
-      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/rkap' }}
+      DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/rkap.barumun-plantation.com' }}
       API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
       MCP_HEALTH_URL: ${{ vars.MCP_HEALTH_URL }}
-      SERVICE_API: ${{ vars.SERVICE_API }}
       SERVICE_WORKER: ${{ vars.SERVICE_WORKER }}
       SERVICE_SCHEDULER: ${{ vars.SERVICE_SCHEDULER }}
       SERVICE_MCP: ${{ vars.SERVICE_MCP }}
@@ -63,9 +62,8 @@ jobs:
           scp -q infra/deploy/umum.sh infra/deploy/kembalikan.sh server:~/.rkap-rilis/
           ssh server "DIR='${DEPLOY_DIR}' TUJUAN='${TUJUAN}' \
             API_HEALTH_URL='${API_HEALTH_URL}' MCP_HEALTH_URL='${MCP_HEALTH_URL}' \
-            SERVICE_API='${SERVICE_API}' SERVICE_WORKER='${SERVICE_WORKER}' \
-            SERVICE_SCHEDULER='${SERVICE_SCHEDULER}' SERVICE_MCP='${SERVICE_MCP}' \
-            bash ~/.rkap-rilis/kembalikan.sh"
+            SERVICE_WORKER='${SERVICE_WORKER}' SERVICE_SCHEDULER='${SERVICE_SCHEDULER}' \
+            SERVICE_MCP='${SERVICE_MCP}' bash ~/.rkap-rilis/kembalikan.sh"
 
       - name: Ringkasan
         if: always()
