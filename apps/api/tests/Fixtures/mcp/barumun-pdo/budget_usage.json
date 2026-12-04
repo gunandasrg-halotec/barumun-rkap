@@ -8,6 +8,7 @@
       "month": 1,
       "diajukan": 35000,
       "final": 30000,
+      "ditransfer": 30000,
       "realisasi": 25000
     },
     {
@@ -17,6 +18,7 @@
       "month": 1,
       "diajukan": 50000,
       "final": 35000,
+      "ditransfer": 20000,
       "realisasi": 30000
     }
   ]

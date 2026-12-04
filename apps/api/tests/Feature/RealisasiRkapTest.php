@@ -84,7 +84,8 @@ final class RealisasiRkapTest extends TestCase
         $row = ['unit_id' => self::UNIT, 'unit_code' => 'KP', 'subcategory_id' => (string) Str::uuid(),
             'month' => 1, 'diajukan' => 1000, 'final' => 1000, 'realisasi' => null];
         $params = ['units' => [self::UNIT], 'month_from' => 1, 'month_to' => 1];
-        self::assertSame([$row], ValidasiRealisasi::pdo([$row], $params));
+        // MCP-04 (PDO-MCP-03): `ditransfer` opsional; tanpa field itu nilainya null (X-01).
+        self::assertSame([[...$row, 'ditransfer' => null]], ValidasiRealisasi::pdo([$row], $params));
         $this->assertThrows(fn () => ValidasiRealisasi::pdo([$row, $row], $params), GalatMcp::class);
         $this->assertThrows(fn () => ValidasiRealisasi::pdo([array_replace($row, ['unit_id' => (string) Str::uuid()])], $params), GalatMcp::class);
     }

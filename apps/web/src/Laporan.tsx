@@ -145,10 +145,12 @@ function PanelKonsolidasi(k: Konteks) {
   </section>
 }
 
-type NilaiSerapan = { anggaran: Angka; pengajuan: Angka; realisasi: Angka }
+// SRS-31, MCP-04: `ditransfer` adalah transfer HO ke kebun pada bulan periode PDO.
+type NilaiSerapan = { anggaran: Angka; pengajuan: Angka; ditransfer?: Angka; belum_ditransfer?: Angka; realisasi: Angka }
 type TotalSerapan = NilaiSerapan & { anggaran_setahun?: Angka; serapan?: Angka; melampaui?: number }
 type Serapan = {
   versi: VersiLaporan | null; bulan_sd: number; meta?: MetaLaporan; total?: TotalSerapan
+  kartu?: { nilai: Angka; pengajuan: Angka; persen_pengajuan: Angka; belum_ditransfer: Angka; tersedia: boolean }
   baris: { unit_kode: string; subcategory_id: string; subcategory_name: string | null; bulan: NilaiSerapan[]; total: TotalSerapan; status?: string }[]
 }
 const statusSerapan: Record<string, string> = { dalam: 'Dalam pagu', dalam_pagu: 'Dalam pagu', melampaui: 'Melampaui pagu', melampaui_bulan: 'Melampaui pagu s.d. bulan', melampaui_setahun: 'Lewat anggaran setahun', di_luar: 'Di luar RKAP', luar_rkap: 'Di luar RKAP', di_luar_rkap: 'Di luar RKAP' }
@@ -176,21 +178,35 @@ export function PanelSerapan(k: Konteks & { kodeUnit?: string }) {
     {data && <>
       <SumberLaporan meta={data.meta}/>
       {!data.versi && <div className="catatan-data">Belum ada RKAP Berlaku untuk tahun ini.</div>}
-      {data.total && <Statistik data={[
-        [`Pagu s.d. ${bulan[batas-1]}`, angka(data.total.anggaran, true)],
-        ['Pengajuan PDO', angka(data.total.pengajuan, true)],
-        ['Realisasi', angka(data.total.realisasi, true)],
-        ['Sub-kategori melampaui', angka(data.total.melampaui)],
+      {/* SRS-31: kartu Ditransfer s.d. <bulan> — nilai, % dari pengajuan, belum ditransfer. */}
+      {data.kartu && !data.kartu.tersedia && <div className="catatan-data">
+        Angka <b>Ditransfer</b> belum dikirim aplikasi PDO (field <code>ditransfer</code> pada
+        <code> budget_usage</code>); kolom dan kartu menampilkan “—”.</div>}
+      {(data.total || data.kartu) && <Statistik data={[
+        [`Pagu s.d. ${bulan[batas-1]}`, angka(data.total?.anggaran, true)],
+        ['Pengajuan PDO', angka(data.total?.pengajuan ?? data.kartu?.pengajuan, true)],
+        [`Ditransfer s.d. ${bulan[batas-1]}`, angka(data.kartu?.nilai, true),
+          data.kartu?.tersedia
+            ? `${angka(data.kartu.persen_pengajuan)}% dari pengajuan${data.kartu.belum_ditransfer == null ? '' : ` · belum ${angka(data.kartu.belum_ditransfer, true)}`}`
+            : 'sumber PDO belum mengirim angka ini'],
+        ['Realisasi', angka(data.total?.realisasi, true)],
+        ['Sub-kategori melampaui', angka(data.total?.melampaui ?? data.baris.filter(r => r.status?.startsWith('melampaui')).length)],
       ]}/>}
       <section className="kartu"><h2>Per sub-kategori PDO</h2><p>Serapan dihitung dari realisasi ÷ pagu kumulatif.</p>
-        <Tabel nama="Serapan per sub-kategori" kolom={['Sub-kategori PDO', 'Anggaran setahun', `Pagu s.d. ${bulan[batas-1]}`, 'Pengajuan', 'Realisasi', 'Serapan', 'Status']} anak={
-          data.baris.length === 0 ? <tr><td colSpan={7}>Belum ada data serapan.</td></tr> :
+        {/* FR-LAP-02: urutan kolom Anggaran setahun → Pagu s.d. → Pengajuan → Ditransfer → Realisasi. */}
+        <Tabel nama="Serapan per sub-kategori" kolom={['Sub-kategori PDO', 'Anggaran setahun', `Pagu s.d. ${bulan[batas-1]}`, 'Pengajuan', 'Ditransfer', 'Realisasi', 'Serapan', 'Status']} anak={
+          data.baris.length === 0 ? <tr><td colSpan={8}>Belum ada data serapan.</td></tr> :
             data.baris.map(r => <tr key={`${r.unit_kode}:${r.subcategory_id}`}>
               <th scope="row"><details><summary>{r.subcategory_name || r.subcategory_id}</summary>
-                <Tabel nama={`Rincian bulanan ${r.subcategory_name || r.subcategory_id}`} kolom={['Bulan','Anggaran','Pengajuan','Realisasi']} anak={r.bulan.map((b,i) =>
-                  <tr key={i}><th scope="row">{bulan[i]}</th><Nominal nilai={b.anggaran}/><Nominal nilai={b.pengajuan}/><Nominal nilai={b.realisasi}/></tr>)} />
+                <Tabel nama={`Rincian bulanan ${r.subcategory_name || r.subcategory_id}`} kolom={['Bulan','Anggaran','Pengajuan','Ditransfer','Realisasi']} anak={r.bulan.map((b,i) =>
+                  <tr key={i}><th scope="row">{bulan[i]}</th><Nominal nilai={b.anggaran}/><Nominal nilai={b.pengajuan}/>
+                    <td className="angka-anggaran">{angka(b.ditransfer, true)}{b.belum_ditransfer != null && <small className="sub-dasbor"> belum {angka(b.belum_ditransfer, true)}</small>}</td>
+                    <Nominal nilai={b.realisasi}/></tr>)} />
               </details></th>
-              <Nominal nilai={r.total.anggaran_setahun}/><Nominal nilai={r.total.anggaran}/><Nominal nilai={r.total.pengajuan}/><Nominal nilai={r.total.realisasi}/>
+              <Nominal nilai={r.total.anggaran_setahun}/><Nominal nilai={r.total.anggaran}/><Nominal nilai={r.total.pengajuan}/>
+              <td className="angka-anggaran">{angka(r.total.ditransfer, true)}
+                {r.total.belum_ditransfer != null && <small className="sub-dasbor"> belum {angka(r.total.belum_ditransfer, true)}</small>}</td>
+              <Nominal nilai={r.total.realisasi}/>
               <td><Progres nilai={r.total.serapan} buruk={Number(r.total.serapan) > 100}/></td>
               <td>{r.status ? statusSerapan[r.status] ?? r.status : '—'}</td>
             </tr>)
