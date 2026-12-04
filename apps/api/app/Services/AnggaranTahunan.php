@@ -23,7 +23,7 @@ final class AnggaranTahunan
 
     private const POS_PROYEK = ['C3'];
 
-    public function __construct(private readonly PenyusunanRkap $susun) {}
+    public function __construct(private readonly PenyusunanRkap $susun, private readonly RealisasiRkap $realisasi) {}
 
     public function laporan(Request $request, int $tahun, string $filter, string $tampilan, ?string $rinci): array
     {
@@ -50,7 +50,7 @@ final class AnggaranTahunan
                 'terisi' => $u['terisi'], ...$u['basis'],
             ])->all(),
             'asumsi' => $this->asumsi($versi, $data, $basis),
-            'kpi' => $this->kpi($nilai, $basis, $konsolidasi, $this->jumlahPusat($data)),
+            'kpi' => $this->kpi($nilai, $basis, $konsolidasi, $this->jumlahPusat($data), $this->sortasi($versi, $units, $data, $nilai, $basis)),
         ];
         if ($label !== null) {
             $hasil['label_versi'] = $label;
@@ -132,9 +132,12 @@ final class AnggaranTahunan
         $luasTm = $kebun ? (string) (clone $areal)->where('fase', 'TM')->sum('luas_ha') : '0';
         $luasTbm = $kebun ? (string) (clone $areal)->whereIn('fase', ['TBM1', 'TBM2', 'TBM3'])->sum('luas_ha') : '0';
         $basisPusat = DB::table('pusat_biaya')->where('rkap_unit_id', $u->id)->pluck('nilai_basis', 'kode');
-        $harga = $kebun ? DB::table('asumsi_tahunan')->where('tahun_anggaran_id', $tahunId)
-            ->where('kebun_kode', $u->kebun_kode)->where('kunci', 'harga_tbs')
+        $asumsiKebun = fn (string $kunci) => $kebun ? DB::table('asumsi_tahunan')->where('tahun_anggaran_id', $tahunId)
+            ->where('kebun_kode', $u->kebun_kode)->where('kunci', $kunci)
             ->where('ref_tidak_ditemukan', false)->value('nilai') : null;
+        $harga = $asumsiKebun('harga_tbs');
+        // ENT-14 (K-37): target potongan sortasi per kebun.
+        $targetSortasi = $asumsiKebun('target_potongan_sortasi');
         // CALC-07: P1 = Σ (kg bulan × harga TBS kebun).
         if ($kebun && $harga !== null) {
             $perBulan = DB::table('produksi_rencana')->where('rkap_unit_id', $u->id)->pluck('kg', 'bulan');
@@ -150,7 +153,7 @@ final class AnggaranTahunan
             'basis' => [
                 'luas_tm' => $luasTm, 'luas_tbm' => $luasTbm, 'kg' => $kg,
                 'bibit' => (string) ($basisPusat['BIB'] ?? 0), 'ekor' => (string) ($basisPusat['TRN'] ?? 0),
-                'harga_tbs' => $harga,
+                'harga_tbs' => $harga, 'target_potongan_sortasi' => $targetSortasi,
             ],
         ];
     }
@@ -303,7 +306,54 @@ final class AnggaranTahunan
         return $pusat;
     }
 
-    private function kpi(array $nilai, array $basis, bool $konsolidasi, array $pusat): array
+    /**
+     * BR-STR-02 / K-37: target potongan sortasi (ditimbang kg) dan realisasi dari SP PKS (MCP-08).
+     * Realisasi `null` sampai X-02 (PNN-T-04 `kg_kirim`/`potongan_kg`) tersedia.
+     */
+    private function sortasi(?object $versi, Collection $units, Collection $data, array $nilai, array $basis): array
+    {
+        $kosong = ['target_persen' => null, 'realisasi_persen' => null, 'kg_kirim' => null, 'pendapatan_sp' => null];
+        $target = BigDecimal::zero();
+        $kg = BigDecimal::zero();
+        foreach ($data as $u) {
+            if ($u['jenis'] !== 'kebun' || $u['basis']['target_potongan_sortasi'] === null || (int) $u['basis']['kg'] <= 0) {
+                continue;
+            }
+            $target = $target->plus(BigDecimal::of($u['basis']['target_potongan_sortasi'])->multipliedBy($u['basis']['kg']));
+            $kg = $kg->plus($u['basis']['kg']);
+        }
+        if ($versi === null || $kg->isZero()) {
+            return $kosong;
+        }
+        // Nilai gabungan ditimbang dengan kg (SRS-37).
+        $hasil = [...$kosong, 'target_persen' => MesinAnggaran::rasio((string) $target, (string) $kg)];
+
+        $kebun = $units->where('jenis', 'kebun')->values()->all();
+        $bulan = min(12, now(config('realisasi.zona_waktu'))->month);
+        $panen = $kebun === [] ? [] : $this->realisasi->ambil((int) $versi->tahun, $kebun, $bulan, ['panen'])['panen'];
+        $kirim = BigDecimal::zero();
+        $potongan = BigDecimal::zero();
+        $sp = BigDecimal::zero();
+        $ada = false;
+        foreach ($panen as $r) {
+            if (($r['kg_kirim'] ?? null) === null || ($r['potongan_kg'] ?? null) === null) {
+                continue;
+            }
+            $ada = true;
+            $kirim = $kirim->plus($r['kg_kirim']);
+            $potongan = $potongan->plus($r['potongan_kg']);
+            $sp = $sp->plus($r['pendapatan_sp'] ?? 0);
+        }
+        if (! $ada || $kirim->isZero()) {
+            return $hasil;
+        }
+        unset($nilai, $basis);
+
+        return [...$hasil, 'realisasi_persen' => MesinAnggaran::rasio((string) $potongan->multipliedBy(100), (string) $kirim),
+            'kg_kirim' => (string) $kirim, 'pendapatan_sp' => (string) $sp];
+    }
+
+    private function kpi(array $nilai, array $basis, bool $konsolidasi, array $pusat, array $sortasi): array
     {
         $hasil = AgregatPos::hasil($nilai, $konsolidasi);
         $kg = $basis['kg'];
@@ -321,8 +371,21 @@ final class AnggaranTahunan
             'laba_kotor_per_ha' => $konsolidasi ? null : MesinAnggaran::rasio($hasil['laba_kotor_kebun'], $ha, 0),
             'capex' => $hasil['capex'],
             'capex_per_ha' => MesinAnggaran::rasio($hasil['capex'], $ha, 0),
-            'potongan_sortasi_persen' => null,
-            'harga_bersih' => null,
+            // BR-STR-02 (K-37): potongan sortasi dan harga bersih.
+            'potongan_sortasi_persen' => [
+                'anggaran' => $sortasi['target_persen'],
+                'realisasi' => $sortasi['realisasi_persen'],
+            ],
+            'harga_bersih' => [
+                // Anggaran = (P1 − A2) ÷ kg × (1 − target ÷ 100).
+                'anggaran' => $sortasi['target_persen'] === null ? null : MesinAnggaran::rasio(
+                    (string) BigDecimal::of($nilai['P1'] ?? 0)->minus($nilai['A2'] ?? 0)
+                        ->multipliedBy(BigDecimal::of(100)->minus($sortasi['target_persen'])),
+                    (string) BigDecimal::of($kg === null || (string) $kg === '0' ? 0 : $kg)->multipliedBy(100)),
+                // Realisasi = (Σ pendapatan SP − realisasi A2) ÷ Σ kg kirim; realisasi A2
+                // belum tersedia di blok ini, jadi tetap `null` sampai X-02 (SRS-37).
+                'realisasi' => null,
+            ],
         ];
     }
 }

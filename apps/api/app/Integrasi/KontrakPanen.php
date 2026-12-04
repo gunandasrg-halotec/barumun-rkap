@@ -35,6 +35,32 @@ final class KontrakPanen
         }
     }
 
+    /** PNN-T-04 (K-37): kg_kirim, potongan_kg, potongan_persen — opsional dan saling konsisten. */
+    private static function sortasi(array $r): bool
+    {
+        foreach (['kg_kirim', 'potongan_kg'] as $field) {
+            $v = $r[$field] ?? null;
+            if ($v !== null && (! is_int($v) || $v < 0)) {
+                return false;
+            }
+        }
+        $persen = $r['potongan_persen'] ?? null;
+        if ($persen !== null && (! is_int($persen) && ! is_float($persen) || ! is_finite((float) $persen) || $persen < 0 || $persen > 100)) {
+            return false;
+        }
+        $kirim = $r['kg_kirim'] ?? null;
+        $potongan = $r['potongan_kg'] ?? null;
+        if ($kirim === null || $potongan === null) {
+            return true;
+        }
+        if ($potongan > $kirim) {
+            return false;
+        }
+        $netto = $r['kg_netto'] ?? null;
+
+        return $netto === null || $kirim - $potongan === $netto;
+    }
+
     public static function hasil(string $tool, mixed $d, array $a): array
     {
         $bulanan = $tool === 'get_realisasi_bulanan';
@@ -80,6 +106,11 @@ final class KontrakPanen
                 if ($bulanan && $field !== 'bjr') {
                     self::cek($v === null || is_int($v));
                 }
+            }
+            // K-37 / PNN-T-04: berat kirim dan potongan sortasi dari SP PKS — field tambahan,
+            // opsional sampai X-02 rilis. `kg_netto = kg_kirim − potongan_kg`.
+            if ($bulanan) {
+                self::cek(self::sortasi($r));
             }
         }
         self::cek($tool !== 'get_production_summary' || count($d[$kunci]) <= 1);

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PanelAnggaranTahunan } from './AnggaranTahunan'
@@ -98,4 +98,24 @@ it('SRS-37: opsi unit sebagai kolom dan tampilan 12 bulan memanggil API-70 denga
   // Filter Head Office mematikan opsi unit sebagai kolom (SRS-37).
   await userEvent.click(screen.getByRole('button', { name: 'Head Office' }))
   expect(calls.mock.calls.some(([url]) => String(url).includes('filter=ho'))).toBe(true)
+})
+
+// S1-14: BR-STR-02, K-37 — KPI potongan sortasi & harga bersih.
+it('BR-STR-02: KPI sortasi menampilkan anggaran dan realisasi "—" sampai X-02', async () => {
+  setup({ 'filter=semua': { ...tahunan, kpi: { ...tahunan.kpi,
+    potongan_sortasi_persen: { anggaran: '5.00', realisasi: null },
+    harga_bersih: { anggaran: '1710.00', realisasi: null } } } })
+  const kartu = (await screen.findByRole('heading', { name: 'KPI kebun penjual TBS' })).closest('section')!
+  const sortasi = within(kartu).getByRole('rowheader', { name: 'Potongan sortasi' }).closest('tr')!
+  expect(within(sortasi).getAllByRole('cell')[0].textContent).toBe('5%')
+  expect(within(sortasi).getAllByRole('cell')[1].textContent).toBe('—')
+  const harga = within(kartu).getByRole('rowheader', { name: 'Harga bersih' }).closest('tr')!
+  expect(within(harga).getAllByRole('cell')[0].textContent).toContain('1.710')
+  expect(within(harga).getAllByRole('cell')[1].textContent).toBe('—')
+})
+
+it('BR-STR-02: target belum ditetapkan ditulis "belum ditetapkan"', async () => {
+  setup()
+  const kartu = (await screen.findByRole('heading', { name: 'KPI kebun penjual TBS' })).closest('section')!
+  expect(within(kartu).getByText('belum ditetapkan')).toBeTruthy()
 })
