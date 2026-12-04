@@ -37,7 +37,8 @@ final class MekariPemetaanTest extends TestCase
         $jm = '00000000-0000-4000-8000-000000000003';
         $input = ['unit_ref' => $bn, 'akun_id' => '101', 'jenis' => 'pendapatan_tbs', 'aktif' => true];
         $this->putJson($url, $input, $this->token('STAFF_KEUANGAN'))->assertForbidden();
-        $this->getJson($url, $this->token('ADMIN'))->assertOk()->assertJsonCount(4, 'data.unit');
+        // ENT-32, K-36: unit kebun + unit ternak + HO dapat dipetakan ke akun Mekari.
+        $this->getJson($url, $this->token('ADMIN'))->assertOk()->assertJsonCount(6, 'data.unit');
         $this->putJson($url, [...$input, 'akun_id' => '999'], $this->token('ADMIN'))->assertUnprocessable();
         $this->putJson($url, $input, $this->token('ADMIN'))->assertOk();
         $this->putJson($url, [...$input, 'akun_id' => '102', 'unit_ref' => $jm], $this->token('MANAJER_KEUANGAN'))->assertOk();

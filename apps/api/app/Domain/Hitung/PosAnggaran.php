@@ -49,6 +49,20 @@ final class PosAnggaran
         };
     }
 
+    /** SRS-09/SRS-30: golongan pos anggaran dari pusat biaya, untuk memisah OPEX/CAPEX/pendapatan. */
+    public const GOLONGAN_PUSAT = [
+        'TM' => 'opex_kebun', 'PNN' => 'opex_kebun', 'ANG' => 'opex_kebun', 'TRK' => 'opex_kebun',
+        'GSK' => 'opex_kebun', 'BUM' => 'opex_kebun', 'TRN' => 'opex_ternak',
+        'HGS' => 'opex_ho', 'HBU' => 'opex_ho', 'HBB' => 'opex_ho',
+        'TBM1' => 'capex', 'TBM2' => 'capex', 'TBM3' => 'capex', 'BIB' => 'capex', 'INV' => 'capex', 'INN' => 'capex',
+        'PDL' => 'pendapatan', 'PTR' => 'pendapatan',
+    ];
+
+    public static function golonganPusat(string $pusatBiaya): string
+    {
+        return self::GOLONGAN_PUSAT[$pusatBiaya] ?? 'opex_kebun';
+    }
+
     public static function golongan(?string $pos): ?string
     {
         return self::DAFTAR[$pos]['golongan'] ?? null;

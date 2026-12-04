@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Domain\Hitung\ArusKas;
 use App\Domain\Hitung\MesinAnggaran;
+use App\Domain\Hitung\PosAnggaran;
 use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
 use Brick\Math\BigDecimal;
@@ -32,7 +33,10 @@ final class LaporanRkap
             }
         }
 
-        return ['versi' => null, 'keterangan' => 'Belum ada RKAP Berlaku untuk tahun ini.',  'unit' => [], 'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'hpp' => null, 'profit_loss' => null]];
+        return ['versi' => null, 'keterangan' => 'Belum ada RKAP Berlaku untuk tahun ini.', 'unit' => [],
+            'total' => ['kg' => null, 'pendapatan' => null, 'biaya' => null, 'opex' => null, 'capex' => null,
+                'cop_kebun' => null, 'hpp_lapangan' => null, 'hpp' => null, 'ebitda' => null,
+                'laba_sebelum_penyusutan_pajak' => null, 'belum_terpetakan' => null, 'laba' => null, 'profit_loss' => null]];
     }
 
     public function serapan(Request $request, int $tahun, ?string $unit, int $bulan): array
@@ -138,6 +142,7 @@ final class LaporanRkap
         $nol = array_fill(0, 12, 0);
         $kosong = array_fill(0, 12, null);
         $anggaranBiaya = $rilBiaya = $anggaranKg = $anggaranPend = $rilKg = $rilSp = $rilTransfer = $pusat = $peta = $perUnit = [];
+        $anggaranPosPend = $rilPos = [];
         $pdoUnit = $this->unitPdo($units);
         $proyekRef = [];
         foreach ($units as $u) {
@@ -149,6 +154,14 @@ final class LaporanRkap
             }
             foreach ($this->anggaran->pohon($u)['pusat_biaya'] as $p) {
                 $kode = $p['kode'];
+                // K-35: pusat biaya pendapatan (PDL/PTR) masuk bagian PENDAPATAN, bukan BIAYA.
+                if (PosAnggaran::golonganPusat($kode) === 'pendapatan') {
+                    foreach ($p['bulan'] as $i => $n) {
+                        $anggaranPosPend[$kode][$i][] = $n;
+                    }
+
+                    continue;
+                }
                 $pusat[$kode][$uid]['anggaran'] = $p['bulan'];
                 foreach ($p['kelompok'] as $g) {
                     foreach ($g['baris'] as $r) {
@@ -212,13 +225,26 @@ final class LaporanRkap
                 $rilSp[$i][] = $r['pendapatan_sp'] ?? null;
             }
         }
+        // K-36 / MCP-13: pendapatan lain-lain, pendapatan ternak, dan beban bunga dari Mekari.
+        foreach ($hasil['mekari_pos'] as $r) {
+            $i = $r['bulan'] - 1;
+            if ($i < $bulan && $r['nilai'] !== null) {
+                $rilPos[$r['jenis']][$i][] = $r['nilai'];
+                if ($r['jenis'] === 'beban_bunga') {
+                    $rilBiaya[$i][] = $r['nilai'];
+                }
+            }
+        }
 
         $seri = fn ($v) => array_map(fn ($i) => ArusKas::jumlah($v[$i] ?? []), range(0, 11));
         $aBiaya = $versi ? array_map(fn ($n) => $n ?? 0, $seri($anggaranBiaya)) : $kosong;
         $rBiaya = $seri($rilBiaya);
-        $barisBiaya = [];
+        // SRS-30 (K-35): BIAYA dipisah OPEX dan CAPEX, masing-masing bersubtotal; total = OPEX + CAPEX.
+        $kelompokBiaya = ['opex' => [], 'capex' => []];
+        $subtotal = ['opex' => ['a' => [], 'r' => []], 'capex' => ['a' => [], 'r' => []]];
         foreach ($pusat as $kode => $us) {
             $label = PenyusunanRkap::PUSAT[$kode] ?? 'Pusat biaya belum terpetakan';
+            $bagianKode = PosAnggaran::golonganPusat($kode) === 'capex' ? 'capex' : 'opex';
             $aPusat = $rPusat = [];
             foreach ($us as $u => $data) {
                 foreach ($data['anggaran'] ?? [] as $i => $n) {
@@ -228,12 +254,37 @@ final class LaporanRkap
                     $rPusat[$i] = [...($rPusat[$i] ?? []), ...$rr];
                 }
             }
-            $barisBiaya[] = ArusKas::baris($kode, $label, $versi ? array_map(fn ($n) => $n ?? 0, $seri($aPusat)) : $kosong, $seri($rPusat), $bulan);
+            // K-36: realisasi beban bunga & bank berasal dari Mekari, bukan PDO.
+            $aSeri = $versi ? array_map(fn ($n) => $n ?? 0, $seri($aPusat)) : $kosong;
+            $rSeri = $kode === 'HBB' ? $seri($rilPos['beban_bunga'] ?? []) : $seri($rPusat);
+            $kelompokBiaya[$bagianKode][] = ArusKas::baris($kode, $label, $aSeri, $rSeri, $bulan);
+            foreach (range(0, 11) as $i) {
+                $subtotal[$bagianKode]['a'][$i][] = $aSeri[$i];
+                $subtotal[$bagianKode]['r'][$i][] = $rSeri[$i];
+            }
             if ($rinci) {
                 foreach ($us as $u => $data) {
-                    $barisBiaya[] = ArusKas::baris($kode.'_'.$u, '↳ '.$u, $data['anggaran'] ?? ($versi ? $nol : $kosong), $seri($data['realisasi'] ?? []), $bulan);
+                    $kelompokBiaya[$bagianKode][] = ArusKas::baris($kode.'_'.$u, '↳ '.$u,
+                        $data['anggaran'] ?? ($versi ? $nol : $kosong), $seri($data['realisasi'] ?? []), $bulan);
                 }
             }
+        }
+        if (isset($rilPos['beban_bunga']) && ! isset($pusat['HBB'])) {
+            $kelompokBiaya['opex'][] = ArusKas::baris('HBB', PenyusunanRkap::PUSAT['HBB'],
+                $versi ? $nol : $kosong, $seri($rilPos['beban_bunga']), $bulan);
+            foreach (range(0, 11) as $i) {
+                $subtotal['opex']['a'][$i][] = $versi ? 0 : null;
+                $subtotal['opex']['r'][$i][] = $seri($rilPos['beban_bunga'])[$i];
+            }
+        }
+        $barisBiaya = [];
+        foreach (['opex' => 'Biaya operasional (OPEX)', 'capex' => 'Investasi (CAPEX)'] as $golongan => $judul) {
+            if ($kelompokBiaya[$golongan] === []) {
+                continue;
+            }
+            $barisBiaya = [...$barisBiaya, ...$kelompokBiaya[$golongan],
+                ArusKas::baris('subtotal_'.$golongan, 'Subtotal '.$judul,
+                    $seri($subtotal[$golongan]['a']), $seri($subtotal[$golongan]['r']), $bulan)];
         }
         $biaya = ArusKas::baris('total_biaya', 'Total biaya', $aBiaya, $rBiaya, $bulan);
         $bagian = ['biaya' => ['kode' => 'biaya', 'nama' => 'Biaya', 'baris' => [...$barisBiaya, $biaya]]];
@@ -264,16 +315,33 @@ final class LaporanRkap
 
             return count($v) === $unitKebun && $v !== [] && ! in_array(null, $v, true) ? array_sum($v) : null;
         }, range(0, 11));
-        $pend = ArusKas::baris('total_pendapatan', 'Total pendapatan (Mekari)', $aPend, $transfer, $bulan);
+        // K-35/K-36: pendapatan lain-lain (P2) dan pendapatan ternak (P3) — anggaran dari pusat biaya
+        // PDL/PTR, realisasi dari Mekari (MCP-13).
+        $barisPendLain = [];
+        $aPendTotal = $aPend;
+        $rPendTotal = $transfer;
+        foreach (['PDL' => ['P2', 'pendapatan_lain', 'Pendapatan lain-lain'],
+            'PTR' => ['P3', 'pendapatan_ternak', 'Pendapatan ternak']] as $pusatKode => [$pos, $jenis, $label]) {
+            if (! isset($anggaranPosPend[$pusatKode]) && ! isset($rilPos[$jenis])) {
+                continue;
+            }
+            $aPos = $versi ? array_map(fn ($n) => $n ?? 0, $seri($anggaranPosPend[$pusatKode] ?? [])) : $kosong;
+            $rPos = $seri($rilPos[$jenis] ?? []);
+            $barisPendLain[] = ArusKas::baris($pos, $label, $aPos, $rPos, $bulan);
+            $aPendTotal = array_map(ArusKas::jumlah(...), array_map(fn ($a, $b) => [$a, $b], $aPendTotal, $aPos));
+            $rPendTotal = array_map(ArusKas::jumlah(...), array_map(fn ($a, $b) => [$a, $b], $rPendTotal, $rPos));
+        }
+        $pend = ArusKas::baris('total_pendapatan', 'Total pendapatan (Mekari)', $aPendTotal, $rPendTotal, $bulan);
         $bagian['pendapatan'] = ['kode' => 'pendapatan', 'nama' => 'Pendapatan', 'baris' => [
             ArusKas::baris('produksi', 'Produksi TBS', $aKg, $rKg, $bulan, 'ton'),
             ArusKas::baris('pendapatan_sp', 'Pendapatan — SP', $aPend, $sp, $bulan),
             ArusKas::baris('pendapatan_mekari', 'Pendapatan — Mekari', $aPend, $transfer, $bulan),
             ArusKas::baris('selisih_sp', 'Selisih Mekari − SP', $kosong, array_map(ArusKas::beda(...), $transfer, $sp), $bulan),
+            ...$barisPendLain,
             $pend,
         ]];
-        $aCash = array_map(ArusKas::beda(...), $aPend, $aBiaya);
-        $rCash = array_map(ArusKas::beda(...), $transfer, $rBiaya);
+        $aCash = array_map(ArusKas::beda(...), $aPendTotal, $aBiaya);
+        $rCash = array_map(ArusKas::beda(...), $rPendTotal, $rBiaya);
         $cash = ArusKas::baris('cash_bulan', 'Posisi cash bulan berjalan', $aCash, $rCash, $bulan);
         $bagian['posisi_cash'] = ['kode' => 'posisi_cash', 'nama' => 'Posisi cash', 'baris' => [
             $cash, ArusKas::baris('cash_kumulatif', 'Posisi cash kumulatif', ArusKas::kumulatif($aCash), ArusKas::kumulatif($rCash), $bulan, kumulatif: true),

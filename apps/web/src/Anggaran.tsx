@@ -2,7 +2,11 @@ import { Fragment, useState } from 'react'
 import { api, GalatApi } from './api'
 import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Angka, type Konteks, type PropsAnggaran, type Unit } from './anggaranBersama'
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
+import { PanelNominalBulanan } from './NominalBulanan'
 import { TombolEkspor } from './Ekspor'
+
+// CALC-02: pusat biaya yang diisi sebagai nominal per bulan di luar templat biaya umum.
+const PUSAT_NOMINAL = ['PDL', 'PTR', 'HBB']
 
 type Daftar = { versi: { id: string; kode: string; status: string; tahun: number }; unit: Unit[]; total: Unit }
 
@@ -28,8 +32,8 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     <section className="kartu">
       <div className="bar-data"><h2>Daftar unit, proyek, dan versi</h2><span className="status-anggaran">{data.versi.status} · {data.versi.kode}</span></div>
       {editable && sesi.peran==='MANAJER_KEUANGAN' && <FormProyek versi={data.versi.id} unit={data.unit} token={sesi.token} kedaluwarsa={kedaluwarsa} muat={muat} tahun={tahun} />}
-      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','Total biaya','HPP Rp/kg','Profit / Loss','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
-        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={10}>{kebun || 'Unit tanpa kebun'}</th></tr>
+      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
+        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={11}>{kebun || 'Unit tanpa kebun'}</th></tr>
           {data.unit.filter(u => u.kebun_kode === kebun).map(u => <tr key={u.id}><th><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama || u.unit_kode}</a></th><td>{u.status_siap}</td><NilaiUnit unit={u} />
             <td>{editable && u.jenis === 'kebun' && <a href={`#/impor/${encodeURIComponent(u.unit_kode)}`} aria-label={`Impor Excel ${u.unit_kode}`} className="tombol-data">Impor</a>}</td></tr>)}
         </Fragment>)}
@@ -50,9 +54,15 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
   </div>
 }
 
+// FR-RKP-01 (K-35): urutan kolom PRD; HO dan Ternak hanya kolom yang relevan (BR-HO-01, BR-TRK-01).
+const KOLOM_UNIT = ['kg','ton_ha','pendapatan','rp_kg','opex','capex','cop_kebun','laba'] as const
+const KOLOM_HO = ['opex','capex']
+const KOLOM_TERNAK = ['pendapatan','opex','capex','laba']
+
 function NilaiUnit({unit}: {unit:Unit}) {
-  return <>{(['kg','ton_ha','pendapatan','rp_kg','biaya','hpp','profit_loss'] as const).map(k =>
-    <td key={k} className="angka-anggaran">{angka(unit.jenis === 'ho' && k !== 'biaya' ? null : unit[k], !['kg','ton_ha'].includes(k))}</td>)}</>
+  const relevan = unit.jenis === 'ho' ? KOLOM_HO : unit.jenis === 'ternak' ? KOLOM_TERNAK : null
+  return <>{KOLOM_UNIT.map(k =>
+    <td key={k} className="angka-anggaran">{angka(relevan && !relevan.includes(k) ? null : unit[k], !['kg','ton_ha'].includes(k))}</td>)}</>
 }
 
 type Ringkas = { id: string; total: Angka; bulan: Angka[] }
@@ -73,6 +83,7 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
   const [validasi, setValidasi] = useState<Validasi>()
   const [pesan, setPesan] = useState('')
   const [tampilRkb, setTampilRkb] = useState(false)
+  const [nominal, setNominal] = useState<string>()
   async function validasiUnit() {
     setPesan('')
     try { setValidasi(await api<Validasi>(`${jalur}/validasi`, { token:k.token })) }
@@ -106,7 +117,11 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
       {data && <div className="tabel-data"><table><thead><tr><th>Pusat biaya / kelompok kegiatan</th><th>Total setahun</th>{bulanAktif && bulan.map(b=><th key={b}>{b}</th>)}</tr></thead><tbody>
         {data.pusat_biaya.map(p=><Fragment key={p.id}>
           <tr className="grup-anggaran"><th><button type="button" aria-expanded={terbuka.includes(p.id)} onClick={()=>setTerbuka(x=>x.includes(p.id)?x.filter(id=>id!==p.id):[...x,p.id])}>{terbuka.includes(p.id)?'▾':'▸'} {p.nama}</button></th>{sel(p)}</tr>
-          {terbuka.includes(p.id) && p.kelompok.map(g=><Fragment key={g.id}>
+          {/* FR-RKP-15 (a)/(c): pusat biaya nominal bulanan diisi di grid tersendiri, bukan Level 2. */}
+          {terbuka.includes(p.id) && PUSAT_NOMINAL.includes(p.kode) && <tr><td colSpan={bulanAktif ? 14 : 2}>
+            <button className="tombol-data" type="button" onClick={()=>setNominal(x=>x===p.kode?undefined:p.kode)}>
+              {nominal===p.kode ? 'Tutup nominal bulanan' : 'Isi nominal bulanan'}</button></td></tr>}
+          {terbuka.includes(p.id) && !PUSAT_NOMINAL.includes(p.kode) && p.kelompok.map(g=><Fragment key={g.id}>
             <tr><th>{g.nama} {k.bolehUbah && <button className="tombol-data" type="button" onClick={()=>setDetail({kelompok:g})}>＋ Rincian</button>}</th>{sel(g)}</tr>
             {g.baris.map(b=><tr key={b.id}><td className="anak-anggaran"><button className="tautan-anggaran" type="button" onClick={()=>setDetail({kelompok:g,id:b.id})}>{b.uraian}</button></td>{sel(b)}</tr>)}
           </Fragment>)}
@@ -114,6 +129,7 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
       </tbody></table></div>}
       <p className="mt-2">Nominal dihitung dari rincian, bukan diisi langsung pada Level 1.</p>
     </section>
+    {nominal && <PanelNominalBulanan key={nominal} {...k} pusat={nominal} />}
     {tampilRkb && <PanelRkb {...k} />}
     {detail && <Rincian key={detail.id || detail.kelompok.id} {...k} {...detail} tutup={()=>setDetail(undefined)} muat={()=>{muat(); k.muatRingkasan()}} />}
   </>

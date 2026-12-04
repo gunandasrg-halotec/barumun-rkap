@@ -61,6 +61,69 @@
             "date": "31/12/2025",
             "balance_raw": 30000
           }
+        },
+        {
+          "subheader": "(4-101) Pendapatan Lain-lain BN",
+          "ending_balance": {
+            "debit_raw": 0,
+            "credit_raw": 250,
+            "balance_raw": 250
+          },
+          "content": [
+            {
+              "transaction": {
+                "date": "06/01/2026",
+                "debit_raw": 0,
+                "credit_raw": 250
+              }
+            }
+          ],
+          "beginning_balance": {
+            "date": "31/12/2025",
+            "balance_raw": 0
+          }
+        },
+        {
+          "subheader": "(4-201) Pendapatan Ternak KP",
+          "ending_balance": {
+            "debit_raw": 0,
+            "credit_raw": 800,
+            "balance_raw": 800
+          },
+          "content": [
+            {
+              "transaction": {
+                "date": "06/01/2026",
+                "debit_raw": 0,
+                "credit_raw": 800
+              }
+            }
+          ],
+          "beginning_balance": {
+            "date": "31/12/2025",
+            "balance_raw": 0
+          }
+        },
+        {
+          "subheader": "(6-901) Beban Bunga & Bank HO",
+          "ending_balance": {
+            "debit_raw": 600,
+            "credit_raw": 0,
+            "balance_raw": -600
+          },
+          "content": [
+            {
+              "transaction": {
+                "date": "06/01/2026",
+                "debit_raw": 600,
+                "credit_raw": 0
+              }
+            }
+          ],
+          "beginning_balance": {
+            "date": "31/12/2025",
+            "balance_raw": 0
+          }
         }
       ]
     }

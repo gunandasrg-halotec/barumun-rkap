@@ -50,15 +50,15 @@ it('API-63/BR-HO-01: tabel biaya HO tidak memuat pendapatan dan realisasi kosong
   expect(request.mock.calls.some(([url]) => url.includes('filter=ho'))).toBe(true)
 })
 
-it('API-60/64: lima kartu berurutan dan filter konsolidasi diteruskan', async () => {
+it('API-60/64, FR-LAP-01: enam kartu OPEX/CAPEX berurutan dan filter konsolidasi diteruskan', async () => {
   const request = vi.fn(async (path: string) => path.includes('/laporan/dasbor')
-    ? sukses({ versi: { ...versi, status: 'draf' }, label_versi: 'Draf — belum disahkan', unit: [], total: { kg: 1000, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
+    ? sukses({ versi: { ...versi, status: 'draf' }, label_versi: 'Draf — belum disahkan', unit: [], total: { kg: 1000, pendapatan: 3000, biaya: 2000, opex: 1800, capex: 200, cop_kebun: 18, hpp_lapangan: 20, hpp: 20, ebitda: 1200, belum_terpetakan: 0, profit_loss: 1200 } })
     : sukses({ versi, baris: [{ kode: 'biaya', nama: 'Pemeliharaan', total: 25, bulan: [25] }] }))
   vi.stubGlobal('fetch', request)
   const { container } = render(<PanelDasbor {...konteks}/>)
   await screen.findByText('Draf — belum disahkan')
-  await screen.findByText('Profit / Loss')
-  expect(Array.from(container.querySelectorAll('.grid-kpi p'), h => h.textContent)).toEqual(['Produksi TBS', 'Pendapatan TBS', 'Total biaya', 'HPP', 'Profit / Loss'])
+  await screen.findByText('Laba (EBITDA)')
+  expect(Array.from(container.querySelectorAll('.grid-kpi p'), h => h.textContent)).toEqual(['Produksi TBS', 'Pendapatan', 'Biaya operasional (OPEX)', 'COP kebun', 'Laba (EBITDA)', 'CAPEX'])
   await userEvent.selectOptions(screen.getByLabelText('Tingkat konsolidasi'), 'kategori')
   expect(await screen.findByRole('rowheader', { name: 'Pemeliharaan' })).toBeTruthy()
   expect(request.mock.calls.some(([url]) => url.endsWith('tingkat=kategori'))).toBe(true)
@@ -69,7 +69,7 @@ it('FR-LAP-01: dasbor memakai status, produksi, dan komposisi biaya dari API', a
     if (path.includes('/laporan/dasbor')) return sukses({ versi, unit: [
       { id: 'kp-id', unit_kode: 'KP', nama: 'Kota Pinang', kebun_kode: 'KP', jenis: 'kebun', status_siap: 'siap', kg: 2500, biaya: 2000 },
       { id: 'ho-id', unit_kode: 'HO', nama: 'Head Office', kebun_kode: 'HO', jenis: 'ho', status_siap: 'belum', kg: null, biaya: 0 },
-    ], total: { kg: 2500, pendapatan: 3000, biaya: 2000, hpp: 20, profit_loss: 1000 } })
+    ], total: { kg: 2500, pendapatan: 3000, biaya: 2000, opex: 1800, capex: 200, cop_kebun: 18, hpp_lapangan: 20, hpp: 20, ebitda: 1200, belum_terpetakan: 0, profit_loss: 1200 } })
     if (path.includes('/versi/versi/unit/kp-id/pohon')) return sukses({ total: 2000, pusat_biaya: [{ kode: 'TM', nama: 'Pemeliharaan TM', total: 1000 }] })
     return sukses({ versi, baris: [] })
   })
@@ -113,4 +113,23 @@ it('API-65: mengirim parameter ekspor dan unduhan privat memakai bearer', async 
   }) }))
   await userEvent.click(await screen.findByRole('button', { name: 'Unduh' }))
   expect(request).toHaveBeenCalledWith('/api/v1/ekspor/e/unduh?signature=uji', expect.objectContaining({ headers: { Authorization: 'Bearer uji' } }))
+})
+
+// SRS-30, FR-LAP-07 (K-35): BIAYA dipisah OPEX dan CAPEX, masing-masing bersubtotal.
+it('API-63: subtotal OPEX dan CAPEX ditebalkan dan mendahului total biaya', async () => {
+  const baris = (kode: string, nama: string) => ({ kode, nama, bulan: [nominal], total: nominal, setahun: 1500 })
+  vi.stubGlobal('fetch', vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
+    versi, bulan_sd: 1, kartu: [],
+    bagian: [{ kode: 'biaya', nama: 'BIAYA', baris: [
+      baris('TM', 'Pemeliharaan TM'), baris('subtotal_opex', 'Subtotal Biaya operasional (OPEX)'),
+      baris('TBM1', 'Pemeliharaan TBM I'), baris('subtotal_capex', 'Subtotal Investasi (CAPEX)'),
+      baris('total_biaya', 'Total biaya'),
+    ] }],
+  })))
+  render(<PanelArusKas {...konteks}/>)
+  const opex = (await screen.findByRole('rowheader', { name: 'Subtotal Biaya operasional (OPEX)' })).closest('tr')!
+  expect(opex.className).toContain('baris-total')
+  const urut = Array.from(document.querySelectorAll('tbody th[scope="row"]'), h => h.textContent)
+  expect(urut).toEqual(['Pemeliharaan TM', 'Subtotal Biaya operasional (OPEX)', 'Pemeliharaan TBM I',
+    'Subtotal Investasi (CAPEX)', 'Total biaya'])
 })

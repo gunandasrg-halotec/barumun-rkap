@@ -92,7 +92,8 @@ export function PanelArusKas(k: Konteks) {
             </thead>
             <tbody>{bagian.map(g => <Fragment key={g.kode}>
               <tr className="grup-anggaran"><th colSpan={41} scope="rowgroup">{g.nama}</th></tr>
-              {g.baris.map(r => <tr key={r.kode}><th scope="row">{r.nama}</th>
+              {/* SRS-30 (K-35): subtotal OPEX/CAPEX dan total ditebalkan seperti baris grup. */}
+              {g.baris.map(r => <tr key={r.kode} className={r.kode.startsWith('subtotal_') || r.kode.startsWith('total_') ? 'baris-total' : undefined}><th scope="row">{r.nama}</th>
                 {[...bulan.map((_, i) => r.bulan[i] ?? kosong), r.total ?? kosong].map((o, i) =>
                   <NilaiArus key={i} data={o} biaya={g.kode === 'biaya'} uang={!['kg','ton'].includes(r.satuan ?? '')}/>)}
                 <td className="angka-anggaran">{angka(r.setahun, !['kg','ton'].includes(r.satuan ?? ''))}</td>

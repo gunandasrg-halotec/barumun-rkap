@@ -14,6 +14,9 @@ export type Unit = {
   id: string; unit_kode: string; kebun_kode: string; jenis: string; status_siap: string; nama?: string; unit_ref?: string; proyek_id?: string
   kg?: Angka; ton_ha?: Angka; pendapatan?: Angka; rp_kg?: Angka; biaya?: Angka; hpp?: Angka; profit_loss?: Angka
   luas_tm?: Angka; biaya_tm_per_ha?: Angka
+  // CALC-04, K-35: OPEX/CAPEX, COP kebun, HPP lapangan, dan laba tanpa CAPEX.
+  opex?: Angka; capex?: Angka; cop_kebun?: Angka; hpp_lapangan?: Angka; laba?: Angka
+  ebitda?: Angka; laba_sebelum_penyusutan_pajak?: Angka; belum_terpetakan?: Angka
 }
 export type Konteks = { token: string; kedaluwarsa: () => void; versi: string; unit: Unit; tahun: string; bolehUbah: boolean; peran: string }
 

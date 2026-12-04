@@ -72,13 +72,20 @@ export function PanelDasbor(k: Konteks) {
       <SumberLaporan meta={data.meta} />
       <div className="catatan-data">{data.versi ? <>RKAP {k.tahun} · {data.versi.kode} · <b>{data.label_versi ?? labelStatusVersi(data.versi.status ?? 'disahkan')}</b>. {unit.length > 0 && <>{siap} dari {unit.length} unit/proyek dalam cakupan berstatus siap.</>}</> : data.keterangan ?? 'Belum ada RKAP Berlaku untuk tahun ini.'}</div>
       {!!data.versi && data.total && <>
+        {/* FR-LAP-01 (K-35): urutan kartu Produksi, Pendapatan, OPEX, COP kebun, Laba (EBITDA), CAPEX. */}
         <Statistik data={[
           ['Produksi TBS', ton(data.total.kg), berproduksi.map(u => `${u.unit_kode} ${ton(u.kg)}`).join(' · ')],
-          ['Pendapatan TBS', rupiahRingkas(data.total.pendapatan), berproduksi.map(u => `${u.unit_kode} ${u.rp_kg == null ? 'harga belum ditetapkan' : `${angka(u.rp_kg, true)}/kg`}`).join(' · ')],
-          ['Total biaya', rupiahRingkas(data.total.biaya), berbiaya.map(u => u.unit_kode).join(', ')],
-          ['HPP', data.total.hpp == null ? angka(data.total.hpp) : `${angka(data.total.hpp, true)}/kg`, berproduksi.filter(u => u.hpp != null).map(u => `${u.unit_kode} ${angka(u.hpp, true)}`).join(' · ')],
-          ['Profit / Loss', <span className={Number(data.total.profit_loss) < 0 ? 'angka-buruk' : ''}>{rupiahRingkas(data.total.profit_loss)}</span>, 'Pendapatan − total biaya'],
+          ['Pendapatan', rupiahRingkas(data.total.pendapatan), berproduksi.map(u => `${u.unit_kode} ${u.rp_kg == null ? 'harga belum ditetapkan' : `${angka(u.rp_kg, true)}/kg`}`).join(' · ')],
+          ['Biaya operasional (OPEX)', rupiahRingkas(data.total.opex), berbiaya.map(u => u.unit_kode).join(', ')],
+          ['COP kebun', data.total.cop_kebun == null ? angka(null) : `${angka(data.total.cop_kebun, true)}/kg`,
+            data.total.hpp_lapangan == null ? 'A1–A6 ÷ kg TBS' : `A1–A6 ÷ kg TBS · HPP lapangan ${angka(data.total.hpp_lapangan, true)}/kg`],
+          ['Laba (EBITDA)', <span className={Number(data.total.ebitda) < 0 ? 'angka-buruk' : ''}>{rupiahRingkas(data.total.ebitda)}</span>,
+            'Pendapatan − OPEX di luar bunga; CAPEX tidak masuk laba rugi'],
+          ['CAPEX', rupiahRingkas(data.total.capex), 'Pemel. TBM, bibitan, tanam ulang, investasi non-tanaman'],
         ]} />
+        {Number(data.total.belum_terpetakan) > 0 && <p className="catatan-data">
+          {rupiahRingkas(data.total.belum_terpetakan)} biaya berada di kelompok kegiatan yang belum punya pos anggaran
+          dan tidak masuk OPEX maupun CAPEX (BR-STR-01).</p>}
         <div className="grid-data panel-dasbor">
           <section className="kartu anggaran">
             <h3>Status penyusunan per unit</h3><p className="sub-dasbor">Unit harus berstatus <b>Siap</b> sebelum RKAP konsolidasi dapat diajukan.</p>

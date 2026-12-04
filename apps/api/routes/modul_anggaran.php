@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BiayaUmumController;
+use App\Http\Controllers\NominalBulananController;
 use App\Http\Controllers\PosAnggaranController;
 use App\Http\Controllers\ProduksiRkbController;
 use App\Http\Controllers\ProyekWbdController;
@@ -14,6 +15,9 @@ Route::prefix('versi/{versi}/unit/{unit}')->group(function (): void {
     Route::put('produksi', [ProduksiRkbController::class, 'simpanProduksi']);
     Route::get('rkb', [ProduksiRkbController::class, 'rkb']);
     Route::put('rkb', [ProduksiRkbController::class, 'simpanRkb']);
+    // FR-RKP-15 (a)/(c), BR-TRK-01: nominal bulanan pendapatan lain-lain, ternak, dan beban bunga.
+    Route::get('nominal/{pusat}', [NominalBulananController::class, 'baca']);
+    Route::put('nominal/{pusat}', [NominalBulananController::class, 'simpan']);
 });
 // API-71
 Route::get('kelompok/{id}/pos-anggaran', [PosAnggaranController::class, 'baca'])->whereUuid('id');

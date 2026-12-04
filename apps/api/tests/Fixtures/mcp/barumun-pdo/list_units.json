@@ -34,5 +34,11 @@
     "code": "HO",
     "name": "Head Office",
     "is_active": true
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000007",
+    "code": "KP-Ternak",
+    "name": "Unit Usaha Ternak",
+    "is_active": true
   }
 ]
