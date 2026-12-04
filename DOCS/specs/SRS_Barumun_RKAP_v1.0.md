@@ -183,8 +183,8 @@ Pembatasan per jenis unit (ERR-RKP-02):
 (pemupukan & jangkos `A3`; jalan, jembatan & parit `A5`; lainnya `A4`); `GSK`→`A6`; `BUM`→ dari ENT-23 (`A5` untuk
 kelompok templat 4–6, `A6` lainnya); `TRN`→`T`; `HGS`→`B1`; `HBU`→`B2`; `HBB`→`B3`; `TBM1..3`→`C1`; `BIB`→`C2`;
 `INV`→`C3`; `INN`→`C4`; `PDL`→`P2`; `PTR`→`P3`. Kelompok tanpa pos tidak menghalangi simpan, tetapi membuat unit
-tidak *siap* (SRS-33) dan tampil di baris *Belum terpetakan* (SRS-36). Kelompok pada pusat biaya `PDL`/`PTR` hanya
-boleh ber-pos `P2`/`P3`; pusat biaya lain tidak boleh ber-pos golongan pendapatan (ERR-RKP-03).
+tidak *siap* (SRS-33) dan tampil di baris *Belum terpetakan* (SRS-37). Kelompok pada pusat biaya `PDL`/`PTR` hanya
+boleh ber-pos `P2`/`P3`; pusat biaya lain tidak boleh ber-pos golongan pendapatan (ERR-RKP-04).
 
 **SRS-10 — Uang dan pembulatan (BR-HIT-04).** Kolom antara (`volume`, `dosis`, `konversi`, `rotasi`, `tarif`,
 `faktor_alokasi`) bertipe `numeric(20,6)`. `total` disimpan `numeric(20,2)`; `baris_bulan.nilai` dan `pagu.nilai`
@@ -369,7 +369,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | API-67 | `GET /ekspor/{id}/unduh` (URL bertanda tangan, 24 jam) | Unduh hasil ekspor | FR-LAP-04, SRS-35 |
 | API-68 | `POST /laporan/realisasi/buka-ulang` `{tahun, bulan, alasan}` | Buka ulang periode realisasi final (MANAJER_KEUANGAN, diaudit) | BR-PND-02, SRS-30 |
 | API-69 | `POST /laporan/realisasi/tutup` `{tahun, bulan}` | Tutup kembali periode yang dibuka ulang (MANAJER_KEUANGAN, diaudit) | BR-PND-02, SRS-30 |
-| API-70 | `GET /laporan/anggaran-tahunan?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho|ternak&tampilan=pos|unit|bulan&rinci=<pos>` | Anggaran tahunan dalam struktur pos anggaran (SRS-36, CALC-10); `rinci` mengembalikan pusat biaya › kelompok asal pos | FR-LAP-08 |
+| API-70 | `GET /laporan/anggaran-tahunan?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho|ternak&tampilan=pos|unit|bulan&rinci=<pos>` | Anggaran tahunan dalam struktur pos anggaran (SRS-37, CALC-10); `rinci` mengembalikan pusat biaya › kelompok asal pos | FR-LAP-08 |
 | API-71 | `GET/PUT /kelompok/{id}/pos-anggaran` | Lihat/ubah pos anggaran kelompok (ADMIN; diaudit); master default lewat API-12 (`kegiatan.pos_anggaran_default`) | FR-RKP-16 |
 
 ---
@@ -547,7 +547,7 @@ dipantau web.
 - Biaya PDO pada sub-kategori yang dipakai lebih dari satu pusat biaya dalam unit yang sama tetap masuk total biaya dan
   ditampilkan di baris **"Belum terpetakan ke pusat biaya"** (K-32).
 
-**SRS-36 — Anggaran Tahunan (FR-LAP-08, API-70, K-35).**
+**SRS-37 — Anggaran Tahunan (FR-LAP-08, API-70, K-35).**
 - Versi yang dipakai sama dengan API-60 (Berlaku; bila belum ada, Draf terakhir dengan `label_versi`).
 - `tampilan=pos`: baris ENT-35 berurutan Pendapatan (P1–P3, total) → OPEX kebun (A1–A6, total, laba kotor kebun) →
   OPEX ternak (T, laba ternak) → OPEX HO (B1–B3) → EBITDA, laba sebelum penyusutan & pajak → CAPEX (C1–C4, total) →
@@ -610,8 +610,8 @@ berbeda dari norma.
 | ERR-AUTH-03 | 403 | Unit di luar cakupan pengguna |
 | ERR-RKP-01 | 409 | Versi terkunci (bukan draf/dikembalikan) |
 | ERR-RKP-02 | 422 | Jenis pusat biaya tidak sesuai jenis unit (SRS-09) |
-| ERR-RKP-03 | 422 | Pos anggaran tidak sesuai pusat biaya: pos pendapatan hanya untuk `PDL`/`PTR` (SRS-09a) |
 | ERR-RKP-03 | 422 | Baris `nominal_bulanan` di pusat biaya yang tidak mengizinkannya |
+| ERR-RKP-04 | 422 | Pos anggaran tidak sesuai pusat biaya: pos pendapatan hanya untuk `PDL`/`PTR` (SRS-09a) |
 | ERR-HIT-01 | 422 | Konversi = 0 |
 | ERR-HIT-02 | 422 | Faktor alokasi di luar (0, 1] |
 | ERR-HIT-03 | 422 | Tarif ditimpa tanpa alasan |
@@ -684,7 +684,7 @@ sebelum tool dirilis.
 | ~~IS-11~~ | MCP-13, ENT-32 | **Ditutup (K-33)** — akun pendapatan per unit kebun |
 | ~~IS-12~~ | SRS-30 `rpl_sumber_realisasi` | **Ditutup — `pmo` (K-29)** |
 | IS-15 | ENT-04 unit `ternak`: kode unit PDO ternak, sub-kategori PDO ternak, rincian pendapatan ternak | Unit ternak memakai unit PDO ternak yang ada; pendapatan ternak nominal per bulan per jenis penjualan |
-| IS-16 | SRS-36 KPI `harga_bersih`, `potongan_sortasi_persen` | Dikirim `null`; butuh tool tambahan Aplikasi Panen |
+| IS-16 | SRS-37 KPI `harga_bersih`, `potongan_sortasi_persen` | Dikirim `null`; butuh tool tambahan Aplikasi Panen |
 | IS-17 | ENT-30 realisasi P2, P3, B3 (tidak lewat PDO) | Belum ada realisasi; rencana dari Mekari per akun dengan pemetaan pos ↔ akun seperti ENT-32 |
 | IS-14 | Baris biaya umum tanpa sub-kategori PDO yang tepat | Dipetakan ke sub-kategori terdekat dan ditandai; pagu sub-kategori baru setelah SRS PDO `PDO-MST` diterapkan |
 
@@ -721,7 +721,7 @@ sebelum tool dirilis.
 | FR-LAP-04 | API-65..67, SRS-32, JOB-04 | tombol Ekspor |
 | FR-LAP-05/06 | API-64/55 | — |
 | FR-LAP-07, BR-PND-02, BR-HO-01 | API-63, SRS-30, ENT-30, JOB-06, MCP-04/08/11/13/14 | `bulanan` |
-| FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, K-35 | API-70, SRS-36, CALC-04/10, ENT-35 | `anggaran` |
+| FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, K-35 | API-70, SRS-37, CALC-04/10, ENT-35 | `anggaran` |
 | FR-RKP-15, BR-TRK-01 | SRS-09 (`INN`, `PDL`, `HBB`, `TRN`, `PTR`), ENT-04 `ternak`, CALC-02 | `rkap`, `anggaran` (Ternak) |
 | FR-RKP-16 | SRS-09a, ENT-06/09/23, API-71 | `anggaran` (rincian pos) |
 | NFR-01..10 | §13 | — |
@@ -747,7 +747,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
-| 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-36 baru; ERR-RKP-03; IS-15–17; Lampiran A. |
+| 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
 | 1.0 | 2026-12-02 | K-34: API-63/SRS-30 filter `unit:<kode>` — anggaran & realisasi BN dan JM terpisah. |
 | 1.0 | 2026-12-02 | K-33: ENT-32 pemetaan unit ↔ akun pendapatan Mekari (BN dan JM terpisah); MCP-13 memakai mutasi akun (general ledger); IS-11 ditutup. |
