@@ -282,3 +282,24 @@ h1 { font-size: 19px; font-weight: 850; }
 .app .tabel-data thead th:first-child { background: var(--hijau); }
 .app .anggaran-tahunan .kode-pos { color: #d9f5e7; }
 .app .anggaran-tahunan tbody .kode-pos { color: var(--hijau); }
+
+/* ------------------------------------------------------------------
+   S1-08 / S1-09 — mode Presentasi (SRS-04, FR-LAP-07/08): lapisan layar
+   penuh di klien; kolom pos menempel di kiri, header menempel di atas.
+   ------------------------------------------------------------------ */
+body.presentasi-aktif { overflow: hidden; }
+.lapisan-presentasi { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; background: #fff; }
+.kepala-presentasi { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 22px; border-bottom: 1px solid var(--garis); }
+.judul-presentasi { font-size: 20px; font-weight: 850; }
+.isi-presentasi { flex: 1; overflow: auto; }
+.tabel-presentasi { width: 100%; font-size: 13px; border-collapse: separate; border-spacing: 0; }
+.tabel-presentasi th, .tabel-presentasi td { padding: 7px 9px; text-align: start; white-space: nowrap; }
+.tabel-presentasi thead th { position: sticky; top: 0; z-index: 3; text-align: center; }
+.tabel-presentasi thead tr:nth-child(2) th { top: 36px; }
+.tabel-presentasi thead tr:first-child th { height: 36px; }
+/* Kolom pos menempel di kiri (NFR-08). */
+.tabel-presentasi .kolom-pos { position: sticky; left: 0; z-index: 2; min-width: 320px; }
+.tabel-presentasi thead .kolom-pos { z-index: 4; text-align: start; vertical-align: bottom; }
+.tabel-presentasi td.kolom-total, .tabel-presentasi tbody th.kolom-total { background: #f4f9f6; }
+.tabel-presentasi .label-kosong { display: block; font-size: 10px; font-weight: 700; color: #fde68a; text-transform: none; letter-spacing: 0; }
+.tabel-presentasi tbody .baris-item td { font-size: 12.5px; }

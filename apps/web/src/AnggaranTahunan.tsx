@@ -3,6 +3,8 @@ import { angka, bulan, Statistik, type Angka } from './anggaranBersama'
 import { StatusData, useData, type Konteks, type Referensi } from './DataDasar'
 import { SumberLaporan, type MetaLaporan, type VersiLaporan } from './Laporan'
 import { TombolEkspor } from './Ekspor'
+import { TombolPresentasi } from './Presentasi'
+import { PresentasiAnggaran } from './PresentasiAnggaran'
 
 export type PosAnggaran = {
   kode: string; nama: string; golongan: string; ukuran: string
@@ -45,6 +47,7 @@ export function PanelAnggaranTahunan(k: Konteks) {
   const [kolomUnit, setKolomUnit] = useState(false)
   const [perBulan, setPerBulan] = useState(false)
   const [terbuka, setTerbuka] = useState<string[]>([])
+  const [presentasi, setPresentasi] = useState(false)
   const refs = useData<Referensi>('/referensi/unit', k)
   const kebunUnit = refs.data?.kebun ?? []
   const opsi = [
@@ -99,6 +102,8 @@ export function PanelAnggaranTahunan(k: Konteks) {
             <p>Klik pos untuk melihat item biaya (pusat biaya › kelompok kegiatan) dan unit asalnya.</p></div>
           <button className="tombol-data" type="button" onClick={() => setTerbuka(data.pos.map(p => p.kode))}>Buka semua</button>
           <button className="tombol-data" type="button" onClick={() => setTerbuka([])}>Tutup semua</button>
+          {/* FR-LAP-08: tombol Presentasi di kartu Anggaran per pos (SRS-04). */}
+          <TombolPresentasi buka={() => setPresentasi(true)} />
         </div>
         <div className="tabel-data" role="region" aria-label="Anggaran per pos" tabIndex={0}>
           <table><thead>
@@ -130,6 +135,8 @@ export function PanelAnggaranTahunan(k: Konteks) {
           </tbody></table>
         </div>
       </section>
+      {presentasi && <PresentasiAnggaran {...k} filter={filter}
+        label={opsi.find(o => o.kode === filter)?.nama ?? filter} tutup={() => setPresentasi(false)} />}
     </>}
   </div>
 }
