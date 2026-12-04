@@ -1,20 +1,22 @@
 # SRS-01, SRS-22, SRS-35, SRS-36, NFR-09
 name: CD
 
-# Otomatis setelah CI di main lulus, atau manual lewat Actions → CD → Run workflow.
-# Kode dikirim dari GitHub ke server dalam bentuk git bundle (server tidak perlu kredensial GitHub), lalu di server:
-# cadangan database → git reset ke commit rilis → composer/npm install + build → migrate --force → muat ulang layanan
-# → cek kesehatan API dan MCP → kembali ke commit sebelumnya bila gagal.
-# File .env di server tidak disentuh. Rilis dibatalkan bila ada perubahan lokal pada file yang dilacak git di server.
+# Otomatis setiap kali CI di main lulus (setelah variabel repositori CD_AKTIF=true), atau manual
+# lewat Actions → CD → Run workflow. Kode dikirim dari GitHub ke server dalam bentuk git bundle
+# (server tidak perlu kredensial GitHub), lalu dijalankan oleh infra/deploy/rilis.sh:
+# cadangan database → reset ke commit rilis → build → migrate --force → muat ulang layanan →
+# cek kesehatan → kembalikan kode bila gagal. Berkas .env di server tidak disentuh.
 #
-# PENTING: pengembalian otomatis hanya mengembalikan KODE. Migrasi yang sudah berjalan tidak dibatalkan;
-# gunakan cadangan `${DEPLOY_DIR}/.rilis/` atau runbook `infra/backup/README.md` bila skema perlu dikembalikan.
+# PENTING: pengembalian otomatis hanya mengembalikan KODE. Migrasi yang sudah berjalan tidak
+# dibatalkan; pakai cadangan ${DEPLOY_DIR}/.rilis/ atau runbook infra/backup/README.md.
 #
-# Pengaturan (Settings → Secrets and variables → Actions):
-#   Secrets  : SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS
-#   Variables: SSH_HOST, SSH_USER, DEPLOY_DIR (opsional, default /var/www/rkap)
-#              API_HEALTH_URL, MCP_HEALTH_URL (opsional; kosong = cek kesehatan HTTP dilewati)
-#              SERVICE_API, SERVICE_WORKER, SERVICE_SCHEDULER, SERVICE_MCP (opsional; unit systemd yang di-restart)
+# Pengaturan (Settings → Environments → production):
+#   Secrets  : SSH_PRIVATE_KEY (isi bpn.pem untuk server bersama Barumun, atau kunci deploy khusus),
+#              SSH_KNOWN_HOSTS
+#   Variables: SSH_HOST, SSH_USER, DEPLOY_DIR (opsional, default /var/www/rkap),
+#              API_HEALTH_URL, MCP_HEALTH_URL, SITE_URL (opsional),
+#              SERVICE_API, SERVICE_WORKER, SERVICE_SCHEDULER, SERVICE_MCP (opsional)
+# Pengaturan (Settings → Variables): CD_AKTIF=true untuk menyalakan rilis otomatis.
 on:
   workflow_run:
     workflows: [CI]
@@ -28,22 +30,23 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: read # membaca hasil CI untuk SHA yang dirilis
 
 concurrency:
   group: rilis-rkap
   cancel-in-progress: false
 
 jobs:
-  # Selama variabel SSH_HOST belum diisi, CD dilewati (bukan gagal) agar `main` tidak merah.
   rilis:
-    if: vars.SSH_HOST != '' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    if: github.event_name == 'workflow_dispatch' || (vars.CD_AKTIF == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    environment: production
     env:
       SSH_HOST: ${{ vars.SSH_HOST }}
       SSH_USER: ${{ vars.SSH_USER }}
       DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/rkap' }}
+      SITE_URL: ${{ vars.SITE_URL }}
       API_HEALTH_URL: ${{ vars.API_HEALTH_URL }}
       MCP_HEALTH_URL: ${{ vars.MCP_HEALTH_URL }}
       SERVICE_API: ${{ vars.SERVICE_API }}
@@ -67,7 +70,7 @@ jobs:
           KUNCI: ${{ secrets.SSH_PRIVATE_KEY }}
           HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
         run: |
-          for v in SSH_HOST SSH_USER; do [ -n "${!v}" ] || { echo "::error::Variabel '$v' belum diisi (Settings → Secrets and variables → Actions → Variables)."; exit 1; }; done
+          for v in SSH_HOST SSH_USER; do [ -n "${!v}" ] || { echo "::error::Variabel '$v' belum diisi (Settings → Environments → production). Lihat infra/deploy/README.md."; exit 1; }; done
           [ -n "$KUNCI" ] && [ -n "$HOSTS" ] || { echo "::error::Secret SSH_PRIVATE_KEY / SSH_KNOWN_HOSTS belum diisi."; exit 1; }
 
       - uses: actions/checkout@v4
@@ -92,11 +95,13 @@ jobs:
           printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
           printf 'Host server\n  HostName %s\n  User %s\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n  ServerAliveInterval 20\n' "$SSH_HOST" "$SSH_USER" > ~/.ssh/config
 
-      - name: Kirim kode ke server
+      - name: Kirim kode dan skrip rilis ke server
         run: |
           git branch -f rilis "${{ steps.sha.outputs.sha }}"
           git bundle create /tmp/rilis.bundle rilis
+          ssh server 'install -m 700 -d ~/.rkap-rilis'
           scp -q /tmp/rilis.bundle server:/tmp/rkap-rilis.bundle
+          scp -q infra/deploy/umum.sh infra/deploy/rilis.sh server:~/.rkap-rilis/
 
       - name: Pasang di server
         run: |
@@ -104,80 +109,17 @@ jobs:
             API_HEALTH_URL='${API_HEALTH_URL}' MCP_HEALTH_URL='${MCP_HEALTH_URL}' \
             SERVICE_API='${SERVICE_API}' SERVICE_WORKER='${SERVICE_WORKER}' \
             SERVICE_SCHEDULER='${SERVICE_SCHEDULER}' SERVICE_MCP='${SERVICE_MCP}' \
-            LEWATI_CADANGAN='${LEWATI_CADANGAN}' bash -s" <<'SKRIP'
-          set -euo pipefail
-          cd "$DIR"
-          G="git -c safe.directory=$DIR"; [ -w .git ] || G="sudo -n $G"
+            LEWATI_CADANGAN='${LEWATI_CADANGAN}' bash ~/.rkap-rilis/rilis.sh"
 
-          if [ -n "$($G status --porcelain --untracked-files=no)" ]; then
-            echo "::error::Ada perubahan lokal pada file yang dilacak git di $DIR. Rilis dibatalkan agar tidak tertimpa:"
-            $G status --short --untracked-files=no; exit 1
-          fi
-          PREV="$($G rev-parse HEAD)"
-          echo "Commit sebelumnya: $PREV"
-
-          # SRS-36: cadangan sebelum migrasi. Kredensial dibaca dari apps/api/.env yang ada di server.
-          nilai_env() { sed -n "s/^$1=//p" apps/api/.env | tail -1 | tr -d "\"'" | tr -d '\r'; }
-          CADANGAN=''
-          if [ "${LEWATI_CADANGAN:-}" = 'true' ]; then
-            echo "::warning::Cadangan dilewati atas permintaan (LEWATI_CADANGAN=true)."
-          else
-            DB_N="$(nilai_env DB_DATABASE)"
-            [ -n "$DB_N" ] || { echo "::error::DB_DATABASE tidak ditemukan di $DIR/apps/api/.env; rilis dibatalkan."; exit 1; }
-            command -v pg_dump >/dev/null || { echo "::error::pg_dump tidak ada di server; pasang klien PostgreSQL 15 atau set LEWATI_CADANGAN=true."; exit 1; }
-            mkdir -p .rilis
-            CADANGAN=".rilis/sebelum-${SHA}.sql.gz"
-            DB_H="$(nilai_env DB_HOST)"; DB_P="$(nilai_env DB_PORT)"; DB_U="$(nilai_env DB_USERNAME)"
-            PGPASSWORD="$(nilai_env DB_PASSWORD)" pg_dump \
-              -h "${DB_H:-127.0.0.1}" -p "${DB_P:-5432}" -U "${DB_U:-rkap}" \
-              -d "$DB_N" --format=plain --no-owner | gzip > "$CADANGAN"
-            echo "Cadangan: $DIR/$CADANGAN ($(du -h "$CADANGAN" | cut -f1))"
-          fi
-
-          $G fetch -q "$BUNDLE" rilis
-          $G reset -q --hard "$SHA"
-          rm -f "$BUNDLE"
-
-          bangun() {
-            ( cd apps/api && composer install --no-interaction --prefer-dist --no-dev --optimize-autoloader )
-            ( cd apps/web && npm ci && npm run build )
-            ( cd apps/mcp && npm ci && npm run build )
-          }
-          muat_ulang() {
-            ( cd apps/api && php artisan config:cache && php artisan route:cache && php artisan view:cache )
-            for unit in "$SERVICE_API" "$SERVICE_WORKER" "$SERVICE_SCHEDULER" "$SERVICE_MCP"; do
-              [ -n "$unit" ] || continue
-              sudo -n systemctl restart "$unit"
-            done
-          }
-          cek() {
-            local url="$1" nama="$2"
-            [ -n "$url" ] || { echo "Lewati cek $nama (URL tidak diatur)."; return 0; }
-            for i in $(seq 1 20); do
-              KODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$url" || true)"
-              case "$KODE" in 200|401) echo "$nama sehat (HTTP $KODE)"; return 0;; esac
-              echo "menunggu $nama (${i}/20, HTTP ${KODE})…"; sleep 3
-            done
-            return 1
-          }
-          sehat() { cek "$API_HEALTH_URL" API && cek "$MCP_HEALTH_URL" MCP; }
-
-          bangun
-          ( cd apps/api && php artisan migrate --force )
-          muat_ulang
-          if sehat; then
-            echo; echo "Rilis ${SHA} sehat."
-            exit 0
-          fi
-
-          echo "::error::Cek kesehatan gagal; kode dikembalikan ke ${PREV}."
-          echo "::warning::Migrasi yang sudah berjalan TIDAK dibatalkan. Cadangan: ${CADANGAN:+$DIR/$CADANGAN}${CADANGAN:-tidak dibuat}"
-          $G reset -q --hard "$PREV"
-          bangun
-          muat_ulang
-          sehat || echo "::error::Rilis sebelumnya pun tidak sehat — periksa server."
-          exit 1
-          SKRIP
+      - name: Uji dari luar (kesehatan situs)
+        if: vars.SITE_URL != ''
+        run: |
+          for i in $(seq 1 20); do
+            KODE="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "${SITE_URL%/}/" || true)"
+            case "$KODE" in 200|401) echo "situs sehat (HTTP $KODE)"; exit 0;; esac
+            echo "menunggu situs (${i}/20, HTTP ${KODE})…"; sleep 6
+          done
+          echo "::error::${SITE_URL} tidak merespons sehat setelah rilis."; exit 1
 
       - name: Ringkasan
         if: always()
@@ -187,4 +129,5 @@ jobs:
             echo "- Commit: \`${{ steps.sha.outputs.sha }}\`"
             echo "- Folder server: \`${DEPLOY_DIR}\`"
             echo "- Hasil: **${{ job.status }}**"
+            echo "- Kembalikan: Actions → Kembalikan rilis"
           } >> "$GITHUB_STEP_SUMMARY"

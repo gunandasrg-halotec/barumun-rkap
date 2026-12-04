@@ -79,3 +79,15 @@ jobs:
       - run: npm test
       - run: npm run build
         if: matrix.app == 'web'
+
+  compose:
+    name: compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Konfigurasi compose infrastruktur valid
+        working-directory: infra/docker
+        run: >
+          RKAP_POSTGRES_PASSWORD=x RKAP_MINIO_USER=ci RKAP_MINIO_PASSWORD=cicicici
+          docker compose config -q

@@ -2,41 +2,52 @@
 
 ## Rilis otomatis (CI/CD)
 
-Dua alur kerja GitHub Actions, mengikuti pola repositori `mcp-panen`:
+Tiga alur kerja GitHub Actions, mengikuti pola repositori `mcp-panen` dan `barumun-simanter`:
 
 - **CI** (`.github/workflows/ci.yml`) — setiap PR dan setiap push ke `main`: `composer install`,
-  `pint --test`, `phpunit`, uji `migrate → migrate:rollback → migrate`, lalu `npm ci`, `lint`, `test`,
-  dan `build` untuk `apps/web` dan `apps/mcp`.
-- **CD** (`.github/workflows/deploy.yml`) — berjalan otomatis setelah CI di `main` lulus, atau manual
-  lewat **Actions → CD → Run workflow** (isi SHA bila ingin merilis commit tertentu). CD menolak SHA
-  yang belum lulus CI.
+  `pint --test`, `phpunit`, uji `migrate → migrate:rollback → migrate`, `npm ci`, `lint`, `test`,
+  dan `build` untuk `apps/web` dan `apps/mcp`, serta `docker compose config` untuk `infra/docker`.
+- **CD** (`.github/workflows/deploy.yml`) — berjalan otomatis setelah CI di `main` lulus **bila
+  variabel `CD_AKTIF=true`**, atau manual lewat **Actions → CD → Run workflow** (isi SHA bila ingin
+  merilis commit tertentu). CD menolak SHA yang belum lulus CI.
+- **Kembalikan rilis** (`.github/workflows/rollback.yml`) — manual: **Actions → Kembalikan rilis**.
+  Kosongkan SHA untuk kembali ke rilis sebelumnya.
+
+Skrip sisi server ada di repositori ini: [`rilis.sh`](rilis.sh), [`kembalikan.sh`](kembalikan.sh),
+dan fungsi bersama [`umum.sh`](umum.sh). Workflow mengirimnya lewat `scp` setiap kali berjalan, jadi
+skrip yang dipakai selalu sama dengan commit yang dirilis.
 
 Alur CD di server: cadangan database → kirim kode sebagai **git bundle** lewat SSH (server tidak
 memegang kredensial GitHub) → `git reset --hard` ke commit rilis → `composer install --no-dev` dan
 `npm ci && npm run build` untuk web dan MCP → `php artisan migrate --force` → `config/route/view:cache`
 dan `systemctl restart` layanan → cek kesehatan → **kembali ke commit sebelumnya bila cek gagal**.
 Berkas `.env` di server tidak disentuh, dan rilis dibatalkan bila ada perubahan lokal pada berkas
-yang dilacak git di folder deploy.
+yang dilacak git di folder deploy. Rilis aktif dan sebelumnya dicatat di `${DEPLOY_DIR}/.rilis/`.
 
-> **Pengembalian otomatis hanya mengembalikan kode.** Migrasi yang sudah berjalan tidak dibatalkan.
-> Bila skema perlu dikembalikan, pakai cadangan `${DEPLOY_DIR}/.rilis/sebelum-<sha>.sql.gz` atau
-> [runbook SRS-36](../backup/README.md).
+> **Pengembalian hanya mengembalikan kode.** Migrasi yang sudah berjalan tidak dibatalkan — rilis
+> lama harus dapat berjalan di atas skema yang lebih baru (migrasi hanya bertambah). Bila skema
+> benar-benar harus turun, pakai cadangan `${DEPLOY_DIR}/.rilis/sebelum-<sha>.sql.gz` (tiga terakhir
+> disimpan) atau [runbook SRS-36](../backup/README.md).
 
-Pengaturan di **Settings → Secrets and variables → Actions**:
+Pengaturan di **Settings → Environments → production**:
 
 | Nama | Jenis | Isi |
 | :--- | :--- | :--- |
-| `SSH_PRIVATE_KEY` | Secret | Kunci privat akun deploy di server (tanpa passphrase). |
+| `SSH_PRIVATE_KEY` | Secret | Isi kunci privat, tanpa passphrase. Untuk server bersama Barumun: isi `bpn.pem` apa adanya, seperti `barumun-simanter`. Untuk server khusus RKAP: kunci deploy tersendiri, seperti `mcp-panen` / `mcp-pdo`. |
 | `SSH_KNOWN_HOSTS` | Secret | Keluaran `ssh-keyscan <host>`. |
-| `SSH_HOST`, `SSH_USER` | Variable | Alamat dan pengguna SSH server. |
+| `SSH_HOST`, `SSH_USER` | Variable | Alamat dan pengguna SSH server (mis. `ubuntu` untuk EC2 dengan `bpn.pem`). |
 | `DEPLOY_DIR` | Variable | Folder checkout di server (default `/var/www/rkap`). |
-| `API_HEALTH_URL` | Variable | URL cek API, mis. `https://<domain-api>/api/v1/me` (sehat bila 200/401). Kosong = cek dilewati. |
-| `MCP_HEALTH_URL` | Variable | URL `/healthz` server MCP di loopback. Kosong = cek dilewati. |
+| `API_HEALTH_URL` | Variable | URL cek API dari server, mis. `https://<domain-api>/api/v1/me` (sehat bila 200/401). Kosong = dilewati. |
+| `MCP_HEALTH_URL` | Variable | URL `/healthz` server MCP di loopback. Kosong = dilewati. |
+| `SITE_URL` | Variable | URL web untuk uji dari luar setelah rilis. Kosong = dilewati. |
 | `SERVICE_API`, `SERVICE_WORKER`, `SERVICE_SCHEDULER`, `SERVICE_MCP` | Variable | Unit systemd yang di-`restart`. Kosong = dilewati. |
 | `LEWATI_CADANGAN` | Variable | `true` hanya bila server belum punya `pg_dump`; jangan dipakai di produksi. |
 
-Selama `SSH_HOST` belum diisi, job CD **dilewati** (bukan gagal), sehingga `main` tetap hijau sebelum
-server tersedia. Akun deploy perlu `sudo -n systemctl restart <unit>` tanpa kata sandi untuk unit di atas, dan akses
+Di **Settings → Secrets and variables → Actions → Variables** tambahkan `CD_AKTIF=true` agar rilis
+berjalan otomatis setiap CI di `main` lulus. Selama `CD_AKTIF` belum `true`, CD hanya bisa dijalankan
+manual dan `main` tetap hijau.
+
+Akun deploy perlu `sudo -n systemctl restart <unit>` tanpa kata sandi untuk unit di atas dan akses
 tulis ke folder deploy. Server wajib punya PHP 8.4, Node 22, Composer, dan klien PostgreSQL 15.
 
 ## Siapkan
