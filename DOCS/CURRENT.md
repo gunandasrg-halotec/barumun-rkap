@@ -24,6 +24,7 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: PRD v1.0 disunting di tempat (BR-HIT-06/07, BR-STR-01/02, BR-TRK-01, FR-RKP-15/16, FR-LAP-08 halaman Anggaran Tahunan, unit Ternak). Mockup dan SRS menyusul. |
 | 2026-12-03 | SRS Penyempurnaan PDO v1.0 disunting di tempat menjawab permintaan `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md`: endpoint `/integration/*` baru (memakai ulang logika lama), kontrak bersama PDO-API-U-01/02, respons berbentuk objek, definisi `final` & status di PDO-API-05, rincian `INTEGRASI_RKAP` + PDO-ROL-03. |
 | 2026-12-03 | PR #2 (KD-01..KD-16) di-merge ke main. PR `mcp-panen` & `mcp-pmo` di-merge; CI/CD dipasang di 3 repo MCP. Memo lanjutan setup SSH & rilis untuk Claude Code: `guides/Memo_Claude_Code_Setup_CICD_MCP_2026-12-03.md`. Dokumen berlaku tidak berubah. |
 | 2026-12-02 | SRS Tool MCP PDO, Panen, PMO v1.0 terbit (tool tambahan di server MCP yang sudah berjalan). SRS RKAP (SRS-21, Lampiran B) dan SRS Penyempurnaan PDO (§5) merujuk ke SRS tool. README: jenis SRS ditambah. |

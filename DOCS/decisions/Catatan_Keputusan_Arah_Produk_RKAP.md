@@ -178,3 +178,17 @@ anggaran pendapatan, anggaran biaya, serta realisasi keduanya **selalu terpisah 
 dijumlahkan pada tampilan kebun Binanga dan konsolidasi. Yang dipakai bersama hanya daftar harga satuan kebun dan harga
 TBS kebun (K-07, K-18). → PRD §5 (Unit), FR-LAP-07; SRS API-63, SRS-30.
 
+**K-35 — Struktur pos anggaran OPEX/CAPEX (2026-12-04).** Anggaran tahunan dibaca dalam struktur baku kebun penjual
+TBS tanpa PKS: Asumsi → Pendapatan (penjualan TBS, pendapatan lain-lain, ternak) → OPEX (biaya produksi kebun A1 panen,
+A2 angkut, A3 pemupukan, A4 pemeliharaan tanaman, A5 infrastruktur, A6 biaya umum kebun; ternak; G&A Head Office termasuk
+bunga) → CAPEX (TBM, bibitan, tanam ulang, investasi non-tanaman) → KPI. Keputusan pemilik produk:
+(1) **pemeliharaan TBM, bibitan, dan tanam ulang adalah CAPEX** dan tidak muncul di laba rugi;
+(2) harga pokok dua angka — **HPP lapangan** (definisi lama) dan **COP kebun** (A1–A6 ÷ kg) sebagai KPI utama;
+(3) pemupukan, pemeliharaan tanaman, dan infrastruktur dipisah lewat **pos anggaran per kelompok kegiatan**, tanpa
+mengubah cara kebun mengisi; templat biaya umum kelompok 4–6 masuk infrastruktur;
+(4) **Ternak menjadi unit usaha tersendiri** dengan anggaran pendapatan dan biaya sendiri (sejalan dengan PDO yang
+sudah punya PDO ternak sendiri), masuk OPEX;
+(5) ditambah **pendapatan lain-lain**, **investasi non-tanaman**, dan **beban bunga & bank**.
+Struktur disajikan sebagai halaman Anggaran Tahunan, bukan buku RKAP. CAPEX tetap mengurangi posisi cash.
+→ PRD §3, §5, BR-HIT-05/06/07, BR-STR-01/02, BR-TRK-01, FR-RKP-01/12/15/16, FR-VAL-01, FR-LAP-01/07/08, IS-15–17.
+
