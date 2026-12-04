@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Domain\Hitung\GalatHitung;
 use App\Domain\Hitung\KalenderKerja;
 use App\Domain\Hitung\MesinAnggaran;
+use App\Domain\Hitung\PosAnggaran;
 use App\Integrasi\McpClient;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
@@ -369,8 +370,12 @@ final class PengolahanImpor
                 if ($data === null) {
                     $kolom = KonteksRkap::kolom($oleh);
                     $data = $kolom['id'];
+                    // SRS-09a: pos anggaran default; TM mengikuti master kegiatan baris pertama kelompok.
                     DB::table('kelompok_kegiatan')->insert([...$kolom, 'pusat_biaya_id' => $pusatId,
-                        'no' => $no, 'nama' => $nama, 'urutan' => $no, 'templat_kelompok_kode' => $templat]);
+                        'no' => $no, 'nama' => $nama, 'urutan' => $no, 'templat_kelompok_kode' => $templat,
+                        'pos_anggaran_kode' => PosAnggaran::bawaan($kode,
+                            isset($m['kegiatan_id']) ? DB::table('kegiatan')->where('id', $m['kegiatan_id'])->value('pos_anggaran_default') : null,
+                            $isNominal ? $no : null)]);
                 }
                 $kelompok[$kunci] = $data;
             }

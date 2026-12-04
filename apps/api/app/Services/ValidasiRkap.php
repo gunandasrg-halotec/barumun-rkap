@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Domain\Hitung\MesinAnggaran;
+use App\Domain\Hitung\PosAnggaran;
 use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
 use Brick\Math\BigDecimal;
@@ -26,7 +27,8 @@ final class ValidasiRkap
                 $temuan[] = ['kode' => $tingkat === 'galat' ? 'FR-VAL-01' : 'FR-VAL-02', 'pesan' => $pesan, 'tingkat' => $tingkat];
             };
             $baris = DB::table('baris_rincian as b')->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
-                ->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')->where('p.rkap_unit_id', $u->id)->select('b.*')->get();
+                ->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')->where('p.rkap_unit_id', $u->id)
+                ->select('b.*', 'g.pos_anggaran_kode')->get();
             // SRS-33: batch yang dibatalkan/disimpan bukan lagi pekerjaan impor terbuka.
             $impor = DB::table('impor_batch')->where('rkap_unit_id', $u->id);
             if ((clone $impor)->where('status', 'diunggah')->exists()
@@ -76,8 +78,15 @@ final class ValidasiRkap
                     }
                 }
             }
+            // SRS-33 syarat (7), K-35: setiap kelompok kegiatan harus punya pos anggaran.
+            foreach (DB::table('kelompok_kegiatan as g')->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')
+                ->where('p.rkap_unit_id', $u->id)->whereNull('g.pos_anggaran_kode')
+                ->select('g.nama', 'p.kode as pusat')->get() as $g) {
+                $tambah($g->pusat.' › '.$g->nama.': pos anggaran belum ditetapkan.');
+            }
             foreach ($baris as $b) {
-                if (! $b->subkategori_ref || empty($aktif[$b->subkategori_ref])) {
+                // SRS-33 (3): baris pos golongan pendapatan tidak memakai sub-kategori PDO (CALC-02, K-35).
+                if (! PosAnggaran::pendapatan($b->pos_anggaran_kode) && (! $b->subkategori_ref || empty($aktif[$b->subkategori_ref]))) {
                     $tambah($b->uraian.': sub-kategori PDO belum aktif.');
                 }
                 $bulan = DB::table('baris_bulan')->where('baris_id', $b->id);
