@@ -9,7 +9,7 @@ type HasilEkspor = {
 
 // API-65, JOB-04, SRS-32: sumber privat; tautan bertanda tangan tetap memakai token pemilik.
 export function TombolEkspor({ laporan, parameter, token, kedaluwarsa }: {
-  laporan: 'rkap-unit' | 'arus-kas'; parameter: object; token: string; kedaluwarsa: () => void
+  laporan: 'rkap-unit' | 'arus-kas' | 'anggaran-tahunan'; parameter: object; token: string; kedaluwarsa: () => void
 }) {
   const [format, setFormat] = useState<'xlsx' | 'pdf'>('xlsx')
   const [hasil, setHasil] = useState<HasilEkspor>()

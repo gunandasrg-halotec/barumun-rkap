@@ -3,6 +3,7 @@ import { BukaTahun } from './BukaTahun'
 import { PanelAnggaran } from './Anggaran'
 import { PanelImpor } from './Impor'
 import { PanelDasbor, PanelSerapan } from './Laporan'
+import { PanelAnggaranTahunan } from './AnggaranTahunan'
 import { PanelArusKas } from './ArusKas'
 import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
 import { Galat, useDataAnggaran } from './anggaranBersama'
@@ -16,6 +17,8 @@ import { api, GalatApi, type Sesi } from './api'
 const navigasi = [
   { grup: 'RKAP', menu: [
     { id: 'dasbor', ikon: '◧', nama: 'Dasbor' },
+    // FR-LAP-08: Anggaran Tahunan di bawah Dasbor (perubahan dokumen 2026-12-04).
+    { id: 'anggaran', ikon: '▦', nama: 'Anggaran Tahunan' },
     { id: 'rkap', ikon: '▤', nama: 'RKAP' },
     { id: 'unit', ikon: '▦', nama: 'Anggaran Unit' },
     { id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum' },
@@ -101,7 +104,7 @@ export function App() {
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
   const judul = ({
-    dasbor: `Dasbor RKAP ${tahun}`, rkap: `RKAP ${tahun}`, impor: 'Impor Excel RKAP',
+    dasbor: `Dasbor RKAP ${tahun}`, anggaran: `Anggaran Tahunan ${tahun}`, rkap: `RKAP ${tahun}`, impor: 'Impor Excel RKAP',
     persetujuan: `Persetujuan RKAP ${tahun}`, bulanan: 'Anggaran & Realisasi per Bulan',
     serapan: 'Serapan Anggaran vs PDO', pdo: 'Form PDO dengan Pagu RKAP',
     areal: `Blok & Areal Statemen ${tahun}`, harga: `Harga Satuan ${tahun}`,
@@ -109,6 +112,7 @@ export function App() {
   } as Record<string, string>)[aktif.id] ?? aktif.nama
   const konteks = ({
     dasbor: `Tahun anggaran ${tahun}`,
+    anggaran: 'Struktur pos anggaran · Pendapatan → OPEX → EBITDA → CAPEX → KPI',
     rkap: 'Daftar unit, proyek, dan versi',
     unit: 'Level 1 · nominal per pusat biaya & kelompok kegiatan',
     umum: 'Anggaran Unit · templat RKAP Biaya Umum · nominal per bulan',
@@ -177,6 +181,8 @@ export function App() {
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'dasbor' ? (
             <PanelDasbor key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+          ) : aktif.id === 'anggaran' ? (
+            <PanelAnggaranTahunan key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'bulanan' ? (
             <PanelArusKas key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'serapan' ? (

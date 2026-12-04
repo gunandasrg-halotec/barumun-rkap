@@ -2,12 +2,13 @@
 
 namespace App\Services;
 
+use App\Domain\Hitung\AgregatPos;
 use App\Http\Controllers\BiayaUmumController;
 use App\Http\Controllers\ProduksiRkbController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-// SRS-32: ambil sumber dan hitungan yang sama dengan layar.
+// SRS-32, SRS-37: ambil sumber dan hitungan yang sama dengan layar.
 final class LembarEksporRkap
 {
     public const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -109,6 +110,74 @@ final class LembarEksporRkap
         }
 
         return ['Ringkasan' => $pembuka, 'Arus Kas' => $tabel];
+    }
+
+    /**
+     * SRS-37 Ekspor: satu berkas, lembar `Konsolidasi` → `Kebun <nama>` (kebun > 1 unit) →
+     * satu lembar per unit (≤ 31 karakter). Kolom: Pos, Uraian, Rp setahun, Rp/ha TM,
+     * Rp/kg TBS, % pendapatan; setiap pos diikuti rincian `unit › pusat biaya › kelompok`.
+     */
+    public function anggaranTahunan(Request $request, array $param): array
+    {
+        $tahun = (int) $param['tahun'];
+        $anggaran = app(AnggaranTahunan::class);
+        $konsolidasi = $anggaran->laporan($request, $tahun, 'semua', 'pos', null);
+        $judul = ['Anggaran Tahunan '.$tahun.' — '.($konsolidasi['versi']['kode'] ?? 'belum ada versi')
+            .' · '.($konsolidasi['label_versi'] ?? 'Berlaku')];
+        $lembar = ['Konsolidasi' => $this->lembarPos($judul, 'Konsolidasi', $konsolidasi, $anggaran, $request, $tahun, 'semua')];
+
+        $unit = collect($konsolidasi['unit']);
+        foreach ($unit->groupBy('kebun_kode') as $kebun => $anggota) {
+            if ($anggota->count() < 2 || $kebun === null || $kebun === '') {
+                continue;
+            }
+            $filter = 'kebun:'.strtolower($kebun);
+            $lembar[$this->namaLembar('Kebun '.$kebun)] = $this->lembarPos($judul, 'Kebun '.$kebun,
+                $anggaran->laporan($request, $tahun, $filter, 'pos', null), $anggaran, $request, $tahun, $filter);
+        }
+        foreach ($unit as $u) {
+            $filter = 'unit:'.strtolower($u['unit']);
+            $lembar[$this->namaLembar($u['unit'].' '.$u['nama'])] = $this->lembarPos($judul, $u['unit'],
+                $anggaran->laporan($request, $tahun, $filter, 'pos', null), $anggaran, $request, $tahun, $filter);
+        }
+
+        return $lembar;
+    }
+
+    private function lembarPos(array $judul, string $nama, array $data, AnggaranTahunan $anggaran, Request $request, int $tahun, string $filter): array
+    {
+        $tabel = [['Pos', 'Uraian', 'Rp setahun', 'Rp/ha TM', 'Rp/kg TBS', '% pendapatan'], [...$judul, $nama]];
+        $golongan = ['pendapatan' => 'PENDAPATAN', 'opex_kebun' => 'OPEX — A. Biaya produksi kebun',
+            'opex_ternak' => 'OPEX — Ternak', 'opex_ho' => 'OPEX — B. G&A Head Office',
+            'capex' => 'CAPEX — tidak masuk laba rugi'];
+        $terakhir = null;
+        foreach ($data['pos'] as $pos) {
+            if ($pos['golongan'] !== $terakhir) {
+                $terakhir = $pos['golongan'];
+                $tabel[] = [null, $golongan[$terakhir] ?? $terakhir];
+            }
+            $tabel[] = [$pos['kode'], $pos['nama'], $pos['nilai'], $pos['rp_ha'], $pos['rp_kg'], $pos['persen_pendapatan']];
+            foreach ($anggaran->laporan($request, $tahun, $filter, 'pos', $pos['kode'])['rinci']['item'] as $item) {
+                foreach ($item['unit'] as $baris) {
+                    $tabel[] = [null, '   '.$baris['unit'].' › '.$item['pusat_biaya'].' › '.$item['kelompok'], $baris['nilai']];
+                }
+            }
+        }
+        foreach (['pendapatan' => 'Total pendapatan', 'biaya_produksi_kebun' => 'Total biaya produksi kebun',
+            'laba_kotor_kebun' => 'Laba kotor kebun (P1 + P2 − A)', 'laba_ternak' => 'Laba ternak (P3 − T)',
+            'ebitda' => 'EBITDA', 'laba_sebelum_penyusutan_pajak' => 'Laba sebelum penyusutan & pajak',
+            'capex' => 'Total CAPEX', AgregatPos::KUNCI_BELUM => 'Belum terpetakan'] as $kunci => $label) {
+            if (($data['hasil'][$kunci] ?? null) !== null) {
+                $tabel[] = [null, $label, $data['hasil'][$kunci]];
+            }
+        }
+
+        return $tabel;
+    }
+
+    private function namaLembar(string $nama): string
+    {
+        return mb_substr(str_replace(['/', '\\', '?', '*', '[', ']', ':'], '-', $nama), 0, 31);
     }
 
     private function biaya(array $pusat): array
