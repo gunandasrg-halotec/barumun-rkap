@@ -1,8 +1,9 @@
 // SRS-04, NFR-09: peta ini mencatat cakupan mockup, bukan status implementasi.
 const peta = [
   ['Dasbor', 'dasbor', 'FR-LAP-01, BR-HIT-05/06/07, BR-PND-01'],
-  ['RKAP', 'rkap', 'FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],
-  ['Anggaran Unit (Level 1)', 'unit', 'FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],
+  ['Anggaran Tahunan', 'anggaran', 'FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, BR-TRK-01, BR-HO-01, K-35, K-37'],
+  ['Draft RKAP', 'rkap', 'FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],
+  ['Anggaran per Unit/Kebun (Level 1)', 'unit', 'FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],
   ['Rincian (Level 2, drawer)', 'unit', 'FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],
   ['Produksi & Pendapatan', 'produksi', 'FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],
   ['Anggaran & Realisasi per Bulan', 'bulanan', 'FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],
@@ -35,7 +36,7 @@ export function PanelPetaLayar({ tahun }: { tahun: string }) {
         <table aria-labelledby="judul-peta">
           <thead><tr><th scope="col">Layar</th><th scope="col">Kode PRD</th></tr></thead>
           <tbody>{peta.map(([nama, rute, kode]) => <tr key={nama}>
-            <th scope="row"><a className="hover:underline" href={`#/${rute}`}>{rute === 'rkap' ? `RKAP ${tahun}` : nama}</a></th>
+            <th scope="row"><a className="hover:underline" href={`#/${rute}`}>{rute === 'rkap' ? `Draft RKAP ${tahun}` : nama}</a></th>
             <td><code>{kode}</code></td>
           </tr>)}</tbody>
         </table>

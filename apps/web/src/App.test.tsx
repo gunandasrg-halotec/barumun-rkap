@@ -108,7 +108,7 @@ it('SRS-04: navigasi dan tahun tanpa kode PRD', async () => {
   expect(screen.queryByText('FR-LAP-01')).toBeNull()
   await pengguna.selectOptions(screen.getByRole('combobox', { name: 'Tahun anggaran' }), '2030')
   expect(screen.getByRole('heading', { name: 'Dasbor RKAP 2030' })).toBeTruthy()
-  expect(screen.getByRole('link', { name: 'RKAP 2030' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Draft RKAP 2030' })).toBeTruthy()
   await pengguna.click(within(navigasi).getByRole('link', { name: 'Harga Satuan' }))
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Harga Satuan 2030' })).toBeTruthy())
   expect(screen.queryByText('FR-DAT-06')).toBeNull()
@@ -153,4 +153,40 @@ it.each([{awal:[]},{awal:[2030]}])('FR-RKP-01: manajer membuka tahun baru dari d
   await user.click(screen.getByRole('button',{name:'Buka tahun anggaran'}))
   await waitFor(()=>expect((screen.getByLabelText('Tahun anggaran') as HTMLSelectElement).value).toBe('2031'))
   expect(request).toHaveBeenCalledWith('/api/v1/tahun',expect.objectContaining({method:'POST',body:JSON.stringify(copy?{tahun:2031,salin_dari:2030}:{tahun:2031})}))
+})
+
+// NFR-11: menu utama Overview → Penyusunan → Pengendalian → Data Dasar.
+it('NFR-11: grup menu dan judul layar mengikuti struktur baru', async () => {
+  buatApi()
+  render(<App />)
+  await masuk()
+  const navigasi = screen.getByRole('navigation', { name: 'Navigasi utama' })
+  expect(Array.from(navigasi.querySelectorAll('.nav-grup'), g => g.textContent))
+    .toEqual(['Overview', 'Penyusunan', 'Pengendalian', 'Data Dasar'])
+  const overview = navigasi.querySelector('div')!
+  expect(Array.from(overview.querySelectorAll('a'), a => a.getAttribute('href')))
+    .toEqual(['#/dasbor', '#/anggaran', '#/unit', '#/bulanan'])
+  expect(within(navigasi).getByRole('link', { name: /Anggaran per Unit\/Kebun/ })).toBeTruthy()
+  expect(within(navigasi).getByRole('link', { name: /Draft RKAP/ })).toBeTruthy()
+  // Gaji & Biaya Umum tidak punya menu sendiri, tetapi rutenya tetap dikenali.
+  expect(within(navigasi).queryByRole('link', { name: /Gaji & Biaya Umum/ })).toBeNull()
+})
+
+// NFR-12: sidebar dapat disembunyikan lewat tombol ☰ dan Ctrl/⌘ + B; pilihan diingat.
+it('NFR-12: tombol menu menyembunyikan sidebar dan menyimpan pilihan di peramban', async () => {
+  window.localStorage.removeItem('rkap.sideOff')
+  buatApi()
+  render(<App />)
+  const pengguna = await masuk()
+  const tombol = screen.getByRole('button', { name: 'Sembunyikan menu' })
+  expect(screen.getByRole('navigation', { name: 'Navigasi utama' })).toBeTruthy()
+  await pengguna.click(tombol)
+  expect(screen.queryByRole('navigation', { name: 'Navigasi utama' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Tampilkan menu' })).toBeTruthy()
+  expect(window.localStorage.getItem('rkap.sideOff')).toBe('1')
+  // Konten melebar penuh saat sidebar tersembunyi.
+  expect(document.querySelector('.app')?.classList.contains('sidebar-tersembunyi')).toBe(true)
+  await pengguna.keyboard('{Control>}b{/Control}')
+  expect(await screen.findByRole('navigation', { name: 'Navigasi utama' })).toBeTruthy()
+  expect(window.localStorage.getItem('rkap.sideOff')).toBe('0')
 })

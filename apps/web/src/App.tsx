@@ -12,18 +12,21 @@ import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
 import { api, GalatApi, type Sesi } from './api'
+import { useSidebar } from './sidebar'
+import { useZebraTabel } from './tabelSeragam'
 
-// SRS-04, NFR-09: kerangka navigasi mengikuti mockup; kode menandai acuan, bukan status implementasi.
+// NFR-11, SRS-04: Overview → Penyusunan → Pengendalian → Data Dasar.
 const navigasi = [
-  { grup: 'RKAP', menu: [
+  { grup: 'Overview', menu: [
     { id: 'dasbor', ikon: '◧', nama: 'Dasbor' },
-    // FR-LAP-08: Anggaran Tahunan di bawah Dasbor (perubahan dokumen 2026-12-04).
+    // FR-LAP-08: Anggaran Tahunan tepat di bawah Dasbor (perubahan dokumen 2026-12-04).
     { id: 'anggaran', ikon: '▦', nama: 'Anggaran Tahunan' },
-    { id: 'rkap', ikon: '▤', nama: 'RKAP' },
-    { id: 'unit', ikon: '▦', nama: 'Anggaran Unit' },
-    { id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum' },
-    { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan' },
+    { id: 'unit', ikon: '▦', nama: 'Anggaran per Unit/Kebun' },
     { id: 'bulanan', ikon: '▥', nama: 'Anggaran & Realisasi' },
+  ] },
+  { grup: 'Penyusunan', menu: [
+    { id: 'rkap', ikon: '▤', nama: 'Draft RKAP' },
+    { id: 'produksi', ikon: '▲', nama: 'Produksi & Pendapatan' },
     { id: 'impor', ikon: '⇪', nama: 'Impor Excel' },
     { id: 'persetujuan', ikon: '✓', nama: 'Persetujuan' },
   ] },
@@ -38,6 +41,8 @@ const navigasi = [
     { id: 'kalender', ikon: '☷', nama: 'Kalender & Asumsi' },
   ] },
 ]
+// NFR-11: Gaji & Biaya Umum dibuka dari Anggaran per Unit/Kebun, tanpa menu sendiri.
+const ruteTersembunyi = [{ id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum' }]
 // API-06: pembatasan di web hanya untuk navigasi; API tetap memeriksa peran.
 const menuIntegrasi = { id: 'integrasi', ikon: '⇄', nama: 'Status Integrasi' }
 
@@ -59,6 +64,8 @@ export function App() {
   const [pesanMasuk, aturPesanMasuk] = useState('')
   const [keluarBerjalan, aturKeluarBerjalan] = useState(false)
   const [pilihanVersi, aturPilihanVersi] = useState<{ tahun: string; id: string }>()
+  const { sembunyi: sembunyiSide, alihkan: alihkanSide } = useSidebar()
+  useZebraTabel()
   const kedaluwarsa = useCallback(() => {
     aturPesanMasuk('Sesi tidak berlaku. Silakan masuk kembali.')
     aturSesi(null)
@@ -97,25 +104,29 @@ export function App() {
   }
 
   if (!sesi) return <FormMasuk masuk={aturSesi} pesan={pesanMasuk} />
+  const labelSide = sembunyiSide ? 'Tampilkan menu' : 'Sembunyikan menu'
 
   const menu = ['ADMIN', 'MANAJER_KEUANGAN'].includes(sesi.peran)
     ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'}] }] : navigasi
-  const daftarMenu = menu.flatMap(({ menu }) => menu)
+  const daftarMenu = [...menu.flatMap(({ menu }) => menu), ...ruteTersembunyi]
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
   const judul = ({
-    dasbor: `Dasbor RKAP ${tahun}`, anggaran: `Anggaran Tahunan ${tahun}`, rkap: `RKAP ${tahun}`, impor: 'Impor Excel RKAP',
+    dasbor: `Dasbor RKAP ${tahun}`, anggaran: `Anggaran Tahunan ${tahun}`, rkap: `Draft RKAP ${tahun}`, impor: 'Impor Excel RKAP',
     persetujuan: `Persetujuan RKAP ${tahun}`, bulanan: 'Anggaran & Realisasi per Bulan',
     serapan: 'Serapan Anggaran vs PDO', pdo: 'Form PDO dengan Pagu RKAP',
     areal: `Blok & Areal Statemen ${tahun}`, harga: `Harga Satuan ${tahun}`,
     kalender: `Kalender Kerja & Asumsi ${tahun}`,
+    // NFR-11: judul layar menyertakan unit yang sedang dibuka.
+    unit: `Anggaran per Unit/Kebun${kodeUnit ? ` — ${kodeUnit}` : ''}`,
+    umum: `Gaji & Biaya Umum${kodeUnit ? ` — ${kodeUnit}` : ''}`,
   } as Record<string, string>)[aktif.id] ?? aktif.nama
   const konteks = ({
     dasbor: `Tahun anggaran ${tahun}`,
     anggaran: 'Struktur pos anggaran · Pendapatan → OPEX → EBITDA → CAPEX → KPI',
     rkap: 'Daftar unit, proyek, dan versi',
     unit: 'Level 1 · nominal per pusat biaya & kelompok kegiatan',
-    umum: 'Anggaran Unit · templat RKAP Biaya Umum · nominal per bulan',
+    umum: 'Anggaran per Unit/Kebun · templat RKAP Biaya Umum · nominal per bulan',
     produksi: `RKAP produksi TBS ${tahun}`,
     bulanan: `Pendapatan dan biaya · RKAP ${tahun} vs realisasi`,
     impor: 'Unggah → validasi → hitung ulang → pratinjau → simpan',
@@ -128,8 +139,8 @@ export function App() {
   } as Record<string, string>)[aktif.id] ?? `RKAP ${tahun}`
 
   return (
-    <div className="app min-h-screen">
-      <aside className="sidebar">
+    <div className={`app min-h-screen${sembunyiSide ? ' sidebar-tersembunyi' : ''}`}>
+      <aside className="sidebar" hidden={sembunyiSide}>
         <div className="brand flex items-center gap-3">
           <span className="logo" aria-hidden="true">RKAP</span>
           <div><strong>RKAP Barumun</strong><small>PT Barumun Palma Nauli</small></div>
@@ -141,7 +152,7 @@ export function App() {
               {menu.map(({ id, nama, ikon }) => (
                 <a key={id} href={`#/${id}`} aria-current={aktif.id === id ? 'page' : undefined}>
                   <span className="ikon" aria-hidden="true">{ikon}</span>
-                  {id === 'rkap' ? `RKAP ${tahun}` : nama}
+                  {id === 'rkap' ? `Draft RKAP ${tahun}` : nama}
                   {id === 'pdo' && <span className="pdo">PDO</span>}
                 </a>
               ))}
@@ -157,6 +168,9 @@ export function App() {
       </aside>
       <div className="min-w-0">
         <header className="top flex flex-wrap items-center gap-3">
+          {/* NFR-12: tombol ☰ dan pintasan Ctrl/⌘ + B. */}
+          <button type="button" className="tombol-menu" aria-expanded={!sembunyiSide}
+            title={`${labelSide} (Ctrl + B)`} aria-label={labelSide} onClick={alihkanSide}>☰</button>
           <div className="grow">
             <div className="crumb">{konteks}</div>
             <h1>{judul}</h1>
