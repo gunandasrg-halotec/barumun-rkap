@@ -9,6 +9,22 @@ final class Mekari
 
     public const MUTASI = 'general_ledger_get_api_v1_general_ledger';
 
+    /** ENT-32, K-36: jenis pemetaan ↔ pos anggaran (BR-STR-01). */
+    public const POS = [
+        'pendapatan_tbs' => 'P1',
+        'pendapatan_lain' => 'P2',
+        'pendapatan_ternak' => 'P3',
+        'beban_bunga' => 'B3',
+    ];
+
+    /** ENT-30: jenis pemetaan ↔ jenis snapshot realisasi. */
+    public const SNAPSHOT = [
+        'pendapatan_tbs' => 'pendapatan_transfer',
+        'pendapatan_lain' => 'pendapatan_lain',
+        'pendapatan_ternak' => 'pendapatan_ternak',
+        'beban_bunga' => 'beban_bunga',
+    ];
+
     public static function hasil(string $tool, mixed $data, array $args): array
     {
         if ($tool === self::AKUN) {

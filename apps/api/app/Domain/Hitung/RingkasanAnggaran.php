@@ -48,6 +48,8 @@ final class RingkasanAnggaran
         };
 
         return [
+            // CALC-10: nilai per pos unit (termasuk P1 hasil CALC-07) untuk agregasi konsolidasi.
+            'pos_unit' => $nilai,
             'kg' => $kg,
             'ton_ha' => $kg !== null ? MesinAnggaran::rasio($kg, (string) BigDecimal::of($luas)->multipliedBy(1000)) : null,
             'luas_tm' => $luas,

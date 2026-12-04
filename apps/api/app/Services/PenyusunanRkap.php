@@ -75,7 +75,12 @@ final class PenyusunanRkap
                     if (! $unit['is_active'] || str_ends_with($unit['code'], '-RPL')) {
                         continue;
                     }
-                    $jenis = $unit['code'] === 'HO' ? 'ho' : 'kebun';
+                    // BR-TRK-01, K-36: unit PDO `KP-Ternak` adalah unit usaha ternak tersendiri.
+                    $jenis = match (true) {
+                        $unit['code'] === 'HO' => 'ho',
+                        str_ends_with($unit['code'], '-Ternak') => 'ternak',
+                        default => 'kebun',
+                    };
                     $id = self::buatUnit($versi['id'], $unit['id'], $unit['code'], $kebun['code'], $jenis, $oleh, ! isset($asalUnit[$unit['id']]));
                     if (isset($asalUnit[$unit['id']])) {
                         $this->salinPohon($asalUnit[$unit['id']]->id, $id, $oleh);
@@ -149,31 +154,38 @@ final class PenyusunanRkap
         if (! $request->user()->punyaAksesSemuaUnit()) {
             $units->whereIn('unit_ref', $request->user()->unit_refs);
         }
-        $biaya = $hpp = $pendapatan = $opex = $capex = $opexKebun = BigDecimal::zero();
+        $biaya = $hpp = $pendapatan = $opexKebun = BigDecimal::zero();
         $kg = 0;
         $hasil = [];
+        $pos = [];
         foreach ($units->orderBy('unit_kode')->get() as $u) {
             $baris = $this->ringkasan($u, $v->tahun_anggaran_id);
             $biaya = $biaya->plus($baris['biaya']);
             $pendapatan = $pendapatan->plus($baris['pendapatan'] ?? 0);
-            $opex = $opex->plus($baris['opex']);
-            $capex = $capex->plus($baris['capex']);
+            foreach ($baris['pos_unit'] as $kode => $nilai) {
+                $pos[$kode] = (string) BigDecimal::of($pos[$kode] ?? 0)->plus($nilai);
+            }
             // BR-HIT-06: angka gabungan = Σ biaya unit berproduksi ÷ Σ kg, bukan rata-rata angka unit.
             $hpp = $hpp->plus($baris['kg'] > 0 ? $baris['biaya_hpp'] : 0);
             $opexKebun = $opexKebun->plus($baris['kg'] > 0 ? $baris['biaya_opex_kebun'] : 0);
             $kg += $baris['kg'] ?? 0;
-            unset($baris['biaya_hpp'], $baris['biaya_opex_kebun']);
+            unset($baris['biaya_hpp'], $baris['biaya_opex_kebun'], $baris['pos_unit']);
             $hasil[] = $baris;
         }
+        // CALC-04/CALC-10: EBITDA dan laba sebelum penyusutan & pajak hanya pada konsolidasi.
+        $konsolidasi = AgregatPos::hasil($pos);
 
         return ['versi' => array_intersect_key((array) $v, array_flip(['id', 'kode', 'status', 'tahun'])), 'unit' => $hasil,
             'total' => ['kg' => $kg, 'pendapatan' => (string) $pendapatan, 'biaya' => (string) $biaya,
-                'opex' => (string) $opex, 'capex' => (string) $capex,
+                'opex' => $konsolidasi['opex'], 'capex' => $konsolidasi['capex'],
                 'cop_kebun' => MesinAnggaran::rasio((string) $opexKebun, $kg),
                 'hpp_lapangan' => MesinAnggaran::rasio((string) $hpp, $kg),
                 'hpp' => MesinAnggaran::rasio((string) $hpp, $kg),
-                'laba' => (string) $pendapatan->minus($opex),
-                'profit_loss' => (string) $pendapatan->minus($opex)]];
+                'ebitda' => $konsolidasi['ebitda'],
+                'laba_sebelum_penyusutan_pajak' => $konsolidasi['laba_sebelum_penyusutan_pajak'],
+                'belum_terpetakan' => $konsolidasi[AgregatPos::KUNCI_BELUM],
+                'laba' => $konsolidasi['ebitda'],
+                'profit_loss' => $konsolidasi['ebitda']]];
     }
 
     private function ringkasan(object $u, string $tahun): array

@@ -18,7 +18,7 @@ final class RealisasiRkap
 
     public function ambil(int $tahun, array $unit, int $bulan, array $sumber = ['pdo', 'panen', 'pmo', 'mekari']): array
     {
-        $hasil = ['pdo' => [], 'panen' => [], 'pmo' => [], 'mekari' => [], 'meta' => [
+        $hasil = ['pdo' => [], 'panen' => [], 'pmo' => [], 'mekari' => [], 'mekari_pos' => [], 'meta' => [
             'sumber_basi' => [], 'sumber_tidak_tersedia' => [],
         ], 'rpl_sumber' => Pengaturan::nilai('rpl_sumber_realisasi')];
         $jam = self::waktu();
@@ -46,21 +46,36 @@ final class RealisasiRkap
             }
         }
         if (in_array('mekari', $sumber, true)) {
-            $this->mekari($hasil, array_column($unitKebun, 'unit_ref'), $tahun, $bulan);
+            $semua = collect($unit)->whereIn('jenis', ['kebun', 'ternak', 'ho'])
+                ->pluck('unit_ref')->filter(fn ($id) => is_string($id) && Str::isUuid($id))->unique()->values()->all();
+            $this->mekari($hasil, array_column($unitKebun, 'unit_ref'), $tahun, $bulan, $semua);
         }
 
         return $hasil;
     }
 
     // K-33: jangan melaporkan subtotal parsial sebagai pendapatan seluruh kebun.
-    private function mekari(array &$hasil, array $units, int $tahun, int $bulan): void
+    // K-36 / MCP-13: seluruh realisasi pendapatan (TBS, lain-lain, ternak) dan beban bunga dari Mekari.
+    private function mekari(array &$hasil, array $unitTbs, int $tahun, int $bulan, array $unitLain = []): void
     {
-        $peta = DB::table('mekari_pemetaan')->whereIn('unit_ref', $units)
+        $tbs = DB::table('mekari_pemetaan')->whereIn('unit_ref', $unitTbs)
             ->where(['jenis' => 'pendapatan_tbs', 'aktif' => true])->get()->groupBy('unit_ref');
-        $hasil['mekari_belum_dipetakan'] = array_values(array_diff($units, $peta->keys()->all()));
+        $hasil['mekari_belum_dipetakan'] = array_values(array_diff($unitTbs, $tbs->keys()->all()));
+        $this->mekariJenis($hasil, 'pendapatan_tbs', $tbs, $tahun, $bulan, 'mekari');
+        if ($unitLain !== []) {
+            foreach (['pendapatan_lain', 'pendapatan_ternak', 'beban_bunga'] as $jenis) {
+                $peta = DB::table('mekari_pemetaan')->whereIn('unit_ref', $unitLain)
+                    ->where(['jenis' => $jenis, 'aktif' => true])->get()->groupBy('unit_ref');
+                $this->mekariJenis($hasil, $jenis, $peta, $tahun, $bulan, 'mekari_pos');
+            }
+        }
+    }
+
+    private function mekariJenis(array &$hasil, string $jenis, Collection $peta, int $tahun, int $bulan, string $tujuan): void
+    {
         foreach (range(1, $bulan) as $m) {
             foreach ($peta as $unit => $accounts) {
-                $key = ['unit_ref' => $unit, 'tahun' => $tahun, 'bulan' => $m, 'jenis' => 'pendapatan_transfer', 'subkategori_ref' => null];
+                $key = ['unit_ref' => $unit, 'tahun' => $tahun, 'bulan' => $m, 'jenis' => Mekari::SNAPSHOT[$jenis], 'subkategori_ref' => null];
                 $snap = DB::table('realisasi_snapshot')->where($key);
                 $nilai = null;
                 if (! (clone $snap)->where('final', true)->exists()) {
@@ -78,7 +93,8 @@ final class RealisasiRkap
                             }
                             $cents += array_sum($paket['data']);
                         }
-                        $nilai = (int) round($cents / 100);
+                        // MCP-13: akun pendapatan = kredit − debit; akun beban (B3) dibalik agar bernilai positif.
+                        $nilai = (int) round(($jenis === 'beban_bunga' ? -$cents : $cents) / 100);
                         DB::transaction(function () use ($tahun, $m, $snap, $key, $nilai): void {
                             if ($this->periode($tahun, $m)->ditutup_pada !== null) {
                                 return;
@@ -99,7 +115,9 @@ final class RealisasiRkap
                     }
                 }
                 $v = $snap->value('nilai');
-                $hasil['mekari'][] = ['unit_ref' => $unit, 'bulan' => $m, 'nilai' => $v === null ? null : (int) $v];
+                $baris = ['unit_ref' => $unit, 'bulan' => $m, 'nilai' => $v === null ? null : (int) $v];
+                $hasil[$tujuan][] = $tujuan === 'mekari' ? $baris
+                    : [...$baris, 'jenis' => $jenis, 'pos_anggaran_kode' => Mekari::POS[$jenis]];
             }
         }
     }

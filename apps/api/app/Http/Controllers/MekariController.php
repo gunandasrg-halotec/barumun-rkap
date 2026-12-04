@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\ApiResponse;
 use App\Integrasi\McpClient;
+use App\Integrasi\Mekari;
 use App\Services\AuditLog;
 use App\Services\KonteksRkap;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +23,9 @@ final class MekariController
         $unit = $mcp->panggil('list_units');
         abort_if($unit['sumber_basi'] !== null, 503);
 
-        return collect($unit['data'])->where('is_active', true)->whereIn('code', ['KP', 'BN', 'JM', 'SS'])->values()->all();
+        // ENT-32 (K-36): seluruh pendapatan dan beban bunga dari Mekari — unit kebun, ternak, dan HO.
+        return collect($unit['data'])->where('is_active', true)
+            ->whereIn('code', ['KP', 'BN', 'JM', 'SS', 'KP-Ternak', 'HO'])->values()->all();
     }
 
     public function baca(Request $r, McpClient $mcp): JsonResponse
@@ -37,7 +40,10 @@ final class MekariController
     {
         $this->akses($r);
         $in = $r->validate(['unit_ref' => 'required|uuid', 'akun_id' => ['required', 'string', 'regex:/^[1-9][0-9]{0,18}$/D'],
-            'jenis' => 'required|in:pendapatan_tbs,biaya', 'aktif' => 'required|boolean']);
+            'jenis' => 'required|in:pendapatan_tbs,pendapatan_lain,pendapatan_ternak,beban_bunga,biaya',
+            'aktif' => 'required|boolean']);
+        // ENT-32, K-36: pos anggaran mengikuti jenis pemetaan (P1/P2/P3/B3).
+        $in['pos_anggaran_kode'] = Mekari::POS[$in['jenis']] ?? null;
         abort_unless(collect($this->unit($mcp))->contains('id', $in['unit_ref']), 422);
         $accounts = $mcp->akunMekari();
         abort_if($accounts['sumber_basi'] !== null, 503);
