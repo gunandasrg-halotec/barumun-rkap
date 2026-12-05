@@ -46,6 +46,55 @@ jalankan_api() {
   echo "Kontainer ${KONTAINER} berjalan pada ${GAMBAR}:${tag}."
 }
 
+# Sambungkan satu kontainer ke jaringan server MCP (lihat jalankan_api).
+sambungkan_jaringan() {
+  local nama="$1" jaringan
+  for jaringan in ${JARINGAN_TAMBAHAN:-}; do
+    docker network connect "$jaringan" "$nama" 2>/dev/null || true
+  done
+}
+
+# README langkah 5: antrean dan penjadwal wajib berjalan. Tanpa keduanya impor Excel mengendap
+# di antrean tanpa pesan galat, ekspor tidak pernah jadi, notifikasi persetujuan tidak terkirim,
+# dan sinkron referensi per jam (JOB-02) tidak pernah jalan. Keduanya memakai gambar, `.env`,
+# dan jaringan yang sama dengan API supaya tidak bisa berbeda versi dengan kode yang melayani.
+jalankan_pekerja() {
+  local tag="$1" nama perintah
+  for nama in "${KONTAINER}-worker" "${KONTAINER}-scheduler"; do
+    docker rm -f "$nama" >/dev/null 2>&1 || true
+  done
+
+  docker run -d --name "${KONTAINER}-worker" --restart unless-stopped \
+    --network "$JARINGAN" --env-file "$PWD/apps/api/.env" "${GAMBAR}:${tag}" \
+    php artisan queue:work --queue=default --timeout=60 --tries=3 --max-time=3600 >/dev/null
+  sambungkan_jaringan "${KONTAINER}-worker"
+
+  docker run -d --name "${KONTAINER}-scheduler" --restart unless-stopped \
+    --network "$JARINGAN" --env-file "$PWD/apps/api/.env" "${GAMBAR}:${tag}" \
+    php artisan schedule:work >/dev/null
+  sambungkan_jaringan "${KONTAINER}-scheduler"
+
+  echo "Worker dan scheduler berjalan pada ${GAMBAR}:${tag}."
+}
+
+# Keduanya sehat bila prosesnya masih hidup beberapa detik setelah dijalankan: kesalahan
+# konfigurasi (mis. Redis tidak terjangkau) membuat kontainer langsung berhenti.
+pekerja_sehat() {
+  local nama status gagal=0
+  sleep 5
+  for nama in "${KONTAINER}-worker" "${KONTAINER}-scheduler"; do
+    status="$(docker inspect "$nama" --format '{{.State.Status}}' 2>/dev/null || echo tidak-ada)"
+    if [ "$status" = 'running' ]; then
+      echo "$nama sehat."
+    else
+      echo "::error::$nama tidak berjalan (status: $status)."
+      docker logs --tail 20 "$nama" 2>&1 | tail -20 || true
+      gagal=1
+    fi
+  done
+  return "$gagal"
+}
+
 # Migrasi dan cache dijalankan di dalam kontainer (server tidak punya PHP 8.4).
 #
 # Role runtime RKAP sengaja tidak punya izin DDL (README langkah 1), jadi migrasi memakai

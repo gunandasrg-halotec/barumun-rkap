@@ -47,6 +47,7 @@ git_rkap reset -q --hard "$TUJUAN"
 pasang_web "$TUJUAN"
 jalankan_api "$TUJUAN"
 muat_ulang
+jalankan_pekerja "$TUJUAN"
 
 if sehat; then
   catat_rilis "$TUJUAN" "$SEKARANG"

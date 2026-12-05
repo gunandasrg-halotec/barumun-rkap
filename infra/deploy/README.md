@@ -25,6 +25,7 @@ skrip yang dipakai selalu sama dengan commit yang dirilis.
 | :--- | :--- |
 | Web | nginx menyajikan `apps/web/dist` langsung dari folder deploy |
 | API | kontainer `rkap-api` dari gambar `rkap-api:<sha>`, `127.0.0.1:18480`, jaringan `rkap-private`, konfigurasi dari `--env-file apps/api/.env` |
+| Antrean & penjadwal | kontainer `rkap-api-worker` (`queue:work`) dan `rkap-api-scheduler` (`schedule:work`) dari gambar yang sama, tanpa port. Tanpa keduanya impor Excel mengendap di antrean tanpa pesan galat, ekspor tidak pernah jadi, notifikasi persetujuan tidak terkirim, dan sinkron referensi per jam (JOB-02) tidak jalan. Variabel `SERVICE_WORKER`/`SERVICE_SCHEDULER` hanya untuk unit systemd dan tidak dipakai di server bersama. |
 | Basis data & cache | kontainer `rkap-db` (postgres:16) dan `rkap-redis` pada jaringan yang sama |
 
 Gambar API dibangun dari [`apps/api/Dockerfile`](../../apps/api/Dockerfile) (PHP 8.4 + Apache).

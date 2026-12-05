@@ -70,7 +70,9 @@ naikkan() {
   jalankan_api "$SHA" || return 1
   migrasi || return 1
   muat_ulang || return 1
+  jalankan_pekerja "$SHA" || return 1
   sehat || return 1
+  pekerja_sehat || return 1
 }
 
 if naikkan; then
@@ -87,7 +89,7 @@ docker logs --tail 80 "$KONTAINER" 2>&1 | tail -80 || true
 git_rkap reset -q --hard "$PREV"
 pasang_web "$PREV" || echo "::error::Hasil build web ${PREV} tidak tersimpan; web tetap pada rilis gagal."
 if [ -n "$PREV_TAG" ]; then
-  jalankan_api "$PREV_TAG" && muat_ulang && sehat \
+  jalankan_api "$PREV_TAG" && muat_ulang && jalankan_pekerja "$PREV_TAG" && sehat \
     || echo "::error::Rilis sebelumnya pun tidak sehat — periksa server."
 else
   echo "::error::Tidak ada gambar sebelumnya untuk dijalankan kembali."
