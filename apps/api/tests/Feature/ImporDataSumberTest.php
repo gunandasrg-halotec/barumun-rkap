@@ -135,6 +135,33 @@ final class ImporDataSumberTest extends TestCase
         self::assertStringContainsString('tidak ada di versi ini', $keluaran);
     }
 
+    public function test_frimp06_bersihkan_membatalkan_batch_lama_bukan_yang_tersimpan(): void
+    {
+        $this->bukaRkap();
+        $this->sesi('MANAJER_KEUANGAN');
+        $argumen = [
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => ['RKAP Produksi Janji Matogu Tahun  2027 (3).xlsx'],
+            '--dir' => base_path('../../DOCS/data'),
+        ];
+
+        [$kode] = $this->jalankan($argumen);
+        self::assertSame(self::SUKSES, $kode);
+        $pertama = DB::table('impor_batch')->value('id');
+        self::assertNotNull($pertama);
+
+        // Batch kedua pada unit yang sama, berstatus `disimpan`: tidak boleh ikut dibatalkan.
+        $kembar = (string) Str::orderedUuid();
+        $asli = (array) DB::table('impor_batch')->where('id', $pertama)->first();
+        DB::table('impor_batch')->insert([...$asli, 'id' => $kembar, 'status' => 'disimpan']);
+
+        [$kode, $keluaran] = $this->jalankan($argumen + ['--bersihkan' => true]);
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        self::assertStringContainsString('dibatalkan', $keluaran);
+        self::assertSame('dibatalkan', DB::table('impor_batch')->where('id', $pertama)->value('status'));
+        self::assertNotSame('dibatalkan', DB::table('impor_batch')->where('id', $kembar)->value('status'));
+    }
+
     private function sesi(string $peran): PenggunaSesi
     {
         return PenggunaSesi::create([

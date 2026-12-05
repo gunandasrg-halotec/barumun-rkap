@@ -37,6 +37,7 @@ final class ImporDataSumber extends Command
         {--unit=* : Batasi ke kode unit tertentu, mis. --unit=BN --unit=JM}
         {--berkas=* : Batasi ke nama berkas tertentu di DOCS/data}
         {--simpan : Simpan hasil impor, bukan hanya memvalidasi}
+        {--bersihkan : Batalkan dulu batch unit sasaran yang belum tersimpan}
         {--dir= : Folder sumber; bawaan /srv/DOCS/data lalu DOCS/data di repositori}';
 
     protected $description = 'Impor workbook RKAP dari DOCS/data lewat alur Impor Excel yang sama dengan layar';
@@ -89,6 +90,10 @@ final class ImporDataSumber extends Command
             return self::FAILURE;
         }
 
+        if ($this->option('bersihkan')) {
+            $this->bersihkan($alur, $pengguna, $rencana);
+        }
+
         $gagal = 0;
         $tertahan = 0;
         foreach ($rencana as [$berkas, $kode, $unitId]) {
@@ -113,6 +118,39 @@ final class ImporDataSumber extends Command
         }
 
         return $gagal === 0 ? self::SUCCESS : self::FAILURE;
+    }
+
+    /**
+     * Batalkan batch lama unit sasaran supaya layar Impor Excel tidak menumpuk percobaan.
+     * Batch yang sudah `disimpan` tidak disentuh — `AlurImpor::batalkan` menolaknya.
+     *
+     * @param  list<array{0: string, 1: string, 2: string}>  $rencana
+     */
+    private function bersihkan(AlurImpor $alur, PenggunaSesi $pengguna, array $rencana): void
+    {
+        $unit = array_values(array_unique(array_column($rencana, 2)));
+        $lama = DB::table('impor_batch')
+            ->whereIn('rkap_unit_id', $unit)
+            ->whereNotIn('status', ['disimpan', 'dibatalkan'])
+            ->orderBy('created_at')
+            ->get(['id', 'nama_berkas', 'status']);
+
+        if ($lama->isEmpty()) {
+            $this->line('Tidak ada batch lama yang perlu dibatalkan.');
+
+            return;
+        }
+
+        $request = $this->permintaan($pengguna);
+        foreach ($lama as $batch) {
+            try {
+                $alur->batalkan($request, $batch->id);
+                $this->line("  × dibatalkan: {$batch->nama_berkas} ({$batch->status})");
+            } catch (Throwable $e) {
+                $this->warn("  ! gagal membatalkan {$batch->nama_berkas}: ".$this->pesan($e));
+            }
+        }
+        $this->newLine();
     }
 
     /**
