@@ -60,7 +60,10 @@ migrasi() {
 muat_ulang() {
   docker exec "$KONTAINER" php artisan config:cache
   docker exec "$KONTAINER" php artisan route:cache
-  docker exec "$KONTAINER" php artisan view:cache
+  # API RKAP tidak memakai Blade; gambar tidak selalu punya resources/views.
+  docker exec "$KONTAINER" test -d resources/views \
+    && docker exec "$KONTAINER" php artisan view:cache \
+    || echo "Lewati view:cache (tidak ada resources/views)."
   for unit in "${SERVICE_WORKER:-}" "${SERVICE_SCHEDULER:-}" "${SERVICE_MCP:-}"; do
     [ -n "$unit" ] || continue
     echo "Memulai ulang $unit"
@@ -86,6 +89,8 @@ simpan_web() {
 
 # API sehat bila menjawab 401 untuk permintaan JSON tanpa token (rute dan kerangka hidup).
 # Tanpa header Accept, Laravel mengalihkan ke rute `login` yang tidak ada dan menjawab 500.
+# X-Forwarded-Proto meniru nginx: tanpa itu KeamananTransport (SRS-35) menjawab 403 untuk setiap
+# permintaan loopback, sehingga cek kesehatan tidak akan pernah lulus.
 cek_url() {
   local url="$1" nama="$2" kode
   if [ -z "$url" ]; then
@@ -93,7 +98,8 @@ cek_url() {
     return 0
   fi
   for i in $(seq 1 20); do
-    kode="$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' --max-time 5 "$url" || true)"
+    kode="$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' \
+      -H 'X-Forwarded-Proto: https' --max-time 5 "$url" || true)"
     case "$kode" in
       200 | 401)
         echo "$nama sehat (HTTP $kode)"

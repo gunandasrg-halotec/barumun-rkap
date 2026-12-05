@@ -67,6 +67,24 @@ membuat rilis gagal bila salah:
 | `RKAP_TRUSTED_PROXIES` | **IP eksplisit** gateway jaringan `rkap-private` (`docker network inspect rkap-private --format '{{(index .IPAM.Config 0).Gateway}}'`). `config/keamanan.php` membuang nilai yang bukan IP, jadi CIDR seperti `172.25.0.0/16` sama saja dengan kosong — dan kosong berarti `KeamananTransport` (SRS-35) menolak semua permintaan dari nginx dengan `ERR-HTTP-403 Akses wajib melalui HTTPS`. |
 | `DB_MIGRASI_USERNAME`, `DB_MIGRASI_PASSWORD` | Kredensial DDL terpisah untuk `php artisan migrate` (langkah 1 di bawah: role runtime sengaja tanpa izin DDL). Kosong = migrasi memakai `DB_USERNAME`, yang akan ditolak PostgreSQL dengan `permission denied for schema public` bila role itu memang tanpa DDL. |
 
+Role migrasi tidak cukup hanya boleh `CREATE`: `ALTER TABLE` menuntut **kepemilikan**, jadi tabel
+yang sudah ada harus dipindahkan kepemilikannya sekali saja. Di server bersama Barumun role itu
+bernama `rkap_migrasi` (bukan superuser) dan disiapkan begini:
+
+```sql
+CREATE ROLE rkap_migrasi LOGIN PASSWORD '<acak>';
+GRANT CREATE, USAGE ON SCHEMA public TO rkap_migrasi;
+GRANT rkap TO rkap_migrasi;
+-- pindahkan kepemilikan tabel dan sequence yang sudah ada ke rkap_migrasi
+-- lalu kembalikan hak pakai ke role runtime:
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO rkap;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO rkap;
+ALTER DEFAULT PRIVILEGES FOR ROLE rkap_migrasi IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO rkap;
+ALTER DEFAULT PRIVILEGES FOR ROLE rkap_migrasi IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO rkap;
+```
+
 Di **Settings → Secrets and variables → Actions → Variables** tambahkan `CD_AKTIF=true` agar rilis
 berjalan otomatis setiap CI di `main` lulus. Selama `CD_AKTIF` belum `true`, CD hanya bisa dijalankan
 manual dan `main` tetap hijau.
@@ -92,6 +110,11 @@ dirakit tangan dan gambar yang dibangun ulang dari repositori:
 Skrip rilis juga diperbaiki: kegagalan `migrate` dulu menghentikan `rilis.sh` lewat `set -e`
 **sebelum** jalur pengembalian sempat jalan, sehingga produksi tertinggal pada rilis setengah jadi;
 dan hasil build web yang sedang berjalan kini disimpan lebih dulu agar pengembalian punya bahan.
+
+Percobaan kedua menyingkap dua hal lagi: cek kesehatan loopback selalu dijawab **403** karena
+permintaannya bukan HTTPS (kini `cek_url` mengirim `X-Forwarded-Proto: https`, meniru nginx), dan
+`view:cache` gagal karena gambar API tidak punya `resources/views` (kini dilewati bila folder itu
+tidak ada). Keduanya sempat membuat jalur pengembalian ikut dinyatakan gagal.
 
 ## Siapkan
 

@@ -82,7 +82,7 @@ if naikkan; then
 fi
 
 echo "::error::Rilis ${SHA} gagal (jalankan/migrasi/cache/kesehatan); dikembalikan ke ${PREV}."
-echo "::warning::Migrasi yang sudah berjalan TIDAK dibatalkan. Cadangan: ${CADANGAN:+$DIR/$CADANGAN}${CADANGAN:-tidak dibuat}"
+echo "::warning::Migrasi yang sudah berjalan TIDAK dibatalkan. Cadangan: ${CADANGAN:+$DIR/}${CADANGAN:-tidak dibuat}"
 docker logs --tail 80 "$KONTAINER" 2>&1 | tail -80 || true
 git_rkap reset -q --hard "$PREV"
 pasang_web "$PREV" || echo "::error::Hasil build web ${PREV} tidak tersimpan; web tetap pada rilis gagal."
