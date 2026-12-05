@@ -1,0 +1,156 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Auth\Otentikasi;
+use App\Models\PenggunaSesi;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Tests\TestCase;
+
+// FR-IMP-01..07, API-40..44 — perintah impor dari DOCS/data.
+final class ImporDataSumberTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SUKSES = 0;
+
+    private const GAGAL = 1;
+
+    protected function beforeRefreshingDatabase(): void
+    {
+        // Repo ini tidak memasang Mockery, jadi keluaran konsol diperiksa apa adanya
+        // lewat Artisan::output(), bukan lewat ekspektasi PendingCommand.
+        $this->withoutMockingConsoleOutput();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutMockingConsoleOutput();
+        config(['mcp.fake' => true]);
+        Storage::fake(config('filesystems.default'));
+    }
+
+    /** @param array<string, mixed> $argumen */
+    private function jalankan(array $argumen = []): array
+    {
+        $kode = $this->artisan('rkap:impor-data-sumber', $argumen);
+
+        return [$kode, Artisan::output()];
+    }
+
+    public function test_frimp01_menolak_tanpa_identitas_pengguna(): void
+    {
+        [$kode, $keluaran] = $this->jalankan();
+
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('Impor dicatat atas nama pengguna', $keluaran);
+    }
+
+    public function test_frimp01_menolak_email_yang_belum_pernah_masuk(): void
+    {
+        [$kode, $keluaran] = $this->jalankan(['--sebagai' => 'asing@rkap.test']);
+
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('harus masuk ke RKAP lebih dulu', $keluaran);
+    }
+
+    public function test_srs06_menolak_peran_yang_tidak_berhak_mengimpor(): void
+    {
+        $this->sesi('KERANI');
+
+        [$kode, $keluaran] = $this->jalankan(['--sebagai' => 'penguji@rkap.test']);
+
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('tidak berhak mengimpor', $keluaran);
+    }
+
+    public function test_api20_menolak_bila_belum_ada_tahun_terbuka(): void
+    {
+        $this->sesi('MANAJER_KEUANGAN');
+
+        [$kode, $keluaran] = $this->jalankan(['--sebagai' => 'penguji@rkap.test']);
+
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('Buka tahun anggaran lebih dulu', $keluaran);
+    }
+
+    public function test_frimp01_memvalidasi_workbook_kebun_tanpa_menyimpan(): void
+    {
+        $this->bukaRkap();
+        $this->sesi('MANAJER_KEUANGAN');
+
+        [$kode, $keluaran] = $this->jalankan([
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => ['RKAP Produksi Janji Matogu Tahun  2027 (3).xlsx'],
+            '--dir' => base_path('../../DOCS/data'),
+        ]);
+
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        self::assertStringContainsString('divalidasi saja', $keluaran);
+
+        // Tanpa --simpan, berkas sumber tetap tersimpan dan batch tercatat, tetapi tidak ada
+        // satu pun baris anggaran yang masuk ke pohon unit.
+        $batch = DB::table('impor_batch')->first();
+        self::assertNotNull($batch, 'batch impor harus tercatat');
+        self::assertSame('excel_kebun_2027', $batch->jenis_templat);
+        self::assertNotSame('disimpan', $batch->status);
+        Storage::disk()->assertExists($batch->berkas_s3_key);
+    }
+
+    public function test_srs09_melewati_unit_ternak_karena_impor_hanya_untuk_kebun(): void
+    {
+        $this->bukaRkap();
+        $this->sesi('MANAJER_KEUANGAN');
+
+        [$kode, $keluaran] = $this->jalankan([
+            '--sebagai' => 'penguji@rkap.test',
+            '--unit' => ['KP-TERNAK'],
+            '--dir' => base_path('../../DOCS/data'),
+        ]);
+
+        // Tidak ada berkas yang tersisa setelah unit ternak dilewati.
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('impor Excel hanya untuk unit kebun', $keluaran);
+        self::assertSame(0, DB::table('impor_batch')->count());
+    }
+
+    public function test_frimp01_melewati_unit_yang_tidak_ada_di_versi(): void
+    {
+        $this->bukaRkap();
+        DB::table('rkap_unit')->where('unit_kode', 'KP-Ternak')->orWhere('unit_kode', 'KP-TERNAK')->delete();
+        $this->sesi('MANAJER_KEUANGAN');
+
+        [$kode, $keluaran] = $this->jalankan([
+            '--sebagai' => 'penguji@rkap.test',
+            '--unit' => ['KP-TERNAK'],
+            '--dir' => base_path('../../DOCS/data'),
+        ]);
+
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('tidak ada di versi ini', $keluaran);
+    }
+
+    private function sesi(string $peran): PenggunaSesi
+    {
+        return PenggunaSesi::create([
+            'pdo_user_id' => Str::uuid(), 'nama' => 'Penguji', 'email' => 'penguji@rkap.test',
+            'peran' => $peran, 'unit_refs' => [], 'diperbarui_pada' => now(),
+        ]);
+    }
+
+    private function bukaRkap(): void
+    {
+        $finance = PenggunaSesi::create([
+            'pdo_user_id' => Str::uuid(), 'nama' => 'Keuangan', 'email' => 'keuangan@rkap.test',
+            'peran' => 'MANAJER_KEUANGAN', 'unit_refs' => [], 'diperbarui_pada' => now(),
+        ]);
+        $token = ['Authorization' => 'Bearer '.$finance->createToken(Otentikasi::namaToken(), expiresAt: now()->addHour())->plainTextToken];
+        $this->postJson('/api/v1/tahun', ['tahun' => 2027], $token)->assertCreated();
+        $this->app['auth']->forgetGuards();
+    }
+}
