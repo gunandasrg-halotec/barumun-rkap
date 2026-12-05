@@ -16,7 +16,8 @@ name: CD
 # Pengaturan (Settings → Environments → production):
 #   Secrets  : SSH_PRIVATE_KEY (BPN.pem untuk server bersama Barumun), SSH_KNOWN_HOSTS
 #   Variables: SSH_HOST, SSH_USER, DEPLOY_DIR, SITE_URL,
-#              API_HEALTH_URL, MCP_HEALTH_URL, SERVICE_WORKER, SERVICE_SCHEDULER, SERVICE_MCP (opsional)
+#              API_HEALTH_URL, MCP_HEALTH_URL, SERVICE_WORKER, SERVICE_SCHEDULER, SERVICE_MCP,
+#              JARINGAN_TAMBAHAN (opsional)
 # Pengaturan (Settings → Variables): CD_AKTIF=true untuk menyalakan rilis otomatis.
 on:
   workflow_run:
@@ -54,6 +55,7 @@ jobs:
       SERVICE_SCHEDULER: ${{ vars.SERVICE_SCHEDULER }}
       SERVICE_MCP: ${{ vars.SERVICE_MCP }}
       LEWATI_CADANGAN: ${{ vars.LEWATI_CADANGAN }}
+      JARINGAN_TAMBAHAN: ${{ vars.JARINGAN_TAMBAHAN }}
     steps:
       - name: Tentukan SHA
         id: sha
@@ -137,6 +139,7 @@ jobs:
             API_HEALTH_URL='${API_HEALTH_URL}' MCP_HEALTH_URL='${MCP_HEALTH_URL}' \
             SERVICE_WORKER='${SERVICE_WORKER}' SERVICE_SCHEDULER='${SERVICE_SCHEDULER}' \
             SERVICE_MCP='${SERVICE_MCP}' LEWATI_CADANGAN='${LEWATI_CADANGAN}' \
+            JARINGAN_TAMBAHAN='${JARINGAN_TAMBAHAN}' \
             bash ~/.rkap-rilis/rilis.sh"
 
       - name: Uji dari luar (kesehatan situs)

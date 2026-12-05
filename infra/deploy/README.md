@@ -58,6 +58,7 @@ Pengaturan di **Settings → Environments → production**:
 | `SITE_URL` | Variable | `https://rkap.barumun-plantation.com` untuk uji dari luar. Kosong = dilewati. |
 | `SERVICE_WORKER`, `SERVICE_SCHEDULER`, `SERVICE_MCP` | Variable | Unit systemd yang di-`restart`. Kosong = dilewati (saat ini belum ada unit RKAP di server). |
 | `LEWATI_CADANGAN` | Variable | `true` hanya bila server belum punya `pg_dump`; jangan dipakai di produksi. |
+| `JARINGAN_TAMBAHAN` | Variable | Jaringan Docker lain yang disambungkan ke kontainer API setelah dijalankan, dipisah spasi. Di server bersama Barumun: `mcp-pdo_default mcp-panen_default mcp-pmo_default`. Tanpa ini kontainer API tidak dapat menjangkau server MCP, karena tiap server MCP hanya membuka port ke loopback host. |
 
 Di `apps/api/.env` **server** (bukan di GitHub) ada dua pengaturan yang mudah terlewat dan keduanya
 membuat rilis gagal bila salah:
@@ -65,6 +66,8 @@ membuat rilis gagal bila salah:
 | Kunci | Isi |
 | :--- | :--- |
 | `RKAP_TRUSTED_PROXIES` | **IP eksplisit** gateway jaringan `rkap-private` (`docker network inspect rkap-private --format '{{(index .IPAM.Config 0).Gateway}}'`). `config/keamanan.php` membuang nilai yang bukan IP, jadi CIDR seperti `172.25.0.0/16` sama saja dengan kosong — dan kosong berarti `KeamananTransport` (SRS-35) menolak semua permintaan dari nginx dengan `ERR-HTTP-403 Akses wajib melalui HTTPS`. |
+| `MCP_PDO_URL`, `MCP_PANEN_URL`, `MCP_PMO_URL` | `http://mcp-pdo:8080/mcp`, `http://mcp-panen:8080/mcp`, `http://mcp-pmo:8080/mcp` — nama kontainer pada jaringan dari `JARINGAN_TAMBAHAN`. Port loopback host (18082/18084/18081) **tidak** dapat dipakai dari dalam kontainer. Kosong dengan `MCP_FAKE=false` membuat setiap layar yang memakai data lintas aplikasi gagal. |
+| `MCP_PDO_TOKEN`, `MCP_PANEN_TOKEN`, `MCP_PMO_TOKEN` | Sama dengan `MCP_AUTH_TOKEN` pada `.env` masing-masing server MCP. |
 | `DB_MIGRASI_USERNAME`, `DB_MIGRASI_PASSWORD` | Kredensial DDL terpisah untuk `php artisan migrate` (langkah 1 di bawah: role runtime sengaja tanpa izin DDL). Kosong = migrasi memakai `DB_USERNAME`, yang akan ditolak PostgreSQL dengan `permission denied for schema public` bila role itu memang tanpa DDL. |
 
 Role migrasi tidak cukup hanya boleh `CREATE`: `ALTER TABLE` menuntut **kepemilikan**, jadi tabel

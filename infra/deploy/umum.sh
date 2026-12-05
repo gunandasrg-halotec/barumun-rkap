@@ -35,6 +35,14 @@ jalankan_api() {
   docker run -d --name "$KONTAINER" --restart unless-stopped \
     --network "$JARINGAN" -p "127.0.0.1:${PORT_API}:80" \
     --env-file "$PWD/apps/api/.env" "${GAMBAR}:${tag}" >/dev/null
+  # Server MCP tiap aplikasi punya jaringan Docker sendiri dan hanya membuka port ke loopback
+  # host, yang tidak terjangkau dari kontainer ini. Sambungkan agar MCP_*_URL berbentuk
+  # http://mcp-<aplikasi>:8080/mcp dapat dipakai (K-20: data lintas aplikasi hanya lewat MCP).
+  for jaringan in ${JARINGAN_TAMBAHAN:-}; do
+    docker network connect "$jaringan" "$KONTAINER" 2>/dev/null \
+      && echo "Tersambung ke jaringan ${jaringan}." \
+      || echo "::warning::Jaringan ${jaringan} tidak dapat disambungkan; integrasi MCP terkait akan gagal."
+  done
   echo "Kontainer ${KONTAINER} berjalan pada ${GAMBAR}:${tag}."
 }
 
