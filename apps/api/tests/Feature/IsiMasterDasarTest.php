@@ -31,7 +31,7 @@ final class IsiMasterDasarTest extends TestCase
 
     public function test_api12_menolak_tanpa_identitas(): void
     {
-        [$kode, $keluaran] = $this->jalankan([]);
+        [$kode, $keluaran] = $this->jalankan(['master' => 'satuan']);
 
         self::assertSame(self::GAGAL, $kode);
         self::assertStringContainsString('dicatat atas nama pengguna', $keluaran);
@@ -42,12 +42,13 @@ final class IsiMasterDasarTest extends TestCase
         $this->sesi('MANAJER_KEUANGAN');
 
         [$kode, $keluaran] = $this->jalankan([
+            'master' => 'satuan',
             '--sebagai' => 'penguji@rkap.test',
             '--berkas' => $this->berkas([['kode' => 'KG', 'nama' => 'Kilogram']]),
         ]);
 
         self::assertSame(self::GAGAL, $kode);
-        self::assertStringContainsString('tidak berhak mengubah master satuan', $keluaran);
+        self::assertStringContainsString('tidak berhak mengubah master data dasar', $keluaran);
     }
 
     public function test_frdat04_menolak_kunci_yang_dipakai_dua_satuan(): void
@@ -55,6 +56,7 @@ final class IsiMasterDasarTest extends TestCase
         $this->sesi('ADMIN');
 
         [$kode, $keluaran] = $this->jalankan([
+            'master' => 'satuan',
             '--sebagai' => 'penguji@rkap.test',
             '--berkas' => $this->berkas([
                 ['kode' => 'KEP', 'nama' => 'Jirigen'],
@@ -63,7 +65,7 @@ final class IsiMasterDasarTest extends TestCase
         ]);
 
         self::assertSame(self::GAGAL, $kode);
-        self::assertStringContainsString('dipakai dua satuan berbeda', $keluaran);
+        self::assertStringContainsString('dipakai dua baris berbeda', $keluaran);
         self::assertSame(0, DB::table('satuan')->count(), 'tidak boleh menulis apa pun saat berkas ditolak');
     }
 
@@ -75,16 +77,57 @@ final class IsiMasterDasarTest extends TestCase
             ['kode' => 'HK', 'nama' => 'Hari Kerja'],
         ]);
 
-        [$kode, $keluaran] = $this->jalankan(['--sebagai' => 'penguji@rkap.test', '--berkas' => $berkas]);
+        [$kode, $keluaran] = $this->jalankan(['master' => 'satuan', '--sebagai' => 'penguji@rkap.test', '--berkas' => $berkas]);
         self::assertSame(self::SUKSES, $kode, $keluaran);
         self::assertSame(2, DB::table('satuan')->count());
         self::assertSame('["KGM"]', DB::table('satuan')->where('kode', 'KG')->value('sinonim'));
 
         // Dijalankan ulang: tidak menggandakan, tidak menulis ulang tanpa --paksa.
-        [$kode, $keluaran] = $this->jalankan(['--sebagai' => 'penguji@rkap.test', '--berkas' => $berkas]);
+        [$kode, $keluaran] = $this->jalankan(['master' => 'satuan', '--sebagai' => 'penguji@rkap.test', '--berkas' => $berkas]);
         self::assertSame(self::SUKSES, $kode, $keluaran);
         self::assertStringContainsString('sudah ada', $keluaran);
         self::assertSame(2, DB::table('satuan')->count());
+    }
+
+    public function test_frdat05_bahan_menolak_satuan_yang_belum_ada(): void
+    {
+        $this->sesi('ADMIN');
+
+        [$kode, $keluaran] = $this->jalankan([
+            'master' => 'bahan',
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => $this->berkas([
+                ['kode' => 'UREA', 'nama' => 'Urea', 'jenis' => 'Pupuk', 'satuan_kode' => 'SAK'],
+            ]),
+        ]);
+
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('belum ada di master satuan', $keluaran);
+        self::assertSame(0, DB::table('bahan')->count());
+    }
+
+    public function test_frdat05_membuat_bahan_setelah_satuannya_ada(): void
+    {
+        $this->sesi('ADMIN');
+        $this->jalankan([
+            'master' => 'satuan', '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => $this->berkas([['kode' => 'SAK', 'nama' => 'Sak']]),
+        ]);
+
+        [$kode, $keluaran] = $this->jalankan([
+            'master' => 'bahan',
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => $this->berkas([
+                ['kode' => 'KCL', 'nama' => 'KCl', 'jenis' => 'Pupuk', 'satuan_kode' => 'SAK', 'sinonim' => ['MOP']],
+            ]),
+        ]);
+
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        $bahan = DB::table('bahan')->where('kode', 'KCL')->first();
+        self::assertNotNull($bahan);
+        self::assertSame('Pupuk', $bahan->jenis);
+        self::assertSame('SAK', $bahan->satuan_kode);
+        self::assertSame('["MOP"]', $bahan->sinonim);
     }
 
     /**
@@ -93,7 +136,7 @@ final class IsiMasterDasarTest extends TestCase
      */
     private function jalankan(array $argumen): array
     {
-        $kode = $this->artisan('rkap:isi-satuan', $argumen);
+        $kode = $this->artisan('rkap:isi-master', $argumen);
 
         return [$kode, Artisan::output()];
     }
