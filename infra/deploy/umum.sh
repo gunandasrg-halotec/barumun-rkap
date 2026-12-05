@@ -39,7 +39,23 @@ jalankan_api() {
 }
 
 # Migrasi dan cache dijalankan di dalam kontainer (server tidak punya PHP 8.4).
-migrasi() { docker exec "$KONTAINER" php artisan migrate --force; }
+#
+# Role runtime RKAP sengaja tidak punya izin DDL (README langkah 1), jadi migrasi memakai
+# kredensial terpisah bila `DB_MIGRASI_USERNAME` ada di `apps/api/.env`. Kredensial itu hanya
+# hidup selama perintah ini dan tidak ikut ke kontainer yang melayani permintaan.
+migrasi() {
+  local u p
+  u="$(sed -n 's/^DB_MIGRASI_USERNAME=//p' apps/api/.env | tail -1 | tr -d "\"'" | tr -d '\r')"
+  if [ -z "$u" ]; then
+    docker exec "$KONTAINER" php artisan migrate --force
+    return
+  fi
+  p="$(sed -n 's/^DB_MIGRASI_PASSWORD=//p' apps/api/.env | tail -1 | tr -d "\"'" | tr -d '\r')"
+  echo "Migrasi memakai kredensial DDL terpisah (${u})."
+  # Sandi lewat stdin, bukan argumen: server ini dipakai bersama dan `ps` terbaca siapa saja.
+  printf '%s' "$p" | docker exec -i -e DB_USERNAME="$u" "$KONTAINER" \
+    sh -c 'read -r DB_PASSWORD; export DB_PASSWORD; php artisan migrate --force'
+}
 
 muat_ulang() {
   docker exec "$KONTAINER" php artisan config:cache

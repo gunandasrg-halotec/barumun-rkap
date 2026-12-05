@@ -11,7 +11,7 @@ RUN apt-get update \
   && docker-php-ext-install -j2 gd pdo_pgsql zip \
   && a2enmod rewrite \
   && sed -i 's|/var/www/html|/srv/apps/api/public|g' /etc/apache2/sites-available/000-default.conf \
-  && printf '<Directory /srv/apps/api/public>\nAllowOverride All\nRequire all granted\n</Directory>\n' \
+  && printf '<Directory /srv/apps/api/public>\nAllowOverride All\nRequire all granted\nFallbackResource /index.php\n</Directory>\n' \
        > /etc/apache2/conf-enabled/rkap.conf \
   && rm -rf /var/lib/apt/lists/*
 

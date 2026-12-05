@@ -59,6 +59,14 @@ Pengaturan di **Settings → Environments → production**:
 | `SERVICE_WORKER`, `SERVICE_SCHEDULER`, `SERVICE_MCP` | Variable | Unit systemd yang di-`restart`. Kosong = dilewati (saat ini belum ada unit RKAP di server). |
 | `LEWATI_CADANGAN` | Variable | `true` hanya bila server belum punya `pg_dump`; jangan dipakai di produksi. |
 
+Di `apps/api/.env` **server** (bukan di GitHub) ada dua pengaturan yang mudah terlewat dan keduanya
+membuat rilis gagal bila salah:
+
+| Kunci | Isi |
+| :--- | :--- |
+| `RKAP_TRUSTED_PROXIES` | **IP eksplisit** gateway jaringan `rkap-private` (`docker network inspect rkap-private --format '{{(index .IPAM.Config 0).Gateway}}'`). `config/keamanan.php` membuang nilai yang bukan IP, jadi CIDR seperti `172.25.0.0/16` sama saja dengan kosong — dan kosong berarti `KeamananTransport` (SRS-35) menolak semua permintaan dari nginx dengan `ERR-HTTP-403 Akses wajib melalui HTTPS`. |
+| `DB_MIGRASI_USERNAME`, `DB_MIGRASI_PASSWORD` | Kredensial DDL terpisah untuk `php artisan migrate` (langkah 1 di bawah: role runtime sengaja tanpa izin DDL). Kosong = migrasi memakai `DB_USERNAME`, yang akan ditolak PostgreSQL dengan `permission denied for schema public` bila role itu memang tanpa DDL. |
+
 Di **Settings → Secrets and variables → Actions → Variables** tambahkan `CD_AKTIF=true` agar rilis
 berjalan otomatis setiap CI di `main` lulus. Selama `CD_AKTIF` belum `true`, CD hanya bisa dijalankan
 manual dan `main` tetap hijau.
@@ -67,11 +75,23 @@ Akun deploy perlu akses tulis ke folder deploy dan keanggotaan grup `docker`; `s
 restart <unit>` hanya bila variabel `SERVICE_*` diisi. Server **tidak** perlu PHP, Composer, atau
 Node — semuanya dibangun di GitHub.
 
-> **Sebelum CD pertama:** folder deploy harus bersih dari perubahan lokal pada berkas yang dilacak
-> git. Per 5 Desember 2026 masih ada tiga berkas yang disunting langsung di server
-> (`apps/api/app/Auth/Otentikasi.php`, `apps/api/app/Http/Middleware/SegarkanSesi.php`,
-> `apps/api/tests/Feature/OtentikasiTest.php` — login admin lokal dan kecocokan API PDO lama).
-> Perubahan itu belum ada di repositori; commit dulu ke `main`, atau CD akan menolak berjalan.
+### Catatan rilis pertama (5 Desember 2026)
+
+Rilis otomatis pertama (`16cb0b1`) **gagal** dan menyingkap tiga hal yang kini sudah diperbaiki di
+repositori ini. Keduanya patut diingat karena semuanya berasal dari perbedaan antara server yang
+dirakit tangan dan gambar yang dibangun ulang dari repositori:
+
+1. `apps/api/public/.htaccess` tidak pernah ada di repositori — kontainer asli mendapat aturan
+   rewrite-nya dari sunting langsung saat berjalan. Tanpa itu Apache menjawab **404** untuk semua
+   URL. Sekarang berkas itu ada di repositori dan `FallbackResource /index.php` ada di Dockerfile.
+2. `RKAP_TRUSTED_PROXIES` kosong di `.env` server, sehingga semua permintaan ditolak **403**.
+   Gambar lama tidak terkena karena membawa cache konfigurasi dari mesin pengembang.
+3. Migrasi ditolak **`permission denied for schema public`** karena role runtime `rkap` memang tanpa
+   izin DDL. Lihat `DB_MIGRASI_USERNAME` di atas.
+
+Skrip rilis juga diperbaiki: kegagalan `migrate` dulu menghentikan `rilis.sh` lewat `set -e`
+**sebelum** jalur pengembalian sempat jalan, sehingga produksi tertinggal pada rilis setengah jadi;
+dan hasil build web yang sedang berjalan kini disimpan lebih dulu agar pengembalian punya bahan.
 
 ## Siapkan
 

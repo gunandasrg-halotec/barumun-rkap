@@ -53,14 +53,27 @@ git_rkap fetch -q "$BUNDLE" rilis
 git_rkap reset -q --hard "$SHA"
 rm -f "$BUNDLE"
 
+# Simpan dulu hasil build web yang sedang berjalan, supaya pengembalian punya bahan.
+if [ -d apps/web/dist ] && [ ! -f ".rilis/web-${PREV}.tar.gz" ]; then
+  mkdir -p .rilis
+  tar -czf ".rilis/web-${PREV}.tar.gz" apps/web/dist
+  echo "apps/web/dist rilis berjalan disimpan sebagai .rilis/web-${PREV}.tar.gz."
+fi
+
 simpan_web "$SHA" "$WEB"
 rm -f "$WEB"
 pasang_web "$SHA"
-jalankan_api "$SHA"
-migrasi
-muat_ulang
 
-if sehat; then
+# Setiap langkah naik dijalankan di dalam fungsi: kegagalannya harus masuk jalur pengembalian
+# di bawah, bukan menghentikan skrip lewat `set -e` dan meninggalkan rilis setengah jadi.
+naikkan() {
+  jalankan_api "$SHA" || return 1
+  migrasi || return 1
+  muat_ulang || return 1
+  sehat || return 1
+}
+
+if naikkan; then
   catat_rilis "$SHA" "$PREV"
   pangkas_gambar
   echo
@@ -68,15 +81,14 @@ if sehat; then
   exit 0
 fi
 
-echo "::error::Cek kesehatan gagal; rilis dikembalikan ke ${PREV}."
+echo "::error::Rilis ${SHA} gagal (jalankan/migrasi/cache/kesehatan); dikembalikan ke ${PREV}."
 echo "::warning::Migrasi yang sudah berjalan TIDAK dibatalkan. Cadangan: ${CADANGAN:+$DIR/$CADANGAN}${CADANGAN:-tidak dibuat}"
 docker logs --tail 80 "$KONTAINER" 2>&1 | tail -80 || true
 git_rkap reset -q --hard "$PREV"
 pasang_web "$PREV" || echo "::error::Hasil build web ${PREV} tidak tersimpan; web tetap pada rilis gagal."
 if [ -n "$PREV_TAG" ]; then
-  jalankan_api "$PREV_TAG"
-  muat_ulang
-  sehat || echo "::error::Rilis sebelumnya pun tidak sehat — periksa server."
+  jalankan_api "$PREV_TAG" && muat_ulang && sehat \
+    || echo "::error::Rilis sebelumnya pun tidak sehat — periksa server."
 else
   echo "::error::Tidak ada gambar sebelumnya untuk dijalankan kembali."
 fi
