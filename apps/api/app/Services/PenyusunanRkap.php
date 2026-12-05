@@ -72,13 +72,16 @@ final class PenyusunanRkap
 
             foreach ($ref['data'] as $kebun) {
                 foreach ($kebun['units'] as $unit) {
-                    if (! $unit['is_active'] || str_ends_with($unit['code'], '-RPL')) {
+                    // Kode unit PDO dicocokkan tanpa memandang huruf besar/kecil: PDO menulis
+                    // `KP-TERNAK` dan `SS-RPL`, sedangkan dokumen menulis `KP-Ternak`.
+                    $kode = strtoupper($unit['code']);
+                    if (! $unit['is_active'] || str_ends_with($kode, '-RPL')) {
                         continue;
                     }
                     // BR-TRK-01, K-36: unit PDO `KP-Ternak` adalah unit usaha ternak tersendiri.
                     $jenis = match (true) {
-                        $unit['code'] === 'HO' => 'ho',
-                        str_ends_with($unit['code'], '-Ternak') => 'ternak',
+                        $kode === 'HO' => 'ho',
+                        str_ends_with($kode, '-TERNAK') => 'ternak',
                         default => 'kebun',
                     };
                     $id = self::buatUnit($versi['id'], $unit['id'], $unit['code'], $kebun['code'], $jenis, $oleh, ! isset($asalUnit[$unit['id']]));

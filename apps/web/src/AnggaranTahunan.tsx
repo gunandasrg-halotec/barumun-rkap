@@ -6,6 +6,10 @@ import { TombolEkspor } from './Ekspor'
 import { TombolPresentasi } from './Presentasi'
 import { PresentasiAnggaran } from './PresentasiAnggaran'
 
+// Kode unit PDO dicocokkan tanpa memandang huruf besar/kecil: PDO menulis `KP-TERNAK`,
+// sedangkan dokumen dan fixture menulis `KP-Ternak`.
+const ternakKode = (kode: string) => kode.toUpperCase().endsWith('-TERNAK')
+
 export type PosAnggaran = {
   kode: string; nama: string; golongan: string; ukuran: string
   nilai: Angka; terisi: boolean; rp_ha?: Angka; rp_kg?: Angka; rp_pokok?: Angka; rp_ekor?: Angka
@@ -56,9 +60,9 @@ export function PanelAnggaranTahunan(k: Konteks) {
   const kebunUnit = refs.data?.kebun ?? []
   const opsi = [
     { kode: 'semua', nama: 'Konsolidasi' },
-    ...kebunUnit.filter(o => o.units.some(u => u.code !== 'HO' && !u.code.endsWith('-Ternak')))
+    ...kebunUnit.filter(o => o.units.some(u => u.code !== 'HO' && !ternakKode(u.code)))
       .map(o => ({ kode: `kebun:${o.code}`, nama: `Kebun ${o.name}` })),
-    ...(refs.data?.unit ?? []).filter(u => u.code.endsWith('-Ternak')).map(() => ({ kode: 'ternak', nama: 'Ternak' })),
+    ...(refs.data?.unit ?? []).filter(u => ternakKode(u.code)).map(() => ({ kode: 'ternak', nama: 'Ternak' })),
     ...((refs.data?.unit ?? []).some(u => u.code === 'HO') ? [{ kode: 'ho', nama: 'Head Office' }] : []),
   ]
   const tampilan = perBulan ? 'bulan' : kolomUnit && (filter === 'semua' || filter.startsWith('kebun:')) ? 'unit' : 'pos'

@@ -24,8 +24,12 @@ final class MekariController
         abort_if($unit['sumber_basi'] !== null, 503);
 
         // ENT-32 (K-36): seluruh pendapatan dan beban bunga dari Mekari — unit kebun, ternak, dan HO.
+        // Kode dicocokkan tanpa memandang huruf besar/kecil: PDO menulis `KP-TERNAK`.
+        $diizinkan = ['KP', 'BN', 'JM', 'SS', 'KP-TERNAK', 'HO'];
+
         return collect($unit['data'])->where('is_active', true)
-            ->whereIn('code', ['KP', 'BN', 'JM', 'SS', 'KP-Ternak', 'HO'])->values()->all();
+            ->filter(fn (array $u): bool => in_array(strtoupper($u['code']), $diizinkan, true))
+            ->values()->all();
     }
 
     public function baca(Request $r, McpClient $mcp): JsonResponse
