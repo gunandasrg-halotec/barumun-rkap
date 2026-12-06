@@ -3,8 +3,8 @@
 **Untuk** : Arsitek PT Halotec · cc Tim `barumun-pdo` · **Dari** : Claude Code (repo `barumun-rkap`)
 **Tanggal** : 2026-12-05
 **Acuan** : SRS Tool MCP PDO v1.0 **§5 Uji penerimaan**, PDO-MCP-01 · SRS Penyempurnaan PDO v1.0 PDO-API-02
-**Status** : Terbuka — menunggu koreksi dokumen
-**Memblokir** : Tidak — implementasi mengikuti keadaan sebenarnya, tetapi dokumen dan kode kini berbeda
+**Status** : **Ditutup** 2026-12-06 — diputuskan lewat **K-38**; dokumen sudah disesuaikan
+**Memblokir** : Tidak
 
 ## Yang tertulis di dokumen
 
@@ -46,4 +46,33 @@ BN = {BN}   JM = {JM}   KP = {KP, KP-TERNAK}   SS = {SS, SS-RPL}   HO = {HO}
 
 ## Keputusan
 
-<diisi arsitek/pemilik produk>
+**K-38 (pemilik produk, 6 Desember 2026) — diterima, dengan dasar yang berbeda.**
+
+Kesimpulan isu ini benar (**BN dan JM adalah dua kebun yang berbeda**), tetapi alasan yang berlaku bukan
+"`linked_unit_id` tidak saling menunjuk", melainkan definisi baru:
+
+> **Kebun = lokasi fisik yang memiliki anggaran sendiri.** Kesamaan pengelola/penanggung jawab tidak
+> membentuk kebun, dan `linked_unit_id` bukan penentu kebun.
+
+Pengelompokan yang berlaku:
+
+```
+Kota Pinang (KP) = {KP, KP-Ternak}   Binanga (BN) = {BN}   Janji Matogu (JM) = {JM}
+Sosa (SS) = {SS, SS-RPL}             Head Office (HO) = {HO}
+```
+
+`KP-Ternak` adalah unit usaha ternak **di dalam** Kebun Kota Pinang dan beranggaran sendiri (K-36),
+`SS-RPL` proyek tanam ulang di lokasi Sosa (K-17) — keduanya unit, bukan kebun. Karena kebun ditentukan
+oleh lokasi, pengelompokan ditulis sebagai data (tabel `estates` + `plantation_units.estate_id`, PDO-KBN-01)
+dan tidak diturunkan dari `linked_unit_id` (PDO-KBN-02).
+
+Tindak lanjut usulan:
+
+1. **Dikerjakan** — SRS Tool MCP PDO §5 butir 1 dan contoh keluaran PDO-MCP-01 disesuaikan (6 Des 2026).
+2. **Dikerjakan** — ditegaskan di PRD §5, SRS Penyempurnaan PDO §3, dan catatan keputusan K-38.
+3. **Tidak diperlukan** — RKAP tidak membutuhkan pengelompokan lain; filter pelaporan memakai kebun
+   (lokasi) dan unit (FR-LAP-07, K-34).
+
+Akibat yang perlu diketahui tim: harga satuan dan harga TBS kini satu daftar **per kebun**, sehingga
+penyeragaman "harga termahal" (BR-HRG-02, K-07) berjalan di dalam BN saja dan di dalam JM saja — tidak lagi
+menggabungkan keduanya.

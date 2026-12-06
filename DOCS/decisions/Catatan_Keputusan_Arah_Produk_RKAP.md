@@ -40,9 +40,11 @@ Excel dihitung ulang dengan rumus ini; selisih terhadap angka Excel dilaporkan.
 **K-07 — Harga bahan seragam per kebun, boleh berbeda antar kebun.** Bahan yang sama boleh berharga beda
 antar kebun (lokasi). Di dalam satu kebun harga diseragamkan; bila sumber berbeda, dipakai **harga termahal**.
 
-**K-08 — Janji Matogu adalah lokasi ke-2 Kebun Binanga.** JM dikelola tim Binanga. Unit PDO tetap JM, tetapi
+**K-08 — Janji Matogu adalah lokasi ke-2 Kebun Binanga.** ~~JM dikelola tim Binanga. Unit PDO tetap JM, tetapi
 untuk keperluan harga dan penyusunan, JM satu kebun dengan BN. Konsekuensinya ada pengelompokan
-**Kebun → Unit/Lokasi**: Kota Pinang = {KP}, Binanga = {BN, JM}, Sosa = {SS, SS-RPL}, Head Office = {HO}.
+**Kebun → Unit/Lokasi**: Kota Pinang = {KP}, Binanga = {BN, JM}, Sosa = {SS, SS-RPL}, Head Office = {HO}.~~
+**Digantikan K-38 (2026-12-06):** kebun adalah lokasi fisik, bukan kelompok pengelolaan; Janji Matogu adalah
+kebun tersendiri.
 
 **K-09 — Data blok, areal statemen, harga satuan, norma dimiliki RKAP.** Data ini belum ada di PDO dan tidak
 dipakai PDO, jadi RKAP menjadi pemiliknya tanpa melanggar K-01.
@@ -64,7 +66,9 @@ setiap tahap approval; melampaui anggaran setahun → diblokir sampai ada revisi
 
 **K-14 — Janji Matogu (menutup IS-06).** PDO JM dikelola Kerani Binanga di bawah pengawasan Asisten Binanga,
 tetapi secara anggaran dan biaya JM adalah unit kebun terpisah. → Anggaran, pagu, dan laporan tetap per unit
-(JM ≠ BN); pengelompokan Kebun Binanga = {BN, JM} dipakai untuk harga satuan (K-07) dan tim penyusun.
+(JM ≠ BN); ~~pengelompokan Kebun Binanga = {BN, JM} dipakai untuk harga satuan (K-07) dan tim penyusun.~~
+**Bagian pengelompokan digantikan K-38 (2026-12-06):** JM adalah kebun tersendiri, sehingga harga satuan dan
+harga TBS-nya juga terpisah dari BN. Bagian "anggaran dan biaya per unit" tetap berlaku.
 Pengelompokan kebun adalah fakta organisasi atas unit, sehingga dicatat sebagai data **milik PDO** (entitas
 kebun baru, bukan `linked_unit_id` yang juga memperluas akses) dan dibaca RKAP — usulan rinci di SRS
 Penyempurnaan PDO.
@@ -175,8 +179,11 @@ unit ↔ akun dilakukan sekali oleh Admin/Manajer Keuangan. → PRD IS-11, §10;
 **K-34 — BN dan JM terpisah secara anggaran (2026-12-02).** BN dan JM dikelola satu tim (Kebun Binanga), tetapi
 anggaran pendapatan, anggaran biaya, serta realisasi keduanya **selalu terpisah per unit** — termasuk pendapatan Mekari
 (akun per unit, K-33) dan pagu PDO. Laporan Anggaran & Realisasi menyediakan filter per unit; angka BN dan JM hanya
-dijumlahkan pada tampilan kebun Binanga dan konsolidasi. Yang dipakai bersama hanya daftar harga satuan kebun dan harga
-TBS kebun (K-07, K-18). → PRD §5 (Unit), FR-LAP-07; SRS API-63, SRS-30.
+dijumlahkan pada ~~tampilan kebun Binanga dan~~ konsolidasi. ~~Yang dipakai bersama hanya daftar harga satuan kebun
+dan harga TBS kebun (K-07, K-18).~~ **Digantikan sebagian oleh K-38 (2026-12-06):** BN dan JM adalah kebun yang
+berbeda, sehingga tidak ada lagi yang dipakai bersama — daftar harga satuan dan harga TBS pun terpisah, dan
+keduanya hanya bertemu di konsolidasi. Pemisahan anggaran, realisasi, dan pagu per unit tetap berlaku.
+→ PRD §5 (Unit), FR-LAP-07; SRS API-63, SRS-30.
 
 **K-35 — Struktur pos anggaran OPEX/CAPEX (2026-12-04).** Anggaran tahunan dibaca dalam struktur baku kebun penjual
 TBS tanpa PKS: Asumsi → Pendapatan (penjualan TBS, pendapatan lain-lain, ternak) → OPEX (biaya produksi kebun A1 panen,
@@ -205,3 +212,51 @@ SRS-30.
 tara); harga bersih = (pendapatan TBS − biaya angkut A2) ÷ berat dikirim. Anggaran memakai **target potongan sortasi**
 per kebun di asumsi tahunan. Tool Panen `get_realisasi_bulanan` ditambah field berat kirim dan potongan.
 → PRD BR-STR-02, FR-DAT-09, §10, IS-16; SRS ENT-14, MCP-08, SRS-37; SRS Tool MCP Panen PNN-T-04.
+
+## Keputusan lanjutan (2026-12-06)
+
+**K-38 — Kebun adalah lokasi fisik yang memiliki anggaran sendiri (menutup X-04, mengganti K-08).**
+Pemilik produk menetapkan satu definisi yang memimpin seluruh dokumen: **kebun = lokasi fisik**, dan tiap kebun
+memiliki anggarannya sendiri. Kesamaan pengelola — satu Asisten Kebun atau satu Kerani menangani dua lokasi —
+adalah penugasan orang dan **tidak** membentuk kebun. Definisi lama ("kelompok pengelolaan: satu tim kebun dan
+satu daftar harga satuan") dicabut.
+
+Akibatnya:
+
+1. **Janji Matogu adalah kebun tersendiri**, bukan lokasi ke-2 Kebun Binanga. Pemetaan kebun → unit menjadi:
+
+   | Kebun | Unit |
+   | :--- | :--- |
+   | Kota Pinang (`KP`) | `KP`, `KP-Ternak` |
+   | Binanga (`BN`) | `BN` |
+   | Janji Matogu (`JM`) | `JM` |
+   | Sosa (`SS`) | `SS`, `SS-RPL` |
+   | Head Office (`HO`) | `HO` |
+
+2. **Unit usaha di dalam satu lokasi ikut kebun lokasinya, walau anggarannya sendiri.** `KP-Ternak` adalah unit
+   usaha ternak di dalam Kebun Kota Pinang dengan anggaran pendapatan dan biaya sendiri (K-35 butir 4, K-36);
+   ia tetap unit anggaran terpisah, tetapi kebunnya Kota Pinang. Aturan yang sama berlaku untuk proyek tanam
+   ulang, yang memang sudah mengikuti kebun lokasinya (K-17): `SS-RPL` ada di Kebun Sosa.
+
+3. **Harga TBS boleh berbeda antara BN dan JM** (K-18 tidak berubah: satu angka setahun per kebun — kini JM
+   punya angkanya sendiri).
+
+4. **Daftar harga satuan BN dan JM terpisah** (K-07 tidak berubah: seragam di dalam satu kebun, boleh berbeda
+   antar kebun). Penyeragaman harga termahal saat impor (BR-HRG-02) karena itu berjalan di dalam BN saja dan di
+   dalam JM saja — tidak lagi menggabungkan keduanya.
+
+5. **Tidak ada lagi yang dipakai bersama BN dan JM.** Keduanya hanya bertemu di konsolidasi.
+
+6. **Kebun yang beranggotakan lebih dari satu unit kini Kota Pinang dan Sosa**, bukan Binanga. Rincian per unit
+   di dalam kebun (FR-LAP-07) dan tab Excel per kebun (FR-LAP-08) tetap ada, hanya contohnya berubah.
+
+Yang **tidak** berubah: anggaran, realisasi, dan pagu PDO tetap per unit (K-14, K-34); hak akses PDO tetap per
+unit lewat `linked_unit_id` — pengelompokan kebun bukan aturan akses; dan penugasan orang tetap seperti sekarang
+(Kerani/Asisten Binanga menangani JM lewat akun unit masing-masing).
+
+Secara teknis RKAP tidak berubah skemanya: `harga_satuan`, `asumsi_tahunan` (`harga_tbs`,
+`target_potongan_sortasi`), dan `rkap_unit.kebun_kode` sudah memakai `kebun_kode` yang dibaca dari `estates`
+milik PDO — yang berubah hanya isi datanya.
+
+→ PRD §5 (Kebun, Unit), FR-LAP-07, FR-LAP-08, §10 butir 6; SRS RKAP (tanpa perubahan skema); SRS Penyempurnaan
+PDO §3 (PDO-KBN-01), §8 butir 2, §10 IS-PDO-01; SRS Tool MCP PDO §5; mockup; `issues/Isu_Uji_Penerimaan_List_Estates_BN_JM.md` (X-04 ditutup).

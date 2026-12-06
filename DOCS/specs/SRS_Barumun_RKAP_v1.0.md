@@ -533,7 +533,9 @@ dipantau web.
   `INN`; subtotal), opsi rinci per unit, total biaya = OPEX + CAPEX (K-35) — POSISI CASH (bulan berjalan = pendapatan −
   total biaya; kumulatif s.d. bulan). Kumulatif kolom total = nilai bulan terakhir.
 - Filter `unit:<kode>` (K-34): seluruh bagian — PENDAPATAN (produksi, SP, Mekari per akun unit), BIAYA, POSISI CASH — dan
-  kartu dihitung hanya untuk unit itu; BN dan JM tidak pernah digabung kecuali pada filter `kebun:BNG`/`semua`.
+  kartu dihitung hanya untuk unit itu; BN dan JM tidak pernah digabung — keduanya kebun berbeda (K-38), sehingga
+  hanya bertemu pada filter `semua` (konsolidasi). Filter `kebun:<kode>` menggabungkan unit di dalam satu kebun saja,
+  yang relevan untuk `kebun:KP` (KP + KP-Ternak) dan `kebun:SS` (SS + SS-RPL).
 - Filter `ho`: hanya bagian BIAYA dan kartu biaya/selisih biaya/sisa anggaran setahun (BR-HO-01); API tidak
   mengirim bagian pendapatan dan posisi cash. Bila anggaran HO = 0, API mengirim `anggaran_kosong: true`.
 - Kartu: pendapatan (versi transfer), biaya, surplus/minus — masing-masing realisasi s.d., anggaran s.d., capaian %,
@@ -776,6 +778,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
+| 1.0 | 2026-12-06 | **K-38** (kebun = lokasi fisik yang beranggaran sendiri): SRS-30/API-63 — `kebun:BNG` tidak lagi ada; kebun ber-unit jamak hanya KP (KP, KP-Ternak) dan SS (SS, SS-RPL); BN dan JM kebun terpisah. Tidak ada perubahan skema: `harga_satuan`, `asumsi_tahunan`, dan `rkap_unit.kebun_kode` sudah berkunci pada `kebun_kode` yang dibaca dari `estates` PDO. |
 | 1.0 | 2026-12-02 | K-34: API-63/SRS-30 filter `unit:<kode>` — anggaran & realisasi BN dan JM terpisah. |
 | 1.0 | 2026-12-02 | K-33: ENT-32 pemetaan unit ↔ akun pendapatan Mekari (BN dan JM terpisah); MCP-13 memakai mutasi akun (general ledger); IS-11 ditutup. |
 | 1.0 | 2026-12-02 | Disunting di tempat dari review kepatuhan kode (K-28–K-32): API-07, API-32, API-45..47, API-66..69 disahkan; ERR-HTTP-*; SRS-05 langkah 4 (PDO-API-08); SRS-06 ADMIN & STAFF; ENT-15; CALC-05 (f) `wbd`, CALC-08, CALC-09 lintas tahun; SRS-12 checkpoint; SRS-21 klarifikasi server MCP yang sudah berjalan; SRS-22 `/internal/versi` & pembatasan tool per klien; SRS-29a; SRS-30 tutup/buka periode & baris belum terpetakan; API-60 versi dasbor; IS-12 ditutup. |

@@ -6,7 +6,7 @@
 | **Tanggal** | 2026-11-27 |
 | **Pemilik dokumen** | Arsitek / BA — PT Halotec Indonesia |
 | **Aplikasi sasaran** | PDO — repo `barumun-pdo` (`apps/api` Laravel 13, `apps/web` React 19, `apps/mcp` TypeScript) |
-| **Dasar** | `product/PRD_Barumun_RKAP_v1.0.md` §4, §9.6, §10, Lampiran A, IS-09, IS-10, IS-14; keputusan K-01, K-03, K-04, K-13, K-14, K-15, K-20, K-21, K-26 · permintaan `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md` (2026-12-03) |
+| **Dasar** | `product/PRD_Barumun_RKAP_v1.0.md` §4, §9.6, §10, Lampiran A, IS-09, IS-10, IS-14; keputusan K-01, K-03, K-04, K-13, K-14, K-15, K-20, K-21, K-26, K-36, K-38 · permintaan `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md` (2026-12-03) |
 | **Dokumen pasangan** | `specs/SRS_Barumun_RKAP_v1.0.md` |
 | **Kondisi awal** | Dari kode `barumun-pdo` per 2026-11-26 (`handover/Konteks_Aplikasi_PDO_untuk_RKAP_2026-11-26.md`), bukan dari dokumen `docs/` PDO yang sudah tidak selaras |
 
@@ -68,7 +68,10 @@ peran akunnya dikembalikan ke `ADMIN`.
 
 ---
 
-## 3. Kebun (PDO-KBN) — K-14
+## 3. Kebun (PDO-KBN) — K-14, K-38
+
+**Definisi berlaku (K-38):** kebun adalah **lokasi fisik yang memiliki anggaran sendiri**. Kesamaan
+pengelola/penanggung jawab antar lokasi tidak membentuk satu kebun.
 
 **PDO-KBN-01 — Tabel `estates`.**
 
@@ -76,8 +79,8 @@ peran akunnya dikembalikan ke `ADMIN`.
 | :--- | :--- | :--- |
 | `id` | uuid | |
 | `company_id` | uuid FK `companies` | |
-| `code` | varchar(10) unik per company | `KP`, `BNG`, `SS`, `HO` |
-| `name` | varchar(255) | Kota Pinang, Binanga, Sosa, Head Office |
+| `code` | varchar(10) unik per company | `KP`, `BN`, `JM`, `SS`, `HO` |
+| `name` | varchar(255) | Kota Pinang, Binanga, Janji Matogu, Sosa, Head Office |
 | `is_active` | bool | |
 | `timestamps` | | |
 
@@ -85,21 +88,28 @@ Kolom baru `plantation_units.estate_id` (uuid FK `estates`, wajib setelah seed).
 
 | Kebun | Unit |
 | :--- | :--- |
-| Kota Pinang (`KP`) | KP |
-| Binanga (`BNG`) | BN, JM |
+| Kota Pinang (`KP`) | KP, KP-Ternak |
+| Binanga (`BN`) | BN |
+| Janji Matogu (`JM`) | JM |
 | Sosa (`SS`) | SS, SS-RPL |
 | Head Office (`HO`) | HO |
+
+Janji Matogu adalah kebun tersendiri, bukan lokasi kedua Binanga (K-38, menutup X-04). `KP-Ternak` adalah
+unit usaha ternak yang berada di lokasi Kebun Kota Pinang dan beranggaran sendiri (K-36, K-38).
 
 Unit proyek tanam ulang baru (mis. `JM-RPL`, IS-10) dibuat di kebun lokasinya (K-17).
 
 **PDO-KBN-02 — Tidak mengubah `linked_unit_id`.** Kolom `linked_unit_id` dan perilaku `EnsureUnitAccess` tetap.
 `estate_id` adalah dimensi pelaporan & pengelompokan, bukan aturan akses.
 
-**PDO-KBN-03 — Akses Kerani/Asisten Binanga atas JM (evaluasi PRD §10 butir 6).** Diusulkan pengaturan opsional
-`estates.shared_unit_access` (bool, default `false`). Bila `true`, pengguna KERANI/ASISTEN_KEBUN yang terikat ke salah
-satu unit kebun itu dapat mengakses semua unit kebun tersebut (seperti `linked_unit_id`, tapi dua arah). Anggaran,
-PDO, dan pagu tetap per unit. **Keputusan menyalakan untuk Binanga menunggu pemilik produk** (saat ini dijalankan
-dengan akun terpisah "Aswan" dan "Aswan JM"); implementasi kolom tetap dikerjakan agar keputusan cukup lewat setelan.
+**PDO-KBN-03 — Akses lintas unit dalam satu kebun.** Pengaturan opsional `estates.shared_unit_access`
+(bool, default `false`). Bila `true`, pengguna KERANI/ASISTEN_KEBUN yang terikat ke salah satu unit kebun itu dapat
+mengakses semua unit kebun tersebut (seperti `linked_unit_id`, tapi dua arah). Anggaran, PDO, dan pagu tetap per unit.
+
+Setelah K-38 pengaturan ini **tidak lagi menyangkut BN↔JM**: keduanya kebun berbeda, sehingga akses silang di antara
+mereka hanya lewat `linked_unit_id` seperti sekarang (akun terpisah "Aswan" dan "Aswan JM" tetap berlaku). Yang
+tersisa sebagai kebun ber-unit jamak adalah Kota Pinang (`KP`, `KP-Ternak`) dan Sosa (`SS`, `SS-RPL`); kolom tetap
+dikerjakan agar keputusan menyalakannya cukup lewat setelan, default `false`.
 
 Layar admin Unit Kebun PDO: tambah kolom & pilihan Kebun; layar admin baru Kebun (CRUD sederhana, ADMIN).
 
@@ -321,8 +331,8 @@ periode, dengan justifikasi).
 
 1. **Peran:** akun `DIREKTUR_OPERASIONAL` dapat login PDO (baca) dan RKAP; tidak muncul di rantai approval PDO.
    Akun `INTEGRASI_RKAP` mendapat 403 pada setiap endpoint tulis.
-2. **Kebun:** `list_estates` mengembalikan Binanga = {BN, JM}, Sosa = {SS, SS-RPL}; akses Kerani tidak berubah
-   selama `shared_unit_access = false`.
+2. **Kebun:** `list_estates` mengembalikan Kota Pinang = {KP, KP-Ternak}, Binanga = {BN}, Janji Matogu = {JM},
+   Sosa = {SS, SS-RPL}, Head Office = {HO} (K-38); akses Kerani tidak berubah selama `shared_unit_access = false`.
 3. **Master:** laporan `--dry-run` disetujui keuangan; setelah `--apply`, semua kelompok templat biaya umum dan
    baris Lampiran A PRD terpetakan ke satu sub-kategori aktif; PDO lama tetap dapat dibuka dan totalnya tidak berubah.
 4. **budget_usage:** untuk satu unit & bulan uji, `diajukan` = total baris PDO bulanan + Tambahan aktif (tanpa
@@ -347,7 +357,7 @@ periode, dengan justifikasi).
 | :--- | :--- |
 | PRD §4 peran Direktur Operasional, K-15 | PDO-ROL-01 |
 | K-20/K-21 akun baca MCP | PDO-ROL-02, PDO-ROL-03, PDO-MCP-05 |
-| K-14, PRD §10 butir 6, FR-DAT-01 | PDO-KBN-01..03, PDO-API-02, PDO-MCP-01 |
+| K-14, K-38, PRD §10 butir 6, FR-DAT-01 | PDO-KBN-01..03, PDO-API-02, PDO-MCP-01 |
 | K-04, Lampiran A, IS-14, K-26/27 | PDO-MST-01..10 |
 | FR-PDO-02, BR-PGU-01, SRS RKAP MCP-04 | PDO-API-04/05, PDO-MCP-03 |
 | SRS RKAP SRS-05 (login) | PDO-API-01 |
@@ -364,7 +374,7 @@ periode, dengan justifikasi).
 
 | Kode | Isu | Usulan |
 | :--- | :--- | :--- |
-| IS-PDO-01 | Menyalakan `shared_unit_access` untuk Binanga (PDO-KBN-03)? | Menunggu pemilik produk; sementara akun terpisah per unit |
+| IS-PDO-01 | ~~Menyalakan `shared_unit_access` untuk Binanga (PDO-KBN-03)?~~ **Selesai** — K-38: BN dan JM kebun berbeda, tidak ada akses silang untuk dinyalakan. | Ditutup 2026-12-06; akun terpisah per unit tetap berlaku. Kebun ber-unit jamak (KP, SS) tetap default `false`. |
 | IS-PDO-02 | Nama/kode akhir sub-kategori baru dan penggabungan nama ganda (PDO-MST-01/07) | Ditetapkan tim keuangan saat meninjau laporan `--dry-run` |
 | IS-PDO-03 | Sub-kategori tanpa pagu langsung diblokir (FR-PDO-05) bisa menghambat bulan-bulan awal bila pemetaan belum sempurna | Uji coba 1 bulan dengan `rkap_budget_check_enabled` hanya untuk satu unit (KP) sebelum semua unit |
 
@@ -372,6 +382,7 @@ periode, dengan justifikasi).
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-06 | Disunting di tempat (**K-38**): kebun = lokasi fisik yang beranggaran sendiri; seed `estates` menjadi KP {KP, KP-Ternak}, BN {BN}, JM {JM}, SS {SS, SS-RPL}, HO {HO} — Janji Matogu kebun tersendiri, kode kebun Binanga `BNG` → `BN`; PDO-KBN-03 tidak lagi menyangkut BN↔JM; uji penerimaan 8.2 disesuaikan; IS-PDO-01 ditutup. |
 | 1.0 | 2026-12-04 | Disunting di tempat: PDO-API-04/05 menambah angka `ditransfer` (transfer HO → kebun per sub-kategori × bulan) untuk Serapan vs PDO di RKAP (FR-PDO-02, FR-LAP-02). |
 | 1.0 | 2026-12-03 | Disunting di tempat menjawab `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md`: endpoint `/integration/*` dibuat baru dan memakai ulang logika yang ada (PDO-API-U-01); kontrak bersama envelope, galat, dan serialisasi query (PDO-API-U-02); bentuk respons PDO-API-02/03/04/06 menjadi objek; definisi `final` dan status yang dihitung di PDO-API-05; parameter `budget_usage` wajib; rincian hak `INTEGRASI_RKAP` dan PDO-ROL-03 (ganti akun MCP `ADMIN`); uji 7–8. |
 | 1.0 | 2026-12-02 | Disunting di tempat (K-28, K-32): PDO-API-08 penyegaran akses pengguna untuk RKAP; PDO-MCP-01..04 ditegaskan sebagai tool tambahan di server MCP PDO yang sudah berjalan. |
