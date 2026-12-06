@@ -31,7 +31,22 @@ return Application::configure(basePath: dirname(__DIR__))
         // JOB-06
         $schedule->call(fn () => app(RealisasiRkap::class)->segarkan())->name('rkap:tarik-realisasi')->hourly()->withoutOverlapping();
     })
-    ->withMiddleware(fn (Middleware $middleware) => $middleware->replace(TrustProxies::class, KeamananTransport::class))
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->replace(TrustProxies::class, KeamananTransport::class);
+
+        // Aplikasi ini hanya API; tidak ada halaman login untuk dituju. Bawaan
+        // Laravel mengarahkan tamu ke `route('login')`, dan karena rute itu tidak
+        // ada, lemparan 401-nya sendiri meledak jadi RouteNotFoundException → 500.
+        //
+        // Selama ini tidak terlihat karena peramban mengirim
+        // `Accept: application/json`, dan Authenticate melewati pengalihan untuk
+        // permintaan JSON. Yang kena adalah permintaan tanpa Accept — pemantau,
+        // curl, integrasi: 500 palsu, plus jejak galat penuh di log tiap kali.
+        //
+        // Dengan null, Authenticate melempar AuthenticationException apa pun
+        // Accept-nya, lalu diterjemahkan jadi ERR-HTTP-401 oleh withExceptions.
+        $middleware->redirectGuestsTo(null);
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         // SRS-02: hanya API memakai amplop galat RKAP, tanpa detail internal.
         $exceptions->render(function (Throwable $exception, Request $request) {
