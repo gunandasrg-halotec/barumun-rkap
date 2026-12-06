@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Integrasi\McpClient;
 use App\Models\PenggunaSesi;
 use App\Otorisasi\AksesRkap;
 use App\Services\AlurImpor;
@@ -9,6 +10,7 @@ use Illuminate\Console\Command;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use JsonException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -38,6 +40,9 @@ final class ImporDataSumber extends Command
         {--berkas=* : Batasi ke nama berkas tertentu di DOCS/data}
         {--simpan : Simpan hasil impor, bukan hanya memvalidasi}
         {--bersihkan : Batalkan dulu batch unit sasaran yang belum tersimpan}
+        {--peta= : Berkas aturan usulan sub-kategori PDO; bawaan database/data/peta_subkategori_pdo.json}
+        {--tanpa-peta : Jangan usulkan sub-kategori sama sekali}
+        {--konfirmasi : Konfirmasi seluruh peringatan atas nama pengguna --sebagai}
         {--dir= : Folder sumber; bawaan /srv/DOCS/data lalu DOCS/data di repositori}';
 
     protected $description = 'Impor workbook RKAP dari DOCS/data lewat alur Impor Excel yang sama dengan layar';
@@ -62,7 +67,16 @@ final class ImporDataSumber extends Command
         'RKAP ternak KP Tahun  2027 (1).xlsx' => 'KP-TERNAK',
     ];
 
-    public function handle(AlurImpor $alur): int
+    /** @var list<array{pusat: list<string>, cocok: string, kode: string, bahan?: bool}> */
+    private array $aturan = [];
+
+    /** @var array<string, string> kode sub-kategori PDO → id */
+    private array $subkategori = [];
+
+    /** @var array<string, int> uraian yang tidak tercakup aturan mana pun */
+    private array $takTerpeta = [];
+
+    public function handle(AlurImpor $alur, McpClient $mcp): int
     {
         $pengguna = $this->pengguna();
         if (! $pengguna instanceof PenggunaSesi) {
@@ -90,6 +104,10 @@ final class ImporDataSumber extends Command
             return self::FAILURE;
         }
 
+        if (! $this->option('tanpa-peta') && ! $this->muatPeta($mcp)) {
+            return self::FAILURE;
+        }
+
         if ($this->option('bersihkan')) {
             $this->bersihkan($alur, $pengguna, $rencana);
         }
@@ -112,6 +130,14 @@ final class ImporDataSumber extends Command
         }
 
         $this->newLine();
+        if ($this->takTerpeta !== []) {
+            arsort($this->takTerpeta);
+            $this->warn(sprintf('%d uraian tidak tercakup aturan sub-kategori:', count($this->takTerpeta)));
+            foreach (array_slice($this->takTerpeta, 0, 40, true) as $nama => $jumlah) {
+                $this->line("  ? {$nama} ({$jumlah})");
+            }
+            $this->newLine();
+        }
         $this->line(sprintf('Selesai: %d berkas, %d gagal, %d tertahan temuan.', count($rencana), $gagal, $tertahan));
         if ($tertahan > 0) {
             $this->warn('Yang tertahan menunggu konfirmasi temuan di layar Impor Excel — itu keputusan manusia.');
@@ -174,6 +200,124 @@ final class ImporDataSumber extends Command
         return $e::class;
     }
 
+    /**
+     * Muat aturan usulan sub-kategori dan terjemahkan kodenya ke id PDO lewat MCP.
+     * Tanpa referensi yang segar, usulan tidak dibuat sama sekali (K-01: tidak ada salinan tabel).
+     */
+    private function muatPeta(McpClient $mcp): bool
+    {
+        $jalur = (string) $this->option('peta') ?: database_path('data/peta_subkategori_pdo.json');
+        if (! is_file($jalur)) {
+            $this->error("Berkas aturan sub-kategori tidak ada: {$jalur}. Pakai --tanpa-peta bila memang tidak dipakai.");
+
+            return false;
+        }
+        try {
+            $isi = json_decode((string) file_get_contents($jalur), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException $e) {
+            $this->error('Berkas aturan bukan JSON yang sah: '.$e->getMessage());
+
+            return false;
+        }
+        $this->aturan = $isi['aturan'] ?? [];
+
+        $referensi = $mcp->panggil('list_subcategories', ['include_inactive' => false]);
+        if ($referensi['sumber_basi']) {
+            $this->error('Referensi sub-kategori PDO basi; usulan tidak dibuat. Jalankan rkap:sinkron-referensi lebih dulu.');
+
+            return false;
+        }
+        foreach ($referensi['data'] as $row) {
+            if ($row['is_active'] ?? false) {
+                $this->subkategori[strtoupper((string) $row['code'])] = $row['id'];
+            }
+        }
+
+        // Aturan yang kodenya tidak ada atau tidak aktif di PDO dibuang, bukan dipaksakan:
+        // barisnya akan muncul sebagai "tidak tercakup" dan tetap menunggu pilihan penyusun.
+        $hilang = array_values(array_unique(array_diff(array_column($this->aturan, 'kode'), array_keys($this->subkategori))));
+        if ($hilang !== []) {
+            $this->warn('Kode sub-kategori tidak ada atau tidak aktif di PDO, aturannya dilewati: '.implode(', ', $hilang));
+            $this->aturan = array_values(array_filter($this->aturan,
+                fn (array $a): bool => isset($this->subkategori[$a['kode']])));
+        }
+        $this->line(sprintf('Aturan sub-kategori: %d, referensi PDO aktif: %d', count($this->aturan), count($this->subkategori)));
+
+        return true;
+    }
+
+    /**
+     * Usulkan sub-kategori untuk baris yang belum punya, lalu konfirmasi peringatan bila diminta.
+     * Keduanya lewat `AlurImpor::konfirmasi`, jalur yang sama dengan tombol di layar.
+     *
+     * @param  array<string, mixed>  $pratinjau
+     * @return array<string, mixed> pratinjau terbaru
+     */
+    private function lengkapi(AlurImpor $alur, PenggunaSesi $pengguna, array $pratinjau): array
+    {
+        $pemetaan = [];
+        foreach ($pratinjau['baris'] ?? [] as $baris) {
+            $m = $baris['hasil_pemetaan'] ?? [];
+            if (($m['subkategori_ref'] ?? null) !== null || ! isset($m['pusat_biaya_kode'])) {
+                continue;
+            }
+            $kode = $this->usul($m, $baris['data_mentah'] ?? []);
+            if ($kode !== null) {
+                $pemetaan[] = ['impor_baris_id' => $baris['id'], 'subkategori_ref' => $this->subkategori[$kode]];
+            }
+        }
+        if ($pemetaan !== []) {
+            $pratinjau = $alur->konfirmasi($this->permintaan($pengguna), (string) $pratinjau['id'], ['pemetaan' => $pemetaan]);
+            $this->line(sprintf('  %d baris diberi usulan sub-kategori', count($pemetaan)));
+        }
+
+        if (! $this->option('konfirmasi')) {
+            return $pratinjau;
+        }
+        // ERR-IMP-10 sengaja tidak bisa dikonfirmasi: bahan yang tidak cocok harus dipetakan orang.
+        $ids = [];
+        foreach ($pratinjau['temuan'] ?? [] as $temuan) {
+            if ($temuan['tingkat'] === 'peringatan' && $temuan['kode'] !== 'ERR-IMP-10' && $temuan['dikonfirmasi_pada'] === null) {
+                $ids[] = $temuan['id'];
+            }
+        }
+        if ($ids !== []) {
+            $pratinjau = $alur->konfirmasi($this->permintaan($pengguna), (string) $pratinjau['id'], ['temuan_ids' => $ids]);
+            $this->line(sprintf('  %d peringatan dikonfirmasi atas nama %s', count($ids), $pengguna->email));
+        }
+
+        return $pratinjau;
+    }
+
+    /**
+     * @param  array<string, mixed>  $m
+     * @param  array<string, mixed>  $mentah
+     */
+    private function usul(array $m, array $mentah): ?string
+    {
+        $pusat = (string) $m['pusat_biaya_kode'];
+        $uraian = self::normal((string) ($m['uraian'] ?? ''));
+        $bahan = ($m['bahan_id'] ?? null) !== null || (bool) ($mentah['indikasi_bahan'] ?? false);
+        foreach ($this->aturan as $aturan) {
+            if (! in_array($pusat, $aturan['pusat'], true)
+                || (isset($aturan['bahan']) && $aturan['bahan'] !== $bahan)
+                || preg_match('/'.$aturan['cocok'].'/u', $uraian) !== 1) {
+                continue;
+            }
+
+            return $aturan['kode'];
+        }
+        $this->takTerpeta[$pusat.' · '.$uraian] ??= 0;
+        $this->takTerpeta[$pusat.' · '.$uraian]++;
+
+        return null;
+    }
+
+    private static function normal(string $teks): string
+    {
+        return mb_strtoupper(trim(preg_replace('/\s+/u', ' ', ltrim($teks, " '-\t"))));
+    }
+
     /** @return bool false bila tertahan temuan. */
     private function satuBerkas(AlurImpor $alur, PenggunaSesi $pengguna, string $versi, string $unitId, string $jalur): bool
     {
@@ -185,6 +329,9 @@ final class ImporDataSumber extends Command
 
         $pratinjau = $alur->unggah($request, $versi, $unitId);
         $id = $pratinjau['id'] ?? null;
+        if ($this->aturan !== [] || $this->option('konfirmasi')) {
+            $pratinjau = $this->lengkapi($alur, $pengguna, $pratinjau);
+        }
         $temuan = $pratinjau['temuan'] ?? [];
         $baris = count($pratinjau['baris'] ?? []);
         $galat = count(array_filter($temuan, static fn (array $t): bool => ($t['tingkat'] ?? null) === 'galat'));

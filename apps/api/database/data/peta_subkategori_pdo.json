@@ -1,0 +1,48 @@
+{
+  "versi": "2027-1",
+  "catatan": [
+    "FR-IMP-05, ERR-IMP-14 — usulan sub-kategori PDO per baris impor, dipakai hanya bila baris",
+    "belum punya sub-kategori dari master bahan/kegiatan atau dari pilihan penyusun.",
+    "Aturan disusun dari katalog item biaya PDO sendiri (list_subcategories + find_expense_items),",
+    "bukan dikarang: BPL-TMH memuat UPAH MEMUPUK dan UPAH SEMPROT LALANG, PBB-PTM memuat PUPUK",
+    "dan HERBISIDA PEMELIHARAAN TM, BTR-STK memuat upah supir truck, dan seterusnya.",
+    "Urutan menentukan: aturan pertama yang cocok dipakai. `bahan` true berarti hanya baris",
+    "berbahan (indikasi bahan atau bahan master yang cocok); false hanya baris upah/jasa.",
+    "`cocok` diuji pada uraian yang sudah dinormalkan: huruf besar, spasi rapat, tanpa awalan",
+    "tanda kutip atau garis dari Excel. Usulan ini tetap dapat diubah penyusun di layar Impor."
+  ],
+  "aturan": [
+    { "pusat": ["ANG"], "cocok": "KONSUMSI MUAT", "kode": "BTR-KMS" },
+    { "pusat": ["ANG"], "cocok": "UANG JALAN|UANG KAWAL|UANG LODER|KAWAL DAN KONSUMSI", "kode": "UJV-TRK" },
+    { "pusat": ["ANG"], "cocok": "TAFT", "bahan": false, "kode": "BTR-STA" },
+    { "pusat": ["ANG"], "cocok": "SUPIR|PREMI PETAK|PREMI  PETAK|PODING|PUDING|LEMBUR", "kode": "BTR-STK" },
+    { "pusat": ["ANG"], "cocok": "PEMUAT|UPAH MUAT|UPAH LANGSIR|CATU BERAS", "kode": "BPN-PMT" },
+    { "pusat": ["ANG"], "cocok": "SOLAR|BBM|BAHAN BAKAR", "kode": "BBM-TRK" },
+    { "pusat": ["ANG"], "cocok": ".*", "kode": "PBB-TRK" },
+
+    { "pusat": ["PNN"], "cocok": "MANDOR PANEN", "kode": "BPN-MDP" },
+    { "pusat": ["PNN"], "cocok": "BRONDOL", "kode": "BPN-KBD" },
+    { "pusat": ["PNN"], "cocok": "PEMANEN|PANEN|PODING|PUDING|NATURA|INSENTIF|LANGSIR", "bahan": false, "kode": "BPN-PMN" },
+    { "pusat": ["PNN"], "cocok": ".*", "kode": "PBB-PNN" },
+
+    { "pusat": ["BIB"], "cocok": "MANDOR|TUNJANGAN|BPJS|LEMBUR|INSENTIP|INSENTIF", "bahan": false, "kode": "BPL-MPR" },
+    { "pusat": ["BIB"], "cocok": "BAHAN BAKAR|SOLAR|OLI MESIN", "kode": "BBM-BBT" },
+    { "pusat": ["BIB"], "cocok": "POLIBAG|POLYBAG|FIBER|SELANG|TANAH|KEP SOLO|BAHAN", "kode": "PBB-BBT" },
+    { "pusat": ["BIB"], "bahan": true, "cocok": ".*", "kode": "PBB-BBT" },
+    { "pusat": ["BIB"], "cocok": ".*", "kode": "BPL-BBT" },
+
+    { "pusat": ["TBM1", "TBM2", "TBM3"], "cocok": "MANDOR|TUNJANGAN|BPJS|LEMBUR|INSENTIP", "bahan": false, "kode": "BPL-MPR" },
+    { "pusat": ["TBM1", "TBM2", "TBM3"], "bahan": true, "cocok": ".*", "kode": "PBB-PTB" },
+    { "pusat": ["TBM1", "TBM2", "TBM3"], "cocok": "ANALISA TANAH|SAMPEL TANAH", "kode": "PBB-PTB" },
+    { "pusat": ["TBM1", "TBM2", "TBM3"], "cocok": "ANGKUTAN JANGKOS|ANGKUT JANGKOS", "kode": "BTR-RKN" },
+    { "pusat": ["TBM1", "TBM2", "TBM3"], "cocok": "BATU PADAS|SERTU|GORONG|EMBER|MANGKOK|DODOS|GANCU|ANGKONG|KEFFT|KEFT|NOZEL", "kode": "PBB-PTB" },
+    { "pusat": ["TBM1", "TBM2", "TBM3"], "cocok": ".*", "kode": "BPL-TBM" },
+
+    { "pusat": ["TM"], "cocok": "MANDOR|TUNJANGAN|BPJS|LEMBUR|INSENTIP", "bahan": false, "kode": "BPL-MPR" },
+    { "pusat": ["TM"], "bahan": true, "cocok": ".*", "kode": "PBB-PTM" },
+    { "pusat": ["TM"], "cocok": "ANALISA TANAH|SAMPEL TANAH", "kode": "PBB-PTM" },
+    { "pusat": ["TM"], "cocok": "ANGKUTAN JANGKOS|ANGKUT JANGKOS", "kode": "BTR-RKN" },
+    { "pusat": ["TM"], "cocok": "BATU PADAS|SERTU|GORONG|EMBER|MANGKOK|ANGKONG|KEFFT|KEFT|NOZEL|MICIN|CUCIAN BERAS", "kode": "PBB-PTM" },
+    { "pusat": ["TM"], "cocok": ".*", "kode": "BPL-TMH" }
+  ]
+}

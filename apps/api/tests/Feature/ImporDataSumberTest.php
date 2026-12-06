@@ -162,6 +162,45 @@ final class ImporDataSumberTest extends TestCase
         self::assertNotSame('dibatalkan', DB::table('impor_batch')->where('id', $kembar)->value('status'));
     }
 
+    /**
+     * FR-IMP-05, ERR-IMP-14 — usulan sub-kategori PDO menutup baris yang belum terpetakan,
+     * dan uraian yang tidak tercakup aturan dilaporkan, bukan ditebak.
+     */
+    public function test_frimp05_mengusulkan_subkategori_dan_melaporkan_yang_tidak_tercakup(): void
+    {
+        $this->bukaRkap();
+        $this->sesi('MANAJER_KEUANGAN');
+        $argumen = [
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => ['RKAP TM JM Tahun  2027.xlsx'],
+            '--dir' => base_path('../../DOCS/data'),
+        ];
+
+        [$kode, $keluaran] = $this->jalankan($argumen + ['--tanpa-peta' => true]);
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        $tanpaPeta = DB::table('impor_temuan')->where('kode', 'ERR-IMP-14')->count();
+        self::assertGreaterThan(50, $tanpaPeta, 'tanpa peta, baris menunggu pilihan sub-kategori');
+
+        // Aturan sengaja hanya mencakup bahan TM; baris upah TM harus tersisa sebagai laporan.
+        $peta = tempnam(sys_get_temp_dir(), 'peta').'.json';
+        file_put_contents($peta, json_encode(['aturan' => [
+            ['pusat' => ['TM'], 'bahan' => true, 'cocok' => '.*', 'kode' => 'PBB-01'],
+            ['pusat' => ['ANG'], 'cocok' => '.*', 'kode' => 'PBB-04'],
+        ]], JSON_THROW_ON_ERROR));
+
+        [$kode, $keluaran] = $this->jalankan($argumen + ['--bersihkan' => true, '--peta' => $peta]);
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        self::assertStringContainsString('diberi usulan sub-kategori', $keluaran);
+        self::assertStringContainsString('tidak tercakup aturan sub-kategori', $keluaran);
+        self::assertStringContainsString('TM · ', $keluaran);
+
+        $batch = DB::table('impor_batch')->where('status', 'divalidasi')->value('id');
+        $sisa = DB::table('impor_temuan')->where('batch_id', $batch)->where('kode', 'ERR-IMP-14')->count();
+        self::assertLessThan($tanpaPeta, $sisa, 'usulan harus mengurangi baris tanpa sub-kategori');
+        self::assertGreaterThan(0, DB::table('impor_baris')->where('batch_id', $batch)
+            ->whereRaw("hasil_pemetaan->>'subkategori_nama' = 'PEMELIHARAAN TM'")->count());
+    }
+
     private function sesi(string $peran): PenggunaSesi
     {
         return PenggunaSesi::create([
