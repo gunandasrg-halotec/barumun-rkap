@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PemetaanController;
 use App\Http\Controllers\PenyusunanRkapController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,3 +15,8 @@ Route::delete('/baris/{id}', [PenyusunanRkapController::class, 'hapusBaris'])->w
 Route::get('/versi/{versi}/unit/{unit}/validasi', [PenyusunanRkapController::class, 'validasi']);
 Route::get('/komentar', [PenyusunanRkapController::class, 'komentar']);
 Route::post('/komentar', [PenyusunanRkapController::class, 'komentar']);
+
+// API-33..35, SRS-38 — Pemetaan Sub-kategori PDO pada versi Berlaku (FR-PDO-06, K-39).
+Route::get('/pemetaan', [PemetaanController::class, 'index']);
+Route::get('/pemetaan/baris/{id}/dampak', [PemetaanController::class, 'dampak'])->whereUuid('id');
+Route::put('/pemetaan/baris/{id}', [PemetaanController::class, 'pindahkan'])->whereUuid('id');

@@ -381,12 +381,13 @@ periode, dengan justifikasi).
 | :--- | :--- | :--- |
 | IS-PDO-01 | ~~Menyalakan `shared_unit_access` untuk Binanga (PDO-KBN-03)?~~ **Selesai** — K-38: BN dan JM kebun berbeda, tidak ada akses silang untuk dinyalakan. | Ditutup 2026-12-06; akun terpisah per unit tetap berlaku. Kebun ber-unit jamak (KP, SS) tetap default `false`. |
 | IS-PDO-02 | Nama/kode akhir sub-kategori baru dan penggabungan nama ganda (PDO-MST-01/07) | Ditetapkan tim keuangan saat meninjau laporan `--dry-run` |
-| IS-PDO-03 | Sub-kategori tanpa pagu langsung diblokir (FR-PDO-05) bisa menghambat bulan-bulan awal bila pemetaan belum sempurna | Uji coba 1 bulan dengan `rkap_budget_check_enabled` hanya untuk satu unit (KP) sebelum semua unit |
+| IS-PDO-03 | ~~Sub-kategori tanpa pagu langsung diblokir (FR-PDO-05) bisa menghambat bulan-bulan awal~~ **Selesai** — pemilik produk memilih **blokir** (6 Des 2026). | Ditutup: jalan keluarnya layar *Pemetaan Sub-kategori PDO* di RKAP (FR-PDO-06, K-39) — Manajer Keuangan menyambungkan sub-kategori PDO ke baris anggaran pada versi *Berlaku* tanpa revisi. Uji coba 1 bulan dengan `rkap_budget_check_enabled` hanya untuk satu unit (KP) tetap disarankan. |
 
 ## Riwayat dokumen
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-06 | IS-PDO-03 ditutup: pemilik produk memilih **blokir** untuk sub-kategori tanpa pagu (FR-PDO-05, PDO-PGU-04 `di_luar_rkap` tidak berubah); jalan keluarnya layar Pemetaan Sub-kategori PDO di RKAP (FR-PDO-06, K-39). |
 | 1.0 | 2026-12-06 | Ditegaskan di PDO-KBN-01: `plantation_units.estate_id` **NOT NULL** setelah seed (keputusan pemilik produk 6 Des 2026) — cara migrasi mengunci kolom dan menangani unit di luar seed dirinci; `estate_id` hanya dapat dipindah. |
 | 1.0 | 2026-12-06 | Disunting di tempat (**K-38**): kebun = lokasi fisik yang beranggaran sendiri; seed `estates` menjadi KP {KP, KP-Ternak}, BN {BN}, JM {JM}, SS {SS, SS-RPL}, HO {HO} — Janji Matogu kebun tersendiri, kode kebun Binanga `BNG` → `BN`; PDO-KBN-03 tidak lagi menyangkut BN↔JM; uji penerimaan 8.2 disesuaikan; IS-PDO-01 ditutup. |
 | 1.0 | 2026-12-04 | Disunting di tempat: PDO-API-04/05 menambah angka `ditransfer` (transfer HO → kebun per sub-kategori × bulan) untuk Serapan vs PDO di RKAP (FR-PDO-02, FR-LAP-02). |

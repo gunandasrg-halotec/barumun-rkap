@@ -8,6 +8,7 @@ import { PanelArusKas } from './ArusKas'
 import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
 import { Galat, useDataAnggaran } from './anggaranBersama'
 import { PemetaanMekari } from './PemetaanMekari'
+import { PemetaanSubkategori } from './PemetaanSubkategori'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
@@ -32,6 +33,7 @@ const navigasi = [
   ] },
   { grup: 'Pengendalian', menu: [
     { id: 'serapan', ikon: '◔', nama: 'Serapan vs PDO' },
+    { id: 'pemetaan', ikon: '⇢', nama: 'Pemetaan Sub-kategori PDO' },
     { id: 'pdo', ikon: '⇄', nama: 'Form PDO + Pagu' },
   ] },
   { grup: 'Data Dasar', menu: [
@@ -115,6 +117,7 @@ export function App() {
     dasbor: `Dasbor RKAP ${tahun}`, anggaran: `Anggaran Tahunan ${tahun}`, rkap: `Draft RKAP ${tahun}`, impor: 'Impor Excel RKAP',
     persetujuan: `Persetujuan RKAP ${tahun}`, bulanan: 'Anggaran & Realisasi per Bulan',
     serapan: 'Serapan Anggaran vs PDO', pdo: 'Form PDO dengan Pagu RKAP',
+    pemetaan: `Pemetaan Sub-kategori PDO${kodeUnit ? ` — ${kodeUnit}` : ''}`,
     areal: `Blok & Areal Statemen ${tahun}`, harga: `Harga Satuan ${tahun}`,
     kalender: `Kalender Kerja & Asumsi ${tahun}`,
     // NFR-11: judul layar menyertakan unit yang sedang dibuka.
@@ -201,6 +204,8 @@ export function App() {
             <PanelArusKas key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'serapan' ? (
             <PanelSerapan key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
+          ) : aktif.id === 'pemetaan' ? (
+            <PemetaanSubkategori key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} kodeUnit={kodeUnit} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : tampilVersi && !daftar.data ? (
             <section className="kartu">{daftar.galat ? <Galat pesan={daftar.galat} /> : <p role="status">Memuat versi RKAP…</p>}</section>
           ) : aktif.id === 'persetujuan' ? (

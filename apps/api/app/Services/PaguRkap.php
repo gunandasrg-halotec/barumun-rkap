@@ -17,6 +17,42 @@ final class PaguRkap
     // Dipanggil dalam transaksi pengesahan setelah versi dikunci.
     public function materialisasi(object $versi, string $oleh): void
     {
+        foreach (array_chunk($this->kumpulkan($versi, $oleh), 500) as $batch) {
+            DB::table('pagu')->insert($batch);
+        }
+    }
+
+    /**
+     * SRS-38/CALC-11 — hitung ulang pagu satu `unit_ref` pada versi Berlaku setelah
+     * pemetaan ulang sub-kategori (FR-PDO-06). Dihitung dari baris anggaran, bukan
+     * ditambal, supaya hasilnya identik dengan materialisasi saat pengesahan.
+     *
+     * @return array<int,int> total pagu unit itu per bulan (1..12) sesudah hitung ulang
+     */
+    public function hitungUlang(object $versi, string $unitRef, string $oleh): array
+    {
+        $baru = array_values(array_filter(
+            $this->kumpulkan($versi, $oleh),
+            fn (array $row): bool => $row['unit_ref'] === $unitRef,
+        ));
+
+        DB::table('pagu')->where('rkap_versi_id', $versi->id)->where('unit_ref', $unitRef)->delete();
+        foreach (array_chunk($baru, 500) as $batch) {
+            DB::table('pagu')->insert($batch);
+        }
+        Cache::forget("pagu:v1:{$versi->id}:$unitRef");
+
+        $perBulan = array_fill(1, 12, 0);
+        foreach ($baru as $row) {
+            $perBulan[$row['bulan']] += (int) $row['nilai'];
+        }
+
+        return $perBulan;
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    private function kumpulkan(object $versi, string $oleh): array
+    {
         $proyek = DB::table('proyek_tanam_ulang')->where('rkap_versi_id', $versi->id)->get()->keyBy('rkap_unit_id');
         $unit = DB::table('rkap_unit')->where('rkap_versi_id', $versi->id)->get();
         $kode = $unit->where('jenis', '!=', 'proyek')->pluck('unit_kode', 'unit_ref')->all();
@@ -52,9 +88,7 @@ final class PaguRkap
                 $tambah($item->unit_pdo_pengendali_ref, $item->subkategori_ref, $nama[$item->subkategori_ref] ?? null, $i + 1, $nilai);
             }
         }
-        foreach (array_chunk($pagu, 500) as $batch) {
-            DB::table('pagu')->insert($batch);
-        }
+        return array_values($pagu);
     }
 
     public function baca(string $unit, int $tahun, int $bulan, ?array $subkategori): array
