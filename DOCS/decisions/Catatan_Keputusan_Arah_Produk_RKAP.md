@@ -260,3 +260,36 @@ milik PDO — yang berubah hanya isi datanya.
 
 → PRD §5 (Kebun, Unit), FR-LAP-07, FR-LAP-08, §10 butir 6; SRS RKAP (tanpa perubahan skema); SRS Penyempurnaan
 PDO §3 (PDO-KBN-01), §8 butir 2, §10 IS-PDO-01; SRS Tool MCP PDO §5; mockup; `issues/Isu_Uji_Penerimaan_List_Estates_BN_JM.md` (X-04 ditutup).
+
+---
+
+**K-39 — Manajer Keuangan dapat menyambungkan sub-kategori PDO ke anggaran pada versi Berlaku (2026-12-06).**
+
+Pemilik produk memilih **blokir** untuk sub-kategori PDO tanpa pagu (FR-PDO-05, BR-PGU-03 tetap berlaku), dengan
+syarat ada jalan keluar yang cepat. Dua skenario yang disebut pemilik produk:
+
+1. Kerani ingin mengajukan anggaran untuk biaya yang **item PDO-nya belum ada**. Manajer Keuangan membuat item
+   PDO baru di aplikasi PDO, lalu menyambungkan sub-kategori item itu ke anggaran di RKAP.
+2. Kerani mengajukan untuk **item PDO yang sudah ada**, lalu muncul galat "belum memiliki anggaran". Manajer
+   Keuangan menyambungkan sub-kategori item itu ke anggaran di RKAP.
+
+Keduanya adalah tindakan yang sama: **memindahkan sub-kategori PDO sebuah baris anggaran RKAP** pada versi yang
+sedang *Berlaku*. Sebelum keputusan ini tidak ada jalan untuk melakukannya — versi *Berlaku* terkunci
+(`ERR-RKP-01`), sehingga satu salah petakan menuntut revisi RKAP penuh lewat dua direktur.
+
+Yang berubah: layar baru **Pemetaan Sub-kategori PDO** untuk Manajer Keuangan (FR-PDO-06), bekerja pada versi
+*Berlaku*, memindahkan `subkategori_ref` baris anggaran dan menghitung ulang pagu seketika.
+
+Yang **tidak** berubah, dan menjadi batas tindakan ini (BR-PGU-05):
+
+- Nilai anggaran tidak bertambah atau berkurang. Total anggaran unit per bulan sebelum dan sesudah wajib sama
+  persis; bila tidak, perubahan dibatalkan. Pemetaan tidak pernah menciptakan uang.
+- Biaya yang memang **tidak dianggarkan** tetap menuntut **revisi RKAP** (BR-REV-01). Layar ini mengarahkan ke
+  sana, bukan membuat pagu baru. Tanpa batas ini, blokir FR-PDO-05 tidak ada artinya.
+- Pagu yang sudah disimpan bersama PDO yang terlanjur diajukan tidak ikut berubah (BR-PGU-04), sehingga PDO yang
+  sudah lolos tidak pernah menjadi melampaui secara surut.
+- Rantai persetujuan RKAP tidak disentuh. Tindakan ini boleh tanpa persetujuan justru karena angkanya tetap;
+  gantinya, setiap perubahan beralasan wajib, tercatat di audit, dan muncul di perbandingan versi (BR-REV-02).
+
+→ PRD FR-PDO-06, BR-PGU-05; mockup layar *Pemetaan Sub-kategori PDO*; SRS RKAP (API & layar baru, ENT-07 pada
+versi Berlaku, CALC pagu dihitung ulang).

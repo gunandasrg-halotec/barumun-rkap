@@ -351,6 +351,7 @@ biaya, dan sub-kategori PDO.
 | FR-PDO-03 | PDO menampilkan anggaran, terpakai, dan sisa per sub-kategori pada form PDO dan PDO Tambahan, serta menandai baris yang melampaui. *(dikerjakan di PDO — SRS Penyempurnaan PDO)* |
 | FR-PDO-04 | Perlakuan pelampauan mengikuti BR-PGU-01 s.d. BR-PGU-04. *(dikerjakan di PDO)* |
 | FR-PDO-05 | Item PDO yang sub-kategorinya tidak dianggarkan untuk unit itu ditandai "di luar RKAP" dan diperlakukan sebagai pelampauan (pagu = 0). |
+| FR-PDO-06 | **Menyambungkan sub-kategori PDO ke anggaran pada versi *Berlaku*** (K-39): layar *Pemetaan Sub-kategori PDO* untuk **Manajer Keuangan**, berisi (a) daftar sub-kategori PDO aktif yang belum punya pagu di unit tertentu, dan (b) daftar baris anggaran unit itu beserta sub-kategori PDO-nya sekarang. Manajer Keuangan **memindahkan** sub-kategori PDO sebuah baris anggaran; pagu dihitung ulang seketika. Tidak membuat anggaran baru (BR-PGU-05), tidak memerlukan revisi, dan wajib beralasan. |
 
 **Aturan pagu (K-13):**
 
@@ -364,6 +365,17 @@ tahap approval PDO dan tercatat di riwayat.
 
 **BR-PGU-03 — Melampaui pagu setahun → diblokir.** Baris yang membuat terpakai > total anggaran setahun
 sub-kategori itu tidak dapat diajukan. Jalan keluarnya revisi RKAP (BR-REV-01).
+
+**BR-PGU-05 — Pemetaan ulang tidak mengubah nilai anggaran (K-39).** Memindahkan sub-kategori PDO sebuah baris
+anggaran memindahkan pagu dari sub-kategori lama ke sub-kategori baru, bulan per bulan, **tanpa menambah atau
+mengurangi satu rupiah pun**: total anggaran unit per bulan sebelum dan sesudah harus sama persis, dan sistem
+membatalkan perubahan bila tidak. Karena itu tindakan ini boleh dilakukan Manajer Keuangan sendiri pada versi
+*Berlaku* tanpa rantai persetujuan — berbeda dari menambah anggaran, yang tetap menuntut revisi (BR-REV-01).
+Setiap perubahan dicatat lengkap (baris, sub-kategori lama, sub-kategori baru, alasan, pelaku, waktu) dan muncul
+di laporan perbandingan versi. Pagu yang sudah disimpan bersama PDO yang terlanjur diajukan tidak berubah
+(BR-PGU-04), sehingga pemetaan ulang tidak pernah membuat PDO yang sudah lolos menjadi melampaui secara surut.
+Layar menampilkan dampaknya sebelum disimpan: pagu sub-kategori asal turun dari berapa ke berapa, dan berapa
+yang sudah terpakai di sana.
 
 **BR-PGU-04 — Dasar angka.** Pengecekan memakai pengajuan (komitmen), bukan realisasi, dan memakai versi RKAP
 yang *Berlaku* saat PDO diajukan. Angka pagu yang dipakai disimpan bersama PDO saat diajukan agar pemeriksaan
@@ -444,7 +456,7 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | NFR-06 | Layanan pagu menjawab < 500 ms per permintaan agar tidak memperlambat form PDO; bila RKAP tidak dapat dihubungi, PDO tetap berjalan dan menandai "anggaran tidak tersedia". |
 | NFR-07 | Impor RKAP satu unit (± 700 baris) selesai < 30 detik. |
 | NFR-08 | Tampilan nyaman di laptop; tampilan baca di tablet. |
-| NFR-11 | **Menu utama** dikelompokkan menurut fungsi: **Overview** (Dasbor, Anggaran Tahunan, Anggaran per Unit/Kebun, Anggaran & Realisasi) → **Penyusunan** (Draft RKAP, Produksi & Pendapatan, Impor Excel, Persetujuan) → **Pengendalian** (Serapan vs PDO) → **Data Dasar**. Layar *Draft RKAP* adalah daftar unit RKAP FR-RKP-01. |
+| NFR-11 | **Menu utama** dikelompokkan menurut fungsi: **Overview** (Dasbor, Anggaran Tahunan, Anggaran per Unit/Kebun, Anggaran & Realisasi) → **Penyusunan** (Draft RKAP, Produksi & Pendapatan, Impor Excel, Persetujuan) → **Pengendalian** (Serapan vs PDO, Pemetaan Sub-kategori PDO) → **Data Dasar**. Layar *Draft RKAP* adalah daftar unit RKAP FR-RKP-01. |
 | NFR-12 | **Menu vertikal (sidebar) dapat disembunyikan dan ditampilkan kembali** lewat tombol ☰ di bilah atas atau pintasan Ctrl/⌘ + B, agar area kerja (tabel lebar, mode Presentasi) mendapat ruang penuh; pilihan diingat per pengguna di peramban. |
 | NFR-09 | **Keselarasan dokumen–kode**: setiap perubahan perilaku dimulai dari `issues/` → revisi PRD/Mockup/SRS → kode; kode merujuk kode FR/BR yang diimplementasikan. |
 
@@ -506,6 +518,7 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-06 | **K-39**: FR-PDO-06 layar *Pemetaan Sub-kategori PDO* (Manajer Keuangan) dan BR-PGU-05 — menyambungkan sub-kategori PDO ke anggaran pada versi *Berlaku* tanpa revisi, dengan nilai anggaran dijaga tetap. Menu Pengendalian (NFR-11) bertambah satu layar. Melengkapi pilihan **blokir** untuk FR-PDO-05. |
 | 1.0 | 2026-12-06 | **K-38** (menutup X-04, mengganti K-08): kebun = lokasi fisik yang punya anggaran sendiri; kesamaan pengelola tidak membentuk kebun. Janji Matogu menjadi kebun tersendiri, `KP-Ternak` masuk Kebun Kota Pinang. Definisi Kebun & Unit (§5), FR-LAP-07 (filter & rincian per unit), FR-LAP-08 (tab Excel per kebun), §10 butir 6 disunting di tempat. Harga satuan (K-07/BR-HRG-01/02) dan harga TBS (K-18/BR-PND-01) tidak berubah rumusannya, tetapi kini BN dan JM masing-masing punya angkanya sendiri. |
 | 1.0 | 2026-12-04 | FR-PDO-02, FR-LAP-02: angka **yang ditransfer** (HO ke kebun) ditambahkan di antara pengajuan dan realisasi PDO pada Serapan vs PDO. |
 | 1.0 | 2026-12-04 | NFR-12 baru: menu vertikal dapat disembunyikan/ditampilkan (tombol ☰, Ctrl/⌘ + B, diingat di peramban). |

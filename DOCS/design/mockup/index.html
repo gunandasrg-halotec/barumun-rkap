@@ -386,6 +386,7 @@ const NAV = [
  {h:'persetujuan',ic:'✓',t:'Persetujuan'},
  {sec:'Pengendalian'},
  {h:'serapan',ic:'◔',t:'Serapan vs PDO'},
+ {h:'pemetaan',ic:'⇢',t:'Pemetaan Sub-kategori PDO'},
  {h:'pdo',ic:'⇄',t:'Form PDO + Pagu',tg:'PDO'},
  {sec:'Data Dasar'},
  {h:'areal',ic:'⌗',t:'Blok & Areal Statemen'},
@@ -1155,6 +1156,7 @@ const SERAPAN = [
  {s:'TRAKSI › SUPIR TRUCK HARIAN',thn:58.3,ang:[4.3,4.3,9.6,4.3],aj:[4.3,4.3,9.6],tf:[4.3,4.3,4.3],rl:[4.3,4.3,4.3]},
  {s:'PEMBELIAN BAHAN BAKAR MINYAK › TRAKSI',thn:81.1,ang:[6.8,6.8,6.8,6.8],aj:[7.9,8.2,8.4],tf:[7.9,8.2,6.0],rl:[7.6,8.0,5.1]},
  {s:'TERNAK › GEMBALA',thn:179.6,ang:[15.0,15.0,15.0,15.0],aj:[15.0,15.0,15.0],tf:[15.0,15.0,15.0],rl:[15.0,15.0,15.0]},
+ {s:'BIAYA UMUM › LAIN-LAIN',thn:42.4,ang:[1.5,1.5,1.5,1.5],aj:[1.2,1.4,1.6],tf:[1.2,1.4,1.6],rl:[1.2,1.4,1.5]},
  {s:'BIAYA UMUM › BANTUAN',thn:0,ang:[0,0,0,0],aj:[0,0,2.5],tf:[0,0,2.5],rl:[0,0,2.5],luar:true},
 ];
 V.serapan = () => {
@@ -1173,6 +1175,51 @@ V.serapan = () => {
   <div class="tw"><table><thead><tr><th>Sub-kategori PDO</th><th class="num">Anggaran setahun</th><th class="num">Pagu s.d. Mar</th><th class="num">Pengajuan</th><th class="num">Ditransfer</th><th class="num">Realisasi</th><th style="min-width:160px">Serapan pengajuan / pagu</th><th>Status</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${r.s}</td><td class="num">${r.luar?'—':fmt(r.thn,1)}</td><td class="num">${fmt(r.pagu,1)}</td><td class="num">${fmt(r.aj,1)}</td><td class="num">${fmt(r.tf,1)}${r.tf<r.aj?`<div class="small muted">belum ${fmt(r.aj-r.tf,1)}</div>`:''}</td><td class="num">${fmt(r.rl,1)}</td><td><div class="bar ${r.pct>100?'warn':''}"><span style="width:${Math.min(r.pct,100)}%"></span></div><span class="small muted">${r.luar?'—':fmt(r.pct,1)+'%'}</span></td><td>${r.luar?'<span class="badge b-red">Di luar RKAP</span>':r.pct>100?'<span class="badge b-warn">Melampaui · ada justifikasi</span>':'<span class="badge b-ok">Dalam pagu</span>'}</td></tr>`).join('')}
   </tbody></table></div><p class="small muted">Klik sub-kategori untuk melihat baris RKAP penyusunnya dan daftar PDO yang memakainya (tidak dimuat di mockup).</p></div>`;
+};
+
+/* FR-PDO-06, BR-PGU-05, K-39 — menyambungkan sub-kategori PDO ke anggaran pada versi Berlaku.
+   Memindahkan sub-kategori sebuah baris anggaran; nilainya tidak pernah berubah. */
+const PMT_BARIS = [
+ {id:'b1',pusat:'Biaya Umum',kelompok:'8. Iuran & sumbangan',uraian:'Sumbangan & bantuan masyarakat sekitar',thn:18.4,sub:'BIAYA UMUM › LAIN-LAIN'},
+ {id:'b2',pusat:'Biaya Umum',kelompok:'15. Lain-lain',uraian:'Biaya tak terduga kebun',thn:24.0,sub:'BIAYA UMUM › LAIN-LAIN'},
+ {id:'b3',pusat:'Pemeliharaan TM',kelompok:'Pemupukan',uraian:'Bahan : Dolomit — 95,56 sak',thn:4.1,sub:'PEMBELIAN BAHAN/BARANG › PEMELIHARAAN TM'},
+ {id:'b4',pusat:'Traksi & kendaraan',kelompok:'BBM',uraian:'Solar truk angkutan TBS',thn:81.1,sub:'PEMBELIAN BAHAN BAKAR MINYAK › TRAKSI'},
+];
+let pmtPilih = null, pmtTujuan = '';
+const pmtBelum = () => SERAPAN.filter(x=>x.luar).map(x=>({sub:x.s, diajukan:sum(x.aj)}));
+
+V.pemetaan = () => {
+  setHead('Pemetaan Sub-kategori PDO — Kota Pinang','RKAP 2027 versi Berlaku · hanya Manajer Keuangan');
+  const mk = role==='MANAJER_KEUANGAN';
+  const belum = pmtBelum();
+  const brs = PMT_BARIS.find(b=>b.id===pmtPilih);
+  const asal = brs ? SERAPAN.find(x=>x.s===brs.sub) : null;
+  return trace(['FR-PDO-06','BR-PGU-05','BR-PGU-03','FR-PDO-05','K-39'])+unitSwitch('KP')+`
+  <div class="note info" style="margin-bottom:14px">Layar ini <b>memindahkan</b> sub-kategori PDO sebuah baris anggaran pada versi <b>Berlaku</b> — tanpa revisi dan tanpa mengubah nilai anggaran sepeser pun ${tc('BR-PGU-05')}. Dipakai ketika pengajuan PDO diblokir karena sub-kategorinya belum tersambung ke anggaran ${tc('FR-PDO-05')}. Biaya yang memang <b>tidak dianggarkan</b> tetap menuntut revisi RKAP ${tc('BR-REV-01')} — layar ini tidak dapat membuat anggaran baru.</div>
+  ${mk?'':'<div class="note err" style="margin-bottom:14px"><b>Hanya baca.</b> Pemetaan ulang hanya dapat dilakukan Manajer Keuangan. Ganti peran di bilah atas untuk mencoba.</div>'}
+
+  <div class="card" style="margin-bottom:16px"><h3>Sub-kategori PDO yang belum punya anggaran di unit ini</h3><div class="sub">Sub-kategori aktif di PDO yang tidak tersambung ke satu pun baris anggaran KP ${tc('FR-PDO-05')}</div>
+  <div class="tw"><table><thead><tr><th>Sub-kategori PDO</th><th class="num">Pengajuan PDO tertahan</th><th>Keadaan</th><th>Tindakan</th></tr></thead><tbody>
+  ${belum.map(b=>`<tr><td><b>${b.sub}</b></td><td class="num">${fmt(b.diajukan,1)} jt</td><td><span class="badge b-red">Diblokir — pagu 0</span></td><td><button class="btn sm ${pmtTujuan===b.sub?'pri':''}" ${dis(mk)} onclick="pmtTujuan='${b.sub}';render()">Sambungkan…</button></td></tr>`).join('')}
+  </tbody></table></div>
+  ${pmtTujuan?`<div class="note mt">Tujuan dipilih: <b>${pmtTujuan}</b>. Sekarang pilih <b>baris anggaran</b> di bawah yang biayanya memang untuk ini. Pagunya akan pindah ke sub-kategori tersebut.</div>`:''}
+  <p class="small muted">Tidak ada baris anggaran yang cocok? Berarti biaya ini belum dianggarkan — <a href="#/persetujuan">ajukan revisi RKAP</a> ${tc('BR-REV-01')}, bukan pemetaan.</p></div>
+
+  <div class="card"><h3>Baris anggaran unit KP</h3><div class="sub">Setiap baris menunjuk satu sub-kategori PDO ${tc('FR-RKP-05')}. Memindahkannya tidak mengubah nilai baris.</div>
+  <div class="tw"><table><thead><tr><th>Pusat biaya</th><th>Kelompok</th><th>Uraian baris</th><th class="num">Anggaran setahun</th><th>Sub-kategori PDO sekarang</th><th>Aksi</th></tr></thead><tbody>
+  ${PMT_BARIS.map(b=>`<tr${pmtPilih===b.id?' style="background:#fff8e6"':''}><td class="small">${b.pusat}</td><td class="small">${b.kelompok}</td><td><b>${b.uraian}</b></td><td class="num">${fmt(b.thn,1)} jt</td><td class="small">${b.sub}</td><td><button class="btn sm" ${dis(mk&&!!pmtTujuan)} onclick="pmtPilih='${b.id}';render()">Pindahkan</button></td></tr>`).join('')}
+  </tbody></table></div>
+  ${!mk||!pmtTujuan?'<p class="small muted">Pilih dulu sub-kategori tujuan di tabel atas.</p>':''}</div>
+
+  ${brs&&pmtTujuan?`<div class="card mt"><h3>Dampak sebelum disimpan ${tc('BR-PGU-05')}</h3><div class="sub">Angka dalam juta Rupiah · ilustrasi</div>
+  <div class="tw"><table><thead><tr><th>Sub-kategori</th><th class="num">Anggaran setahun sebelum</th><th class="num">Sesudah</th><th class="num">Sudah terpakai PDO</th><th>Catatan</th></tr></thead><tbody>
+    <tr><td>${brs.sub} <span class="small muted">(asal)</span></td><td class="num">${fmt(asal?asal.thn:0,1)}</td><td class="num">${fmt((asal?asal.thn:0)-brs.thn,1)}</td><td class="num">${fmt(asal?sum(asal.aj):0,1)}</td><td class="small">${asal&&(asal.thn-brs.thn)<sum(asal.aj)?'<span class="badge b-warn">Sisa menipis</span> pagu baru di bawah yang sudah diajukan — PDO yang sudah lolos tidak terpengaruh '+tc('BR-PGU-04'):'Masih cukup untuk yang sudah diajukan'}</td></tr>
+    <tr><td><b>${pmtTujuan}</b> <span class="small muted">(tujuan)</span></td><td class="num">0</td><td class="num"><b>${fmt(brs.thn,1)}</b></td><td class="num">${fmt(sum((SERAPAN.find(x=>x.s===pmtTujuan)||{aj:[0]}).aj),1)}</td><td class="small">Pengajuan PDO yang tertahan dapat diajukan kembali</td></tr>
+    <tr class="grp"><td><b>Total anggaran unit KP</b></td><td class="num"><b>tetap</b></td><td class="num"><b>tetap</b></td><td></td><td class="small">Invarian: pemetaan ulang tidak pernah menambah atau mengurangi anggaran ${tc('BR-PGU-05')}</td></tr>
+  </tbody></table></div>
+  <label class="f">Alasan pemetaan ulang (wajib, minimal 10 karakter) ${tc('K-39')}</label>
+  <textarea rows="2" placeholder="mis. Bantuan masyarakat selama ini dianggarkan di kelompok Lain-lain; disambungkan ke sub-kategori PDO yang dipakai kebun."></textarea>
+  <div class="row mt"><span class="small muted">Tercatat di audit dan muncul di perbandingan versi ${tc('BR-REV-02')}.</span><div class="sp"></div><button class="btn" onclick="pmtPilih=null;pmtTujuan='';render()">Batal</button><button class="btn pri" onclick="toast('Pemetaan disimpan; pagu dihitung ulang (mockup)')">Simpan pemetaan</button></div></div>`:''}`;
 };
 
 V.pdo = () => {
@@ -1277,7 +1324,7 @@ V.kalender = () => {
 
 V.trace = () => {
   setHead('Peta Layar ↔ PRD','Alat bantu menjaga PRD – Mockup – SRS – Kode tetap selaras');
-  const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01, BR-STR-01'],['Draft RKAP','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Tahunan','#/anggaran','FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, BR-TRK-01, FR-RKP-16, K-35'],['Anggaran per Unit/Kebun (Level 1)','#/unit','FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07, K-38'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender & Asumsi','#/kalender','FR-DAT-08/09, BR-PRD-02']];
+  const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01, BR-STR-01'],['Draft RKAP','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Tahunan','#/anggaran','FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, BR-TRK-01, FR-RKP-16, K-35'],['Anggaran per Unit/Kebun (Level 1)','#/unit','FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Pemetaan Sub-kategori PDO','#/pemetaan','FR-PDO-06, BR-PGU-05, BR-REV-01/02, K-39'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07, K-38'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender & Asumsi','#/kalender','FR-DAT-08/09, BR-PRD-02']];
   const notIn=['FR-LAP-05 (rekap konsolidasi)','FR-LAP-06 (perbandingan tahun lalu)','FR-RKP-07 (layar RKB per blok × bulan)','FR-RKP-13 (komentar per baris)','FR-VAL-02 (peringatan kewajaran — hanya ambang di Asumsi)'];
   return trace(['NFR-09'])+`<div class="card"><h3>Layar dan kode PRD yang diwujudkan</h3><div class="sub">Acuan: product/PRD_Barumun_RKAP_v1.0.md · Layar ini dan tanda kode PRD hanya ada di mockup, tidak di aplikasi (K-32)</div>
   <div class="tw"><table><thead><tr><th>Layar</th><th>Kode PRD</th></tr></thead><tbody>${M.map(m=>`<tr class="click" onclick="location.hash='${m[1]}'"><td><b>${m[0]}</b></td><td class="mono">${m[2]}</td></tr>`).join('')}</tbody></table></div></div>
