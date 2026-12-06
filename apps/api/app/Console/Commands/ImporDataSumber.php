@@ -7,6 +7,7 @@ use App\Models\PenggunaSesi;
 use App\Otorisasi\AksesRkap;
 use App\Services\AlurImpor;
 use Illuminate\Console\Command;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -313,6 +314,25 @@ final class ImporDataSumber extends Command
         return null;
     }
 
+    /** @param iterable<array<string, mixed>> $temuan */
+    private function ringkasTemuan(iterable $temuan): string
+    {
+        $per = [];
+        foreach ($temuan as $t) {
+            $per[$t['kode'].' '.$t['pesan']] ??= 0;
+            $per[$t['kode'].' '.$t['pesan']]++;
+        }
+        if ($per === []) {
+            return 'masih ada temuan yang perlu dikonfirmasi';
+        }
+        arsort($per);
+
+        return implode('; ', array_map(
+            static fn (string $pesan, int $jumlah): string => "{$pesan} ({$jumlah})",
+            array_keys($per), $per,
+        ));
+    }
+
     private static function normal(string $teks): string
     {
         return mb_strtoupper(trim(preg_replace('/\s+/u', ' ', ltrim($teks, " '-\t"))));
@@ -343,7 +363,17 @@ final class ImporDataSumber extends Command
             return true;
         }
 
-        $simpan = $alur->simpan($this->permintaan($pengguna), (string) $id);
+        try {
+            $simpan = $alur->simpan($this->permintaan($pengguna), (string) $id);
+        } catch (HttpResponseException $e) {
+            // AlurImpor menolak lewat respons HTTP 422; di konsol itu bukan kegagalan perintah,
+            // melainkan temuan yang memang harus diselesaikan orang.
+            $sisa = array_filter($temuan, static fn (array $t): bool => $t['tingkat'] === 'galat'
+                || ($t['tingkat'] === 'peringatan' && $t['dikonfirmasi_pada'] === null));
+            $this->warn(sprintf('  tidak disimpan: %s', $this->ringkasTemuan($sisa)));
+
+            return false;
+        }
         $status = $simpan['status'] ?? ($simpan[0]['status'] ?? null);
         if ($status === 'disimpan') {
             $this->info('  disimpan');

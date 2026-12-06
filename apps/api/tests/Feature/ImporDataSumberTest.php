@@ -199,6 +199,13 @@ final class ImporDataSumberTest extends TestCase
         self::assertLessThan($tanpaPeta, $sisa, 'usulan harus mengurangi baris tanpa sub-kategori');
         self::assertGreaterThan(0, DB::table('impor_baris')->where('batch_id', $batch)
             ->whereRaw("hasil_pemetaan->>'subkategori_nama' = 'PEMELIHARAAN TM'")->count());
+
+        // Penolakan simpan harus menyebut temuannya, bukan nama kelas pengecualian.
+        [$kode, $keluaran] = $this->jalankan($argumen + ['--bersihkan' => true, '--peta' => $peta, '--simpan' => true]);
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        self::assertStringContainsString('tidak disimpan: ERR-', $keluaran);
+        self::assertStringNotContainsString('HttpResponseException', $keluaran);
+        self::assertStringContainsString('tertahan temuan', $keluaran);
     }
 
     private function sesi(string $peran): PenggunaSesi
