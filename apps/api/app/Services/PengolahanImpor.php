@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Domain\Hitung\Desimal;
 use App\Domain\Hitung\GalatHitung;
 use App\Domain\Hitung\KalenderKerja;
 use App\Domain\Hitung\MesinAnggaran;
@@ -50,7 +51,7 @@ final class PengolahanImpor
         foreach ($baris as $i => $row) {
             $d = $row['data_mentah'];
             $jenis = $d['jenis'] ?? 'hitung';
-            $excel = is_numeric($d['total'] ?? null) && BigDecimal::of($d['total'])->abs()->isLessThan('999999999999999999')
+            $excel = is_numeric($d['total'] ?? null) && BigDecimal::of(Desimal::aman($d['total']))->abs()->isLessThan('999999999999999999')
                 ? self::angka($d['total'], 2) : null;
             $hasil[$i] = ['lembar' => $row['lembar'], 'baris_excel' => $row['baris_excel'], 'data_mentah' => $d,
                 'hasil_pemetaan' => [], 'total_excel' => $excel, 'total_hitung' => null, 'selisih' => null];
@@ -77,14 +78,14 @@ final class PengolahanImpor
                             $temu($i, 'ERR-IMP-02', 'RKB ganda, kegiatan/blok tidak cocok, atau volume tidak sah.');
                         } else {
                             $ref = $bl->first()->blok_ref;
-                            $rkbBaru[$k->id][$ref][$bulan] = $vol;
+                            $rkbBaru[$k->id][$ref][$bulan] = self::angka($vol, 6);
                             $hasil[$i]['hasil_pemetaan'] = ['jenis' => 'rkb', 'kegiatan_id' => $k->id, 'blok_ref' => $ref,
                                 'bulan' => $bulan, 'volume' => self::angka($vol, 6)];
                             $temu($i, 'FR-IMP-08', 'Konfirmasi penggantian RKB untuk kegiatan dan blok ini.', 'peringatan');
                         }
                     } elseif (isset($rencana[$bulan]) || ! $this->desimalValid($d['target_kg_ha'] ?? null)
-                        || ! $this->desimalValid($d['bjr'] ?? null) || BigDecimal::of($d['bjr'])->isZero()
-                        || ! $this->desimalValid($d['sebaran_persen'] ?? null) || BigDecimal::of($d['sebaran_persen'])->isGreaterThan(100)) {
+                        || ! $this->desimalValid($d['bjr'] ?? null) || BigDecimal::of(Desimal::aman($d['bjr']))->isZero()
+                        || ! $this->desimalValid($d['sebaran_persen'] ?? null) || BigDecimal::of(Desimal::aman($d['sebaran_persen']))->isGreaterThan(100)) {
                         $temu($i, 'ERR-IMP-02', 'Rencana produksi ganda atau target, BJR, sebaran tidak sah.');
                     } else {
                         $rencana[$bulan] = ['index' => $i, ...$d];
@@ -96,7 +97,7 @@ final class PengolahanImpor
                 if ($jenis === 'produksi' && $unit->jenis === 'kebun' && is_numeric($d['kg'] ?? null)
                     && in_array($bulan, range(1, 12), true)
                     && $tahun >= 1900 && (int) $d['tahun'] < $unit->tahun
-                    && BigDecimal::of($d['kg'])->isGreaterThanOrEqualTo(0) && BigDecimal::of($d['kg'])->isLessThanOrEqualTo(99999999999999)
+                    && BigDecimal::of(Desimal::aman($d['kg']))->isGreaterThanOrEqualTo(0) && BigDecimal::of(Desimal::aman($d['kg']))->isLessThanOrEqualTo(99999999999999)
                     && ! isset($histori[$kunci])) {
                     $hasil[$i]['hasil_pemetaan'] = ['jenis' => 'produksi', 'tahun' => (int) $d['tahun'],
                         'bulan' => (int) $d['bulan'], 'kg' => self::angka($d['kg'], 0)];
@@ -155,7 +156,10 @@ final class PengolahanImpor
                     }
                     $basis = $satuan[self::normal($d['satuan'] ?? '')]->kode ?? null;
                     $satuanHarga = $satuan[self::normal($d['satuan_kebutuhan'] ?? $d['satuan'] ?? '')]->kode ?? null;
-                    if ($basis === null || $satuanHarga === null) {
+                    // Satuan kebutuhan hanya dipakai untuk mencocokkan harga master bahan; pada
+                    // baris upah kolom itu kerap berisi label seperti "Premi", dan nilai rupiahnya
+                    // tidak bergantung padanya. Jadi wajib dikenal hanya bila barisnya berbahan.
+                    if ($basis === null || ($b && $satuanHarga === null)) {
                         $temu($i, 'ERR-IMP-03', 'Satuan basis atau satuan kebutuhan tidak dikenal.');
                     } elseif ($b && $b->satuan_kode !== $satuanHarga) {
                         $temu($i, 'ERR-IMP-03', 'Satuan tarif Excel berbeda dari satuan harga master bahan.');
@@ -164,6 +168,7 @@ final class PengolahanImpor
                         'metode_fasing' => $d['metode_fasing'] ?? 'rata', 'bulan_tertentu' => $d['bulan_tertentu'] ?? []];
                     foreach (['volume', 'tarif', 'dosis', 'rotasi', 'konversi', 'faktor_alokasi'] as $field) {
                         $nilai = $d[$field] ?? (in_array($field, ['volume', 'tarif'], true) ? null : 1);
+                        $nilai = Desimal::aman($nilai);
                         if (! is_numeric($nilai) || BigDecimal::of($nilai)->isNegative() || BigDecimal::of($nilai)->isGreaterThan('99999999999999')) {
                             $temu($i, 'ERR-IMP-02', 'Nilai '.$field.' wajib berupa angka sah.');
 
@@ -212,8 +217,8 @@ final class PengolahanImpor
         if ($rencana !== []) {
             ksort($rencana);
             $awal = reset($rencana);
-            $sebaran = array_column($rencana, 'sebaran_persen');
-            $target = array_column($rencana, 'target_kg_ha');
+            $sebaran = Desimal::semua(array_column($rencana, 'sebaran_persen'));
+            $target = Desimal::semua(array_column($rencana, 'target_kg_ha'));
             $lamaExcel = isset($awal['bagian_excel']);
             $jumlah = BigDecimal::sum(...$sebaran);
             if (count($rencana) !== 12 || ($lamaExcel ? $jumlah->minus(100)->abs()->isGreaterThan('0.000001') :
@@ -543,12 +548,14 @@ final class PengolahanImpor
 
     private function desimalValid(mixed $nilai): bool
     {
+        $nilai = Desimal::aman($nilai);
+
         return is_numeric($nilai) && BigDecimal::of($nilai)->isGreaterThanOrEqualTo(0)
             && BigDecimal::of($nilai)->isLessThanOrEqualTo('99999999999999');
     }
 
     private static function angka($nilai, int $skala): string
     {
-        return (string) BigDecimal::of($nilai)->toScale($skala, RoundingMode::HalfUp);
+        return (string) BigDecimal::of(Desimal::aman($nilai))->toScale($skala, RoundingMode::HalfUp);
     }
 }

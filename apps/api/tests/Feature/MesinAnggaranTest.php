@@ -95,6 +95,30 @@ final class MesinAnggaranTest extends TestCase
         self::assertSame(9007199254740993, array_sum(MesinAnggaran::fasing('9007199254740993', 'rata')));
     }
 
+    /**
+     * CALC-01, SRS-10 — float tidak boleh dipotong diam-diam.
+     *
+     * `BigNumber::of()` hanya menerima int|string; float yang lolos ke sana dikonversi implisit
+     * menjadi int, jadi faktor alokasi 0,81435 pernah menjadi 0 dan seluruh baris bernilai nol
+     * tanpa satu pun galat. Excel dan badan permintaan JSON keduanya memberi float.
+     */
+    public function test_calc01_pecahan_float_dihitung_persis(): void
+    {
+        $hasil = MesinAnggaran::hitung([
+            'volume' => 5262.5, 'dosis' => 1.25, 'konversi' => 1.0,
+            'rotasi' => 2, 'tarif' => 12000.0, 'faktor_alokasi' => 0.81435,
+        ]);
+
+        self::assertSame('6578.125000', $hasil['kebutuhan_per_rotasi']);
+        self::assertSame('13156.250000', $hasil['kebutuhan_setahun']);
+        self::assertSame('128565506.25', $hasil['total']);
+
+        self::assertSame([3, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            MesinAnggaran::fasing(10.0, 'produksi', [1.5, 3.5, ...array_fill(0, 10, 0.0)]));
+        self::assertSame('0.25', MesinAnggaran::rasio(0.5, 2.0));
+        self::assertSame(101, MesinAnggaran::produksi(50.5, 2.0, 5, [100.0, ...array_fill(0, 11, 0.0)])['kg_setahun']);
+    }
+
     public function test_calc06_calc07_produksi_dan_pendapatan(): void
     {
         $sebaran = [25, 75, ...array_fill(0, 10, 0)];

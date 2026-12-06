@@ -12,6 +12,8 @@ final class MesinAnggaran
 {
     public static function hitung(array $row): array
     {
+        // Float dari Excel atau badan JSON harus lewat Desimal dulu; lihat Desimal::aman().
+        $row = array_map(Desimal::aman(...), $row);
         $konversi = BigRational::of($row['konversi'] ?? 1);
         $faktor = BigRational::of($row['faktor_alokasi'] ?? 1);
         if ($konversi->isZero()) {
@@ -36,6 +38,8 @@ final class MesinAnggaran
 
     public static function fasing(mixed $total, string $metode, array $bobot = []): array
     {
+        $total = Desimal::aman($total);
+        $bobot = Desimal::semua($bobot);
         if ($metode === 'langsung') {
             if (count($bobot) !== 12 || array_any($bobot, function ($nilai): bool {
                 $desimal = BigDecimal::of($nilai);
@@ -81,6 +85,7 @@ final class MesinAnggaran
 
     public static function produksi(mixed $target, mixed $luas, mixed $bjr, array $sebaran, array $kalender = []): array
     {
+        [$target, $luas, $bjr, $sebaran] = [Desimal::aman($target), Desimal::aman($luas), Desimal::aman($bjr), Desimal::semua($sebaran)];
         if (count($sebaran) !== 12 || ! BigDecimal::sum(...$sebaran)->isEqualTo(100)) {
             throw new GalatHitung('ERR-PRD-01', 'Jumlah sebaran produksi harus 100%.');
         }
@@ -100,11 +105,14 @@ final class MesinAnggaran
 
     public static function pendapatan(array $kg, mixed $harga): ?array
     {
-        return $harga === null ? null : array_map(fn ($nilai): string => self::uang(BigDecimal::of($nilai)->multipliedBy($harga)), $kg);
+        $harga = Desimal::aman($harga);
+
+        return $harga === null ? null : array_map(fn ($nilai): string => self::uang(BigDecimal::of(Desimal::aman($nilai))->multipliedBy($harga)), $kg);
     }
 
     public static function rasio(mixed $pembilang, mixed $penyebut, int $skala = 2): ?string
     {
+        [$pembilang, $penyebut] = [Desimal::aman($pembilang), Desimal::aman($penyebut)];
         if ($penyebut === null || BigDecimal::of($penyebut)->isZero()) {
             return null;
         }
@@ -125,7 +133,7 @@ final class MesinAnggaran
     private static function integer(mixed $nilai): int
     {
         try {
-            return BigDecimal::of($nilai)->toScale(0, RoundingMode::HalfUp)->toInt();
+            return BigDecimal::of(Desimal::aman($nilai))->toScale(0, RoundingMode::HalfUp)->toInt();
         } catch (IntegerOverflowException) {
             throw new GalatHitung('ERR-HTTP-422', 'Nilai bulanan melebihi kapasitas penyimpanan.');
         }
@@ -133,6 +141,7 @@ final class MesinAnggaran
 
     private static function alokasi(int $total, array $bobot): array
     {
+        $bobot = Desimal::semua($bobot);
         if (count($bobot) !== 12 || array_any($bobot, fn ($nilai): bool => BigDecimal::of($nilai)->isNegative())) {
             throw new GalatHitung('ERR-HTTP-422', 'Bobot harus terdiri dari 12 nilai tidak negatif.');
         }

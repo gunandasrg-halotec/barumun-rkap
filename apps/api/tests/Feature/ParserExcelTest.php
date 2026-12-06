@@ -30,18 +30,32 @@ final class ParserExcelTest extends TestCase
         $gramoxone = $this->cari($tm, 'TM', 34);
         self::assertSame(9_600_000, $gramoxone['total']);
         self::assertSame('1000', $gramoxone['konversi']);
-        self::assertSame(2426.5, $gramoxone['volume']);
+        // SRS-10: pecahan disimpan sebagai desimal persis, bukan float — float yang masuk ke
+        // brick/math dipotong diam-diam menjadi bilangan bulat.
+        self::assertSame('2426.5', $gramoxone['volume']);
         self::assertSame(80, $gramoxone['dosis']);
         self::assertTrue($gramoxone['indikasi_bahan']);
         $mandor = $this->cari($tm, 'TM', 8);
-        self::assertSame(0.81435, $mandor['faktor_alokasi']);
-        self::assertSame(2624600.0, $mandor['tarif']);
+        self::assertSame('0.81435', $mandor['faktor_alokasi']);
+        self::assertSame('2624600.0', $mandor['tarif']);
         $tbm = $this->cari($pemetaan['RKAP TBM III  KP Tahun  2027 (1).xlsx'], 'TBM3', 29);
         self::assertEquals(31.68, $tbm['volume']);
         self::assertSame(750_000, $tbm['total']);
         $dolomit = $this->cari($pemetaan['RKAP TM Binanga Tahun  2027.xlsx'], 'TM', 63);
         self::assertSame(147_500, $dolomit['tarif']);
         self::assertStringContainsString('Rock Phospat', $dolomit['uraian_induk']);
+
+        // FR-IMP-02: baris induk kelompok tidak punya tarif maupun total; biayanya ada pada
+        // baris upah dan bahan di bawahnya, jadi baris induk sendiri tidak diimpor.
+        $jm = $pemetaan['RKAP TM JM Tahun  2027.xlsx'];
+        self::assertNull($this->cari($jm, 'TM', 45, false), 'baris induk "Pemupukan SM I" tidak boleh ikut');
+        self::assertSame('Pemupukan SM I', $this->cari($jm, 'TM', 46)['kelompok']);
+        // Tarif kosong dengan total nol berarti biaya nihil di unit ini ("Biaya dari Binanga").
+        $supir = $this->cari($jm, 'ANG', 10);
+        self::assertSame(0, $supir['tarif']);
+        self::assertSame(0, $supir['total']);
+        // Satuan yang terbaca sebagai angka nol tidak boleh menggantikan satuan baris.
+        self::assertSame('Trip', $this->cari($tm, 'TM', 88)['satuan']);
 
         foreach (['KP Tahun  2027 (2)' => 46, 'Binanga Tahun  2027' => 46, 'Janji Matogu Tahun  2027 (3)' => 0] as $nama => $jumlah) {
             $aktual = array_filter($pemetaan["RKAP Produksi {$nama}.xlsx"], fn ($baris) => ! $baris['data_mentah']['hanya_pratinjau']);
@@ -107,14 +121,18 @@ final class ParserExcelTest extends TestCase
         });
     }
 
-    private function cari(array $baris, string $pusat, int $nomor): array
+    private function cari(array $baris, string $pusat, int $nomor, bool $wajib = true): ?array
     {
         foreach ($baris as $row) {
             if ($row['baris_excel'] === $nomor && ($row['data_mentah']['pusat_biaya_kode'] ?? null) === $pusat) {
                 return $row['data_mentah'];
             }
         }
-        self::fail("Tidak menemukan {$pusat}:{$nomor}");
+        if ($wajib) {
+            self::fail("Tidak menemukan {$pusat}:{$nomor}");
+        }
+
+        return null;
     }
 
     private function denganBerkas(Spreadsheet $buku, callable $uji): void

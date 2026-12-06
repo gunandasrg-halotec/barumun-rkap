@@ -2,6 +2,7 @@
 
 namespace App\Services\Impor;
 
+use App\Domain\Hitung\Desimal;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Exception as ExcelException;
@@ -141,7 +142,16 @@ final class ParserExcel
 
     private function baris(Worksheet $lembar, int $nomor, array $data, array $temuan = []): array
     {
-        return ['lembar' => $lembar->getTitle(), 'baris_excel' => $nomor, 'data_mentah' => $data, 'temuan' => $temuan];
+        // SRS-10: angka Excel dibaca sebagai float; simpan sebagai desimal persis, lihat Desimal::aman().
+        return ['lembar' => $lembar->getTitle(), 'baris_excel' => $nomor,
+            'data_mentah' => self::desimal($data), 'temuan' => $temuan];
+    }
+
+    /** @param array<string, mixed> $data */
+    private static function desimal(array $data): array
+    {
+        return array_map(fn (mixed $nilai): mixed => is_array($nilai)
+            ? self::desimal($nilai) : Desimal::aman($nilai), $data);
     }
 
     private function validasi(array $data, array $wajib, array $angka): array
@@ -335,6 +345,17 @@ final class ParserExcel
                 $induk = $uraian;
                 $penandaBahan = false;
             }
+            // Baris induk kelompok ("Pemupukan SM I", "- Memupuk Umur 16 Bulan"): hanya uraian,
+            // satuan, dan volume; biayanya ada pada baris upah dan bahan di bawahnya. Namanya
+            // sudah dicatat sebagai induk di atas, jadi baris ini tidak perlu ikut diimpor.
+            if ($data['tarif'] === null && $data['total'] === null) {
+                continue;
+            }
+            // Tarif kosong dengan total nol berarti biaya nihil di unit ini (mis. "Biaya dari
+            // Binanga" pada angkutan JM), bukan tarif yang terlupa diisi.
+            if ($data['tarif'] === null && is_numeric($data['total']) && (float) $data['total'] === 0.0) {
+                $data['tarif'] = 0;
+            }
             $this->operandLama($lembar, $r, $offset, $data);
             $hasil[] = $this->baris($lembar, $r, $data, $this->validasi($data,
                 ['kelompok', 'uraian', 'satuan', 'volume', 'tarif', 'total'],
@@ -369,7 +390,8 @@ final class ParserExcel
                 $data['volume'] = $basisUpah;
                 $data['konversi'] = $m[2];
             }
-        } elseif (is_numeric($data['kebutuhan']) && $data['satuan_kebutuhan'] !== null
+        } elseif (is_numeric($data['kebutuhan']) && is_string($data['satuan_kebutuhan'])
+            && trim($data['satuan_kebutuhan']) !== ''
             && strtolower((string) $data['satuan']) !== strtolower((string) $data['satuan_kebutuhan'])) {
             // shortcut: bila basis kedua saja yang sepadan dengan tarif (contoh tandan panen), pakai kebutuhan tercatat; lengkapi aturan per kegiatan setelah master disepakati.
             $data['volume'] = $data['kebutuhan'];
