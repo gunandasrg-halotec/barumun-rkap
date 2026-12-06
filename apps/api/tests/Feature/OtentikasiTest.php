@@ -125,6 +125,27 @@ final class OtentikasiTest extends TestCase
         $this->getJson('/api/v1/me', ['Authorization' => 'Bearer '.$lain])->assertOk()->assertJsonPath('data.peran', 'MANAJER_KEBUN');
     }
 
+    /**
+     * Tamu pada rute terjaga harus menerima 401, APA PUN header Accept-nya.
+     *
+     * Tanpa `redirectGuestsTo(null)` di bootstrap/app.php, Authenticate mencoba
+     * mengarahkan ke `route('login')` yang tidak ada di aplikasi khusus-API ini,
+     * sehingga 401 berubah jadi RouteNotFoundException → 500. Uji di atas tidak
+     * menangkapnya karena getJson() mengirim Accept: application/json, dan
+     * Authenticate melewati pengalihan untuk permintaan JSON.
+     */
+    public function test_api03_tamu_dapat_401_meski_tanpa_accept_json(): void
+    {
+        $this->seedFake();
+
+        foreach (['*/*', 'text/html', ''] as $accept) {
+            $this->app['auth']->forgetGuards();
+            $this->call('GET', '/api/v1/me', server: ['HTTP_ACCEPT' => $accept])
+                ->assertUnauthorized()
+                ->assertJsonPath('error.code', 'ERR-HTTP-401');
+        }
+    }
+
     public function test_srs05_token_slides_and_expires_after_eight_inactive_hours(): void
     {
         $this->seedFake();
