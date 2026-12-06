@@ -18,7 +18,9 @@ final class AksesRkap
             'susun', 'impor', 'usul-revisi' => $diCakupan
                 && in_array($peran, ['MANAJER_KEBUN', 'MANAJER_KEUANGAN'], true),
             'areal', 'rkb', 'norma' => $diCakupan && $peran === 'MANAJER_KEBUN',
-            'harga', 'asumsi', 'ho', 'biaya-umum', 'investasi', 'ajukan', 'revisi' => $peran === 'MANAJER_KEUANGAN',
+            // 'pemetaan' (K-39, FR-PDO-06): memindahkan sub-kategori PDO sebuah baris
+            // anggaran pada versi Berlaku. Tidak mengubah nilai anggaran (BR-PGU-05).
+            'harga', 'asumsi', 'ho', 'biaya-umum', 'investasi', 'ajukan', 'revisi', 'pemetaan' => $peran === 'MANAJER_KEUANGAN',
             'setujui', 'tolak' => in_array($peran, ['DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true),
             'satuan', 'templat', 'pos-anggaran' => $peran === 'ADMIN',
             'pengaturan', 'lihat-status-integrasi' => in_array($peran, ['ADMIN', 'MANAJER_KEUANGAN'], true),

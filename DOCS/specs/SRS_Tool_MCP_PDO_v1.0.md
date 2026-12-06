@@ -34,10 +34,16 @@ PDO PDO-ROL-02) dan token `MCP_AUTH_TOKEN` khusus RKAP (PDO-MCP-05).
 
 **Keluaran:**
 ```json
-{ "kebun": [ { "id": "…", "code": "BNG", "name": "Binanga",
-               "units": [ { "id": "…", "code": "BN", "name": "Binanga", "is_active": true },
-                          { "id": "…", "code": "JM", "name": "Janji Matogu", "is_active": true } ] } ] }
+{ "kebun": [ { "id": "…", "code": "KP", "name": "Kota Pinang",
+               "units": [ { "id": "…", "code": "KP", "name": "Kota Pinang", "is_active": true },
+                          { "id": "…", "code": "KP-Ternak", "name": "Ternak Kota Pinang", "is_active": true } ] },
+             { "id": "…", "code": "BN", "name": "Binanga",
+               "units": [ { "id": "…", "code": "BN", "name": "Binanga", "is_active": true } ] },
+             { "id": "…", "code": "JM", "name": "Janji Matogu",
+               "units": [ { "id": "…", "code": "JM", "name": "Janji Matogu", "is_active": true } ] } ] }
 ```
+
+Kebun = lokasi fisik yang beranggaran sendiri (K-38); Janji Matogu kebun tersendiri, bukan unit kedua Binanga.
 
 ### PDO-MCP-02 — `list_subcategories` (RKAP MCP-03)
 
@@ -67,7 +73,7 @@ digabung tidak dihitung dua kali).
 { "year": 2027, "rows": [ { "unit_id": "…", "unit_code": "JM", "subcategory_id": "…", "month": 3,
                              "diajukan": 12500000, "final": 12500000, "ditransfer": 11000000, "realisasi": 10800000 } ] }
 ```
-Per unit — BN dan JM tidak pernah digabung (K-34). Field `ditransfer` (penambahan field, PDO-API-05) = dana yang
+Per unit — BN dan JM tidak pernah digabung (K-34), dan sejak K-38 keduanya memang kebun yang berbeda. Field `ditransfer` (penambahan field, PDO-API-05) = dana yang
 sudah ditransfer HO ke kebun untuk baris PDO tersebut; bisa lebih kecil dari `final`.
 
 ### PDO-MCP-04 — `list_roles` (PRD §10)
@@ -91,7 +97,8 @@ adalah **REST**, bukan tool MCP, karena menyangkut identitas per pengguna (SRS R
 
 ## 5. Uji penerimaan
 
-1. `list_estates` → Binanga = {BN, JM}, Sosa = {SS, SS-RPL}, Kota Pinang = {KP}, Head Office = {HO}.
+1. `list_estates` → Kota Pinang = {KP, KP-Ternak}, Binanga = {BN}, Janji Matogu = {JM}, Sosa = {SS, SS-RPL},
+   Head Office = {HO} — sesuai K-38.
 2. `list_subcategories` memuat sub-kategori hasil perapian master (PDO-MST-01/02) setelah migrasi dijalankan.
 3. `budget_usage` untuk satu unit & bulan uji = total baris PDO bulanan + Tambahan aktif (tanpa potongan, tanpa PHD);
    `ditransfer` = total `transfer_summary` (bagian sudah ditransfer) PDO final pada unit & bulan yang sama, dan ≤ `final`.
@@ -102,5 +109,6 @@ adalah **REST**, bukan tool MCP, karena menyangkut identitas per pengguna (SRS R
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-06 | Disunting di tempat (**K-38**): contoh keluaran `list_estates` dan uji penerimaan 1 memakai kebun = lokasi fisik — Janji Matogu kebun tersendiri, `KP-Ternak` unit di Kebun Kota Pinang. |
 | 1.0 | 2026-12-04 | Disunting di tempat: PDO-MCP-03 `budget_usage` menambah field `ditransfer` (Serapan vs PDO, FR-LAP-02). |
 | 1.0 | 2026-12-02 | Terbit pertama atas permintaan pemilik produk; merinci kontrak tool PDO-MCP-01..04 dari SRS Penyempurnaan PDO. |

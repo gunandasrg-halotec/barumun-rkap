@@ -10,6 +10,7 @@ const peta = [
   ['Impor Excel', 'impor', 'FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],
   ['Persetujuan', 'persetujuan', 'FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],
   ['Serapan vs PDO', 'serapan', 'FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],
+  ['Pemetaan Sub-kategori PDO', 'pemetaan', 'FR-PDO-06, BR-PGU-05, BR-REV-01/02, K-39'],
   ['Form PDO + Pagu (di PDO)', 'pdo', 'FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],
   ['Gaji & Biaya Umum', 'umum/KP', 'FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, IS-14'],
   ['Proyek Tanam Ulang (WBD)', 'unit/RPL-27', 'FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],

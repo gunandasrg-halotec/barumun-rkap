@@ -84,7 +84,8 @@ aplikasi sumbernya. Untuk itu:
   (`apps/api/tests/Fixtures/mcp/<server>/<tool>.json`) yang skemanya persis keluaran di SRS RKAP/SRS PDO/Lampiran B.
 - Pilih implementasi lewat konfigurasi (`MCP_FAKE=true` di lokal/CI).
 - Login: sediakan mode `AUTH_DRIVER=pdo` (SRS-05) dan `AUTH_DRIVER=fake` untuk lokal (pengguna & peran dari seeder).
-- Fixture awal: unit KP, BN, JM, SS, SS-RPL, HO; kebun Kota Pinang/Binanga/Sosa/HO; sub-kategori PDO sesuai
+- Fixture awal: unit KP, KP-Ternak, BN, JM, SS, SS-RPL, HO; kebun Kota Pinang {KP, KP-Ternak}, Binanga {BN},
+  Janji Matogu {JM}, Sosa {SS, SS-RPL}, Head Office {HO} (K-38); sub-kategori PDO sesuai
   Lampiran A PRD; WBD PMO "Tanam Ulang Sosa 2026" (93 item, Rp 993.135.930 — angka per kelompok ada di mockup
   `PMO_WBD`).
 
