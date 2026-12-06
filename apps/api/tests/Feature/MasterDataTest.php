@@ -62,8 +62,12 @@ final class MasterDataTest extends TestCase
             ->assertJsonPath('data.harga.0.harga', '1500.000000')
             ->assertJsonCount(2, 'data.riwayat')
             ->assertJsonStructure(['data' => ['tarif_upah']]);
-        $this->getJson($path.'&unit='.self::BN, $kp)->assertForbidden()->assertJsonPath('error.code', 'ERR-AUTH-03');
-        $this->getJson('/api/v1/tahun/2027/harga?kebun=BN', $kp)->assertForbidden();
+        // X-07: Manajer Kebun lintas unit; yang dibatasi adalah peran yang terikat satu kebun.
+        $this->app['auth']->forgetGuards();
+        $asisten = $this->token('ASISTEN_KEBUN', [self::KP]);
+        $this->getJson($path.'&unit='.self::BN, $asisten)->assertForbidden()->assertJsonPath('error.code', 'ERR-AUTH-03');
+        $this->getJson('/api/v1/tahun/2027/harga?kebun=BN', $asisten)->assertForbidden();
+        // Harga tetap hak Manajer Keuangan, bukan Manajer Kebun.
         $this->putJson($path, $harga, $kp)->assertForbidden();
     }
 
@@ -78,10 +82,14 @@ final class MasterDataTest extends TestCase
         $this->putJson($path, [...$payload, 'blok_ref' => 'DEMO-BN-01'], $kp)->assertUnprocessable();
         $this->putJson($path, [...$payload, 'bahan_id' => null], $kp)->assertUnprocessable();
 
+        // X-07: Manajer Kebun lintas unit, jadi norma unit lain terlihat dan boleh disunting;
+        // yang tetap dijaga, id norma tidak dapat dipindahkan ke unit lain.
         $bn = $this->token('MANAJER_KEBUN', [self::BN]);
-        $this->getJson($path, $bn)->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson($path, $bn)->assertOk()->assertJsonCount(1, 'data');
         $this->putJson($path, [...$payload, 'id' => $id, 'unit_ref' => self::BN, 'blok_ref' => 'DEMO-BN-01'], $bn)->assertNotFound();
-        $this->putJson($path, $payload, $bn)->assertForbidden()->assertJsonPath('error.code', 'ERR-AUTH-03');
+        $this->app['auth']->forgetGuards();
+        $asisten = $this->token('ASISTEN_KEBUN', [self::BN]);
+        $this->putJson($path, $payload, $asisten)->assertForbidden()->assertJsonPath('error.code', 'ERR-AUTH-03');
     }
 
     public function test_api16_harga_tbs_tunggal_per_kebun_dengan_scope_dan_rekonsiliasi(): void

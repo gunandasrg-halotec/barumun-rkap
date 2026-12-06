@@ -29,13 +29,18 @@ final class ArealStatemen
                     if ($asal === null) {
                         throw ValidationException::withMessages(['blok' => 'Blok harus aktif dan berasal dari unit ini.']);
                     }
-                    $baru[] = [
-                        'blok_ref' => (string) $id, 'fase' => $item['fase'],
-                        'blok_kode' => $asal['kode_blok'], 'luas_ha' => $asal['luas_ha'], 'pokok' => $asal['pokok'],
-                        'snapshot_pada' => now(),
-                    ];
+                    // ENT-15: komposisi tahun tanam di dalam satu blok. Luas dan pokoknya per
+                    // generasi tanaman, jadi datang dari penyusun — Panen hanya memberi totalnya.
+                    foreach ($item['komposisi'] as $bagian) {
+                        $baru[] = [
+                            'blok_ref' => (string) $id, 'blok_kode' => $asal['kode_blok'],
+                            'tahun_tanam' => (int) $bagian['tahun_tanam'], 'fase' => $bagian['fase'],
+                            'luas_ha' => $bagian['luas_ha'], 'pokok' => (int) $bagian['pokok'],
+                            'snapshot_pada' => now(),
+                        ];
+                    }
                 }
-                $this->ganti('areal_statemen', 'blok_ref', $tahunId, $unit, $lama, $baru, $oleh, $ip);
+                $this->ganti('areal_statemen', ['blok_ref', 'tahun_tanam'], $tahunId, $unit, $lama, $baru, $oleh, $ip);
             }
             if ($nonTanaman !== null) {
                 $this->ganti('luas_non_tanaman', 'jenis', $tahunId, $unit, $this->baris('luas_non_tanaman', $tahunId, $unit), $nonTanaman, $oleh, $ip);
@@ -49,11 +54,19 @@ final class ArealStatemen
         });
     }
 
-    private function ganti(string $tabel, string $kunci, string $tahunId, string $unit, array $sebelum, array $sesudah, string $oleh, ?string $ip): void
+    /** @param string|list<string> $kunci kolom pembeda baris; beberapa kolom digabung jadi satu kunci. */
+    private function ganti(string $tabel, string|array $kunci, string $tahunId, string $unit, array $sebelum, array $sesudah, string $oleh, ?string $ip): void
     {
-        $lama = array_column($sebelum, null, $kunci);
+        $kolom = (array) $kunci;
+        $ambil = static fn (array $row): string => implode('|', array_map(
+            static fn (string $k): string => (string) $row[$k], $kolom));
+        $lama = [];
+        foreach ($sebelum as $row) {
+            $lama[$ambil($row)] = $row;
+        }
         foreach ($sesudah as $row) {
-            $asal = $lama[$row[$kunci]] ?? null;
+            $kunciBaris = $ambil($row);
+            $asal = $lama[$kunciBaris] ?? null;
             $id = $asal['id'] ?? Str::orderedUuid()->toString();
             $nilai = [...$row, 'updated_at' => now(), 'updated_by' => $oleh];
             if ($asal) {
@@ -63,7 +76,7 @@ final class ArealStatemen
                     'unit_ref' => $unit, 'created_at' => now(), 'created_by' => $oleh]);
             }
             AuditLog::append($tabel, $id, $asal ? 'ubah' : 'tambah', $asal, $nilai, $oleh, $ip);
-            unset($lama[$row[$kunci]]);
+            unset($lama[$kunciBaris]);
         }
         foreach ($lama as $row) {
             DB::table($tabel)->where('id', $row['id'])->delete();

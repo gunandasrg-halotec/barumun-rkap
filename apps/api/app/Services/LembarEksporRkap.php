@@ -22,10 +22,11 @@ final class LembarEksporRkap
         if ($u->jenis === 'kebun') {
             $blok = $this->areal->baris('areal_statemen', $u->tahun_anggaran_id, $u->unit_ref);
             $non = $this->areal->baris('luas_non_tanaman', $u->tahun_anggaran_id, $u->unit_ref);
+            $kodeBlok = array_column($blok, 'blok_kode', 'blok_ref');
             $hasil['Areal Statemen'] = [
-                ['Blok', 'Fase atau penggunaan', 'Luas (ha)', 'Pokok'],
-                ...array_map(fn ($b) => [$b['blok_kode'], $b['fase'], $b['luas_ha'], $b['pokok']], $blok),
-                ...array_map(fn ($b) => ['Non-tanaman', $b['jenis'], $b['luas_ha'], null], $non),
+                ['Blok', 'Tahun tanam', 'Fase atau penggunaan', 'Luas (ha)', 'Pokok'],
+                ...array_map(fn ($b) => [$b['blok_kode'], $b['tahun_tanam'] ?: null, $b['fase'], $b['luas_ha'], $b['pokok']], $blok),
+                ...array_map(fn ($b) => ['Non-tanaman', null, $b['jenis'], $b['luas_ha'], null], $non),
             ];
             $produksi = app(ProduksiRkbController::class)->produksi($request, $param['versi'], $u->id)->getData(true)['data'];
             $hasil['Produksi'] = [
@@ -60,13 +61,12 @@ final class LembarEksporRkap
             ];
             $hasil['RKB'] = [
                 ['Kegiatan', 'Blok', 'Bulan', 'Volume'],
+                // ENT-15: satu blok bisa punya beberapa baris areal, jadi kodenya dipetakan di
+                // sini — join langsung akan menggandakan baris RKB.
                 ...DB::table('rkb as r')->join('kegiatan as k', 'k.id', '=', 'r.kegiatan_id')
-                    ->leftJoin('areal_statemen as a', function ($join) use ($u): void {
-                        $join->on('a.blok_ref', '=', 'r.blok_ref')->where('a.tahun_anggaran_id', $u->tahun_anggaran_id)
-                            ->where('a.unit_ref', $u->unit_ref);
-                    })->where('r.rkap_unit_id', $u->id)->orderBy('r.bulan')->orderBy('k.kode')->orderBy('r.blok_ref')
-                    ->get(['k.nama', 'r.blok_ref', 'a.blok_kode', 'r.bulan', 'r.volume'])
-                    ->map(fn ($r) => [$r->nama, $r->blok_kode ?? $r->blok_ref, self::BULAN[$r->bulan - 1], $r->volume])->all(),
+                    ->where('r.rkap_unit_id', $u->id)->orderBy('r.bulan')->orderBy('k.kode')->orderBy('r.blok_ref')
+                    ->get(['k.nama', 'r.blok_ref', 'r.bulan', 'r.volume'])
+                    ->map(fn ($r) => [$r->nama, $kodeBlok[$r->blok_ref] ?? $r->blok_ref, self::BULAN[$r->bulan - 1], $r->volume])->all(),
             ];
             $hasil['Biaya Umum'] = $this->umum($request, $param, $u);
         }

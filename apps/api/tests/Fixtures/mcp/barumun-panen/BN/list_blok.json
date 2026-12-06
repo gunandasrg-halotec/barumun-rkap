@@ -4,23 +4,23 @@
   "blok": [
     {
       "id": "DEMO-BN-01",
-      "kode_blok": "DEMO-01",
-      "tahun_tanam": 2017,
-      "luas_ha": 25.5,
+      "kode_blok": "I A",
+      "tahun_tanam": 1998,
+      "luas_ha": 2,
       "status": "TM",
-      "jumlah_pokok": 3390,
+      "jumlah_pokok": 236,
       "komposisi_pokok": null
     },
     {
       "id": "DEMO-BN-02",
-      "kode_blok": "DEMO-02",
-      "tahun_tanam": 2026,
-      "luas_ha": 13,
+      "kode_blok": "2A",
+      "tahun_tanam": 2025,
+      "luas_ha": 12,
       "status": "TBM",
-      "jumlah_pokok": 1729,
+      "jumlah_pokok": 1828,
       "komposisi_pokok": null
     }
   ],
-  "total_luas_ha": 38.5,
-  "total_pokok": 5119
+  "total_luas_ha": 14,
+  "total_pokok": 2064
 }

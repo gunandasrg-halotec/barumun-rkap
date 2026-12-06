@@ -138,11 +138,18 @@ final class IsiArealStatemen extends Command
 
                 continue;
             }
-            $fase[] = ['blok_ref' => $asal['id'], 'fase' => $b['fase']];
-            // Luas dan pokok diambil dari workbook; sisanya tetap milik Panen.
-            $sumber[] = [...$asal, 'luas_ha' => $b['luas_ha'], 'pokok' => $b['pokok']];
-            $this->line(sprintf('  %-8s → %-10s %-6s %8s ha %7d pokok (tanam %d)',
-                $b['blok_kode'], $asal['kode_blok'], $b['fase'], $b['luas_ha'], $b['pokok'], $b['tahun_tanam']));
+            // ENT-15: komposisi tahun tanam di dalam blok dipertahankan apa adanya dari workbook.
+            $fase[] = ['blok_ref' => $asal['id'], 'komposisi' => array_map(
+                static fn (array $k): array => array_intersect_key($k, array_flip(['tahun_tanam', 'fase', 'luas_ha', 'pokok'])),
+                $b['komposisi'])];
+            $sumber[] = $asal;
+            foreach ($b['komposisi'] as $i => $k) {
+                $this->line(sprintf('  %-8s %s %-10s %4d %-6s %9s ha %7d pokok%s',
+                    $i === 0 ? $b['blok_kode'] : '', $i === 0 ? '→' : ' ', $i === 0 ? $asal['kode_blok'] : '',
+                    $k['tahun_tanam'], $k['fase'], $k['luas_ha'], $k['pokok'],
+                    $k['label'] !== '' && self::kunci($k['label']) !== self::kunci($k['fase'])
+                        ? '   (workbook menulis "'.$k['label'].'")' : ''));
+            }
         }
         foreach ($panen['data'] as $row) {
             if ($row['aktif'] && ! in_array($row['id'], array_column($fase, 'blok_ref'), true)) {
@@ -167,16 +174,21 @@ final class IsiArealStatemen extends Command
         }
         $this->areal->simpan($tahunId, $unitRef, $fase, $nonTanaman === [] ? null : $nonTanaman,
             $sumber, $pengguna->pdo_user_id, null);
-        $this->info(sprintf('  ditulis: %d blok, %d luas non-tanaman', count($fase), count($nonTanaman)));
+        $this->info(sprintf('  ditulis: %d blok (%d baris tahun tanam), %d luas non-tanaman',
+            count($fase), array_sum(array_map(static fn (array $f): int => count($f['komposisi']), $fase)), count($nonTanaman)));
 
         return true;
     }
 
     /**
-     * Gabungkan baris areal workbook per blok: luas dan pokok dijumlahkan, tahun tanam diambil
-     * dari potongan terluas, lalu fase diturunkan dari umurnya.
+     * Baca lembar areal statemen menjadi komposisi tahun tanam per blok.
      *
-     * @return array{0: list<array<string, mixed>>, 1: list<array{jenis: string, luas_ha: string}>}
+     * ENT-15: umumnya satu blok satu tahun tanam, tetapi Binanga I A memuat 1998, 2009, 2023, dan
+     * sisipan 2025 sekaligus — potongannya dipertahankan, tidak diratakan. Fase tiap potongan
+     * diturunkan dari umurnya pada tahun anggaran; label di kolom keterangan workbook ikut dibawa
+     * sebagai `label` supaya perbedaannya dapat ditampilkan, bukan diam-diam ditimpa.
+     *
+     * @return array{0: list<array{blok_kode: string, komposisi: list<array<string, mixed>>}>, 1: list<array{jenis: string, luas_ha: string}>}
      */
     private function bacaWorkbook(string $berkas, int $tahun): array
     {
@@ -195,28 +207,24 @@ final class IsiArealStatemen extends Command
                 continue;
             }
             $kode = trim((string) ($d['blok_kode'] ?? ''));
-            if ($kode === '' || ! is_numeric($d['luas_ha'] ?? null) || ! is_numeric($d['pokok'] ?? null)) {
+            $tanam = (int) ($d['tahun_tanam'] ?? 0);
+            if ($kode === '' || $tanam < 1900 || ! is_numeric($d['luas_ha'] ?? null) || ! is_numeric($d['pokok'] ?? null)) {
                 continue;
             }
-            $luas = (float) $d['luas_ha'];
-            $blok[$kode] ??= ['blok_kode' => $kode, 'luas_ha' => 0.0, 'pokok' => 0.0, 'tahun_tanam' => 0, 'luas_terbesar' => -1.0];
-            $blok[$kode]['luas_ha'] += $luas;
-            $blok[$kode]['pokok'] += (float) $d['pokok'];
-            if ($luas > $blok[$kode]['luas_terbesar']) {
-                $blok[$kode]['luas_terbesar'] = $luas;
-                $blok[$kode]['tahun_tanam'] = (int) $d['tahun_tanam'];
-            }
+            // Satu blok dapat menulis tahun tanam yang sama di beberapa baris; itu dijumlahkan.
+            $blok[$kode][$tanam] ??= ['tahun_tanam' => $tanam, 'luas_ha' => 0.0, 'pokok' => 0.0,
+                'fase' => self::fase($tahun - $tanam), 'label' => trim((string) ($d['fase'] ?? ''))];
+            $blok[$kode][$tanam]['luas_ha'] += (float) $d['luas_ha'];
+            $blok[$kode][$tanam]['pokok'] += (float) $d['pokok'];
         }
 
         $siap = [];
-        foreach ($blok as $b) {
-            $siap[] = [
-                'blok_kode' => $b['blok_kode'],
-                'tahun_tanam' => $b['tahun_tanam'],
-                'luas_ha' => (string) round($b['luas_ha'], 6),
-                'pokok' => (int) round($b['pokok']),
-                'fase' => self::fase($tahun - $b['tahun_tanam']),
-            ];
+        foreach ($blok as $kode => $bagian) {
+            ksort($bagian);
+            $siap[] = ['blok_kode' => (string) $kode, 'komposisi' => array_values(array_map(
+                static fn (array $k): array => [...$k,
+                    'luas_ha' => (string) round($k['luas_ha'], 6), 'pokok' => (int) round($k['pokok'])],
+                $bagian))];
         }
 
         return [$siap, array_values($nonTanaman)];

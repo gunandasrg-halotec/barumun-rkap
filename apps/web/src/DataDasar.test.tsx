@@ -26,7 +26,13 @@ function siapkanApi(hasil: Record<string, unknown>) {
 }
 
 const referensi = { unit: [unit], kebun: [kebun] }
-const areal = { blok: [{ id: 'blok-bn', kode_blok: 'BN-I', tahun_tanam: 2022, luas_ha: 12.4, pokok: 1600, status: 'TBM', aktif: true, fase: 'TBM3' }], luas_non_tanaman: [] }
+const areal = {
+  blok: [{
+    id: 'blok-bn', kode_blok: 'BN-I', tahun_tanam: 2022, luas_ha: 12.4, pokok: 1600, status: 'TBM', aktif: true,
+    komposisi: [{ tahun_tanam: 2022, fase: 'TBM3', luas_ha: 12.4, pokok: 1600 }],
+  }],
+  luas_non_tanaman: [],
+}
 
 it('API-10/11: fase dan luas non-tanaman disimpan, data dasar Panen tidak ikut dikirim', async () => {
   const calls = siapkanApi({
@@ -34,11 +40,42 @@ it('API-10/11: fase dan luas non-tanaman disimpan, data dasar Panen tidak ikut d
   })
   render(<PanelAreal {...konteks('MANAJER_KEBUN')} />)
   const pengguna = userEvent.setup()
-  await pengguna.selectOptions(await screen.findByLabelText('Fase BN-I'), 'TM')
+  await pengguna.selectOptions(await screen.findByLabelText('Fase BN-I baris 1'), 'TM')
   await pengguna.type(screen.getByLabelText('Kantor (ha)'), '0.5')
   await pengguna.click(screen.getByRole('button', { name: 'Simpan areal' }))
   expect(calls).toHaveBeenCalledWith('/api/v1/tahun/2027/areal/unit-bn', expect.objectContaining({
-    method: 'PUT', body: JSON.stringify({ blok: [{ blok_ref: 'blok-bn', fase: 'TM' }], luas_non_tanaman: [{ jenis: 'kantor', luas_ha: '0.5' }] }),
+    method: 'PUT', body: JSON.stringify({
+      blok: [{ blok_ref: 'blok-bn', komposisi: [{ tahun_tanam: 2022, fase: 'TM', luas_ha: '12.4', pokok: 1600 }] }],
+      luas_non_tanaman: [{ jenis: 'kantor', luas_ha: '0.5' }],
+    }),
+  }))
+})
+
+// ENT-15: satu blok dapat memuat beberapa tahun tanam, masing-masing dengan fase dan luasnya.
+it('ENT-15: blok dipecah menjadi beberapa tahun tanam', async () => {
+  const calls = siapkanApi({
+    'GET /referensi/unit': referensi, 'GET /tahun/2027/areal?unit=unit-bn': areal, 'PUT /tahun/2027/areal/unit-bn': null,
+  })
+  render(<PanelAreal {...konteks('MANAJER_KEBUN')} />)
+  const pengguna = userEvent.setup()
+  await pengguna.click(await screen.findByRole('button', { name: '+ tahun tanam' }))
+  await pengguna.clear(screen.getByLabelText('Luas BN-I baris 1'))
+  await pengguna.type(screen.getByLabelText('Luas BN-I baris 1'), '10')
+  await pengguna.type(screen.getByLabelText('Tahun tanam BN-I baris 2'), '2025')
+  await pengguna.selectOptions(screen.getByLabelText('Fase BN-I baris 2'), 'TBM2')
+  await pengguna.clear(screen.getByLabelText('Luas BN-I baris 2'))
+  await pengguna.type(screen.getByLabelText('Luas BN-I baris 2'), '2.4')
+  await pengguna.clear(screen.getByLabelText('Pokok BN-I baris 2'))
+  await pengguna.type(screen.getByLabelText('Pokok BN-I baris 2'), '300')
+  await pengguna.click(screen.getByRole('button', { name: 'Simpan areal' }))
+  expect(calls).toHaveBeenCalledWith('/api/v1/tahun/2027/areal/unit-bn', expect.objectContaining({
+    method: 'PUT', body: JSON.stringify({
+      blok: [{ blok_ref: 'blok-bn', komposisi: [
+        { tahun_tanam: 2022, fase: 'TBM3', luas_ha: '10', pokok: 1600 },
+        { tahun_tanam: 2025, fase: 'TBM2', luas_ha: '2.4', pokok: 300 },
+      ] }],
+      luas_non_tanaman: [],
+    }),
   }))
 })
 

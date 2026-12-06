@@ -66,7 +66,8 @@ final class LaporanRkapTest extends TestCase
             ->assertJsonPath('data.baris.0.total', '60000');
 
         $this->app['auth']->forgetGuards();
-        $scoped = $this->token('MANAJER_KEBUN', [self::KP]);
+        // SRS-07: cakupan diuji dengan peran yang terikat unit (X-07).
+        $scoped = $this->token('ASISTEN_KEBUN', [self::KP]);
         $this->getJson('/api/v1/laporan/serapan?tahun=2026&bulan_sd=2', $scoped)->assertOk()->assertJsonCount(1, 'data.baris')
             ->assertJsonPath('data.baris.0.total.anggaran', '10000')->assertJsonPath('data.baris.0.total.realisasi', '61000')
             ->assertJsonPath('data.baris.0.bulan.2.realisasi', null);

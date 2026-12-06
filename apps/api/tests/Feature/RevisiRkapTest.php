@@ -78,7 +78,8 @@ final class RevisiRkapTest extends TestCase
         DB::table('baris_rincian')->insert([...KonteksRkap::kolom(), 'kelompok_id' => $bahan->kelompok_id, 'uraian' => 'Bahan baru',
             'total' => 80, 'metode_fasing' => 'rata', 'subkategori_ref' => self::SUB, 'subkategori_nama' => 'Pemeliharaan TM']);
         $this->app['auth']->forgetGuards();
-        $kebun = $this->token('MANAJER_KEBUN', [self::KP]);
+        // SRS-07: cakupan diuji dengan peran yang terikat unit (X-07).
+        $kebun = $this->token('ASISTEN_KEBUN', [self::KP]);
         $banding = "/api/v1/versi/{$v['versi']}/banding/{$baru}";
         $this->getJson($banding.'?tingkat=baris', $kebun)->assertOk()
             ->assertJsonCount(4, 'data.baris')

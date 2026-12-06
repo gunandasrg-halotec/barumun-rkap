@@ -89,6 +89,35 @@ final class IsiArealStatemenTest extends TestCase
     }
 
     /**
+     * ENT-15 — blok Binanga I A memuat 1998, 2009, 2023, dan sisipan 2025 sekaligus. Komposisinya
+     * harus tersimpan apa adanya, bukan diratakan menjadi satu fase.
+     */
+    public function test_ent15_satu_blok_dengan_beberapa_tahun_tanam(): void
+    {
+        $this->bukaRkap();
+        $pengguna = $this->sesi('MANAJER_KEBUN', DB::table('rkap_unit')->pluck('unit_ref')->all());
+        $peta = tempnam(sys_get_temp_dir(), 'alias').'.json';
+        file_put_contents($peta, json_encode(['alias' => ['BN' => []]], JSON_THROW_ON_ERROR));
+
+        [$kode, $keluaran] = $this->jalankan([
+            '--sebagai' => $pengguna->email, '--unit' => ['BN'], '--alias' => $peta,
+            '--dir' => base_path('../../DOCS/data'), '--terapkan' => true,
+        ]);
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+
+        $ia = DB::table('areal_statemen')->where('blok_ref', 'DEMO-BN-01')->orderBy('tahun_tanam')->get();
+        self::assertCount(4, $ia, $keluaran);
+        self::assertSame([1998, 2009, 2023, 2025], $ia->pluck('tahun_tanam')->map(intval(...))->all());
+        // 2027 − 2025 = 2 → TBM II; sisanya sudah menghasilkan.
+        self::assertSame(['TM', 'TM', 'TM', 'TBM2'], $ia->pluck('fase')->all());
+        self::assertEqualsWithDelta(10.6, (float) $ia->sum('luas_ha'), 0.01);
+        self::assertSame(1678, (int) $ia->sum('pokok'));
+
+        // Blok yang hanya punya satu tahun tanam tetap satu baris.
+        self::assertSame(1, DB::table('areal_statemen')->where('blok_ref', 'DEMO-BN-02')->count());
+    }
+
+    /**
      * @param  array<string, mixed>  $argumen
      * @return array{0: int, 1: string}
      */

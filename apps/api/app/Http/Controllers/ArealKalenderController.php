@@ -47,10 +47,15 @@ final class ArealKalenderController
         }
         $id = TahunAnggaran::idUntuk($tahun);
         $asal = TahunAnggaran::idUntuk($tahunLalu);
-        $fase = array_map(
-            fn (array $row): array => ['blok_ref' => $row['blok_ref'], 'fase' => $row['fase']],
-            $this->areal->baris('areal_statemen', $asal, $unit),
-        );
+        $fase = [];
+        foreach ($this->areal->baris('areal_statemen', $asal, $unit) as $row) {
+            $fase[$row['blok_ref']] ??= ['blok_ref' => $row['blok_ref'], 'komposisi' => []];
+            $fase[$row['blok_ref']]['komposisi'][] = [
+                'tahun_tanam' => (int) $row['tahun_tanam'], 'fase' => $row['fase'],
+                'luas_ha' => $row['luas_ha'], 'pokok' => (int) $row['pokok'],
+            ];
+        }
+        $fase = array_values($fase);
         if ($fase === []) {
             throw ValidationException::withMessages(['blok' => 'Tidak ada fase blok di tahun sebelumnya.']);
         }
@@ -102,11 +107,22 @@ final class ArealKalenderController
 
     private function tampilan(string $tahunId, string $unit, array $hasil): JsonResponse
     {
-        $fase = array_column($this->areal->baris('areal_statemen', $tahunId, $unit), 'fase', 'blok_ref');
+        // ENT-15: satu blok dapat memuat beberapa tahun tanam, masing-masing dengan fasenya.
+        $komposisi = [];
+        foreach ($this->areal->baris('areal_statemen', $tahunId, $unit) as $row) {
+            $komposisi[$row['blok_ref']][] = [
+                'tahun_tanam' => (int) $row['tahun_tanam'], 'fase' => $row['fase'],
+                'luas_ha' => $row['luas_ha'], 'pokok' => (int) $row['pokok'],
+            ];
+        }
+        foreach ($komposisi as &$bagian) {
+            usort($bagian, static fn (array $a, array $b): int => $a['tahun_tanam'] <=> $b['tahun_tanam']);
+        }
+        unset($bagian);
         $luas = array_map(fn (array $row): array => [
             'jenis' => $row['jenis'], 'luas_ha' => $row['luas_ha'],
         ], $this->areal->baris('luas_non_tanaman', $tahunId, $unit));
-        $blok = array_map(fn (array $row): array => [...$row, 'fase' => $fase[$row['id']] ?? null], $hasil['data']);
+        $blok = array_map(fn (array $row): array => [...$row, 'komposisi' => $komposisi[$row['id']] ?? []], $hasil['data']);
 
         return $this->respons(['blok' => $blok, 'luas_non_tanaman' => $luas], $hasil['sumber_basi']);
     }

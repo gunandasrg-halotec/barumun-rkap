@@ -42,7 +42,10 @@ final class ProyekWbdController
             $induk = KonteksRkap::unit($request, $versi, $input['unit_induk_ref'], true);
             $areal = DB::table('areal_statemen')->where('tahun_anggaran_id', $induk->tahun_anggaran_id)->where('unit_ref', $induk->unit_ref)
                 ->whereIn('blok_ref', $input['blok_refs'])->lockForUpdate()->get();
-            if ($areal->count() !== count($input['blok_refs']) || $areal->contains(fn ($bl) => $bl->fase === 'TANAM_ULANG')) {
+            // ENT-15: satu blok dapat punya beberapa baris (satu per tahun tanam), jadi yang
+            // dibandingkan jumlah bloknya, bukan jumlah barisnya.
+            if ($areal->pluck('blok_ref')->unique()->count() !== count($input['blok_refs'])
+                || $areal->contains(fn ($bl) => $bl->fase === 'TANAM_ULANG')) {
                 throw ValidationException::withMessages(['blok_refs' => 'Pilih blok terdaftar milik unit induk yang belum dialokasikan untuk tanam ulang.']);
             }
             $oleh = $request->user()->pdo_user_id;

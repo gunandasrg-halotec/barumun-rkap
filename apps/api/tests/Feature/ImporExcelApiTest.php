@@ -58,7 +58,11 @@ final class ImporExcelApiTest extends TestCase
         $akun = $this->token('MANAJER_KEBUN', [self::KP]);
         $path = "/api/v1/versi/{$versi}/unit/KP/impor";
         DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_kode', 'KP')->update(['status_siap' => 'siap']);
-        $this->unggah($akun, "/api/v1/versi/{$versi}/unit/BN/impor", [])->assertForbidden();
+        // X-07: Manajer Kebun lintas unit, jadi ia boleh mengimpor kebun lain; yang ditolak
+        // adalah peran yang memang tidak berhak mengimpor.
+        $this->unggah($this->token('KERANI', [self::KP]), $path, [])->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $akun = $this->token('MANAJER_KEBUN', [self::KP]);
         $this->unggah($akun, $path, [], 'ho')->assertUnprocessable();
         $this->unggah($akun, $path, [], 'biaya_umum')->assertForbidden();
         $batch = $this->unggah($akun, $path, ['subkategori_ref' => self::SUBKATEGORI])->assertAccepted()
@@ -75,7 +79,8 @@ final class ImporExcelApiTest extends TestCase
         $this->postJson("/api/v1/impor/{$batch}/simpan", [], $akun)->assertUnprocessable()->assertJsonPath('error.code', 'ERR-IMP-00');
 
         $this->app['auth']->forgetGuards();
-        $luar = $this->token('MANAJER_KEBUN', [self::BN]);
+        // SRS-07: cakupan diuji dengan peran yang terikat unit (X-07).
+        $luar = $this->token('ASISTEN_KEBUN', [self::BN]);
         $this->getJson("/api/v1/impor/{$batch}", $luar)->assertForbidden()->assertJsonPath('error.code', 'ERR-AUTH-03');
         $this->getJson($unduh, $luar)->assertForbidden();
         $this->app['auth']->forgetGuards();

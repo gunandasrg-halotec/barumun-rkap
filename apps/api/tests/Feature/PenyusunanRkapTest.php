@@ -29,14 +29,18 @@ final class PenyusunanRkapTest extends TestCase
         $versi = $this->postJson('/api/v1/tahun', ['tahun' => 2027], $finance)->assertCreated()->json('data.versi.id');
         $this->postJson('/api/v1/tahun', ['tahun' => 2027], $finance)->assertConflict();
         $this->app['auth']->forgetGuards();
-        $this->getJson('/api/v1/versi/v0/unit?tahun=2027', $sesi)->assertOk()->assertJsonCount(1, 'data.unit');
+        // X-07: Manajer Kebun lintas unit, jadi seluruh unit versi ini terlihat olehnya.
+        $this->getJson('/api/v1/versi/v0/unit?tahun=2027', $sesi)->assertOk()
+            ->assertJsonFragment(['unit_kode' => 'KP']);
         $this->app['auth']->forgetGuards();
         $list = $this->getJson("/api/v1/versi/{$versi}/unit", $finance)->assertOk()->json('data.unit');
         $ho = collect($list)->firstWhere('jenis', 'ho');
         self::assertNull($ho['pendapatan']);
         self::assertNull($ho['hpp']);
         $this->app['auth']->forgetGuards();
-        $this->getJson("/api/v1/versi/{$versi}/unit/BN/pohon", $sesi)->assertForbidden();
+        // X-07: Manajer Kebun lintas unit; yang ditolak adalah peran yang terikat satu kebun.
+        $this->getJson("/api/v1/versi/{$versi}/unit/BN/pohon", $this->token('ASISTEN_KEBUN', [self::KP]))->assertForbidden();
+        $this->app['auth']->forgetGuards();
         $pohon = $this->getJson("/api/v1/versi/{$versi}/unit/KP/pohon", $sesi)->assertOk()->json('data.pusat_biaya');
         $grup = collect($pohon)->firstWhere('kode', 'TM')['kelompok'][0]['id'];
         $this->app['auth']->forgetGuards();

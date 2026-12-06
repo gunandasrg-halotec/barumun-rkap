@@ -98,7 +98,8 @@ final class PersetujuanRkapTest extends TestCase
     public function test_api53_melarang_pembaca_terbatas_dan_menyaring_metadata_versi(): void
     {
         [$v] = $this->buka();
-        $terbatas = $this->token('MANAJER_KEBUN', ['00000000-0000-4000-8000-000000000001']);
+        // SRS-07: pembaca terbatas diuji dengan peran yang terikat unit (X-07).
+        $terbatas = $this->token('ASISTEN_KEBUN', ['00000000-0000-4000-8000-000000000001']);
         $this->app['auth']->forgetGuards();
         $this->getJson('/api/v1/versi?tahun=2027')->assertUnauthorized();
         $this->getJson('/api/v1/versi?tahun=2027', $terbatas)->assertOk()->assertJsonCount(1, 'data.versi')
@@ -106,7 +107,7 @@ final class PersetujuanRkapTest extends TestCase
         $this->getJson('/api/v1/versi/'.$v.'/riwayat', $terbatas)->assertForbidden();
         $this->postJson('/api/v1/versi/'.$v.'/ajukan', [], $terbatas)->assertForbidden();
         $this->app['auth']->forgetGuards();
-        $this->getJson('/api/v1/versi?tahun=2027', $this->token('MANAJER_KEBUN'))->assertOk()->assertJsonCount(0, 'data.versi');
+        $this->getJson('/api/v1/versi?tahun=2027', $this->token('ASISTEN_KEBUN'))->assertOk()->assertJsonCount(0, 'data.versi');
     }
 
     private function buka(): array

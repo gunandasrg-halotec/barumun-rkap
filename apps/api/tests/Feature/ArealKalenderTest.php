@@ -38,19 +38,38 @@ final class ArealKalenderTest extends TestCase
         $blok = $this->getJson("/api/v1/tahun/2026/areal?unit={$unit}", $headers)
             ->assertOk()->json('data.blok.0');
         self::assertNotEmpty($blok['id']);
+        // ENT-15: satu blok dapat memuat beberapa tahun tanam sekaligus.
         $simpan = [
-            'blok' => [['blok_ref' => $blok['id'], 'fase' => 'TM']],
+            'blok' => [['blok_ref' => $blok['id'], 'komposisi' => [
+                ['tahun_tanam' => 2016, 'fase' => 'TM', 'luas_ha' => '12.5', 'pokok' => 1600],
+                ['tahun_tanam' => 2025, 'fase' => 'TBM2', 'luas_ha' => '6', 'pokok' => 860],
+            ]]],
             'luas_non_tanaman' => [['jenis' => 'kantor', 'luas_ha' => '1.25']],
         ];
         $this->putJson("/api/v1/tahun/2026/areal/{$unit}", $simpan, $headers)
-            ->assertOk()->assertJsonPath('data.blok.0.fase', 'TM');
+            ->assertOk()
+            ->assertJsonCount(2, 'data.blok.0.komposisi')
+            ->assertJsonPath('data.blok.0.komposisi.0.tahun_tanam', 2016)
+            ->assertJsonPath('data.blok.0.komposisi.0.fase', 'TM')
+            ->assertJsonPath('data.blok.0.komposisi.1.fase', 'TBM2')
+            ->assertJsonPath('data.blok.0.komposisi.1.pokok', 860);
+        self::assertSame('18.500000', (string) DB::table('areal_statemen')->sum('luas_ha'));
         $this->putJson("/api/v1/tahun/2026/areal/{$unit}", [
-            ...$simpan, 'blok' => [['blok_ref' => 'palsu', 'fase' => 'TM']],
+            ...$simpan, 'blok' => [['blok_ref' => 'palsu', 'komposisi' => [['tahun_tanam' => 2016, 'fase' => 'TM', 'luas_ha' => '1', 'pokok' => 1]]]],
+        ], $headers)->assertUnprocessable();
+        // Tahun tanam ganda dalam satu blok ditolak.
+        $this->putJson("/api/v1/tahun/2026/areal/{$unit}", [
+            ...$simpan, 'blok' => [['blok_ref' => $blok['id'], 'komposisi' => [
+                ['tahun_tanam' => 2016, 'fase' => 'TM', 'luas_ha' => '1', 'pokok' => 1],
+                ['tahun_tanam' => 2016, 'fase' => 'TBM2', 'luas_ha' => '1', 'pokok' => 1],
+            ]]],
         ], $headers)->assertUnprocessable();
 
         $this->postJson("/api/v1/tahun/2027/areal/{$unit}/salin-dari/2026", [], $headers)
-            ->assertOk()->assertJsonPath('data.blok.0.fase', 'TM')->assertJsonCount(0, 'data.luas_non_tanaman');
-        self::assertSame(3, DB::table('audit_log')->whereIn('objek_jenis', ['areal_statemen', 'luas_non_tanaman'])->count());
+            ->assertOk()->assertJsonCount(2, 'data.blok.0.komposisi')
+            ->assertJsonPath('data.blok.0.komposisi.0.fase', 'TM')
+            ->assertJsonCount(0, 'data.luas_non_tanaman');
+        self::assertSame(5, DB::table('audit_log')->whereIn('objek_jenis', ['areal_statemen', 'luas_non_tanaman'])->count());
     }
 
     public function test_srs07_dan_api15_kalender_tidak_membuka_akses_unit(): void

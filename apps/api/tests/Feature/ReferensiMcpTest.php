@@ -29,7 +29,9 @@ final class ReferensiMcpTest extends TestCase
     public function test_api04_menyaring_unit_dan_anggota_kebun_berdasarkan_uuid(): void
     {
         config(['mcp.fake' => true]);
-        $token = $this->token('MANAJER_KEBUN', [self::KP]);
+        // SRS-07: penyaringan cakupan diuji dengan peran yang memang terikat unit; Manajer
+        // Kebun kini lintas unit seperti Manajer Keuangan (X-07).
+        $token = $this->token('ASISTEN_KEBUN', [self::KP]);
         $this->getJson('/api/v1/referensi/unit', $token)
             ->assertOk()
             ->assertJsonCount(1, 'data.unit')

@@ -13,10 +13,14 @@ final class AksesRkapTest extends TestCase
 {
     public function test_srs06_matriks_peran(): void
     {
+        // Manajer Kebun berkedudukan di HO dan lintas unit, seperti Manajer Keuangan (X-07):
+        // PDO tidak mengirim unit_ids untuk peran HO, jadi cakupannya tidak boleh dibatasi.
         $manajer = $this->pengguna('MANAJER_KEBUN');
         self::assertTrue(AksesRkap::boleh($manajer, 'susun', 'unit-1'));
-        self::assertFalse(AksesRkap::boleh($manajer, 'susun', 'unit-2'));
+        self::assertTrue(AksesRkap::boleh($manajer, 'susun', 'unit-2'));
+        self::assertTrue(AksesRkap::boleh($manajer, 'areal', 'unit-2'));
         self::assertFalse(AksesRkap::boleh($manajer, 'harga', 'unit-1'));
+        self::assertFalse(AksesRkap::boleh($manajer, 'setujui'));
 
         $keuangan = $this->pengguna('MANAJER_KEUANGAN');
         self::assertTrue(AksesRkap::boleh($keuangan, 'baca', 'unit-2'));
