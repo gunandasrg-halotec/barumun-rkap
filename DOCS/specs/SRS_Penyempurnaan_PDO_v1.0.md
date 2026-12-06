@@ -324,7 +324,7 @@ periode, dengan justifikasi).
 
 | Kode | HTTP | Arti |
 | :--- | :--- | :--- |
-| ERR-PGU-01 | 422 | Ada sub-kategori melampaui anggaran setahun RKAP — pengajuan ditolak |
+| ERR-PGU-01 | 422 | Ada sub-kategori melampaui anggaran setahun RKAP, atau belum punya anggaran sama sekali (`di_luar_rkap`) — pengajuan ditolak. **Pesannya dibedakan** karena jalan keluarnya berbeda: `di_luar_rkap` → "Hubungi Manajer Keuangan untuk menyambungkannya ke anggaran RKAP, lalu ajukan ulang" (FR-PDO-06, K-39); `melampaui_tahun` → "Ajukan revisi RKAP terlebih dahulu" (BR-REV-01). Bila keduanya muncul, yang dapat diselesaikan tanpa revisi disebut lebih dulu. `details` tetap memuat seluruh baris yang memblokir beserta `status`-nya |
 | ERR-PGU-02 | 422 | Justifikasi wajib untuk sub-kategori yang melampaui anggaran s.d. bulan |
 | ERR-PGU-03 | 200 (peringatan) | Anggaran RKAP tidak tersedia — pengajuan diteruskan tanpa pemeriksaan |
 | ERR-INT-01 | 403 | Peran tidak berhak memanggil endpoint integrasi |
@@ -387,6 +387,7 @@ periode, dengan justifikasi).
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-06 | Pesan `ERR-PGU-01` dibedakan untuk `di_luar_rkap` (hubungi Manajer Keuangan — K-39) dan `melampaui_tahun` (revisi RKAP); layar PDO menampilkan arahan itu pada barisnya, bukan hanya di tombol. |
 | 1.0 | 2026-12-06 | IS-PDO-03 ditutup: pemilik produk memilih **blokir** untuk sub-kategori tanpa pagu (FR-PDO-05, PDO-PGU-04 `di_luar_rkap` tidak berubah); jalan keluarnya layar Pemetaan Sub-kategori PDO di RKAP (FR-PDO-06, K-39). |
 | 1.0 | 2026-12-06 | Ditegaskan di PDO-KBN-01: `plantation_units.estate_id` **NOT NULL** setelah seed (keputusan pemilik produk 6 Des 2026) — cara migrasi mengunci kolom dan menangani unit di luar seed dirinci; `estate_id` hanya dapat dipindah. |
 | 1.0 | 2026-12-06 | Disunting di tempat (**K-38**): kebun = lokasi fisik yang beranggaran sendiri; seed `estates` menjadi KP {KP, KP-Ternak}, BN {BN}, JM {JM}, SS {SS, SS-RPL}, HO {HO} — Janji Matogu kebun tersendiri, kode kebun Binanga `BNG` → `BN`; PDO-KBN-03 tidak lagi menyangkut BN↔JM; uji penerimaan 8.2 disesuaikan; IS-PDO-01 ditutup. |
