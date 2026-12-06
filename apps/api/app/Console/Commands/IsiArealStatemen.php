@@ -97,8 +97,14 @@ final class IsiArealStatemen extends Command
     private function satuUnit(McpClient $mcp, PenggunaSesi $pengguna, string $tahunId, int $tahun,
         string $kode, string $unitRef, string $berkas, array $alias): bool
     {
-        if (! AksesRkap::boleh($pengguna, 'areal', $unitRef)) {
-            $this->warn("  dilewati: {$pengguna->peran} tidak berhak mengubah areal unit ini");
+        // SRS-06: mengubah areal hanya hak MANAJER_KEBUN yang unitnya dalam cakupan. Pratinjau
+        // tidak menulis apa pun dan hanya menampilkan data yang boleh dibaca pengguna, jadi
+        // haknya diperiksa sesuai yang benar-benar dilakukan.
+        $aksi = $this->option('terapkan') ? 'areal' : 'baca';
+        if (! AksesRkap::boleh($pengguna, $aksi, $unitRef)) {
+            $this->warn($aksi === 'areal'
+                ? "  dilewati: {$pengguna->peran} tidak berhak mengubah areal unit ini (hanya MANAJER_KEBUN dengan unit ini dalam cakupannya)"
+                : "  dilewati: {$pengguna->peran} tidak berhak membaca unit ini");
 
             return false;
         }
