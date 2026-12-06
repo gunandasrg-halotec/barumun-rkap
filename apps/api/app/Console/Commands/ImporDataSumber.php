@@ -54,7 +54,7 @@ final class ImporDataSumber extends Command
      *
      * @var array<string, string>
      */
-    private const PETA = [
+    public const PETA = [
         'RKAP Produksi Binanga Tahun  2027.xlsx' => 'BN',
         'RKAP TM Binanga Tahun  2027.xlsx' => 'BN',
         'RKAP TBM II  BINANGA Tahun  2027.xlsx' => 'BN',

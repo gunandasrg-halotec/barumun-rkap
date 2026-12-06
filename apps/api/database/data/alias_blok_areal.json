@@ -1,0 +1,18 @@
+{
+  "versi": "2027-1",
+  "catatan": [
+    "FR-DAT-03 — pasangan kode blok pada lembar areal statemen workbook dengan kode blok di",
+    "Aplikasi Panen, untuk blok yang penamaannya berbeda. Pencocokan utama memakai kode yang",
+    "dinormalkan (huruf besar, tanpa spasi dan tanda baca), jadi 'II - A' sudah cocok dengan",
+    "'II A' tanpa perlu dicatat di sini. Yang perlu dicatat hanya nama yang benar-benar lain.",
+    "Kota Pinang menamai blok TBM-nya menurut urutan generasi tanaman (III-A tanam 2024, IV-A",
+    "tanam 2025), sedangkan Panen menamainya menurut fase saat blok itu dibuat (TBM2, TBM1).",
+    "Luas dan pokok keduanya cocok persis: 31,68 ha / 4.549 pokok dan 5,45 ha / 789 pokok."
+  ],
+  "alias": {
+    "KP": {
+      "III - A": "TBM2",
+      "IV-A": "TBM1"
+    }
+  }
+}
