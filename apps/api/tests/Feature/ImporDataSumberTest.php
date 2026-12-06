@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\Otentikasi;
+use Brick\Math\BigDecimal;
 use App\Models\PenggunaSesi;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -160,6 +161,35 @@ final class ImporDataSumberTest extends TestCase
         self::assertStringContainsString('dibatalkan', $keluaran);
         self::assertSame('dibatalkan', DB::table('impor_batch')->where('id', $pertama)->value('status'));
         self::assertNotSame('dibatalkan', DB::table('impor_batch')->where('id', $kembar)->value('status'));
+    }
+
+    /**
+     * CALC-06 — kolom kg bulanan workbook dipakai apa adanya sebagai rencana produksi awal.
+     *
+     * Workbook lama kerap tidak sejalan dengan dirinya sendiri: Janji Matogu menulis deret bulanan
+     * yang berjumlah 231.728 kg sementara baris "Jumlah"-nya menulis 282.000 kg, dan Binanga
+     * menulis tiga luas TM yang berbeda. Yang dipakai adalah deret bulanannya, bukan hasil
+     * kali target kg/ha dengan luas TM, sehingga angka awal di RKAP sama dengan di workbook.
+     */
+    public function test_calc06_rencana_produksi_memakai_kg_bulanan_workbook(): void
+    {
+        $this->bukaRkap();
+        $this->sesi('MANAJER_KEUANGAN');
+
+        [$kode, $keluaran] = $this->jalankan([
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => ['RKAP Produksi Janji Matogu Tahun  2027 (3).xlsx'],
+            '--dir' => base_path('../../DOCS/data'),
+            '--konfirmasi' => true, '--simpan' => true,
+        ]);
+
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        self::assertStringContainsString('disimpan', $keluaran);
+        $rencana = DB::table('produksi_rencana')->orderBy('bulan')->get();
+        self::assertCount(12, $rencana, $keluaran);
+        self::assertSame(231728, (int) $rencana->sum('kg'));
+        self::assertSame(16475, (int) $rencana->firstWhere('bulan', 1)->kg);
+        self::assertSame('100.00', (string) BigDecimal::sum(...$rencana->pluck('sebaran_persen')->all()));
     }
 
     /**

@@ -226,13 +226,33 @@ final class PengolahanImpor
                 $temu($awal['index'], 'ERR-IMP-02', 'Rencana produksi memerlukan 12 bulan lengkap, target tahunan dan sebaran 100%.');
             } else {
                 // Excel lama berisi produktivitas bulanan, bukan target kg/ha setahun.
-                $target = self::angka($lamaExcel ? BigDecimal::sum(...$target) : $target[0], 6);
-                $persen = array_map(fn ($n) => (string) BigDecimal::of($n)->dividedBy(100, 2),
-                    MesinAnggaran::fasing(10000, 'produksi', $sebaran));
                 $luas = (string) BigDecimal::sum(0, ...$blok->where('fase', 'TM')->pluck('luas_ha')->all());
                 $libur = $this->mcp->panggilPanen('list_hari_libur', ['tahun' => (int) $unit->tahun]);
                 $kalender = KalenderKerja::perBulan((int) $unit->tahun, $libur['data']);
-                $bulanProduksi = MesinAnggaran::produksi($target, $luas, 1, $persen, $kalender)['bulan'];
+                // CALC-06: kolom kg bulanan workbook dipakai apa adanya sebagai rencana awal yang
+                // dapat diubah di layar. Hanya bila kolom itu tidak lengkap, kg dihitung ulang dari
+                // target kg/ha dikali luas TM — kedua angka di workbook lama kerap tidak sejalan
+                // (Binanga menulis tiga luas berbeda; Janji Matogu menulis jumlah yang tidak sama
+                // dengan deret bulanannya).
+                $kgExcel = array_map(fn (array $d): mixed => $d['kg'] ?? null, $rencana);
+                $pakaiKg = $lamaExcel && ! in_array(false, array_map($this->desimalValid(...), $kgExcel), true);
+                $kgSetahun = $pakaiKg ? (string) BigDecimal::sum(...Desimal::semua(array_values($kgExcel))) : '0';
+                if ($pakaiKg && BigDecimal::of($kgSetahun)->isPositive()) {
+                    $bobot = Desimal::semua(array_values($kgExcel));
+                    $persen = array_map(fn ($n) => (string) BigDecimal::of($n)->dividedBy(100, 2),
+                        MesinAnggaran::fasing(10000, 'produksi', $bobot));
+                    // Alokasi memakai sebaran berketelitian penuh agar kg tiap bulan tetap sama
+                    // dengan workbook; yang disimpan sebagai sebaran tetap dua desimal.
+                    $halus = array_map(fn ($n) => (string) BigDecimal::of($n)->dividedBy(1000000, 6),
+                        MesinAnggaran::fasing(100000000, 'produksi', $bobot));
+                    $bulanProduksi = MesinAnggaran::produksi($kgSetahun, 1, 1, $halus, $kalender)['bulan'];
+                    $target = MesinAnggaran::rasio($kgSetahun, BigDecimal::of($luas)->isZero() ? null : $luas, 6) ?? '0.000000';
+                } else {
+                    $target = self::angka($lamaExcel ? BigDecimal::sum(...$target) : $target[0], 6);
+                    $persen = array_map(fn ($n) => (string) BigDecimal::of($n)->dividedBy(100, 2),
+                        MesinAnggaran::fasing(10000, 'produksi', $sebaran));
+                    $bulanProduksi = MesinAnggaran::produksi($target, $luas, 1, $persen, $kalender)['bulan'];
+                }
                 foreach ($bulanProduksi as $j => $b) {
                     $d = $rencana[$b['bulan']];
                     $hasil[$d['index']]['hasil_pemetaan'] = ['jenis' => 'produksi_rencana', ...$b, 'target_kg_ha' => $target,
