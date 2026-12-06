@@ -24,6 +24,7 @@ sini tidak berlaku untuk implementasi.
 
 | Tanggal | Perubahan |
 | :--- | :--- |
+| 2026-12-06 | `plantation_units.estate_id` ditetapkan **wajib** (NOT NULL): setiap unit berada di satu lokasi fisik, sehingga tidak ada unit yang luput dari laporan per kebun. SRS Penyempurnaan PDO PDO-KBN-01 disunting di tempat. |
 | 2026-12-06 | **K-38 — kebun = lokasi fisik yang memiliki anggaran sendiri** (kesamaan pengelola tidak membentuk kebun). Janji Matogu menjadi kebun tersendiri, `KP-Ternak` unit ternak di dalam Kebun Kota Pinang, dan BN/JM boleh berbeda harga TBS maupun harga satuan. Menutup `issues/Isu_Uji_Penerimaan_List_Estates_BN_JM.md` (X-04) dan IS-PDO-01, mengganti K-08 serta bagian pengelompokan K-14/K-34. Catatan keputusan, PRD v1.0 (§5, FR-LAP-07/08, §10), SRS RKAP v1.0 (SRS-30), SRS Penyempurnaan PDO v1.0 (§3 PDO-KBN-01..03, uji 8.2, §9, IS-PDO-01), SRS Tool MCP PDO v1.0 (PDO-MCP-01, §5), dan mockup disunting di tempat (versi tidak naik, K-16). |
 | 2026-12-04 | `planning/Sprint1_Backlog_RKAP.md` dan `planning/Sprint1_Planning_RKAP.md`: seluruh revisi 2026-12-04 dijadikan Sprint 1 (14 story, 63 poin; periode 7–18 Des 2026) untuk dikerjakan Claude Code. Dokumen berlaku tidak berubah. |
 | 2026-12-04 | Serapan vs PDO: angka **yang ditransfer** (HO ke kebun) ditambahkan di antara pengajuan dan realisasi. PRD FR-PDO-02/FR-LAP-02, SRS RKAP SRS-31/API-61/MCP-04, SRS Penyempurnaan PDO PDO-API-04/05, SRS Tool MCP PDO PDO-MCP-03 (field `ditransfer`), dan mockup disunting di tempat. |

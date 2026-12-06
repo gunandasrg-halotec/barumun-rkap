@@ -84,7 +84,12 @@ pengelola/penanggung jawab antar lokasi tidak membentuk satu kebun.
 | `is_active` | bool | |
 | `timestamps` | | |
 
-Kolom baru `plantation_units.estate_id` (uuid FK `estates`, wajib setelah seed). Seed awal:
+Kolom baru `plantation_units.estate_id` (uuid FK `estates`, **NOT NULL** setelah seed — setiap unit berada
+di satu lokasi fisik, K-38). Migrasi membuat kolomnya nullable, mengisinya lewat seed di bawah, lalu
+menguncinya; unit di luar seed diikutkan ke kebun induknya lewat `linked_unit_id`, dan bila tetap tidak
+ketemu dibuatkan kebun atas namanya sendiri agar migrasi tidak gagal dan unitnya tidak hilang dari laporan.
+Karena kebun wajib, `estate_id` hanya dapat **dipindah**, tidak dikosongkan, dan `GET /integration/estates`
+selalu memuat semua unit. Seed awal:
 
 | Kebun | Unit |
 | :--- | :--- |
@@ -382,6 +387,7 @@ periode, dengan justifikasi).
 
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
+| 1.0 | 2026-12-06 | Ditegaskan di PDO-KBN-01: `plantation_units.estate_id` **NOT NULL** setelah seed (keputusan pemilik produk 6 Des 2026) — cara migrasi mengunci kolom dan menangani unit di luar seed dirinci; `estate_id` hanya dapat dipindah. |
 | 1.0 | 2026-12-06 | Disunting di tempat (**K-38**): kebun = lokasi fisik yang beranggaran sendiri; seed `estates` menjadi KP {KP, KP-Ternak}, BN {BN}, JM {JM}, SS {SS, SS-RPL}, HO {HO} — Janji Matogu kebun tersendiri, kode kebun Binanga `BNG` → `BN`; PDO-KBN-03 tidak lagi menyangkut BN↔JM; uji penerimaan 8.2 disesuaikan; IS-PDO-01 ditutup. |
 | 1.0 | 2026-12-04 | Disunting di tempat: PDO-API-04/05 menambah angka `ditransfer` (transfer HO → kebun per sub-kategori × bulan) untuk Serapan vs PDO di RKAP (FR-PDO-02, FR-LAP-02). |
 | 1.0 | 2026-12-03 | Disunting di tempat menjawab `barumun-pdo/docs/API-SPEC-Integrasi-RKAP-v0.1.md`: endpoint `/integration/*` dibuat baru dan memakai ulang logika yang ada (PDO-API-U-01); kontrak bersama envelope, galat, dan serialisasi query (PDO-API-U-02); bentuk respons PDO-API-02/03/04/06 menjadi objek; definisi `final` dan status yang dihitung di PDO-API-05; parameter `budget_usage` wajib; rincian hak `INTEGRASI_RKAP` dan PDO-ROL-03 (ganti akun MCP `ADMIN`); uji 7–8. |
