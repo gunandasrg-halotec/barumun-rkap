@@ -36,7 +36,9 @@ Jangan menebak: catat ketidakselarasan sebagai isu (aturan 3).
 
 ### 2. Aturan wajib
 
-1. **Keselarasan dokumen–kode (NFR-09).** Jangan membuat perilaku yang tidak tertulis di PRD/SRS. Setiap kelas,
+1. **Keselarasan dokumen–kode (NFR-09, K-40).** Jangan membuat perilaku yang tidak tertulis di mockup/PRD/SRS.
+   **Mockup adalah acuan utama**: bila mockup dan PRD/SRS berbeda, ikuti mockup untuk perilaku & tampilan, dan
+   catat perbedaannya sebagai isu agar arsitek menyelaraskan PRD/SRS. Setiap kelas,
    endpoint, migrasi, dan test merujuk kode yang diimplementasikannya (komentar `// FR-RKP-04, CALC-01` atau nama
    test `test_calc01_...`). Pesan commit diawali kode, mis. `API-24 CALC-01: CRUD baris rincian`.
 2. **Jangan mengubah isi `DOCS/`** (PRD, SRS, mockup, data, keputusan). Kamu hanya boleh **menambah** berkas di
