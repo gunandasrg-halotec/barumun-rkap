@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { api } from './api'
 import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Konteks, type Unit } from './anggaranBersama'
 import { ProduksiVsRealisasi } from './Laporan'
+import { nilaiIsian } from './format'
 
 type Bilangan = number | string
 const refJalur=(k:Konteks)=>`/versi/${k.versi}/unit/${k.unit.id}`
@@ -37,9 +38,9 @@ function Produksi(k:Konteks) {
         {k.bolehUbah && <FormAnggaran kedaluwarsa={k.kedaluwarsa} kirim={async f=>{
           await api(jalur,{metode:'PUT',token:k.token,data:{target_kg_ha:Number(f.get('target_kg_ha')),bjr:Number(f.get('bjr')),sebaran:bulan.map((_,i)=>Number(f.get(`sebaran-${i}`)))}});muat()
         }}>
-          <div className="bidang-data"><label>Target produktivitas (kg/ha/tahun)<input name="target_kg_ha" type="number" step="any" min={0} required defaultValue={data.target_kg_ha ?? ''}/></label>
-          <label>BJR (kg/tandan)<input name="bjr" type="number" step="any" min="0.000001" required defaultValue={data.bjr ?? ''}/></label></div>
-          <h3>Sebaran bulanan (100%)</h3><div className="bidang-data">{bulan.map((b,i)=><label key={b}>{b}<input name={`sebaran-${i}`} type="number" min={0} max={100} step="any" required defaultValue={daftar.find(r=>r.bulan===i+1)?.sebaran_persen ?? data.sebaran_default?.[i] ?? 0}/></label>)}</div>
+          <div className="bidang-data"><label>Target produktivitas (kg/ha/tahun)<input name="target_kg_ha" type="number" step="any" min={0} required defaultValue={nilaiIsian(data.target_kg_ha)}/></label>
+          <label>BJR (kg/tandan)<input name="bjr" type="number" step="any" min="0.000001" required defaultValue={nilaiIsian(data.bjr)}/></label></div>
+          <h3>Sebaran bulanan (100%)</h3><div className="bidang-data">{bulan.map((b,i)=><label key={b}>{b}<input name={`sebaran-${i}`} type="number" min={0} max={100} step="any" required defaultValue={nilaiIsian(daftar.find(r=>r.bulan===i+1)?.sebaran_persen ?? data.sebaran_default?.[i] ?? 0)}/></label>)}</div>
         </FormAnggaran>}
         {!k.bolehUbah && <p>Target: {angka(data.target_kg_ha)} kg/ha · BJR: {angka(data.bjr)} kg/tandan</p>}
         <h3 className="mt-4 font-bold">Histori produksi (kg)</h3>{!data.histori?.length ? <p>Belum ada histori.</p> : <ul>{data.histori.map(h=><li key={`${h.tahun}:${h.bulan}`}>{h.tahun} {h.bulan ? bulan[h.bulan-1] : ''}: {angka(h.kg)} kg</li>)}</ul>}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { KalenderKerja, lintasUnit, useData, useSimpan, StatusData, Tabel, type Konteks, type Referensi } from './DataDasar'
-import { formatAngka, formatRupiah } from './format'
+import { formatAngka, formatRupiah, nilaiIsian } from './format'
 
 type Nilai = string | number
 type Satuan = { id: string; kode: string; nama: string; sinonim: string[] }
@@ -255,7 +255,8 @@ export function PanelKalender(konteks: Konteks) {
           {refs.data?.kebun.length ? <Tabel nama="Asumsi harga TBS" kolom={['Kebun', 'Unit', 'Harga TBS']} anak={refs.data.kebun.map(k =>
             <tr key={k.id}><th scope="row">{k.name}</th><td>{k.units.map(u => u.code).join(', ')}</td>
               <td><NilaiAsumsi key={`${k.code}:${data.versi}`} judul={`Harga TBS ${k.name}`} nilai={nilai('harga_tbs', k.code)}
-                boleh={boleh} sibuk={simpan.sibuk} rupiah kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: 'harga_tbs', kebun_kode: k.code, nilai, satuan: 'Rp/kg' })} /></td></tr>
+                boleh={boleh} sibuk={simpan.sibuk} rupiah satuan="kg"
+                kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: 'harga_tbs', kebun_kode: k.code, nilai, satuan: 'Rp/kg' })} /></td></tr>
           )} /> : <p>Belum ada kebun dalam cakupan.</p>}
           <div className="mt-4 grid gap-3">{asumsiUmum.map(a => <NilaiAsumsi key={`${a.kunci}:${data.versi}`} judul={a.nama}
             nilai={nilai(a.kunci)} boleh={boleh} sibuk={simpan.sibuk} rupiah={a.kunci === 'umk'}
@@ -267,10 +268,12 @@ export function PanelKalender(konteks: Konteks) {
   </div>
 }
 
-function NilaiAsumsi({ judul, nilai, boleh, sibuk, rupiah, kirim }: { judul: string; nilai?: Nilai; boleh: boolean; sibuk: boolean; rupiah?: boolean; kirim: (nilai: string) => void }) {
+function NilaiAsumsi({ judul, nilai, boleh, sibuk, rupiah, satuan, kirim }: { judul: string; nilai?: Nilai; boleh: boolean; sibuk: boolean; rupiah?: boolean; satuan?: string; kirim: (nilai: string) => void }) {
   if (!boleh) return <div><span>{judul}: </span><b>{nilai == null ? 'Belum diisi' : rupiah ? rp(nilai) : angka(nilai)}</b></div>
+  // S2-16: isian memakai nilai tanpa nol di belakang koma; nilai Rupiah ditampilkan terformat di sebelahnya.
   return <form className="flex flex-wrap items-end gap-2" onSubmit={event => { event.preventDefault(); kirim(teks(new FormData(event.currentTarget), 'nilai')) }}>
-    <label className="grid gap-1">{judul}<input aria-label={judul} name="nilai" type="number" required min="0" step="any" defaultValue={nilai ?? ''} placeholder="Belum diisi" /></label>
+    <label className="grid gap-1">{judul}<input aria-label={judul} name="nilai" type="number" required min="0" step="any" defaultValue={nilaiIsian(nilai)} placeholder="Belum diisi" /></label>
+    {rupiah && nilai != null && <span className="nilai-terformat">{rp(nilai)}{satuan ? `/${satuan}` : ''}</span>}
     <button className="tombol-data" type="submit" disabled={sibuk} aria-label={`Simpan ${judul}`}>Simpan</button>
   </form>
 }
