@@ -142,7 +142,7 @@ Snapshot nama diperbarui oleh JOB-02 (sinkron referensi); bila referensi hilang 
 | ENT-03 | `rkap_versi` | `tahun_anggaran_id`, `kode` (`v0`,`R1`,…), `status` (§7), `alasan_revisi`, `diajukan_oleh/pada`, `disahkan_pada`, `induk_versi_id` | BR-APR-*, BR-REV-01 |
 | ENT-04 | `rkap_unit` | `rkap_versi_id`, `unit_ref`, `unit_kode`, `kebun_kode`, `jenis` (`kebun`,`proyek`,`ho`,`ternak`), `status_siap` (`belum`,`draf`,`siap`), `hasil_validasi` (jsonb) | FR-RKP-01, FR-VAL-01 |
 | ENT-05 | `pusat_biaya` | `rkap_unit_id`, `kode` (lihat SRS-09), `nama`, `fase` (TBM I/II/III bila ada), `basis` (ha/pokok/ekor/kg), `nilai_basis` | FR-RKP-02, BR-HIT-05 |
-| ENT-06 | `kelompok_kegiatan` | `pusat_biaya_id`, `no`, `nama`, `urutan`, `templat_kelompok_kode` (untuk biaya umum), `pos_anggaran_kode` (ENT-35; default SRS-09a, dapat diubah ADMIN) | FR-RKP-02, FR-RKP-16 |
+| ENT-06 | `kelompok_kegiatan` | `pusat_biaya_id`, `no`, `nama`, `urutan`, `kegiatan_id` (master ENT-09; wajib untuk kelompok yang dibuat di layar, unik per pusat biaya — K-42), `templat_kelompok_kode` (untuk biaya umum), `pos_anggaran_kode` (ENT-35; default SRS-09a, dapat diubah ADMIN) | FR-RKP-02, FR-RKP-16 |
 | ENT-07 | `baris_rincian` | `kelompok_id`, `jenis` (`hitung`,`nominal_bulanan`), `uraian`, `kegiatan_id`, `bahan_id`, `satuan_kode`, `volume`, `sumber_volume` (`areal`,`produksi`,`manual`), `dosis`, `konversi`, `rotasi`, `tarif`, `tarif_ditimpa` (bool), `alasan_tarif`, `faktor_alokasi`, `total` (dihitung), `metode_fasing` (`rkb`,`rata`,`bulan_tertentu`,`produksi`,`langsung`), `bulan_tertentu[]`, `subkategori_ref`, `subkategori_nama`, `induk_upah_id` (baris bahan → baris upah, BR-HIT-02), `sumber` (`impor`,`layar`), `impor_baris_id` | BR-HIT-01..04/08, FR-RKP-03..06 |
 | ENT-08 | `baris_bulan` | `baris_id`, `bulan` (1–12), `nilai` (bigint Rupiah) — 12 baris per `baris_rincian` | BR-FAS-01, BR-HIT-08 |
 | ENT-09 | `kegiatan` | `kode`, `nama`, `pusat_biaya_kode`, `satuan_basis`, `subkategori_ref_default`, `pos_anggaran_default`, `aktif` | FR-DAT-04, FR-RKP-16 |
@@ -380,6 +380,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | API-69 | `POST /laporan/realisasi/tutup` `{tahun, bulan}` | Tutup kembali periode yang dibuka ulang (MANAJER_KEUANGAN, diaudit) | BR-PND-02, SRS-30 |
 | API-70 | `GET /laporan/anggaran-tahunan?tahun=&filter=semua|kebun:<kode>|unit:<kode>|ho|ternak&tampilan=pos|unit|bulan&rinci=<pos>` | Anggaran tahunan dalam struktur pos anggaran (SRS-37, CALC-10); `rinci` mengembalikan item biaya (pusat biaya › kelompok) asal pos beserta nilai per unit | FR-LAP-08 |
 | API-71 | `GET/PUT /kelompok/{id}/pos-anggaran` | Lihat/ubah pos anggaran kelompok (ADMIN; diaudit); master default lewat API-12 (`kegiatan.pos_anggaran_default`) | FR-RKP-16 |
+| API-72 | `GET /pusat-biaya/{id}/kegiatan-tersedia`, `POST /pusat-biaya/{id}/kelompok` `{kegiatan_id}`, `DELETE /kelompok/{id}` | Kelompok kegiatan lewat layar (K-42): pilihan = master kegiatan aktif dengan `pusat_biaya_kode` sama yang belum dipakai di pusat biaya itu; `nama` = nama kegiatan, `pos_anggaran_kode` = `kegiatan.pos_anggaran_default` (SRS-09a); tidak menerima nama bebas. Hanya penyusun pada versi Draf/Dikembalikan (ERR-RKP-01), tidak untuk `GSK`/`BUM`/`INV`/pusat biaya nominal bulanan (ERR-RKP-02); kegiatan ganda → 422; hapus kelompok berisi baris → ERR-RKP-05. Diaudit (ENT-34) | FR-RKP-04, FR-RKP-16 |
 
 ---
 
@@ -661,6 +662,7 @@ berbeda dari norma.
 | ERR-RKP-02 | 422 | Jenis pusat biaya tidak sesuai jenis unit (SRS-09) |
 | ERR-RKP-03 | 422 | Baris `nominal_bulanan` di pusat biaya yang tidak mengizinkannya |
 | ERR-RKP-04 | 422 | Pos anggaran tidak sesuai pusat biaya: pos pendapatan hanya untuk `PDL`/`PTR` (SRS-09a) |
+| ERR-RKP-05 | 409 | Kelompok kegiatan masih berisi baris rincian; hapus barisnya lebih dulu (API-72, K-42) |
 | ERR-HIT-01 | 422 | Konversi = 0 |
 | ERR-HIT-02 | 422 | Faktor alokasi di luar (0, 1] |
 | ERR-HIT-03 | 422 | Tarif ditimpa tanpa alasan |
@@ -755,7 +757,7 @@ sebelum tool dirilis.
 | FR-DAT-09, BR-PND-01 | API-16, ENT-14, CALC-07 | `kalender`, `produksi` |
 | FR-IMP-01..07, BR-HRG-03 | API-40..44, SRS-27..29, ENT-24..26, JOB-01 | `impor` |
 | FR-RKP-01 | API-20/21, CALC-04 | `rkap` |
-| FR-RKP-02..06 | API-22..24, CALC-01/03/05 | `unit/KP` + drawer Level 2 |
+| FR-RKP-02..06 | API-22..24, API-72, CALC-01/03/05 | `unit/KP` + drawer Level 2 + drawer *Tambah kelompok kegiatan* (K-42) |
 | FR-RKP-07 | API-27, ENT-17, MCP-12 | `unit/KP` (fasing RKB) |
 | FR-RKP-08/09, BR-PRD-01 | API-26, CALC-06/07 | `produksi` |
 | FR-RKP-10/14, K-24 | API-28/29, ENT-20..22, MCP-10, RKT-03 | `unit/RPL-27` |
@@ -809,6 +811,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
+| 1.0 | 2026-12-07 | **K-42**: ENT-06 `kegiatan_id`; API-72 kelompok kegiatan lewat layar dari master kegiatan; ERR-RKP-05. |
 | 1.0 | 2026-12-07 | **K-41**: SRS-09 unit `ternak` boleh `GSK`/`BUM`; SRS-09a `GSK`/`BUM` unit ternak → `T`; API-16 harga TBS & target potongan sortasi hanya untuk kebun ber-unit penghasil TBS (422 `kebun_kode`); SRS-04 nama menu *Kalender Kerja & Asumsi Data Keuangan*. |
 | 1.0 | 2026-12-07 | **K-40**: aturan keselarasan & NFR-09 — mockup acuan utama; SRS disesuaikan mengikuti mockup. |
 | 1.0 | 2026-12-06 | **K-39**: layar Pemetaan Sub-kategori PDO — API-33/34/35, SRS-38, CALC-11, `ERR-PMT-01..03`. Manajer Keuangan dapat memindahkan `subkategori_ref` baris anggaran pada versi *Berlaku* tanpa revisi; nilai anggaran dijaga tetap (BR-PGU-05). |

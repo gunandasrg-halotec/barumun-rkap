@@ -314,7 +314,7 @@ biaya, dan sub-kategori PDO.
 | FR-RKP-01 | Membuka tahun anggaran dan membuat RKAP draf per unit, kosong atau disalin dari RKAP tahun lalu. Daftar unit RKAP menampilkan per unit, berurutan: status (dengan kelengkapan isi), produksi TBS (kg), **ton/ha** (produksi ÷ luas TM areal statemen), **pendapatan TBS = produksi kg × harga TBS per kg kebun unit tersebut** (BR-PND-01, K-18; bila harga kebun belum ditetapkan, pendapatan ditandai belum dihitung), **Rp/kg** (harga TBS kebun), **biaya operasional (OPEX)**, **CAPEX**, **COP kebun Rp/kg** (BR-HIT-06), dan **Laba** (BR-HIT-07), ditutup baris total RKAP. Unit Ternak dan Head Office tampil dengan kolom yang relevan saja (BR-TRK-01, BR-HO-01). |
 | FR-RKP-02 | **Tampilan Level 1 (nominal)**: pohon Unit → Pusat biaya → Kelompok kegiatan dengan total setahun dan 12 bulan. |
 | FR-RKP-03 | **Tampilan Level 2 (rincian)**: dari nominal mana pun dapat dibuka baris rinciannya beserta rumus (volume × dosis ÷ konversi × rotasi × tarif × alokasi) dan sumber tiap angka (areal statemen, harga satuan, norma, input manual). |
-| FR-RKP-04 | Menambah/mengubah/menghapus baris rincian di layar (selain lewat impor), dengan perhitungan otomatis BR-HIT-01. |
+| FR-RKP-04 | Menambah/mengubah/menghapus baris rincian di layar (selain lewat impor), dengan perhitungan otomatis BR-HIT-01. Penyusun juga dapat **menambah dan menghapus kelompok kegiatan** di layar dengan **memilih dari master kegiatan** pusat biaya itu — tanpa nama bebas; pos anggaran mengikuti pos default kegiatan; kelompok yang masih berisi rincian tidak dapat dihapus (K-42). Impor Excel hanya untuk data awal. |
 | FR-RKP-05 | Memetakan setiap baris ke **satu sub-kategori PDO** (default dari master kegiatan/bahan). |
 | FR-RKP-06 | Mengatur **fasing** baris (BR-FAS-01) dan melihat hasil per bulan. |
 | FR-RKP-07 | **RKB**: volume kegiatan per blok per bulan (rencana); menjadi sumber fasing metode (a). Kolom realisasi RKB diisi dari aplikasi panen & perawatan bila integrasi tersedia (IS-07). |
@@ -520,6 +520,7 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-07 | **K-42**: FR-RKP-04 — kelompok kegiatan dapat ditambah/dihapus di layar, dipilih dari master kegiatan (tanpa nama bebas). |
 | 1.0 | 2026-12-07 | **K-41**: FR-RKP-11 & BR-TRK-01 — templat Gaji & Biaya Umum juga untuk KP-Ternak (pos T); format HO belum ada. BR-PND-01 & FR-DAT-09 — harga TBS hanya untuk unit penghasil TBS (tanpa HO, KP-Ternak, SS-RPL). NFR-11 — menu *Kalender Kerja & Asumsi Data Keuangan*. |
 | 1.0 | 2026-12-07 | **K-40**: NFR-09 — mockup acuan utama; alur perubahan menjadi revisi mockup → PRD & SRS menyesuaikan → kode oleh Claude Code. |
 | 1.0 | 2026-12-06 | **K-39**: FR-PDO-06 layar *Pemetaan Sub-kategori PDO* (Manajer Keuangan) dan BR-PGU-05 — menyambungkan sub-kategori PDO ke anggaran pada versi *Berlaku* tanpa revisi, dengan nilai anggaran dijaga tetap. Menu Pengendalian (NFR-11) bertambah satu layar. Melengkapi pilihan **blokir** untuk FR-PDO-05. |

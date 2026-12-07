@@ -644,8 +644,9 @@ V.unit = (code='KP') => {
     if(p.kosong){
       body+=`<tr class="empty"><td colspan="${showMonths?17:5}"><span class="chev"> </span><b style="color:var(--ink)">${p.pb}</b> — belum diisi. <a class="btn sm" href="#/impor">Unduh templat & impor</a> <span class="small">${tc('K-12')}</span></td></tr>`; return;}
     const t=pbTotal(p);
-    body+=`<tr class="grp click ${o?'opn':''}" onclick="togglePB('${p.id}')"><td><span class="chev">▸</span>${p.pb} <span class="small" style="font-weight:600;color:var(--muted)">· ${p.kel.length} kelompok</span></td><td></td><td class="small" style="font-weight:600">${rp(t/p.basis)}/${p.per}</td><td class="num">${rp(t)}</td><td class="num small">${fmt(t/KP_TOTAL*100,1)}%</td>${mCells(months[pi])}</tr>`;
+    body+=`<tr class="grp click ${o?'opn':''}" onclick="togglePB('${p.id}')"><td><span class="chev">▸</span>${p.pb} <span class="small" style="font-weight:600;color:var(--muted)">· ${p.kel.length} kelompok</span>${isPenyusun()?` <button class="btn sm" style="margin-left:6px" onclick="event.stopPropagation();addKelompok(${pi})" title="Tambah kelompok kegiatan dari master (FR-RKP-04, K-42)">＋ Kelompok</button>`:''}</td><td></td><td class="small" style="font-weight:600">${rp(t/p.basis)}/${p.per}</td><td class="num">${rp(t)}</td><td class="num small">${fmt(t/KP_TOTAL*100,1)}%</td>${mCells(months[pi])}</tr>`;
     if(o) p.kel.forEach((k,ki)=>{
+      if(!k.n){ body+=`<tr class="empty"><td colspan="${showMonths?17:5}" style="padding-left:30px"><b style="color:var(--ink)">${k.k}</b> <span class="code">${k.pos||''}</span> — belum ada rincian. ${isPenyusun()?`<button class="btn sm" onclick="toast('Form rincian Level 2 dibuka (FR-RKP-04)')">＋ Tambah rincian</button> <button class="btn sm" onclick="hapusKelompok(${pi},${ki})">Hapus kelompok</button>`:''} <span class="small">${tc('FR-RKP-04')} ${tc('K-42')}</span></td></tr>`; return; }
       body+=`<tr class="click" onclick="openDetail('${pi}-${ki}')"><td style="padding-left:30px">${k.k} <span class="small muted">· ${k.n} baris</span>${k.ex?` <span class="badge b-warn" title="Selisih terhadap angka Excel setelah hitung ulang">hitung ulang ${k.t>k.ex?'+':''}${jt(k.t-k.ex)}</span>`:''}</td><td class="small">${FAS[k.f]}</td><td class="small muted">${k.pdo}</td><td class="num">${rp(k.t)}</td><td class="num small muted">${fmt(k.t/t*100,1)}%</td>${mCells(spread(k.t,k.f))}</tr>`;
     });
   });
@@ -663,11 +664,41 @@ V.unit = (code='KP') => {
       <button class="btn sm" onclick="toast('Ekspor Excel/PDF susunan lembar kebun (FR-LAP-04)')">Ekspor</button></div>
     <div class="tw"><table><thead><tr><th>Pusat biaya / kelompok kegiatan</th><th>Fasing ${tc('BR-FAS-01')}</th><th>Sub-kategori PDO ${tc('FR-RKP-05')}</th><th class="num">Total setahun</th><th class="num">Porsi</th>${mCols}</tr></thead>
     <tbody>${body}<tr class="tot"><td>Total Kota Pinang</td><td></td><td></td><td class="num">${rp(KP_TOTAL)}</td><td class="num">100%</td>${mCells(totM)}</tr></tbody></table></div>
-    <p class="small muted">Nominal tidak dapat diketik langsung; selalu hasil penjumlahan baris rincian ${tc('BR-HIT-03')}.</p>
+    <p class="small muted">Nominal tidak dapat diketik langsung; selalu hasil penjumlahan baris rincian ${tc('BR-HIT-03')}. Penyusun dapat menambah <b>kelompok kegiatan dari master</b> lewat tombol ＋ Kelompok di baris pusat biaya ${tc('K-42')}; impor Excel hanya untuk data awal.</p>
   </div>`;
 };
 function unitSwitch(cur,prodOnly,route='unit'){return `<div class="tabs">${UNITS.filter(u=>!prodOnly||(u.kode!=='HO'&&!u.proj&&!u.ternak)).map(u=>`<button class="${u.kode===cur?'on':''}" onclick="location.hash='#/${route}/${u.kode}'">${u.kode}</button>`).join('')}</div>`;}
 function togglePB(id){openPB.has(id)?openPB.delete(id):openPB.add(id);render();}
+/* ---- Kelompok kegiatan lewat form (FR-RKP-04, SRS-09a, K-42) ----------------------------------------
+   Kelompok hanya dipilih dari MASTER kegiatan pusat biaya itu (Data Dasar › Kegiatan, Bahan & Satuan);
+   pos anggaran = kegiatan.pos_anggaran_default (ADMIN dapat mengubah lewat API-71). Tidak ada nama bebas. */
+const KEG_MASTER = {
+  'Pemeliharaan TM':[['TM-GJ','Gaji mandor pemeliharaan','A4'],['TM-JP','Pemeliharaan jalan & parit','A5'],['TM-PT','Pemeliharaan tanaman','A4'],['TM-PP','Pemupukan','A3'],['TM-JK','Jangkos','A3'],['TM-TN','Tunas pokok','A4'],['TM-HM','Pengendalian hama & penyakit','A4'],['TM-LL','Lain-lain','A4']],
+  'Panen':[['PN-BP','Biaya panen','A1'],['PN-AL','Alat panen','A1']],
+  'Angkutan TBS':[['AG-BA','Biaya angkutan','A2'],['AG-PT','Pemeliharaan truk','A2'],['AG-BB','BBM','A2']],
+  'Bibitan':[['BB-PN','Pre nursery','C2'],['BB-MN','Main nursery','C2']],
+};
+const kegMaster = pb => KEG_MASTER[pb] || KEG_MASTER[pb.startsWith('Pemeliharaan TBM')?'':pb] || (pb.startsWith('Pemeliharaan TBM')?[['TBM-PT','Pemeliharaan tanaman','C1'],['TBM-PP','Pemupukan','C1'],['TBM-KS','Konsolidasi & sisip','C1'],['TBM-LL','Lain-lain','C1']]:[]);
+function addKelompok(pi){
+  const p=KP_TREE[pi], ada=new Set(p.kel.map(k=>k.k.toLowerCase())), opsi=kegMaster(p.pb);
+  $('#dh').innerHTML=`<div class="row"><div><div class="small muted">Kota Pinang › ${p.pb}</div><h3 style="margin:2px 0;font-size:18px">Tambah kelompok kegiatan</h3></div><div class="sp"></div><button class="btn" onclick="closeAll()">✕</button></div>
+  <div class="trace" style="margin:8px 0 0">Keterlacakan PRD: ${tc('FR-RKP-04')} ${tc('FR-DAT-04')} ${tc('SRS-09a')} ${tc('K-42')}</div>`;
+  $('#db').innerHTML=`<div class="note info">Kelompok kegiatan dipilih dari <b>master kegiatan</b> pusat biaya ini (Data Dasar › Kegiatan, Bahan & Satuan); nama tidak dapat diketik bebas. Pos anggaran mengikuti <i>pos default</i> kegiatan; hanya ADMIN yang dapat mengubahnya ${tc('API-71')}. Kegiatan yang belum ada di master diminta ke ADMIN lebih dulu.</div>
+  ${opsi.length?`<div class="tw"><table><thead><tr><th></th><th>Kode</th><th>Kegiatan (master)</th><th>Pos anggaran</th></tr></thead><tbody>${opsi.map(([kd,n,pos],i)=>`<tr><td><input type="radio" name="kegm" value="${i}" ${ada.has(n.toLowerCase())?'disabled':''}></td><td class="small">${kd}</td><td>${n}${ada.has(n.toLowerCase())?' <span class="small muted">· sudah ada</span>':''}</td><td><span class="code">${pos}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px"><div class="sp"></div><button class="btn" onclick="closeAll()">Batal</button> <button class="btn pri" onclick="simpanKelompok(${pi})">Tambah kelompok</button></div>`
+  :`<div class="note">Belum ada kegiatan master untuk pusat biaya ini. Minta ADMIN menambahkannya di Data Dasar.</div>`}`;
+  openDrawer();
+}
+function simpanKelompok(pi){
+  const r=document.querySelector('input[name=kegm]:checked'); if(!r){toast('Pilih satu kegiatan master');return;}
+  const p=KP_TREE[pi], [kd,n,pos]=kegMaster(p.pb)[+r.value];
+  p.kel.push({k:n,t:0,f:'rata',pdo:'—',n:0,pos,kode:kd}); openPB.add(p.id); closeAll(); render();
+  toast(`Kelompok "${n}" (${pos}) ditambahkan — isi rinciannya lewat ＋ Tambah rincian`);
+}
+function hapusKelompok(pi,ki){
+  const p=KP_TREE[pi], k=p.kel[ki]; if(k.n){toast('Kelompok yang masih berisi rincian tidak dapat dihapus (ERR-RKP-05)');return;}
+  p.kel.splice(ki,1); render(); toast(`Kelompok "${k.k}" dihapus`);
+}
 
 let selRow=0;
 function openDetail(key){
@@ -1332,7 +1363,7 @@ V.kalender = () => {
 
 V.trace = () => {
   setHead('Peta Layar ↔ PRD','Alat bantu menjaga PRD – Mockup – SRS – Kode tetap selaras');
-  const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01, BR-STR-01'],['Draft RKAP','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Tahunan','#/anggaran','FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, BR-TRK-01, FR-RKP-16, K-35'],['Anggaran per Unit/Kebun (Level 1)','#/unit','FR-RKP-02/05/06/12, BR-HIT-03/05, BR-FAS-01'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Pemetaan Sub-kategori PDO','#/pemetaan','FR-PDO-06, BR-PGU-05, BR-REV-01/02, K-39'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, K-41, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07, K-38'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender Kerja & Asumsi Data Keuangan','#/kalender','FR-DAT-08/09, BR-PRD-02, BR-PND-01, NFR-11']];
+  const M=[['Dasbor','#/dasbor','FR-LAP-01, BR-HIT-05/06/07, BR-PND-01, BR-STR-01'],['Draft RKAP','#/rkap','FR-RKP-01, BR-HIT-06/07, BR-PND-01, BR-HO-01, FR-RKP-10/11, FR-VAL-01, BR-APR-01, K-14, K-17'],['Anggaran Tahunan','#/anggaran','FR-LAP-08, BR-STR-01/02, BR-HIT-06/07, BR-TRK-01, FR-RKP-16, K-35'],['Anggaran per Unit/Kebun (Level 1)','#/unit','FR-RKP-02/04/05/06/12, BR-HIT-03/05, BR-FAS-01, K-42'],['Rincian (Level 2, drawer)','#/unit','FR-RKP-03/04, BR-HIT-01/02, BR-HRG-01/02, BR-FAS-01'],['Produksi & Pendapatan','#/produksi','FR-RKP-08/09, BR-PRD-01/02, BR-PND-01'],['Anggaran & Realisasi per Bulan','#/bulanan','FR-LAP-07, FR-LAP-03, FR-PDO-02, BR-PND-01/02, BR-FAS-01, BR-HO-01, K-20, K-23, IS-11, IS-12'],['Impor Excel','#/impor','FR-IMP-01…07, BR-HRG-02/03, K-06, K-11'],['Persetujuan','#/persetujuan','FR-APR-01…04, BR-APR-01…05, BR-REV-01/02, K-15'],['Serapan vs PDO','#/serapan','FR-PDO-02, FR-LAP-02, BR-PGU-01…03, FR-PDO-05'],['Pemetaan Sub-kategori PDO','#/pemetaan','FR-PDO-06, BR-PGU-05, BR-REV-01/02, K-39'],['Form PDO + Pagu (di PDO)','#/pdo','FR-PDO-03/04/05, BR-PGU-01…04, NFR-06'],['Gaji & Biaya Umum','#/umum/KP','FR-RKP-11, BR-HIT-08, BR-FAS-01, FR-IMP-01, K-26, K-41, IS-14'],['Proyek Tanam Ulang (WBD)','#/unit/RPL-27','FR-RKP-10, FR-RKP-14, K-24, IS-10, IS-12'],['Blok & Areal Statemen','#/areal','FR-DAT-02/03, K-09'],['Harga Satuan','#/harga','FR-DAT-06, BR-HRG-01/02, K-07, K-38'],['Kegiatan, Bahan & Satuan','#/kegiatan','FR-DAT-04/05/07, BR-HRG-03/04'],['Kalender Kerja & Asumsi Data Keuangan','#/kalender','FR-DAT-08/09, BR-PRD-02, BR-PND-01, NFR-11']];
   const notIn=['FR-LAP-05 (rekap konsolidasi)','FR-LAP-06 (perbandingan tahun lalu)','FR-RKP-07 (layar RKB per blok × bulan)','FR-RKP-13 (komentar per baris)','FR-VAL-02 (peringatan kewajaran — hanya ambang di Asumsi)'];
   return trace(['NFR-09'])+`<div class="card"><h3>Layar dan kode PRD yang diwujudkan</h3><div class="sub">Acuan: product/PRD_Barumun_RKAP_v1.0.md · Layar ini dan tanda kode PRD hanya ada di mockup, tidak di aplikasi (K-32)</div>
   <div class="tw"><table><thead><tr><th>Layar</th><th>Kode PRD</th></tr></thead><tbody>${M.map(m=>`<tr class="click" onclick="location.hash='${m[1]}'"><td><b>${m[0]}</b></td><td class="mono">${m[2]}</td></tr>`).join('')}</tbody></table></div></div>

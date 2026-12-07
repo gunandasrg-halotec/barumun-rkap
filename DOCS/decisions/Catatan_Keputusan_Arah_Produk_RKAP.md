@@ -333,3 +333,19 @@ Ditetapkan pemilik produk; mockup diubah lebih dulu, PRD/SRS menyesuaikan (K-40)
 
 → Mockup (`#/umum/<unit>`, `#/kalender`, menu), PRD (FR-RKP-11, BR-TRK-01, BR-PND-01, FR-DAT-09, NFR-11), SRS RKAP
 (SRS-04, SRS-09, SRS-09a, API-16) disunting di tempat. Versi tidak naik (K-16).
+
+**K-42 — Kelompok kegiatan dapat ditambah lewat form, dipilih dari master kegiatan (2026-12-07).**
+
+Ditetapkan pemilik produk; mockup diubah lebih dulu (K-40). Impor Excel hanya untuk data awal; seluruh anggaran
+pendapatan dan biaya tetap dapat disusun lewat form.
+
+1. Penyusun (Manajer Keuangan, Manajer Kebun) pada versi Draf/Dikembalikan dapat **menambah kelompok kegiatan** di
+   setiap pusat biaya ber-rincian (bukan `GSK`/`BUM` yang memakai templat, bukan `INV`/WBD, bukan pusat biaya
+   nominal bulanan) dengan **memilih dari master kegiatan** pusat biaya itu (Data Dasar › Kegiatan, Bahan &
+   Satuan). **Nama bebas tidak diizinkan**; kegiatan yang belum ada diminta ke ADMIN untuk ditambahkan ke master.
+2. Pos anggaran kelompok = `kegiatan.pos_anggaran_default` (SRS-09a); ADMIN tetap dapat mengubahnya lewat API-71.
+3. Satu kegiatan master hanya sekali per pusat biaya unit. Kelompok yang masih berisi baris rincian tidak dapat
+   dihapus.
+
+→ Mockup `#/unit` (tombol ＋ Kelompok, drawer pilihan master, kelompok kosong + ＋ Tambah rincian), PRD FR-RKP-04,
+SRS ENT-06, API-72, ERR-RKP-05 disunting di tempat. Versi tidak naik (K-16).
