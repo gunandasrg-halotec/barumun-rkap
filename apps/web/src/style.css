@@ -313,3 +313,7 @@ body.presentasi-aktif { overflow: hidden; }
 .tabel-presentasi td.kolom-total, .tabel-presentasi tbody th.kolom-total { background: #f4f9f6; }
 .tabel-presentasi .label-kosong { display: block; font-size: 10px; font-weight: 700; color: #fde68a; text-transform: none; letter-spacing: 0; }
 .tabel-presentasi tbody .baris-item td { font-size: 12.5px; }
+
+/* S2-10: baris harga TBS yang dituju dari jalan pintas Dasbor / Produksi & Pendapatan. */
+.baris-disorot > th, .baris-disorot > td { background: #fff7e0; }
+.catatan-data .tautan-harga { font-weight: 600; text-decoration: underline; }

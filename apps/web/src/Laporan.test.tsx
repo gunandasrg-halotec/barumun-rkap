@@ -111,6 +111,9 @@ it('S2-01/S2-02: dasbor menampilkan kelengkapan unit dan menahan pendapatan tanp
   expect(await screen.findByText('Harga TBS belum ditetapkan: BN, KP')).toBeTruthy()
   expect(screen.getAllByText('Belum dihitung')).toHaveLength(2)
   expect(screen.getByText('Menunggu harga TBS; tanpa harga, laba tidak dapat dihitung')).toBeTruthy()
+  // S2-10: jalan pintas ke isian harga kebun yang belum punya harga (Manajer Keuangan).
+  expect(screen.getByRole('link', { name: 'Tetapkan harga TBS BN' }).getAttribute('href')).toBe('#/kalender/BN')
+  expect(screen.getByRole('link', { name: 'Tetapkan harga TBS KP' }).getAttribute('href')).toBe('#/kalender/KP')
   // S2-01: kemajuan pengisian per unit, unit siap 100%.
   expect(screen.getByRole('progressbar', { name: 'Kelengkapan KP' }).getAttribute('value')).toBe('60')
   expect(screen.getByRole('progressbar', { name: 'Kelengkapan BN' }).getAttribute('value')).toBe('100')

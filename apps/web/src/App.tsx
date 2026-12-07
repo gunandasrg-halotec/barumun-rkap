@@ -113,7 +113,7 @@ export function App() {
     ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'}] }] : navigasi
   const daftarMenu = [...menu.flatMap(({ menu }) => menu), ...ruteTersembunyi]
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
-  const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan, kalender: PanelKalender }[aktif.id]
+  const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan }[aktif.id]
   const judul = ({
     dasbor: `Dasbor RKAP ${tahun}`, anggaran: `Anggaran Tahunan ${tahun}`, rkap: `Draft RKAP ${tahun}`, impor: 'Impor Excel RKAP',
     persetujuan: `Persetujuan RKAP ${tahun}`, bulanan: 'Anggaran & Realisasi per Bulan',
@@ -195,7 +195,10 @@ export function App() {
               <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>
               <p>RKAP menyediakan pagu dari versi yang berlaku. Buka aplikasi PDO untuk membuat pengajuan dan melihat pengecekan pagu.</p>
             </section>
-          ) : aktif.id === 'mekari' ? <PemetaanMekari sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : PanelData ? (
+          ) : aktif.id === 'mekari' ? <PemetaanMekari sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'kalender' ? (
+            // S2-10: `#/kalender/<kebun>` membuka layar ini langsung pada isian harga kebun itu.
+            <PanelKalender key={`kalender:${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeKebun={kodeUnit} />
+          ) : PanelData ? (
             <PanelData key={`${aktif.id}:${tahun}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'dasbor' ? (
             <PanelDasbor key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />

@@ -149,7 +149,7 @@ final class DataTahunanController
             $query->where(fn ($q) => $q->whereNull('kebun_ref')->orWhereIn('kebun_ref', $kebun));
         }
 
-        return $this->respons($query->orderBy('kunci')->orderBy('kebun_kode')->get()->all(), $basi);
+        return $this->respons($this->jejakPenetapan($query->orderBy('kunci')->orderBy('kebun_kode')->get()->all()), $basi);
     }
 
     public function simpanAsumsi(Request $request, int $tahun): JsonResponse
@@ -179,6 +179,35 @@ final class DataTahunanController
         $data = [...$kunci, 'kebun_kode' => $kebun['code'] ?? null, 'nilai' => $input['nilai'], 'satuan' => $input['satuan'], 'ref_tidak_ditemukan' => false];
 
         return $this->respons($this->storage->simpan('asumsi_tahunan', DB::table('asumsi_tahunan')->where($kunci), $data, $request), $basi);
+    }
+
+    /**
+     * S2-10, FR-DAT-09, ENT-34 — siapa dan kapan menetapkan tiap asumsi, dibaca dari audit.
+     * `audit_log.oleh` berisi `pdo_user_id`, jadi namanya diambil dari sesi pengguna.
+     *
+     * @param  list<object>  $baris
+     * @return list<object>
+     */
+    private function jejakPenetapan(array $baris): array
+    {
+        if ($baris === []) {
+            return $baris;
+        }
+        $jejak = DB::table('audit_log as a')
+            ->leftJoin('pengguna_sesi as p', 'p.pdo_user_id', '=', 'a.oleh')
+            ->where('a.objek_jenis', 'asumsi_tahunan')
+            ->whereIn('a.objek_id', array_column($baris, 'id'))
+            ->whereIn('a.aksi', ['buat', 'ubah'])
+            ->orderBy('a.pada')
+            ->get(['a.objek_id', 'a.pada', 'p.nama'])
+            ->keyBy('objek_id');
+
+        foreach ($baris as $b) {
+            $b->ditetapkan_oleh = $jejak[$b->id]->nama ?? null;
+            $b->ditetapkan_pada = $jejak[$b->id]->pada ?? null;
+        }
+
+        return $baris;
     }
 
     private function kebun(Request $request, string $kode): array

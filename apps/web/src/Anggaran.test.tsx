@@ -75,6 +75,20 @@ it('API-25: menyimpan hanya sel nominal yang berubah', async () => {
   await waitFor(()=>expect(calls).toHaveBeenCalledWith('/api/v1/versi/v1/unit/kp/biaya-umum',expect.objectContaining({method:'PUT',body:JSON.stringify({sel:[{item_id:'item',bulan:1,nilai:12}]})})))
 })
 
+// S2-10, FR-DAT-09, BR-PND-01: tanpa harga TBS, layar produksi menautkan ke penetapan harga.
+it('S2-10: Produksi & Pendapatan menautkan ke isian harga TBS kebun tanpa harga', async () => {
+  const tanpaHarga = { ...daftar, unit: [{ ...kp, rp_kg: null }, ho, ternak, proyek] }
+  setup('produksi', { 'GET /versi/v0/unit?tahun=2027': tanpaHarga,
+    'GET /versi/v1/unit/kp/produksi': { bulan: [{ bulan: 1, kg: 777 }], histori: [], harga_tbs: null } })
+  const tautan = await screen.findByRole('link', { name: 'Tetapkan harga TBS Kota Pinang' })
+  expect(tautan.getAttribute('href')).toBe('#/kalender/Kota%20Pinang')
+  cleanup()
+  setup('produksi', { 'GET /versi/v0/unit?tahun=2027': daftar,
+    'GET /versi/v1/unit/kp/produksi': { bulan: [{ bulan: 1, kg: 777 }], histori: [], harga_tbs: '2000' } })
+  expect(await screen.findByText('777')).toBeTruthy()
+  expect(screen.queryByRole('link', { name: /Tetapkan harga TBS/ })).toBeNull()
+})
+
 it('API-26/29: membaca produksi dan WBD dari API terpisah', async () => {
   setup('produksi',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/produksi':{bulan:[{bulan:1,kg:777}],histori:[]}})
   expect(await screen.findByText('777')).toBeTruthy()

@@ -132,6 +132,28 @@ final class MasterDataTest extends TestCase
         $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'KP', 'nilai' => 2100, 'satuan' => 'Rp/kg'], $keuangan)->assertOk();
     }
 
+    // S2-10, API-16, FR-DAT-09, ENT-34: daftar asumsi membawa siapa dan kapan menetapkan.
+    public function test_s2_10_api16_asumsi_membawa_jejak_penetapan_dari_audit(): void
+    {
+        $path = '/api/v1/tahun/2027/asumsi';
+        $keuangan = $this->token('MANAJER_KEUANGAN');
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'KP', 'nilai' => 2000, 'satuan' => 'Rp/kg'], $keuangan)->assertOk();
+        $baris = $this->getJson($path, $keuangan)->assertOk()->json('data.0');
+        self::assertSame('Pengguna Uji', $baris['ditetapkan_oleh']);
+        self::assertNotNull($baris['ditetapkan_pada']);
+
+        // Penetap terakhir yang ditampilkan, bukan yang pertama.
+        $kedua = Str::uuid()->toString();
+        $sesi = PenggunaSesi::create([
+            'pdo_user_id' => $kedua, 'nama' => 'Manajer Kedua', 'email' => $kedua.'@example.test',
+            'peran' => 'MANAJER_KEUANGAN', 'unit_refs' => [], 'diperbarui_pada' => now(),
+        ]);
+        app('auth')->forgetGuards();
+        $lain = ['Authorization' => 'Bearer '.$sesi->createToken(Otentikasi::namaToken(), expiresAt: now()->addHour())->plainTextToken];
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'KP', 'nilai' => 2100, 'satuan' => 'Rp/kg'], $lain)->assertOk();
+        $this->getJson($path, $lain)->assertOk()->assertJsonPath('data.0.ditetapkan_oleh', 'Manajer Kedua');
+    }
+
     // S2-18, API-16, K-43: UMK, faktor upah mandor, dan kenaikan upah dihitung di kertas kerja Excel.
     public function test_s2_18_api16_menolak_asumsi_upah_yang_dihitung_di_excel(): void
     {

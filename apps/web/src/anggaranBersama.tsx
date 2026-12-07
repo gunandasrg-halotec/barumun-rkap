@@ -69,6 +69,20 @@ export function FormAnggaran({ judul, kirim, children, kedaluwarsa }: {
   </form>
 }
 
+/**
+ * S2-10, FR-DAT-09, BR-PND-01 — jalan pintas ke layar penetapan harga TBS.
+ * Manajer Keuangan langsung ke isian kebun yang bersangkutan; peran lain hanya melihat layarnya.
+ */
+export function TautanHargaTbs({ kebun, peran }: { kebun: readonly string[]; peran: string }) {
+  if (kebun.length === 0) return null
+  const layar = 'Kalender Kerja & Asumsi Data Keuangan'
+  return <p className="catatan-data">Harga TBS belum ditetapkan untuk {kebun.join(', ')}.{' '}
+    {peran === 'MANAJER_KEUANGAN'
+      ? kebun.map(k => <a key={k} className="tautan-harga" href={`#/kalender/${encodeURIComponent(k)}`}>Tetapkan harga TBS {k}</a>)
+        .flatMap((a, i) => i === 0 ? [a] : [<span key={`p${i}`}> · </span>, a])
+      : <a href="#/kalender">Lihat {layar}</a>}</p>
+}
+
 export function Statistik({ data, className = '' }: { data: [string, ReactNode, string?][]; className?: string }) {
   return <div className={`grid-kpi ${className}`}>{data.map(([label,nilai,catatan]) => <section key={label} className="kartu kpi-anggaran"><p>{label}</p><b>{nilai}</b>{catatan && <small>{catatan}</small>}</section>)}</div>
 }

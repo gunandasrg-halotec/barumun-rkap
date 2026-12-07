@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import { angka, bulan, Statistik, type Angka, type Konteks as UnitKonteks, type Unit } from './anggaranBersama'
+import { angka, bulan, Statistik, TautanHargaTbs, type Angka, type Konteks as UnitKonteks, type Unit } from './anggaranBersama'
 import { StatusData, Tabel, useData, type Konteks, type Referensi } from './DataDasar'
 import { formatTon } from './format'
 import { labelStatusVersi } from './Persetujuan'
@@ -95,6 +95,8 @@ export function PanelDasbor(k: Konteks) {
               : 'Pendapatan − OPEX di luar bunga; CAPEX tidak masuk laba rugi'],
           ['CAPEX', rupiahRingkas(data.total.capex), 'Pemel. TBM, bibitan, tanam ulang, investasi non-tanaman'],
         ]} />
+        {/* S2-10, FR-DAT-09: jalan pintas ke penetapan harga TBS kebun yang belum punya harga. */}
+        <TautanHargaTbs kebun={tanpaHarga} peran={k.sesi.peran} />
         {Number(data.total.belum_terpetakan) > 0 && <p className="catatan-data">
           {rupiahRingkas(data.total.belum_terpetakan)} biaya berada di kelompok kegiatan yang belum punya pos anggaran
           dan tidak masuk OPEX maupun CAPEX (BR-STR-01).</p>}
