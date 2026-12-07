@@ -1,0 +1,168 @@
+# Runbook S2-23 — impor ulang data awal RKAP 2027
+
+**Tanggal** : 8 Desember 2026 · **Disiapkan oleh** : Claude Code · **Dasar kode** : `main` @ `59e18b7`
+**Story** : S2-23 (5 poin, prioritas 1) · **Acuan** : Backlog Sprint 2 §S2-23 · Handover Sprint 2 §3C
+
+Berkas ini **menyiapkan** S2-23, bukan menjalankannya. Impor belum dijalankan di mana pun dari sesi ini.
+Semua angka di bawah berasal dari *dry run* lokal (tanpa `--simpan`) pada basis data pengembangan.
+
+---
+
+## 1. Keadaan sekarang: apa yang sudah ada di produksi
+
+Menurut memo seed 6 Desember 2026 (lingkungan **produksi**, versi v0 tahun 2027), sebagian data awal
+**sudah tersimpan di produksi** — termasuk dua unit dengan angka yang kemudian terbukti salah oleh S2-20:
+
+| Workbook | Unit | Keadaan di produksi | Nilai tersimpan | Nilai Excel yang benar |
+| :--- | :--- | :--- | ---: | ---: |
+| RKAP BIBITAN KP | KP | **disimpan** | Rp 50.457.803 | **Rp 130.890.803** |
+| RKAP TBM II KP | KP | **disimpan** | Rp 217.333.715 | **Rp 117.058.272** |
+| RKAP Produksi KP / BN / JM | KP, BN, JM | disimpan (12 bulan) | — | — |
+| TM KP, TM BN, TM JM, TBM II BN, TBM III KP | KP, BN, JM | **tertahan** (batch belum disimpan) | — | — |
+
+Dua baris pertama itulah yang menjadi alasan S2-23 ada. Keduanya **harus diganti lewat jalur impor**
+(batch impor baru menggantikan baris impor lama), **bukan** `DELETE` di basis data.
+
+Lima batch yang tertahan adalah yang muncul sebagai *"5 batch belum disimpan"* di layar Impor Excel dan
+yang membuat kelengkapan KP 0% (S2-21).
+
+> **Perhatian.** Backlog meminta S2-23 dijalankan di **staging lebih dulu**, tetapi Handover Sprint 1 §6
+> mencatat *"lingkungan staging belum tersedia"*, sedangkan impor sebelumnya sudah berjalan di produksi.
+> Status staging per hari ini **tidak dapat saya pastikan dari sesi ini** dan perlu dikonfirmasi sebelum
+> langkah 3 di bawah.
+
+---
+
+## 2. Prasyarat — harus benar **sebelum** impor dijalankan
+
+| # | Prasyarat | Keadaan | Penanggung jawab |
+| :--- | :--- | :--- | :--- |
+| 1 | Perbaikan operand impor (S2-20) ada di lingkungan tujuan | ✅ di `main` sejak PR #18 | — |
+| 2 | Pos default Pemeliharaan TM (S2-11) | ✅ di `main` sejak PR #18 | — |
+| 3 | Gaji & Biaya Umum unit ternak (S2-24) | ✅ di `main` sejak PR #18 | — |
+| 4 | **Master satuan** terisi | ❓ **belum dipastikan** — tidak ada seeder di repositori; diisi lewat `rkap:isi-master satuan --berkas=<json>`, dan berkas JSON-nya sengaja **tidak disimpan di repositori** | Pemilik produk / ADMIN |
+| 5 | **Master bahan** terisi | ❓ sama seperti (4). Tanpa ini setiap baris bahan berhenti di `ERR-IMP-10` | Pemilik produk / ADMIN |
+| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ❓ sama seperti (4). Tanpa ini kelompok tidak punya pos dan unit tidak pernah *siap* (SRS-33 syarat 7) | Pemilik produk / ADMIN |
+| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ❓ **menunggu keputusan** — lihat memo seed 6 Des §2 (Round up, Mantab, Metsul, Decis, …) | Pemilik produk |
+| 8 | Referensi sub-kategori PDO aktif | ❓ di lokal hanya 39 referensi dan **0 aturan** yang terpakai; di staging/produksi harus memakai PDO sungguhan (bukan `MCP_FAKE`) | Tim PDO / ADMIN |
+| 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ❓ wajib Manajer Keuangan di lingkungan tujuan; **tidak boleh pengguna sintetis** (ENT-02) | Pemilik produk |
+| 10 | Tahun 2027 terbuka dan versi v0 ada di lingkungan tujuan | ✅ ada di produksi menurut memo seed | — |
+| 11 | **Templat Gaji & Biaya Umum terisi (X-04)** | ⏳ dijadwalkan 14–18 Des; berkas di `DOCS/data` masih kosong | Unit KP, KP-Ternak, BN, JM, SS |
+| 12 | Jalur impor untuk unit **ternak** | ❌ **tidak ada** — lihat §5 | Keputusan pemilik produk |
+
+Prasyarat 4–9 adalah yang membuat angka di lokal tidak mewakili staging: dry run lokal menghasilkan ratusan
+`ERR-IMP-03`/`ERR-IMP-10` yang **tidak** akan muncul bila masternya terisi.
+
+---
+
+## 3. Tabel rekonsiliasi untuk disetujui (kriteria penerimaan 2)
+
+Diverifikasi ulang 8 Des 2026 dengan dry run lokal pada `main`; angkanya identik dengan Handover Sprint 2 §3C,
+dan tercakup uji acuan `ParserExcelTest`.
+
+| Unit | Pusat biaya | Baris | Total Excel | Total hitung | Selisih |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| KP | TM | 55 | 2.203.101.670 | 2.203.101.670 | 0 |
+| KP | PNN | 16 | 710.902.635 | 710.902.635 | 0 |
+| KP | ANG | 39 | 611.405.920 | 611.405.920 | 0 |
+| KP | TBM2 | 50 | 117.058.272 | 117.058.272 | 0 |
+| KP | TBM3 | 52 | 702.344.717 | 702.344.717 | 0 |
+| KP | BIB | 85 | 130.890.803 | 130.890.803 | 0 |
+| BN | TM | 47 | 594.943.080 | 591.574.590 | **−3.368.490** |
+| BN | PNN | 21 | 205.155.949 | 205.155.949 | 0 |
+| BN | ANG | 31 | 186.964.000 | 186.964.000 | 0 |
+| BN | TBM2 | 50 | 436.007.058 | 436.007.058 | 0 |
+| JM | TM | 46 | 432.621.148 | 427.210.698 | **−5.410.450** |
+| JM | PNN | 21 | 148.788.128 | 148.788.128 | 0 |
+| JM | ANG | 32 | 79.490.000 | 79.490.000 | 0 |
+| ~~KP-Ternak~~ | ~~TRN~~ | ~~10~~ | ~~257.680.000~~ | — | **tidak dapat diimpor** (§5) |
+
+**Dua selisih yang tersisa** (BN TM, JM TM) seluruhnya berasal dari empat baris *"Bahan : Dolomit"* yang sel
+Total-nya **diketik tangan** di Excel — angka yang sama (`10272700`) pada dua baris bertarif berbeda di dua
+berkas unit berbeda, sehingga tidak dapat diturunkan dari operand mana pun. Baris itu memunculkan
+`ERR-IMP-13` untuk diputuskan manusia; lihat `issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md`.
+
+Catatan teknis: total hitung TM KP sebenarnya Rp 2.203.101.671 — beda **Rp 1** dari Excel karena pembulatan
+per baris, dan dilaporkan sebagai selisih 0 setelah pembulatan. Tidak perlu tindakan.
+
+**Persetujuan pemilik produk atas tabel ini: _belum_.** Tanpa persetujuan, langkah 4 di bawah tidak dimulai.
+
+---
+
+## 4. Langkah pelaksanaan (urut)
+
+Jalankan di **staging** lebih dulu; produksi hanya setelah rekonsiliasi staging disetujui.
+
+**4.1 Dry run per unit — tanpa `--simpan`**
+
+```bash
+php artisan rkap:impor-data-sumber --sebagai=<email Manajer Keuangan> --unit=KP
+```
+
+Ulangi untuk `--unit=BN` dan `--unit=JM`. Perintah mencetak sendiri, per berkas: jumlah baris, jumlah temuan
+dan galat, tabel **Total Excel vs total hitung per pusat biaya**, dan jumlah baris yang belum punya
+sub-kategori PDO. Catat keluarannya; bandingkan dengan tabel §3.
+
+**4.2 Bersihkan batch lama yang tertahan**
+
+Tambahkan `--bersihkan` pada perintah yang sama. Ini membatalkan batch unit sasaran yang belum tersimpan
+(lima batch di §1). Data KP yang salah (TBM II, Bibitan) diganti lewat **jalur impor** — batch baru
+menggantikan baris impor lama. **Jangan** menghapus baris langsung di basis data.
+
+**4.3 Pemetaan oleh manusia — di layar Impor Excel, bukan di baris perintah**
+
+Manajer Keuangan menyelesaikan temuan `ERR-IMP-10` (bahan tidak cocok ke master) dan usulan sub-kategori PDO
+satu per satu. **Jangan memakai `--konfirmasi` untuk peringatan selisih nilai/tarif** — sejak commit
+`a131dda` opsi itu memang tidak lagi menyentuh `ERR-IMP-10/11/12/13`, dan tombol konfirmasi borongan di layar
+juga tidak. Keempatnya mengubah angka anggaran.
+
+Empat baris Dolomit (§3) akan muncul sebagai `ERR-IMP-13` dan menunggu keputusan: terima angka hitung ulang,
+atau perbaiki Excel lebih dulu.
+
+**4.4 Simpan per berkas, lalu rekonsiliasi**
+
+```bash
+php artisan rkap:impor-data-sumber --sebagai=<email> --unit=KP --simpan
+```
+
+`AlurImpor::simpan` tetap menolak batch yang masih punya galat atau peringatan yang belum dikonfirmasi —
+jadi langkah 4.3 memang harus selesai dulu. Setelah tersimpan, bandingkan total tiap pusat biaya di pohon
+anggaran dengan tabel §3; selisih yang tersisa harus dijelaskan (mis. penyeragaman harga master `ERR-IMP-12`,
+K-07) dan disetujui Manajer Keuangan.
+
+Layar **Impor Excel** kini menampilkan *Status pengisian per pusat biaya* (S2-21): dipakai untuk memastikan
+tidak ada pusat biaya yang tertinggal `kosong` atau `batch_tertunda`.
+
+**4.5 Validasi unit**
+
+Jalankan **Validasi unit** untuk KP, BN, JM (dan KP-Ternak bila §5 terselesaikan). Catat syarat SRS-33 yang
+belum terpenuhi. Kolom **Kelengkapan** di Dasbor (S2-01) memakai syarat yang sama, jadi keduanya harus sejalan.
+
+**4.6 Produksi**
+
+Hanya setelah rekonsiliasi staging disetujui pemilik produk.
+
+---
+
+## 5. Yang **tidak** tercakup dan alasannya
+
+| Bagian | Alasan |
+| :--- | :--- |
+| **Unit ternak (Ternak KP, TRN Rp 257.680.000)** | Tidak ada jalur impor Excel untuk unit ternak: `AlurImpor::unggah` hanya menerima templat `biaya_umum` untuk jenis `ternak`. Dibuka sebagai `issues/Isu_Impor_Unit_Ternak_Belum_Punya_Jalur_Excel.md` dengan tiga pilihan penyelesaian — **menunggu keputusan pemilik produk**. |
+| **Gaji & Biaya Umum** (KP, KP-Ternak, BN, JM, SS) | Templat di `DOCS/data` masih kosong; menunggu X-04 (14–18 Des). |
+| **SS** | Belum ada berkas produksi/TM; diisi lewat form. |
+| **HO** | Format templat HO belum ada (K-12); di luar cakupan Sprint 2, diisi lewat form/grid nominal. |
+
+---
+
+## 6. Ringkasan: apa yang menghalangi S2-23 hari ini
+
+1. **Persetujuan tabel rekonsiliasi §3** oleh pemilik produk — belum ada.
+2. **Status lingkungan staging** — belum dipastikan; backlog mensyaratkan staging sebelum produksi.
+3. **Master satuan/bahan/kegiatan** di lingkungan tujuan — berkas JSON-nya tidak ada di repositori.
+4. **Sembilan baris satuan tarif** (memo seed 6 Des §2) — menunggu keputusan.
+5. **Unit ternak** — menunggu keputusan atas isu di §5.
+6. **Gaji & Biaya Umum** — menunggu X-04.
+
+Butir 1–5 tidak memerlukan perubahan kode; butir 5 mungkin memerlukan satu story kecil bila pilihan (2)
+pada isu itu yang dipilih.
