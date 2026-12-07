@@ -234,7 +234,8 @@ function StatusPusatBiaya(k: { jalur: string; token: string; kedaluwarsa: () => 
         untuk {data.unit_kode}. Selama belum disimpan atau dibatalkan, angkanya belum masuk RKAP dan unit ini
         tidak pernah dihitung lengkap.{' '}
         {data.batch_tertunda.map(b => <button key={b.id} className="tautan-impor" type="button" disabled={k.sibuk}
-          onClick={() => void k.buka(b.id)}>{b.nama_berkas}</button>)}</p>}
+          onClick={() => void k.buka(b.id)}>{b.nama_berkas}</button>)
+          .flatMap((t, i) => i === 0 ? [t] : [<span key={`p${i}`}> · </span>, t])}</p>}
       <Tabel kolom={['Pusat biaya', 'Status', 'Baris', 'Total']} anak={data.pusat_biaya.map(p => <tr key={p.kode}
         className={p.status === 'kosong' || p.status === 'batch_tertunda' ? 'baris-disorot' : undefined}>
         <th scope="row">{p.nama}</th><td>{label(p)}</td>
