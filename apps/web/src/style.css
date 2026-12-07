@@ -317,3 +317,5 @@ body.presentasi-aktif { overflow: hidden; }
 /* S2-10: baris harga TBS yang dituju dari jalan pintas Dasbor / Produksi & Pendapatan. */
 .baris-disorot > th, .baris-disorot > td { background: #fff7e0; }
 .catatan-data .tautan-harga { font-weight: 600; text-decoration: underline; }
+/* S2-07: baris keadaan kosong pada pohon anggaran — ajakan mengisi, bukan angka. */
+.kosong-anggaran { color: #475569; font-size: 12.5px; }

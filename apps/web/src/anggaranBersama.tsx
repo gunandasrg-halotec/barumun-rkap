@@ -83,6 +83,29 @@ export function TautanHargaTbs({ kebun, peran }: { kebun: readonly string[]; per
       : <a href="#/kalender">Lihat {layar}</a>}</p>
 }
 
+/** Peran yang menyusun RKAP; selain ini layar penyusunan hanya dapat dibaca (FR-RKP-04). */
+export const PERAN_PENYUSUN = ['MANAJER_KEUANGAN', 'MANAJER_KEBUN']
+/** Status versi yang masih boleh disunting (SRS-11, ERR-RKP-01). */
+export const STATUS_TERBUKA = ['draf', 'dikembalikan']
+const NAMA_PERAN: Record<string, string> = {
+  ADMIN: 'Admin', MANAJER_KEUANGAN: 'Manajer Keuangan', MANAJER_KEBUN: 'Manajer Kebun',
+  DIREKTUR_OPERASIONAL: 'Direktur Operasional', DIREKTUR_KEUANGAN: 'Direktur Keuangan',
+  STAFF_KEUANGAN: 'Staf Keuangan', STAFF_PURCHASING: 'Staf Purchasing', AUDITOR: 'Auditor',
+}
+export const namaPeran = (peran: string) => NAMA_PERAN[peran] ?? peran.replaceAll('_', ' ').toLowerCase()
+
+/**
+ * S2-07, NFR-11 — alasan layar penyusunan tidak dapat disunting, dalam satu kalimat yang
+ * menyebut sebabnya: peran pengguna atau status versi. `null` berarti boleh menyunting.
+ */
+export function alasanTakDapatMenyunting(peran: string, statusVersi: string): string | null {
+  if (!PERAN_PENYUSUN.includes(peran))
+    return `Anda masuk sebagai ${namaPeran(peran)} — penyusunan dilakukan Manajer Keuangan/Manajer Kebun.`
+  if (!STATUS_TERBUKA.includes(statusVersi))
+    return `Versi sudah diajukan (${statusVersi}) — rincian hanya dapat diubah pada versi draf atau yang dikembalikan.`
+  return null
+}
+
 export function Statistik({ data, className = '' }: { data: [string, ReactNode, string?][]; className?: string }) {
   return <div className={`grid-kpi ${className}`}>{data.map(([label,nilai,catatan]) => <section key={label} className="kartu kpi-anggaran"><p>{label}</p><b>{nilai}</b>{catatan && <small>{catatan}</small>}</section>)}</div>
 }

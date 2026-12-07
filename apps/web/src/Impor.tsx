@@ -53,6 +53,8 @@ export function PanelImpor(k: Konteks) {
   const penyusun = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN'].includes(k.sesi.peran)
   return <div className="tumpuk-data impor">
     <p className="sub-impor">Unggah → validasi → hitung ulang → pratinjau → simpan</p>
+    {/* S2-07: impor adalah pengisian data awal; sesudahnya angka diubah lewat form di pohon anggaran. */}
+    <p className="catatan-data">Impor dipakai untuk data awal; perubahan selanjutnya lewat form.</p>
     <nav aria-label="Bagian impor Excel" className="tab-data">
       {[['berjalan', 'Impor berjalan'], ['riwayat', 'Riwayat impor'], ['templat', 'Templat']].map(([id, nama]) =>
         <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{nama}</button>)}

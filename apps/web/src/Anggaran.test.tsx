@@ -9,14 +9,14 @@ const ho = { ...kp, id:'ho', unit_kode:'HO', kebun_kode:'Head Office', jenis:'ho
 const ternak = { ...kp, id:'trn', unit_kode:'KP-Ternak', kebun_kode:'Kota Pinang', jenis:'ternak', kg:null, ton_ha:null, biaya:300, opex:300, capex:0, pendapatan:500, laba:200, cop_kebun:null, kelengkapan:25 }
 const proyek = { ...kp, id:'rpl', unit_kode:'RPL-27', jenis:'proyek', proyek_id:'proyek' }
 const daftar = { versi:{id:'v1',kode:'v0',status:'draf',tahun:2027}, unit:[kp,ho,ternak,proyek], total:kp }
-const setup = (rute:string, jawaban:Record<string,unknown>, kodeUnit='KP') => {
+const setup = (rute:string, jawaban:Record<string,unknown>, kodeUnit='KP', peran='MANAJER_KEUANGAN') => {
   const calls = vi.fn(async (jalur:string, init:RequestInit) => {
     const k=`${init.method || 'GET'} ${jalur.slice(7)}`
     if(!(k in jawaban)) throw new Error('Permintaan tak terduga: '+k)
     return Response.json({ success:true, data:jawaban[k] })
   })
   vi.stubGlobal('fetch',calls)
-  render(<PanelAnggaran rute={rute} kodeUnit={kodeUnit} tahun="2027" sesi={{token:'uji',unit:[],peran:'MANAJER_KEUANGAN',pengguna:{id:'uji',nama:'Uji',email:'uji@example.test'}}} kedaluwarsa={vi.fn()} />)
+  render(<PanelAnggaran rute={rute} kodeUnit={kodeUnit} tahun="2027" sesi={{token:'uji',unit:[],peran,pengguna:{id:'uji',nama:'Uji',email:'uji@example.test'}}} kedaluwarsa={vi.fn()} />)
   return calls
 }
 
@@ -37,8 +37,11 @@ it('API-21: HO hanya OPEX/CAPEX dan Ternak tanpa produksi, ton/ha, dan COP', asy
 it('API-22: pohon membuka pusat biaya dan bulan server', async () => {
   const galatReact = vi.spyOn(console, 'error')
   try {
+    // Kelompok sengaja berisi satu baris: unit yang masih kosong dibuka sendiri oleh S2-07,
+    // sehingga klik pada pusat biaya justru menutupnya.
     setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1': {
-      unit:kp,total:100,pusat_biaya:[{id:'tm',kode:'TM',nama:'Pemeliharaan TM',total:100,bulan:[100],kelompok:[{id:'kel',nama:'Kelompok uji',total:100,bulan:[100],baris:[]}]}],
+      unit:kp,total:100,pusat_biaya:[{id:'tm',kode:'TM',nama:'Pemeliharaan TM',total:100,bulan:[100],kelompok:[{id:'kel',nama:'Kelompok uji',total:100,bulan:[100],
+        baris:[{id:'baris',uraian:'Baris uji',total:100,bulan:[100]}]}]}],
     }})
     const user=userEvent.setup()
     await user.click(await screen.findByRole('button',{name:/Pemeliharaan TM/}))
@@ -110,4 +113,34 @@ it('API-26/29: membaca produksi dan WBD dari API terpisah', async () => {
   cleanup()
   setup('unit',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /proyek/proyek/wbd':{id:'proyek',nama:'Tanam Ulang Uji',total:11,kelompok:[]},'GET /referensi/subkategori':[]},'RPL-27')
   expect(await screen.findByRole('heading',{name:/WBD anggaran tanam ulang — Tanam Ulang Uji/})).toBeTruthy()
+})
+
+// S2-07, FR-RKP-04, NFR-11: jalan masuk form terlihat tanpa mencari, dan bila layar terkunci
+// pengguna diberi tahu sebabnya — peran atau status versi.
+const pohonKosong = { unit:kp, total:0, pusat_biaya:[
+  {id:'tm',kode:'TM',nama:'Pemeliharaan TM',total:0,bulan:[0],kelompok:[{id:'kel',nama:'Pemupukan',total:0,bulan:[0],baris:[]}]}] }
+
+it('S2-07: unit kosong terbuka sendiri dan tiap kelompok menawarkan form atau impor', async () => {
+  setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1':pohonKosong})
+  // Butir 2: kelompok terlihat tanpa membuka pusat biaya satu per satu.
+  expect(await screen.findByText('Pemupukan')).toBeTruthy()
+  const baris = screen.getByText(/Belum ada rincian/).closest('td')!
+  expect(within(baris).getByRole('button',{name:'＋ Tambah rincian'})).toBeTruthy()
+  expect(within(baris).getByRole('link',{name:'Impor Excel'}).getAttribute('href')).toBe('#/impor/KP')
+  expect(screen.queryByText(/Anda masuk sebagai|Versi sudah diajukan/)).toBeNull()
+})
+
+it('S2-07: peran bukan penyusun diberi tahu alasannya, tanpa tombol tambah', async () => {
+  setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1':pohonKosong}, 'KP', 'DIREKTUR_KEUANGAN')
+  expect(await screen.findByText('Anda masuk sebagai Direktur Keuangan — penyusunan dilakukan Manajer Keuangan/Manajer Kebun.')).toBeTruthy()
+  expect(await screen.findByText(/Belum ada rincian/)).toBeTruthy()
+  expect(screen.queryByRole('button',{name:'＋ Tambah rincian'})).toBeNull()
+})
+
+it('S2-07: versi yang sudah diajukan menyebut status versi sebagai alasannya', async () => {
+  const diajukan = { ...daftar, versi:{...daftar.versi, status:'diajukan'} }
+  setup('unit', {'GET /versi/v0/unit?tahun=2027':diajukan,'GET /versi/v1/unit/kp/pohon?bulan=1':pohonKosong})
+  expect(await screen.findByText(/Versi sudah diajukan \(diajukan\)/)).toBeTruthy()
+  expect(await screen.findByText(/Belum ada rincian/)).toBeTruthy()
+  expect(screen.queryByRole('button',{name:'＋ Tambah rincian'})).toBeNull()
 })

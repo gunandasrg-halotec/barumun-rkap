@@ -1,6 +1,6 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { api, GalatApi } from './api'
-import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Angka, type Konteks, type PropsAnggaran, type Unit } from './anggaranBersama'
+import { alasanTakDapatMenyunting, angka, bulan, FormAnggaran, Galat, PERAN_PENYUSUN, Statistik, STATUS_TERBUKA, useDataAnggaran, type Angka, type Konteks, type PropsAnggaran, type Unit } from './anggaranBersama'
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
 import { PanelNominalBulanan } from './NominalBulanan'
 import { TombolEkspor } from './Ekspor'
@@ -15,7 +15,7 @@ type Daftar = { versi: { id: string; kode: string; status: string; tahun: number
 // FR-RKP-01/10/11, BR-HO-01, CALC-04
 export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatVersi, kedaluwarsa }: PropsAnggaran) {
   const { data, galat, status, muat } = useDataAnggaran<Daftar>(`/versi/${encodeURIComponent(versi)}/unit?tahun=${tahun}`, sesi.token, kedaluwarsa)
-  const penyusun = ['MANAJER_KEUANGAN','MANAJER_KEBUN'].includes(sesi.peran)
+  const penyusun = PERAN_PENYUSUN.includes(sesi.peran)
   if (!data) {
     if (status === 404) return <section className="kartu tumpuk-data">
       <h2>RKAP {tahun} belum dibuka</h2>
@@ -31,7 +31,9 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
   const unitTampil = rute === 'umum' ? data.unit.filter(u => ['kebun', 'ternak'].includes(u.jenis))
     : rute === 'produksi' ? data.unit.filter(u => u.jenis === 'kebun') : data.unit
   const unit = unitTampil.find(cocok) ?? unitTampil[0]
-  const editable = penyusun && ['draf','dikembalikan'].includes(data.versi.status)
+  const editable = penyusun && STATUS_TERBUKA.includes(data.versi.status)
+  // S2-07, NFR-11: bila layar hanya dapat dibaca, pengguna diberi tahu sebabnya.
+  const alasanKunci = alasanTakDapatMenyunting(sesi.peran, data.versi.status)
   const konteks = unit ? { token:sesi.token, kedaluwarsa, versi:data.versi.id, unit, tahun, bolehUbah:editable, peran:sesi.peran } : undefined
   if (rute === 'rkap') return <div className="tumpuk-data anggaran">
     <section className="kartu">
@@ -54,7 +56,7 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     </nav>
     {rute === 'unit' && unit.jenis === 'kebun' && <TombolEkspor key={`ekspor:${unit.id}`} laporan="rkap-unit"
       parameter={{ tahun: Number(tahun), versi: data.versi.id, unit: unit.unit_kode }} token={sesi.token} kedaluwarsa={kedaluwarsa} />}
-    {rute === 'unit' ? unit.jenis === 'proyek' ? <PanelWbd key={unit.id} {...konteks} /> : <PanelPohon key={unit.id} {...konteks} muatRingkasan={muat} />
+    {rute === 'unit' ? unit.jenis === 'proyek' ? <PanelWbd key={unit.id} {...konteks} /> : <PanelPohon key={unit.id} {...konteks} muatRingkasan={muat} alasanKunci={alasanKunci} />
       : <PanelModul key={`${rute}:${unit.id}`} rute={rute} {...konteks} />}
   </div>
 }
@@ -79,7 +81,7 @@ type Temuan = { kode: string; pesan: string; tingkat: string }
 type Validasi = { status_siap: string; temuan: Temuan[] }
 
 // API-22..24/30, FR-RKP-02/03/04/05/06/12
-function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
+function PanelPohon(k: Konteks & { muatRingkasan: () => void; alasanKunci: string | null }) {
   const jalur = `/versi/${k.versi}/unit/${k.unit.id}`
   const { data, galat, muat } = useDataAnggaran<Pohon>(`${jalur}/pohon?bulan=1`, k.token, k.kedaluwarsa)
   const [bulanAktif, setBulanAktif] = useState(false)
@@ -96,6 +98,11 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
   }
   const sel = (r: Ringkas) => <><td className="angka-anggaran">{angka(r.total,true)}</td>{bulanAktif && bulan.map((b,i)=><td key={b} className="angka-anggaran">{angka(r.bulan[i],true)}</td>)}</>
   const kebun = k.unit.jenis === 'kebun'
+  const lebarBaris = bulanAktif ? 14 : 2
+  // S2-07: unit yang belum punya satu pun rincian dibuka seluruhnya, supaya tombol tambah
+  // terlihat tanpa harus membuka pusat biaya satu per satu.
+  const kosong = data ? !data.pusat_biaya.some(p => p.kelompok.some(g => g.baris.length > 0)) : false
+  useEffect(() => { if (data && kosong) setTerbuka(data.pusat_biaya.map(p => p.id)) }, [data, kosong])
   const kpi: Parameters<typeof Statistik>[0]['data'] = [
     [`Total biaya ${k.unit.unit_kode}`, angka(data?.total ?? k.unit.biaya, true),
       data && `${data.pusat_biaya.filter(p => p.kelompok.some(g => g.baris.length > 0)).length} dari ${data.pusat_biaya.length} pusat biaya terisi`],
@@ -117,7 +124,9 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
         <label className="kontrol"><input type="checkbox" checked={bulanAktif} onChange={e=>setBulanAktif(e.target.checked)} /> Tampilkan 12 bulan</label>
       </div></div>
       <Galat pesan={galat || pesan} />
-      {validasi && <div className="catatan-data" role="status"><b>{validasi.status_siap}</b><ul>{validasi.temuan.map((t,i)=><li key={i}>{t.kode}: {t.pesan}</li>)}</ul></div>}
+      {/* S2-07, NFR-11: sebab layar ini hanya dapat dibaca. */}
+      {k.alasanKunci && <p className="catatan-data">{k.alasanKunci}</p>}
+      {validasi &&<div className="catatan-data" role="status"><b>{validasi.status_siap}</b><ul>{validasi.temuan.map((t,i)=><li key={i}>{t.kode}: {t.pesan}</li>)}</ul></div>}
       {!data && !galat && <p role="status">Memuat pohon anggaran…</p>}
       {data && <div className="tabel-data"><table><thead><tr><th>Pusat biaya / kelompok kegiatan</th><th>Total setahun</th>{bulanAktif && bulan.map(b=><th key={b}>{b}</th>)}</tr></thead><tbody>
         {data.pusat_biaya.map(p=><Fragment key={p.id}>
@@ -128,6 +137,10 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
               {nominal===p.kode ? 'Tutup nominal bulanan' : 'Isi nominal bulanan'}</button></td></tr>}
           {terbuka.includes(p.id) && !PUSAT_NOMINAL.includes(p.kode) && p.kelompok.map(g=><Fragment key={g.id}>
             <tr><th>{g.nama} {k.bolehUbah && <button className="tombol-data" type="button" onClick={()=>setDetail({kelompok:g})}>＋ Rincian</button>}</th>{sel(g)}</tr>
+            {/* S2-07: kelompok kosong menyebutkan dua jalan masuknya data — form dan impor data awal. */}
+            {g.baris.length === 0 && <tr><td className="anak-anggaran kosong-anggaran" colSpan={lebarBaris}>Belum ada rincian —{' '}
+              {k.bolehUbah && <><button className="tombol-data" type="button" onClick={()=>setDetail({kelompok:g})}>＋ Tambah rincian</button> atau{' '}</>}
+              {k.unit.jenis === 'kebun' ? <a className="tautan-anggaran" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Impor Excel</a> : 'Impor Excel'} untuk data awal.</td></tr>}
             {g.baris.map(b=><tr key={b.id}><td className="anak-anggaran"><button className="tautan-anggaran" type="button" onClick={()=>setDetail({kelompok:g,id:b.id})}>{b.uraian}</button></td>{sel(b)}</tr>)}
           </Fragment>)}
         </Fragment>)}
