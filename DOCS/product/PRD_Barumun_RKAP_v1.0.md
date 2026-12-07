@@ -458,7 +458,7 @@ Arah sebaliknya (PDO memerlukan pagu dari RKAP) disediakan RKAP sebagai MCP serv
 | NFR-08 | Tampilan nyaman di laptop; tampilan baca di tablet. |
 | NFR-11 | **Menu utama** dikelompokkan menurut fungsi: **Overview** (Dasbor, Anggaran Tahunan, Anggaran per Unit/Kebun, Anggaran & Realisasi) → **Penyusunan** (Draft RKAP, Produksi & Pendapatan, Impor Excel, Persetujuan) → **Pengendalian** (Serapan vs PDO, Pemetaan Sub-kategori PDO) → **Data Dasar**. Layar *Draft RKAP* adalah daftar unit RKAP FR-RKP-01. |
 | NFR-12 | **Menu vertikal (sidebar) dapat disembunyikan dan ditampilkan kembali** lewat tombol ☰ di bilah atas atau pintasan Ctrl/⌘ + B, agar area kerja (tabel lebar, mode Presentasi) mendapat ruang penuh; pilihan diingat per pengguna di peramban. |
-| NFR-09 | **Keselarasan dokumen–kode**: setiap perubahan perilaku dimulai dari `issues/` → revisi PRD/Mockup/SRS → kode; kode merujuk kode FR/BR yang diimplementasikan. |
+| NFR-09 | **Keselarasan dokumen–kode (K-40)**: mockup adalah acuan utama. Setiap perubahan perilaku dimulai dari `issues/`/backlog → **revisi mockup → PRD & SRS disesuaikan mengikuti mockup** → kode (oleh Claude Code); bila mockup dan PRD/SRS berbeda, PRD/SRS yang diselaraskan. Kode merujuk kode FR/BR yang diimplementasikan. |
 
 ## 12. Isu terbuka
 
@@ -518,6 +518,7 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-07 | **K-40**: NFR-09 — mockup acuan utama; alur perubahan menjadi revisi mockup → PRD & SRS menyesuaikan → kode oleh Claude Code. |
 | 1.0 | 2026-12-06 | **K-39**: FR-PDO-06 layar *Pemetaan Sub-kategori PDO* (Manajer Keuangan) dan BR-PGU-05 — menyambungkan sub-kategori PDO ke anggaran pada versi *Berlaku* tanpa revisi, dengan nilai anggaran dijaga tetap. Menu Pengendalian (NFR-11) bertambah satu layar. Melengkapi pilihan **blokir** untuk FR-PDO-05. |
 | 1.0 | 2026-12-06 | **K-38** (menutup X-04, mengganti K-08): kebun = lokasi fisik yang punya anggaran sendiri; kesamaan pengelola tidak membentuk kebun. Janji Matogu menjadi kebun tersendiri, `KP-Ternak` masuk Kebun Kota Pinang. Definisi Kebun & Unit (§5), FR-LAP-07 (filter & rincian per unit), FR-LAP-08 (tab Excel per kebun), §10 butir 6 disunting di tempat. Harga satuan (K-07/BR-HRG-01/02) dan harga TBS (K-18/BR-PND-01) tidak berubah rumusannya, tetapi kini BN dan JM masing-masing punya angkanya sendiri. |
 | 1.0 | 2026-12-04 | FR-PDO-02, FR-LAP-02: angka **yang ditransfer** (HO ke kebun) ditambahkan di antara pengajuan dan realisasi PDO pada Serapan vs PDO. |

@@ -15,7 +15,7 @@ barumun-rkap/      ← repo GitHub gunandasrg-halotec/barumun-rkap
 
 ---
 
-## 1. Alur dokumen utama: PRD → Mockup → SRS
+## 1. Alur dokumen utama: Mockup → PRD → SRS (mockup acuan utama, K-40)
 
 | Tahap | Folder | Keluaran | Disetujui oleh |
 | :--- | :--- | :--- | :--- |
@@ -23,8 +23,9 @@ barumun-rkap/      ← repo GitHub gunandasrg-halotec/barumun-rkap
 | 2. Mockup | `design/mockup/` | Tampilan normatif tiap layar yang ditelusuri ke `FR-` di PRD | Arsitek + klien |
 | 3. SRS | `specs/` | Spesifikasi teknis: entitas (`ENT-`), API (`API-`), galat (`ERR-`), aturan validasi | Arsitek / BA (PT Halotec) |
 
-SRS diturunkan dari PRD **dan** mockup yang telah disetujui. Perubahan pada salah satunya mengikuti
-alur di §3 butir 5.
+**Mockup adalah acuan utama (K-40).** Perubahan perilaku atau tampilan dimulai dari mockup; PRD dan SRS
+kemudian disesuaikan mengikuti mockup. Bila berbeda, PRD/SRS yang diselaraskan ke mockup. SRS tetap memuat detail
+teknis yang tidak tergambar di mockup. Alur lengkap di §3 butir 5.
 
 ## 2. Struktur folder
 
@@ -66,9 +67,12 @@ alur di §3 butir 5.
    | `handover/`, `guides/` | tim penulis | menambah berkas miliknya |
    | `komersial/` | BD / PM | tidak menyunting |
 
-5. **Alur perubahan kontrak.** Temuan penyimpangan → berkas baru di `issues/` (templat
-   `templates/ISSUE.md`) → keputusan → catatan di `decisions/` (bila perlu) → revisi PRD/mockup/SRS
-   naik versi → isu ditandai ditutup dengan merujuk versi baru.
+5. **Alur perubahan (K-40).** Temuan → backlog sprint dan/atau berkas baru di `issues/` (templat
+   `templates/ISSUE.md`) → keputusan → catatan di `decisions/` (bila perlu) → **ubah mockup → sesuaikan PRD
+   dan SRS** (disunting di tempat; versi naik hanya atas instruksi pemilik produk, K-16) → persetujuan pemilik
+   produk → implementasi oleh Claude Code → isu ditandai ditutup dengan merujuk revisi dokumen.
+   Sesi perencanaan (Claude chat / Cowork, peran arsitek) mengerjakan sampai persetujuan dan hanya boleh
+   menyunting kode mockup; kode aplikasi hanya dikerjakan Claude Code.
 6. **Penamaan berkas.**
    - PRD/SRS: `PRD_Barumun_RKAP_v<maj>.<min>.md`, `SRS_Barumun_RKAP_v<maj>.<min>.md`,
      `SRS_Penyempurnaan_PDO_v<maj>.<min>.md`, `SRS_Tool_MCP_<Aplikasi>_v<maj>.<min>.md`.

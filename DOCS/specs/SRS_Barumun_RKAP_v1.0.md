@@ -14,8 +14,10 @@
 > `ERR-<GRUP>-<nn>` kode galat, `JOB-<nn>` tugas latar. Kode PRD (`FR-`, `BR-`, `NFR-`, `IS-`, `K-`) dirujuk apa adanya.
 > Kode tidak dinomori ulang di revisi berikutnya (README §3 butir 8).
 >
-> **Aturan keselarasan (NFR-09).** Kode program merujuk kode `FR-/BR-/CALC-/API-` yang diimplementasikan (komentar atau
-> nama test). Perilaku yang tidak tertulis di PRD/SRS tidak boleh dibuat di kode; temuan ditulis di `issues/` lebih dulu.
+> **Aturan keselarasan (NFR-09, K-40).** Mockup adalah acuan utama: perubahan dimulai dari mockup, lalu PRD dan SRS ini
+> disesuaikan mengikutinya. Bila SRS dan mockup berbeda, SRS diselaraskan ke mockup (SRS tetap acuan detail teknis yang
+> tidak tergambar di mockup). Kode program merujuk kode `FR-/BR-/CALC-/API-` yang diimplementasikan (komentar atau
+> nama test). Perilaku yang tidak tertulis di mockup/PRD/SRS tidak boleh dibuat di kode; temuan ditulis di `issues/` lebih dulu.
 
 ---
 
@@ -692,7 +694,7 @@ berbeda dari norma.
 | NFR-06 | SRS-23; di sisi PDO: batas waktu & mode "anggaran tidak tersedia" (SRS PDO) |
 | NFR-07 | SRS-29, JOB-01 |
 | NFR-08 | Tata letak mockup; tabel lebar dengan kolom pertama lengket dan gulir horizontal |
-| NFR-09 | Aturan keselarasan di kepala dokumen; PR wajib mencantumkan kode FR/BR/API yang diubah |
+| NFR-09 | Aturan keselarasan di kepala dokumen (mockup acuan utama, K-40); PR wajib mencantumkan kode FR/BR/API yang diubah |
 | NFR-10 | SRS-20/22, ENT-31, `meta.sumber_basi` |
 
 **SRS-35 — Keamanan.** HTTPS saja; token MCP & kredensial akun layanan hanya di `.env` server; rate limit login
@@ -807,6 +809,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
+| 1.0 | 2026-12-07 | **K-40**: aturan keselarasan & NFR-09 — mockup acuan utama; SRS disesuaikan mengikuti mockup. |
 | 1.0 | 2026-12-06 | **K-39**: layar Pemetaan Sub-kategori PDO — API-33/34/35, SRS-38, CALC-11, `ERR-PMT-01..03`. Manajer Keuangan dapat memindahkan `subkategori_ref` baris anggaran pada versi *Berlaku* tanpa revisi; nilai anggaran dijaga tetap (BR-PGU-05). |
 | 1.0 | 2026-12-06 | **K-38** (kebun = lokasi fisik yang beranggaran sendiri): SRS-30/API-63 — `kebun:BNG` tidak lagi ada; kebun ber-unit jamak hanya KP (KP, KP-Ternak) dan SS (SS, SS-RPL); BN dan JM kebun terpisah. Tidak ada perubahan skema: `harga_satuan`, `asumsi_tahunan`, dan `rkap_unit.kebun_kode` sudah berkunci pada `kebun_kode` yang dibaca dari `estates` PDO. |
 | 1.0 | 2026-12-02 | K-34: API-63/SRS-30 filter `unit:<kode>` — anggaran & realisasi BN dan JM terpisah. |

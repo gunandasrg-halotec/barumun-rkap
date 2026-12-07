@@ -293,3 +293,27 @@ Yang **tidak** berubah, dan menjadi batas tindakan ini (BR-PGU-05):
 
 → PRD FR-PDO-06, BR-PGU-05; mockup layar *Pemetaan Sub-kategori PDO*; SRS RKAP (API & layar baru, ENT-07 pada
 versi Berlaku, CALC pagu dihitung ulang).
+
+## Keputusan lanjutan (2026-12-07)
+
+**K-40 — Mockup menjadi acuan utama; sesi perencanaan terpisah dari sesi coding (2026-12-07).**
+
+Ditetapkan pemilik produk.
+
+1. **Mockup leading.** Setiap perubahan perilaku atau tampilan dimulai dari **mockup**
+   (`design/mockup/index.html`), lalu **PRD dan SRS disesuaikan mengikuti mockup**. Bila mockup dan PRD/SRS
+   berbeda, PRD/SRS yang diselaraskan ke mockup. SRS tetap menjadi acuan detail teknis yang tidak tergambar di
+   mockup (entitas, API, galat, rumus), tetapi tidak boleh bertentangan dengan mockup.
+2. **Sesi perencanaan (Claude chat / Cowork) = arsitek, bukan coding.** Sesi ini menganalisis, mencatat temuan
+   ke backlog dan `issues/`, menyunting **mockup**, lalu menyelaraskan PRD/SRS. Sesi ini tidak mengubah kode
+   aplikasi (`apps/`, `infra/`, CI). Satu-satunya kode yang boleh disunting sesi perencanaan adalah kode mockup.
+3. **Coding aplikasi hanya oleh Claude Code** di repo `barumun-rkap`, mengikuti mockup, PRD, SRS, dan backlog
+   yang telah disetujui pemilik produk.
+4. Temuan yang muncul dalam diskusi dicatat ke **backlog sprint**, tidak langsung diperbaiki.
+
+Alur baru: temuan → backlog + `issues/` → **ubah mockup → sesuaikan PRD & SRS** → persetujuan pemilik produk →
+Claude Code → review PR.
+
+→ Mengganti urutan "PRD → Mockup → SRS" (`DOCS/CLAUDE.md` butir 2, `README.md` §1 & §3 butir 5) dan NFR-09
+"`issues/` → revisi PRD/Mockup/SRS → kode". Disunting di tempat: PRD NFR-09, SRS (aturan keselarasan & NFR-09),
+`DOCS/CLAUDE.md`, `DOCS/README.md`, panduan agen, `AGENTS.md`, `README.md` repo. Versi tidak naik (K-16).

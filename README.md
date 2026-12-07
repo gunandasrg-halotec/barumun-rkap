@@ -24,7 +24,8 @@ barumun-rkap/
 | Mockup | `DOCS/design/mockup/index.html` |
 | Panduan pengembangan (prompt agen) | `DOCS/guides/Prompt_Codex_Pengembangan_RKAP.md` |
 
-Aturan keselarasan: setiap perubahan perilaku dimulai dari `DOCS/issues/` → revisi PRD/mockup/SRS → kode (NFR-09).
+Aturan keselarasan (NFR-09, K-40): mockup acuan utama — setiap perubahan perilaku dimulai dari `DOCS/issues/`/backlog →
+revisi **mockup → PRD & SRS menyesuaikan** → kode oleh Claude Code. Sesi perencanaan (arsitek) tidak mengubah kode aplikasi.
 
 ## Menjalankan Fase 0
 
