@@ -37,10 +37,14 @@ final class AlurImpor
                 $konteks = KonteksRkap::unit($request, $versi, $unit, true);
                 $jenis = $request->input('jenis_templat');
                 $this->izinImpor($request, $konteks, $jenis);
-                // S2-24, K-41: templat Gaji & Biaya Umum juga berlaku untuk unit ternak;
-                // templat kebun lainnya tetap hanya untuk unit kebun (SRS-09).
+                // S2-24, K-41: templat Gaji & Biaya Umum juga berlaku untuk unit ternak.
+                // S2-23: begitu pula workbook 2027, yang lembar "Ternak"-nya memetakan ke pusat
+                // biaya TRN. Baris lembar kebun yang ikut terbawa tetap tertolak satu per satu
+                // oleh ERR-IMP-01 "Pusat biaya tidak sesuai dengan unit tujuan" di
+                // `PengolahanImpor::pratinjau`, karena unit ternak tidak punya pusat biaya itu.
+                // Templat teknis lain (tm, tbm, bibitan, …) tetap hanya untuk unit kebun (SRS-09).
                 abort_unless($konteks->jenis === 'kebun'
-                    || ($jenis === 'biaya_umum' && $konteks->jenis === 'ternak'), 422);
+                    || (in_array($jenis, ['biaya_umum', 'excel_kebun_2027'], true) && $konteks->jenis === 'ternak'), 422);
                 $oleh = $request->user()->pdo_user_id;
                 $kolom = KonteksRkap::kolom($oleh);
                 $hash = hash_file('sha256', $berkas->getRealPath());

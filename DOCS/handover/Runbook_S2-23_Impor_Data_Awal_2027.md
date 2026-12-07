@@ -48,7 +48,7 @@ yang membuat kelengkapan KP 0% (S2-21).
 | 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ❓ wajib Manajer Keuangan di lingkungan tujuan; **tidak boleh pengguna sintetis** (ENT-02) | Pemilik produk |
 | 10 | Tahun 2027 terbuka dan versi v0 ada di lingkungan tujuan | ✅ ada di produksi menurut memo seed | — |
 | 11 | **Templat Gaji & Biaya Umum terisi (X-04)** | ⏳ dijadwalkan 14–18 Des; berkas di `DOCS/data` masih kosong | Unit KP, KP-Ternak, BN, JM, SS |
-| 12 | Jalur impor untuk unit **ternak** | ❌ **tidak ada** — lihat §5 | Keputusan pemilik produk |
+| 12 | Jalur impor untuk unit **ternak** | ✅ **selesai 8 Des** — `excel_kebun_2027` kini diterima unit ternak; lihat `issues/Isu_Impor_Unit_Ternak_Belum_Punya_Jalur_Excel.md` §Keputusan | — |
 
 Prasyarat 4–9 adalah yang membuat angka di lokal tidak mewakili staging: dry run lokal menghasilkan ratusan
 `ERR-IMP-03`/`ERR-IMP-10` yang **tidak** akan muncul bila masternya terisi.
@@ -75,7 +75,7 @@ dan tercakup uji acuan `ParserExcelTest`.
 | JM | TM | 46 | 432.621.148 | 427.210.698 | **−5.410.450** |
 | JM | PNN | 21 | 148.788.128 | 148.788.128 | 0 |
 | JM | ANG | 32 | 79.490.000 | 79.490.000 | 0 |
-| ~~KP-Ternak~~ | ~~TRN~~ | ~~10~~ | ~~257.680.000~~ | — | **tidak dapat diimpor** (§5) |
+| KP-Ternak | TRN | 10 | 257.680.000 | 257.680.000 | 0 |
 
 **Dua selisih yang tersisa** (BN TM, JM TM) seluruhnya berasal dari empat baris *"Bahan : Dolomit"* yang sel
 Total-nya **diketik tangan** di Excel — angka yang sama (`10272700`) pada dua baris bertarif berbeda di dua
@@ -99,7 +99,7 @@ Jalankan di **staging** lebih dulu; produksi hanya setelah rekonsiliasi staging 
 php artisan rkap:impor-data-sumber --sebagai=<email Manajer Keuangan> --unit=KP
 ```
 
-Ulangi untuk `--unit=BN` dan `--unit=JM`. Perintah mencetak sendiri, per berkas: jumlah baris, jumlah temuan
+Ulangi untuk `--unit=BN`, `--unit=JM`, dan `--unit=KP-TERNAK`. Perintah mencetak sendiri, per berkas: jumlah baris, jumlah temuan
 dan galat, tabel **Total Excel vs total hitung per pusat biaya**, dan jumlah baris yang belum punya
 sub-kategori PDO. Catat keluarannya; bandingkan dengan tabel §3.
 
@@ -148,7 +148,7 @@ Hanya setelah rekonsiliasi staging disetujui pemilik produk.
 
 | Bagian | Alasan |
 | :--- | :--- |
-| **Unit ternak (Ternak KP, TRN Rp 257.680.000)** | Tidak ada jalur impor Excel untuk unit ternak: `AlurImpor::unggah` hanya menerima templat `biaya_umum` untuk jenis `ternak`. Dibuka sebagai `issues/Isu_Impor_Unit_Ternak_Belum_Punya_Jalur_Excel.md` dengan tiga pilihan penyelesaian — **menunggu keputusan pemilik produk**. |
+| ~~Unit ternak (Ternak KP)~~ | **Sudah tercakup sejak 8 Des.** `AlurImpor::unggah` menerima `excel_kebun_2027` untuk unit ternak, dan `rkap:impor-data-sumber` tidak lagi melewatinya. Jalankan dengan `--unit=KP-TERNAK` seperti unit lain. |
 | **Gaji & Biaya Umum** (KP, KP-Ternak, BN, JM, SS) | Templat di `DOCS/data` masih kosong; menunggu X-04 (14–18 Des). |
 | **SS** | Belum ada berkas produksi/TM; diisi lewat form. |
 | **HO** | Format templat HO belum ada (K-12); di luar cakupan Sprint 2, diisi lewat form/grid nominal. |
@@ -161,8 +161,7 @@ Hanya setelah rekonsiliasi staging disetujui pemilik produk.
 2. **Status lingkungan staging** — belum dipastikan; backlog mensyaratkan staging sebelum produksi.
 3. **Master satuan/bahan/kegiatan** di lingkungan tujuan — berkas JSON-nya tidak ada di repositori.
 4. **Sembilan baris satuan tarif** (memo seed 6 Des §2) — menunggu keputusan.
-5. **Unit ternak** — menunggu keputusan atas isu di §5.
-6. **Gaji & Biaya Umum** — menunggu X-04.
+5. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
-Butir 1–5 tidak memerlukan perubahan kode; butir 5 mungkin memerlukan satu story kecil bila pilihan (2)
-pada isu itu yang dipilih.
+Tidak satu pun memerlukan perubahan kode lagi. Penghalang yang sebelumnya tercatat sebagai butir 5 —
+tidak adanya jalur impor untuk unit ternak — **sudah selesai 8 Des** dan dapat dicoret.

@@ -532,11 +532,11 @@ final class ImporDataSumber extends Command
 
                 continue;
             }
-            // AlurImpor::unggah menolak unit selain jenis `kebun` (422). Unit ternak dan HO
-            // karena itu belum punya jalur impor Excel sama sekali — dilewati dengan alasan
-            // yang disebutkan, bukan dibiarkan gagal tanpa pesan.
-            if ($baris->jenis !== 'kebun') {
-                $this->warn("Unit {$kode} berjenis {$baris->jenis}; impor Excel hanya untuk unit kebun. Dilewati: {$berkas}");
+            // S2-23: workbook 2027 berlaku untuk unit kebun dan ternak (lembar "Ternak" → TRN).
+            // AlurImpor::unggah masih menolak jenis unit lain (422); unit HO belum punya templat
+            // sama sekali (K-12) — dilewati dengan alasan yang disebutkan, bukan gagal tanpa pesan.
+            if (! in_array($baris->jenis, ['kebun', 'ternak'], true)) {
+                $this->warn("Unit {$kode} berjenis {$baris->jenis}; impor Excel hanya untuk unit kebun dan ternak. Dilewati: {$berkas}");
 
                 continue;
             }
