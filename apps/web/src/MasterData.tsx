@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { KalenderKerja, lintasUnit, useData, useSimpan, StatusData, Tabel, type Konteks, type Referensi } from './DataDasar'
 import { formatAngka, formatRupiah, nilaiIsian } from './format'
+import { kebunPenghasilTbs, penghasilTbs } from './unit'
 
 type Nilai = string | number
 type Satuan = { id: string; kode: string; nama: string; sinonim: string[] }
@@ -9,7 +10,9 @@ type Kegiatan = { id: string; kode: string; nama: string; satuan_basis: string; 
 type Subkategori = { id: string; name: string; category: { name: string } }
 type Harga = { bahan_id: string; satuan_kode: string; harga: Nilai; sumber: string; catatan?: string }
 type Norma = { id: string; unit_ref: string; blok_ref?: string; bahan_id?: string; kegiatan_id?: string; semester: number; dosis: Nilai; satuan: string; sumber: string }
-type Asumsi = { id: string; kunci: string; kebun_kode?: string; nilai: Nilai; satuan: string }
+// S2-10: jejak penetapan dari audit (API-16).
+type Asumsi = { id: string; kunci: string; kebun_kode?: string; nilai: Nilai; satuan: string
+  ditetapkan_oleh?: string | null; ditetapkan_pada?: string | null }
 
 const rp = (nilai: Nilai) => {
   const pecahan = /^(\d+)(?:\.(\d+))?$/.exec(String(nilai))
@@ -225,14 +228,8 @@ function HargaKebun({ konteks, refs, bahan, satuan }: { konteks: Konteks; refs: 
   </>
 }
 
-const asumsiUmum = [
-  { kunci: 'umk', nama: 'UMK dasar (Rp)', satuan: 'Rp' },
-  { kunci: 'kenaikan_upah', nama: 'Kenaikan upah (%)', satuan: 'persen' },
-  { kunci: 'faktor_upah_mandor', nama: 'Faktor upah mandor', satuan: 'faktor' },
-]
-
-// FR-DAT-08/09, API-15/16
-export function PanelKalender(konteks: Konteks) {
+// FR-DAT-08/09, API-15/16; S2-10: `kodeKebun` membuka layar ini pada isian harga satu kebun.
+export function PanelKalender({ kodeKebun, ...konteks }: Konteks & { kodeKebun?: string }) {
   const refs = useData<Referensi>('/referensi/unit', konteks)
   const [pilihan, pilih] = useState('')
   const units = refs.data?.unit.filter(u => u.is_active) ?? []
@@ -241,7 +238,9 @@ export function PanelKalender(konteks: Konteks) {
   const data = useData<Asumsi[]>(jalur, konteks)
   const simpan = useSimpan(konteks, data.muatUlang)
   const boleh = konteks.sesi.peran === 'MANAJER_KEUANGAN'
-  const nilai = (kunci: string, kebun?: string) => data.data?.find(a => a.kunci === kunci && (!kebun || a.kebun_kode === kebun))?.nilai
+  const kebunTbs = (refs.data?.kebun ?? []).filter(kebunPenghasilTbs)
+  const asumsi = (kunci: string, kebun?: string) => data.data?.find(a => a.kunci === kunci && (!kebun || a.kebun_kode === kebun))
+  const nilai = (kunci: string, kebun?: string) => asumsi(kunci, kebun)?.nilai
   return <div className="tumpuk-data">
     <StatusData {...refs} />
     <label>Unit kalender <select value={unit?.id ?? ''} onChange={e => pilih(e.target.value)}>
@@ -252,27 +251,40 @@ export function PanelKalender(konteks: Konteks) {
         <StatusData {...data} /><StatusData galat={simpan.galat} />{simpan.pesan && <p role="status">{simpan.pesan}</p>}
         {data.data && <>
           <h3 className="mt-3 font-semibold">Harga TBS {konteks.tahun} (Rp/kg) — satu angka per kebun</h3>
-          {refs.data?.kebun.length ? <Tabel nama="Asumsi harga TBS" kolom={['Kebun', 'Unit', 'Harga TBS']} anak={refs.data.kebun.map(k =>
-            <tr key={k.id}><th scope="row">{k.name}</th><td>{k.units.map(u => u.code).join(', ')}</td>
+          {/* S2-15: hanya kebun yang punya unit penghasil TBS — bukan HO, ternak, atau proyek tanam ulang. */}
+          {kebunTbs.length ? <Tabel nama="Asumsi harga TBS" kolom={['Kebun', 'Unit', 'Harga TBS', 'Ditetapkan']} anak={kebunTbs.map(k =>
+            <tr key={k.id} className={k.code === kodeKebun ? 'baris-disorot' : undefined}>
+              <th scope="row">{k.name}</th><td>{k.units.filter(u => penghasilTbs(u.code)).map(u => u.code).join(', ')}</td>
               <td><NilaiAsumsi key={`${k.code}:${data.versi}`} judul={`Harga TBS ${k.name}`} nilai={nilai('harga_tbs', k.code)}
-                boleh={boleh} sibuk={simpan.sibuk} rupiah satuan="kg"
-                kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: 'harga_tbs', kebun_kode: k.code, nilai, satuan: 'Rp/kg' })} /></td></tr>
-          )} /> : <p>Belum ada kebun dalam cakupan.</p>}
-          <div className="mt-4 grid gap-3">{asumsiUmum.map(a => <NilaiAsumsi key={`${a.kunci}:${data.versi}`} judul={a.nama}
-            nilai={nilai(a.kunci)} boleh={boleh} sibuk={simpan.sibuk} rupiah={a.kunci === 'umk'}
-            kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: a.kunci, nilai, satuan: a.satuan })} />)}</div>
+                boleh={boleh} sibuk={simpan.sibuk} rupiah satuan="kg" fokus={k.code === kodeKebun}
+                kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: 'harga_tbs', kebun_kode: k.code, nilai, satuan: 'Rp/kg' })} /></td>
+              {/* S2-10: siapa dan kapan menetapkan, dari audit. */}
+              <td>{jejak(asumsi('harga_tbs', k.code))}</td></tr>
+          )} /> : <p>Belum ada kebun penghasil TBS dalam cakupan.</p>}
           <p className="mt-3">Upah HK dan tarif pekerjaan dibaca dari Aplikasi Panen per unit.</p>
+          {/* S2-18, K-43: UMK, faktor upah mandor, dan kenaikan upah tidak lagi diisi di RKAP. */}
+          <p className="catatan-data mt-2">UMK, faktor upah mandor, dan kenaikan upah <b>tidak diisi di RKAP</b>:
+            dihitung di kertas kerja (Excel); yang masuk ke RKAP adalah <b>angka hasilnya</b> sebagai tarif baris rincian.</p>
         </>}
       </section>
     </div>
   </div>
 }
 
-function NilaiAsumsi({ judul, nilai, boleh, sibuk, rupiah, satuan, kirim }: { judul: string; nilai?: Nilai; boleh: boolean; sibuk: boolean; rupiah?: boolean; satuan?: string; kirim: (nilai: string) => void }) {
-  if (!boleh) return <div><span>{judul}: </span><b>{nilai == null ? 'Belum diisi' : rupiah ? rp(nilai) : angka(nilai)}</b></div>
+// S2-10: jejak penetapan dari audit; kosong selama belum pernah ditetapkan.
+function jejak(a?: Asumsi) {
+  if (!a?.ditetapkan_oleh && !a?.ditetapkan_pada) return <span className="sub-dasbor">Belum ditetapkan</span>
+  const tanggal = a.ditetapkan_pada ? new Date(a.ditetapkan_pada).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : null
+  return <span className="sub-dasbor">{a.ditetapkan_oleh ?? 'Manajer Keuangan'}{tanggal ? ` · ${tanggal}` : ''}</span>
+}
+
+function NilaiAsumsi({ judul, nilai, boleh, sibuk, rupiah, satuan, fokus, kirim }: { judul: string; nilai?: Nilai; boleh: boolean; sibuk: boolean; rupiah?: boolean; satuan?: string; fokus?: boolean; kirim: (nilai: string) => void }) {
+  // S2-10: peran selain Manajer Keuangan hanya melihat angka dan keterangan penetapnya.
+  if (!boleh) return <div><span>{judul}: </span><b>{nilai == null ? 'Belum diisi' : rupiah ? rp(nilai) : angka(nilai)}</b>
+    <small className="sub-dasbor"> Ditetapkan Manajer Keuangan</small></div>
   // S2-16: isian memakai nilai tanpa nol di belakang koma; nilai Rupiah ditampilkan terformat di sebelahnya.
   return <form className="flex flex-wrap items-end gap-2" onSubmit={event => { event.preventDefault(); kirim(teks(new FormData(event.currentTarget), 'nilai')) }}>
-    <label className="grid gap-1">{judul}<input aria-label={judul} name="nilai" type="number" required min="0" step="any" defaultValue={nilaiIsian(nilai)} placeholder="Belum diisi" /></label>
+    <label className="grid gap-1">{judul}<input aria-label={judul} name="nilai" type="number" required min="0" step="any" autoFocus={fokus} defaultValue={nilaiIsian(nilai)} placeholder="Belum diisi" /></label>
     {rupiah && nilai != null && <span className="nilai-terformat">{rp(nilai)}{satuan ? `/${satuan}` : ''}</span>}
     <button className="tombol-data" type="submit" disabled={sibuk} aria-label={`Simpan ${judul}`}>Simpan</button>
   </form>

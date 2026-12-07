@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Auth\Otentikasi;
+use App\Domain\UnitRkap;
 use App\Models\PenggunaSesi;
+use App\Services\KonteksRkap;
 use App\Services\SinkronMasterDasar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -108,6 +111,111 @@ final class MasterDataTest extends TestCase
         app(SinkronMasterDasar::class)->jalankan([], [], []);
         $this->assertDatabaseHas('asumsi_tahunan', ['kebun_kode' => 'KP', 'ref_tidak_ditemukan' => true]);
         $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'asumsi_tahunan', 'aksi' => 'sinkron_referensi']);
+    }
+
+    // S2-15, API-16, ENT-14 (K-37): harga TBS hanya untuk kebun yang punya unit penghasil TBS.
+    public function test_s2_15_api16_menolak_harga_tbs_untuk_kebun_tanpa_unit_penghasil_tbs(): void
+    {
+        $path = '/api/v1/tahun/2027/asumsi';
+        $keuangan = $this->token('MANAJER_KEUANGAN');
+        // Kebun HO hanya berisi unit HO: bukan penghasil TBS.
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'HO', 'nilai' => 2000, 'satuan' => 'Rp/kg'], $keuangan)
+            ->assertUnprocessable()->assertJsonPath('error.code', 'ERR-HTTP-422')
+            ->assertJsonPath('error.details.kebun_kode.0', 'Kebun HO tidak punya unit penghasil TBS, sehingga harga_tbs tidak berlaku.');
+        $this->putJson($path, ['kunci' => 'target_potongan_sortasi', 'kebun_kode' => 'HO', 'nilai' => 5, 'satuan' => '%'], $keuangan)
+            ->assertUnprocessable()->assertJsonCount(1, 'error.details.kebun_kode');
+        $this->assertDatabaseCount('asumsi_tahunan', 0);
+
+        // Kebun SS punya unit SS (penghasil TBS) di samping SS-RPL, jadi tetap diterima.
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'SS', 'nilai' => 2000, 'satuan' => 'Rp/kg'], $keuangan)->assertOk();
+        // Kebun KP punya unit KP di samping KP-Ternak.
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'KP', 'nilai' => 2100, 'satuan' => 'Rp/kg'], $keuangan)->assertOk();
+    }
+
+    // S2-10, API-16, FR-DAT-09, ENT-34: daftar asumsi membawa siapa dan kapan menetapkan.
+    public function test_s2_10_api16_asumsi_membawa_jejak_penetapan_dari_audit(): void
+    {
+        $path = '/api/v1/tahun/2027/asumsi';
+        $keuangan = $this->token('MANAJER_KEUANGAN');
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'KP', 'nilai' => 2000, 'satuan' => 'Rp/kg'], $keuangan)->assertOk();
+        $baris = $this->getJson($path, $keuangan)->assertOk()->json('data.0');
+        self::assertSame('Pengguna Uji', $baris['ditetapkan_oleh']);
+        self::assertNotNull($baris['ditetapkan_pada']);
+
+        // Penetap terakhir yang ditampilkan, bukan yang pertama.
+        $kedua = Str::uuid()->toString();
+        $sesi = PenggunaSesi::create([
+            'pdo_user_id' => $kedua, 'nama' => 'Manajer Kedua', 'email' => $kedua.'@example.test',
+            'peran' => 'MANAJER_KEUANGAN', 'unit_refs' => [], 'diperbarui_pada' => now(),
+        ]);
+        app('auth')->forgetGuards();
+        $lain = ['Authorization' => 'Bearer '.$sesi->createToken(Otentikasi::namaToken(), expiresAt: now()->addHour())->plainTextToken];
+        $this->putJson($path, ['kunci' => 'harga_tbs', 'kebun_kode' => 'KP', 'nilai' => 2100, 'satuan' => 'Rp/kg'], $lain)->assertOk();
+        $this->getJson($path, $lain)->assertOk()->assertJsonPath('data.0.ditetapkan_oleh', 'Manajer Kedua');
+    }
+
+    // S2-18, API-16, K-43: UMK, faktor upah mandor, dan kenaikan upah dihitung di kertas kerja Excel.
+    public function test_s2_18_api16_menolak_asumsi_upah_yang_dihitung_di_excel(): void
+    {
+        $path = '/api/v1/tahun/2027/asumsi';
+        $keuangan = $this->token('MANAJER_KEUANGAN');
+        foreach (['umk' => 'Rp', 'faktor_upah_mandor' => 'faktor', 'kenaikan_upah' => 'persen'] as $kunci => $satuan) {
+            $this->putJson($path, ['kunci' => $kunci, 'nilai' => 10, 'satuan' => $satuan], $keuangan)
+                ->assertUnprocessable()->assertJsonCount(1, 'error.details.kunci');
+        }
+        $this->assertDatabaseCount('asumsi_tahunan', 0);
+        // Asumsi lain tetap boleh disimpan.
+        $this->putJson($path, ['kunci' => 'harga_bbm', 'nilai' => 11000, 'satuan' => 'Rp/liter'], $keuangan)->assertOk();
+    }
+
+    // S2-18: pembersihan nilai lama dapat di-rollback utuh.
+    public function test_s2_18_migrasi_pembersihan_asumsi_upah_dapat_dirollback(): void
+    {
+        $migrasi = require database_path('migrations/2026_12_07_000002_hapus_asumsi_upah_excel.php');
+        $tahun = DB::table('tahun_anggaran')->where('tahun', 2027)->value('id');
+        $baris = [...KonteksRkap::kolom((string) Str::uuid()), 'tahun_anggaran_id' => $tahun, 'kunci' => 'umk',
+            'nilai' => '2500000.000000', 'satuan' => 'Rp'];
+        DB::table('asumsi_tahunan')->insert($baris);
+
+        // Migrasi sudah berjalan saat basis data uji disiapkan; ulangi dari keadaan bersih.
+        $migrasi->down();
+        $migrasi->up();
+        self::assertSame(0, DB::table('asumsi_tahunan')->where('kunci', 'umk')->count());
+        self::assertSame(1, DB::table('asumsi_tahunan_arsip')->count());
+
+        $migrasi->down();
+        self::assertFalse(Schema::hasTable('asumsi_tahunan_arsip'));
+        $pulih = DB::table('asumsi_tahunan')->where('kunci', 'umk')->first();
+        self::assertNotNull($pulih);
+        self::assertSame($baris['id'], $pulih->id);
+        self::assertSame('2500000.000000', $pulih->nilai);
+        $migrasi->up();
+    }
+
+    // S2-18, API-70: blok `asumsi` tidak lagi membawa `umk`.
+    public function test_s2_18_api70_asumsi_tanpa_umk(): void
+    {
+        $keuangan = $this->token('MANAJER_KEUANGAN');
+        $asumsi = $this->getJson('/api/v1/laporan/anggaran-tahunan?tahun=2027', $keuangan)
+            ->assertOk()->json('data.asumsi');
+        self::assertIsArray($asumsi);
+        self::assertArrayNotHasKey('umk', $asumsi);
+        self::assertArrayHasKey('upah_hk', $asumsi);
+    }
+
+    // S2-15: aturan jenis unit dipakai bersama API dan web (apps/web/src/unit.ts).
+    public function test_s2_15_aturan_unit_penghasil_tbs_satu_tempat(): void
+    {
+        self::assertSame(['kebun', 'ternak', 'proyek', 'proyek', 'ho'], array_map(
+            UnitRkap::jenis(...), ['KP', 'KP-Ternak', 'SS-RPL', 'RPL-27', 'HO']));
+        self::assertSame([true, false, false, false], array_map(
+            fn (string $kode): bool => UnitRkap::penghasilTbs($kode), ['BN', 'KP-TERNAK', 'SS-RPL', 'HO']));
+        self::assertTrue(UnitRkap::kebunPenghasilTbs([
+            ['code' => 'KP', 'is_active' => true], ['code' => 'KP-Ternak', 'is_active' => true]]));
+        self::assertFalse(UnitRkap::kebunPenghasilTbs([['code' => 'HO', 'is_active' => true]]));
+        // Unit penghasil TBS yang sudah tidak aktif tidak membuat kebunnya ikut terhitung.
+        self::assertFalse(UnitRkap::kebunPenghasilTbs([
+            ['code' => 'SS', 'is_active' => false], ['code' => 'SS-RPL', 'is_active' => true]]));
     }
 
     public function test_pengaturan_ent33_dibatasi_dan_diaudit(): void

@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { api } from './api'
-import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Konteks, type Unit } from './anggaranBersama'
+import { angka, bulan, FormAnggaran, Galat, Statistik, TautanHargaTbs, useDataAnggaran, type Konteks, type Unit } from './anggaranBersama'
 import { ProduksiVsRealisasi } from './Laporan'
 import { nilaiIsian } from './format'
 
@@ -30,10 +30,12 @@ function Produksi(k:Konteks) {
   return <>
     <Statistik data={[[`Produksi TBS ${k.unit.unit_kode}`,angka(data.kg_setahun ?? k.unit.kg),'kg setahun'],['Pendapatan',angka(data.pendapatan_setahun ?? k.unit.pendapatan,true)],['Luas TM',angka(data.luas_tm),'ha'],['Harga TBS',angka(data.harga_tbs ?? k.unit.rp_kg,true),'per kg']]}/>
     {data.peringatan && <p className="catatan-data">{data.peringatan}</p>}
+    {/* S2-10, FR-DAT-09, BR-PND-01: tanpa harga TBS, pendapatan tidak dapat dihitung. */}
+    <TautanHargaTbs kebun={(data.harga_tbs ?? k.unit.rp_kg) == null ? [k.unit.kebun_kode ?? k.unit.unit_kode] : []} peran={k.peran} />
     <div className="grid-data">
       <section className="kartu"><h2>Rencana produksi & pendapatan per bulan</h2><div className="tabel-data"><table><thead><tr>{['Bulan','Sebaran (%)','Kg','Tandan','Hari panen','Pendapatan'].map(x=><th key={x}>{x}</th>)}</tr></thead><tbody>
         {bulan.map((b,i)=>{const row=daftar.find(r=>r.bulan===i+1);return <tr key={b}><th>{b}</th>{([row?.sebaran_persen,row?.kg,row?.tandan,row?.hari_panen,row?.pendapatan]).map((v,j)=><td key={j} className="angka-anggaran">{angka(v,j===4)}</td>)}</tr>})}
-      </tbody></table></div><p className="mt-2">Pendapatan memakai harga TBS kebun yang ditetapkan di Kalender & Asumsi.</p></section>
+      </tbody></table></div><p className="mt-2">Pendapatan memakai harga TBS kebun yang ditetapkan di Kalender Kerja & Asumsi Data Keuangan.</p></section>
       <section className="kartu"><h2>Parameter target</h2><p>Luas dari areal statemen.</p>
         {k.bolehUbah && <FormAnggaran kedaluwarsa={k.kedaluwarsa} kirim={async f=>{
           await api(jalur,{metode:'PUT',token:k.token,data:{target_kg_ha:Number(f.get('target_kg_ha')),bjr:Number(f.get('bjr')),sebaran:bulan.map((_,i)=>Number(f.get(`sebaran-${i}`)))}});muat()

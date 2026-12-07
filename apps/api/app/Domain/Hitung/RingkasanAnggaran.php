@@ -60,7 +60,9 @@ final class RingkasanAnggaran
             'opex' => $hasil['opex'],
             'capex' => $hasil['capex'],
             // BR-HIT-06: COP kebun = A1..A6 ÷ kg; HPP lapangan = (TM + Panen + Angkutan) ÷ kg.
-            'cop_kebun' => $tanaman ? MesinAnggaran::rasio($hasil['biaya_produksi_kebun'], $kg) : null,
+            // S2-02: COP kebun "—" bila kg TBS atau biaya A1–A6 belum ada, bukan Rp 0/kg.
+            'cop_kebun' => $tanaman && ! BigDecimal::of($hasil['biaya_produksi_kebun'])->isZero()
+                ? MesinAnggaran::rasio($hasil['biaya_produksi_kebun'], $kg) : null,
             'hpp_lapangan' => $tanaman ? MesinAnggaran::rasio((string) $hppBiaya, $kg) : null,
             'hpp' => $tanaman ? MesinAnggaran::rasio((string) $hppBiaya, $kg) : null,
             'biaya_hpp' => (string) $hppBiaya,

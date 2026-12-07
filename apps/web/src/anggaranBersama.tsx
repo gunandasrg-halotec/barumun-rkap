@@ -17,6 +17,8 @@ export type Unit = {
   // CALC-04, K-35: OPEX/CAPEX, COP kebun, HPP lapangan, dan laba tanpa CAPEX.
   opex?: Angka; capex?: Angka; cop_kebun?: Angka; hpp_lapangan?: Angka; laba?: Angka
   ebitda?: Angka; laba_sebelum_penyusutan_pajak?: Angka; belum_terpetakan?: Angka
+  // S2-01, FR-RKP-01, API-60: kemajuan pengisian unit (0–100), bukan hasil validasi.
+  kelengkapan?: Angka
 }
 export type Konteks = { token: string; kedaluwarsa: () => void; versi: string; unit: Unit; tahun: string; bolehUbah: boolean; peran: string }
 
@@ -65,6 +67,20 @@ export function FormAnggaran({ judul, kirim, children, kedaluwarsa }: {
     </fieldset>
     <Galat pesan={galat} />{sukses && <p role="status">Tersimpan.</p>}
   </form>
+}
+
+/**
+ * S2-10, FR-DAT-09, BR-PND-01 — jalan pintas ke layar penetapan harga TBS.
+ * Manajer Keuangan langsung ke isian kebun yang bersangkutan; peran lain hanya melihat layarnya.
+ */
+export function TautanHargaTbs({ kebun, peran }: { kebun: readonly string[]; peran: string }) {
+  if (kebun.length === 0) return null
+  const layar = 'Kalender Kerja & Asumsi Data Keuangan'
+  return <p className="catatan-data">Harga TBS belum ditetapkan untuk {kebun.join(', ')}.{' '}
+    {peran === 'MANAJER_KEUANGAN'
+      ? kebun.map(k => <a key={k} className="tautan-harga" href={`#/kalender/${encodeURIComponent(k)}`}>Tetapkan harga TBS {k}</a>)
+        .flatMap((a, i) => i === 0 ? [a] : [<span key={`p${i}`}> · </span>, a])
+      : <a href="#/kalender">Lihat {layar}</a>}</p>
 }
 
 export function Statistik({ data, className = '' }: { data: [string, ReactNode, string?][]; className?: string }) {

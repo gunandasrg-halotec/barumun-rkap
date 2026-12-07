@@ -5,10 +5,7 @@ import { SumberLaporan, type MetaLaporan, type VersiLaporan } from './Laporan'
 import { TombolEkspor } from './Ekspor'
 import { TombolPresentasi } from './Presentasi'
 import { PresentasiAnggaran } from './PresentasiAnggaran'
-
-// Kode unit PDO dicocokkan tanpa memandang huruf besar/kecil: PDO menulis `KP-TERNAK`,
-// sedangkan dokumen dan fixture menulis `KP-Ternak`.
-const ternakKode = (kode: string) => kode.toUpperCase().endsWith('-TERNAK')
+import { jenisUnit, kebunPenghasilTbs } from './unit'
 
 export type PosAnggaran = {
   kode: string; nama: string; golongan: string; ukuran: string
@@ -60,9 +57,9 @@ export function PanelAnggaranTahunan(k: Konteks) {
   const kebunUnit = refs.data?.kebun ?? []
   const opsi = [
     { kode: 'semua', nama: 'Konsolidasi' },
-    ...kebunUnit.filter(o => o.units.some(u => u.code !== 'HO' && !ternakKode(u.code)))
+    ...kebunUnit.filter(kebunPenghasilTbs)
       .map(o => ({ kode: `kebun:${o.code}`, nama: `Kebun ${o.name}` })),
-    ...(refs.data?.unit ?? []).filter(u => ternakKode(u.code)).map(() => ({ kode: 'ternak', nama: 'Ternak' })),
+    ...(refs.data?.unit ?? []).filter(u => jenisUnit(u.code) === 'ternak').map(() => ({ kode: 'ternak', nama: 'Ternak' })),
     ...((refs.data?.unit ?? []).some(u => u.code === 'HO') ? [{ kode: 'ho', nama: 'Head Office' }] : []),
   ]
   const tampilan = perBulan ? 'bulan' : kolomUnit && (filter === 'semua' || filter.startsWith('kebun:')) ? 'unit' : 'pos'
@@ -115,7 +112,7 @@ export function PanelAnggaranTahunan(k: Konteks) {
                 ? 'belum ditetapkan' : `${angka(data.kpi.potongan_sortasi_persen.anggaran)}%`}</td>
               <td className="angka-anggaran">{data.kpi.potongan_sortasi_persen?.realisasi == null
                 ? '—' : `${angka(data.kpi.potongan_sortasi_persen.realisasi)}%`}</td>
-              <td className="sub-dasbor">Target per kebun di Kalender &amp; Asumsi; realisasi = potongan ÷ berat kirim (bruto − tara) dari SP PKS.</td></tr>
+              <td className="sub-dasbor">Target per kebun di Kalender Kerja &amp; Asumsi Data Keuangan; realisasi = potongan ÷ berat kirim (bruto − tara) dari SP PKS.</td></tr>
             <tr><th scope="row">Harga bersih</th>
               <td className="angka-anggaran">{data.kpi.harga_bersih?.anggaran == null
                 ? '—' : `${angka(data.kpi.harga_bersih.anggaran, true)}/kg`}</td>

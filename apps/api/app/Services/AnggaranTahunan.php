@@ -280,7 +280,8 @@ final class AnggaranTahunan
         }
         $lain = $versi === null ? collect() : DB::table('asumsi_tahunan')
             ->where('tahun_anggaran_id', $versi->tahun_anggaran_id)
-            ->whereIn('kunci', ['upah_hk', 'umk', 'harga_pupuk_utama', 'harga_bbm'])
+            // S2-18 (K-43): `umk` tidak lagi menjadi asumsi RKAP.
+            ->whereIn('kunci', ['upah_hk', 'harga_pupuk_utama', 'harga_bbm'])
             ->get()->groupBy('kunci');
 
         return [
@@ -288,7 +289,7 @@ final class AnggaranTahunan
             'luas_tm' => $basis['luas_tm'],
             'luas_tbm' => $basis['luas_tbm'],
             'produksi_kg' => $basis['kg'],
-            ...collect(['upah_hk', 'umk', 'harga_pupuk_utama', 'harga_bbm'])
+            ...collect(['upah_hk', 'harga_pupuk_utama', 'harga_bbm'])
                 ->mapWithKeys(fn (string $k): array => [$k => $lain->get($k)?->first()?->nilai])->all(),
         ];
     }

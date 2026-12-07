@@ -114,17 +114,82 @@ it('S2-16: isian asumsi tanpa nol di belakang koma dan nilai Rupiah terformat', 
   siapkanApi({
     'GET /referensi/unit': referensi,
     'GET /tahun/2027/asumsi': [
-      { id: 'a1', kunci: 'harga_tbs', kebun_kode: 'BINANGA', nilai: '3148.000000', satuan: 'Rp/kg' },
-      { id: 'a2', kunci: 'kenaikan_upah', nilai: '2.500000', satuan: 'persen' },
+      { id: 'a1', kunci: 'harga_tbs', kebun_kode: 'BINANGA', nilai: '3148.500000', satuan: 'Rp/kg' },
     ],
     'GET /tahun/2027/kalender': { hari_libur: [], bulan: [] },
     'GET /tahun/2027/kalender?unit=unit-bn': { hari_libur: [], bulan: [] },
   })
   render(<PanelKalender {...konteks('MANAJER_KEUANGAN')} />)
   const harga = await screen.findByLabelText('Harga TBS Kebun Binanga') as HTMLInputElement
-  expect(harga.value).toBe('3148')
-  expect((screen.getByLabelText('Kenaikan upah (%)') as HTMLInputElement).value).toBe('2.5')
-  expect(screen.getByText('Rp 3.148/kg')).toBeTruthy()
+  expect(harga.value).toBe('3148.5')
+  expect(screen.getByText('Rp 3.149/kg')).toBeTruthy()
+})
+
+// S2-18, K-43: UMK, faktor upah mandor, dan kenaikan upah dihitung di kertas kerja Excel.
+it('S2-18: isian UMK, faktor upah mandor, dan kenaikan upah tidak lagi ada', async () => {
+  siapkanApi({
+    'GET /referensi/unit': referensi, 'GET /tahun/2027/asumsi': [],
+    'GET /tahun/2027/kalender': { hari_libur: [], bulan: [] },
+    'GET /tahun/2027/kalender?unit=unit-bn': { hari_libur: [], bulan: [] },
+  })
+  render(<PanelKalender {...konteks('MANAJER_KEUANGAN')} />)
+  expect(await screen.findByLabelText('Harga TBS Kebun Binanga')).toBeTruthy()
+  for (const judul of ['UMK dasar (Rp)', 'Kenaikan upah (%)', 'Faktor upah mandor']) {
+    expect(screen.queryByLabelText(judul)).toBeNull()
+  }
+  expect(screen.getByText(/tidak diisi di RKAP/)).toBeTruthy()
+  expect(screen.getByText(/kertas kerja \(Excel\)/)).toBeTruthy()
+})
+
+// S2-10, FR-DAT-09: tabel harga TBS menunjukkan siapa dan kapan menetapkan; peran lain hanya membaca.
+it('S2-10: jejak penetapan harga TBS tampil dan kebun yang dituju disorot', async () => {
+  const data = {
+    'GET /referensi/unit': referensi,
+    'GET /tahun/2027/asumsi': [{ id: 'a1', kunci: 'harga_tbs', kebun_kode: 'BINANGA', nilai: '3000.000000', satuan: 'Rp/kg',
+      ditetapkan_oleh: 'Rina Manajer', ditetapkan_pada: '2026-12-01T03:00:00Z' }],
+    'GET /tahun/2027/kalender': { hari_libur: [], bulan: [] },
+    'GET /tahun/2027/kalender?unit=unit-bn': { hari_libur: [], bulan: [] },
+  }
+  siapkanApi(data)
+  const { unmount } = render(<PanelKalender {...konteks('MANAJER_KEUANGAN')} kodeKebun="BINANGA" />)
+  const isian = await screen.findByLabelText('Harga TBS Kebun Binanga')
+  expect(screen.getByText(/Rina Manajer/)).toBeTruthy()
+  expect(screen.getByText(/1 Des 2026/)).toBeTruthy()
+  // Jalan pintas membuka layar langsung pada isian kebun yang dituju.
+  expect(document.activeElement).toBe(isian)
+  expect(isian.closest('tr')?.className).toContain('baris-disorot')
+  unmount()
+
+  // Peran selain Manajer Keuangan: hanya angka dan keterangan penetapnya.
+  siapkanApi(data)
+  render(<PanelKalender {...konteks('KERANI')} />)
+  expect(await screen.findByText('Ditetapkan Manajer Keuangan')).toBeTruthy()
+  expect(screen.queryByLabelText('Harga TBS Kebun Binanga')).toBeNull()
+})
+
+// S2-15, ENT-14 (K-37): tabel harga TBS hanya untuk kebun yang punya unit penghasil TBS.
+it('S2-15: harga TBS tidak ditawarkan untuk HO, unit ternak, dan proyek tanam ulang', async () => {
+  const ho = { id: 'unit-ho', code: 'HO', name: 'Head Office', is_active: true }
+  const ternak = { id: 'unit-kpt', code: 'KP-Ternak', name: 'Unit Usaha Ternak', is_active: true }
+  const kp = { id: 'unit-kp', code: 'KP', name: 'Kota Pinang', is_active: true }
+  const rpl = { id: 'unit-ssr', code: 'SS-RPL', name: 'Sosa - Replanting', is_active: true }
+  siapkanApi({
+    'GET /referensi/unit': { unit: [kp, ternak, ho, rpl], kebun: [
+      { id: 'kebun-kp', code: 'KP', name: 'Kebun Kota Pinang', units: [kp, ternak] },
+      { id: 'kebun-ho', code: 'HO', name: 'Head Office', units: [ho] },
+      { id: 'kebun-ss', code: 'SS', name: 'Kebun Sosa', units: [rpl] },
+    ] },
+    'GET /tahun/2027/asumsi': [], 'GET /tahun/2027/kalender': { hari_libur: [], bulan: [] },
+    'GET /tahun/2027/kalender?unit=unit-kp': { hari_libur: [], bulan: [] },
+  })
+  render(<PanelKalender {...konteks('MANAJER_KEUANGAN')} />)
+  // Kebun KP tetap tampil: KP-Ternak diabaikan, bukan kebunnya.
+  expect(await screen.findByLabelText('Harga TBS Kebun Kota Pinang')).toBeTruthy()
+  const tabel = screen.getByRole('region', { name: 'Asumsi harga TBS' })
+  expect(within(tabel).getAllByRole('rowheader').map(h => h.textContent)).toEqual(['Kebun Kota Pinang'])
+  expect(within(tabel).queryByText(/Ternak/)).toBeNull()
+  expect(screen.queryByLabelText('Harga TBS Head Office')).toBeNull()
+  expect(screen.queryByLabelText('Harga TBS Kebun Sosa')).toBeNull()
 })
 
 it('API-15/16: menampilkan hari efektif dari server dan menyimpan harga TBS per kebun', async () => {
