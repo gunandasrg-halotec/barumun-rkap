@@ -83,6 +83,20 @@ it('FR-LAP-01: dasbor memakai status, produksi, dan komposisi biaya dari API', a
   expect((await screen.findByRole('progressbar', { name: 'Pemeliharaan TM' })).getAttribute('value')).toBe('50')
 })
 
+// S2-03: kartu Produksi memakai satu aturan desimal — 1 desimal, tanpa desimal mulai 1.000 ton.
+it('S2-03: tonase kartu dasbor seragam untuk unit kecil dan besar', async () => {
+  const unit = (kode: string, kg: number) =>
+    ({ id: `${kode}-id`, unit_kode: kode, nama: kode, kebun_kode: kode, jenis: 'kebun', status_siap: 'siap', kg, biaya: 1 })
+  const request = vi.fn(async (path: string) => path.includes('/laporan/dasbor')
+    ? sukses({ versi, unit: [unit('KP', 3_527_000), unit('BN', 638_950), unit('JM', 231_728)],
+      total: { kg: 4_397_678, pendapatan: null, biaya: 3, opex: 3, capex: 0, cop_kebun: null, hpp_lapangan: null, hpp: null, ebitda: null, belum_terpetakan: 0, profit_loss: null } })
+    : sukses({ versi, baris: [] }))
+  vi.stubGlobal('fetch', request)
+  render(<PanelDasbor {...konteks}/>)
+  expect(await screen.findByText('4.398 ton')).toBeTruthy()
+  expect(screen.getByText('KP 3.527 · BN 639,0 · JM 231,7 ton')).toBeTruthy()
+})
+
 it('API-61: tampilkan angka kumulatif dan buka rincian pada unit terpilih', async () => {
   const request = vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
     versi, bulan_sd: 2, baris: [{ unit_kode: 'KP', subcategory_id: 'x', subcategory_name: 'Pemeliharaan',

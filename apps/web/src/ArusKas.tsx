@@ -4,6 +4,7 @@ import { StatusData, useData, type Konteks, type Referensi } from './DataDasar'
 import { bulanAwal, PilihBulan, Progres, SumberLaporan, type MetaLaporan, type VersiLaporan } from './Laporan'
 import { TombolEkspor } from './Ekspor'
 import { LapisanPresentasi, TombolPresentasi } from './Presentasi'
+import { formatTon } from './format'
 
 type Rinci = { anggaran: Angka; realisasi: Angka; selisih: Angka }
 type Baris = { kode: string; nama: string; satuan?: string; bulan: Rinci[]; total: Rinci; setahun: Angka }
@@ -125,24 +126,32 @@ function TabelArus({ bagian, sampai, presentasi = false }: {
         <tr className="grup-anggaran"><th colSpan={41} scope="rowgroup" className="kolom-pos">{g.nama}</th></tr>
         {/* SRS-30 (K-35): subtotal OPEX/CAPEX dan total ditebalkan seperti baris grup. */}
         {g.baris.map(r => <tr key={r.kode} className={r.kode.startsWith('subtotal_') || r.kode.startsWith('total_') ? 'baris-total' : undefined}>
-          <th scope="row" className="kolom-pos">{r.nama}</th>
+          {/* S2-03: baris bersatuan ton memakai aturan desimal yang sama dengan kartu dasbor. */}
+          <th scope="row" className="kolom-pos">{r.nama}{r.satuan === 'ton' && ' (ton)'}</th>
           {[...bulan.map((_, i) => r.bulan[i] ?? kosong), r.total ?? kosong].map((o, i) =>
             <NilaiArus key={i} data={o} biaya={g.kode === 'biaya'} uang={!['kg','ton'].includes(r.satuan ?? '')}
-              total={i === bulan.length}/>)}
-          <td className="angka-anggaran kolom-total">{angka(r.setahun, !['kg','ton'].includes(r.satuan ?? ''))}</td>
+              ton={r.satuan === 'ton'} total={i === bulan.length}/>)}
+          <td className="angka-anggaran kolom-total">{nilaiArus(r.setahun, !['kg','ton'].includes(r.satuan ?? ''), r.satuan === 'ton')}</td>
         </tr>)}
       </Fragment>)}</tbody>
     </table>
   </div>
 }
 
-function NilaiArus({ data, biaya, uang, total = false }: { data: Rinci; biaya: boolean; uang: boolean; total?: boolean }) {
+// S2-03, SRS-30: nilai arus kas — kg ditampilkan sebagai ton dengan aturan format.ts.
+function nilaiArus(nilai: Angka | undefined, uang: boolean, ton: boolean) {
+  if (ton) return nilai == null ? angka(nilai) : formatTon(Number(nilai))
+
+  return angka(nilai, uang)
+}
+
+function NilaiArus({ data, biaya, uang, ton = false, total = false }: { data: Rinci; biaya: boolean; uang: boolean; ton?: boolean; total?: boolean }) {
   const buruk = data.selisih != null && (biaya ? Number(data.selisih) > 0 : Number(data.selisih) < 0)
   const kelas = total ? ' kolom-total' : ''
   return <>
-    <td className={`angka-anggaran grup-kolom${kelas}`}>{angka(data.anggaran, uang)}</td>
-    <td className={`angka-anggaran${kelas}`}>{angka(data.realisasi, uang)}</td>
-    <td className={`angka-anggaran${buruk ? ' angka-buruk' : ''}${kelas}`}>{angka(data.selisih, uang)}{buruk && <span className="sr-only"> (tidak menguntungkan)</span>}</td>
+    <td className={`angka-anggaran grup-kolom${kelas}`}>{nilaiArus(data.anggaran, uang, ton)}</td>
+    <td className={`angka-anggaran${kelas}`}>{nilaiArus(data.realisasi, uang, ton)}</td>
+    <td className={`angka-anggaran${buruk ? ' angka-buruk' : ''}${kelas}`}>{nilaiArus(data.selisih, uang, ton)}{buruk && <span className="sr-only"> (tidak menguntungkan)</span>}</td>
   </>
 }
 
