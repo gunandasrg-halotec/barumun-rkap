@@ -4,6 +4,7 @@ import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Ang
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
 import { PanelNominalBulanan } from './NominalBulanan'
 import { TombolEkspor } from './Ekspor'
+import { Progres } from './Laporan'
 import { nilaiIsian } from './format'
 
 // CALC-02: pusat biaya yang diisi sebagai nominal per bulan di luar templat biaya umum.
@@ -33,12 +34,12 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     <section className="kartu">
       <div className="bar-data"><h2>Daftar unit, proyek, dan versi</h2><span className="status-anggaran">{data.versi.status} · {data.versi.kode}</span></div>
       {editable && sesi.peran==='MANAJER_KEUANGAN' && <FormProyek versi={data.versi.id} unit={data.unit} token={sesi.token} kedaluwarsa={kedaluwarsa} muat={muat} tahun={tahun} />}
-      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
-        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={11}>{kebun || 'Unit tanpa kebun'}</th></tr>
-          {data.unit.filter(u => u.kebun_kode === kebun).map(u => <tr key={u.id}><th><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama || u.unit_kode}</a></th><td>{u.status_siap}</td><NilaiUnit unit={u} />
+      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Kelengkapan','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
+        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={12}>{kebun || 'Unit tanpa kebun'}</th></tr>
+          {data.unit.filter(u => u.kebun_kode === kebun).map(u => <tr key={u.id}><th><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama || u.unit_kode}</a></th><td>{u.status_siap}</td><td><Progres nilai={u.kelengkapan} label={`Kelengkapan ${u.unit_kode}`} /></td><NilaiUnit unit={u} />
             <td>{editable && u.jenis === 'kebun' && <a href={`#/impor/${encodeURIComponent(u.unit_kode)}`} aria-label={`Impor Excel ${u.unit_kode}`} className="tombol-data">Impor</a>}</td></tr>)}
         </Fragment>)}
-        <tr className="grup-anggaran"><th colSpan={2}>Total RKAP</th><NilaiUnit unit={data.total} /><td /></tr>
+        <tr className="grup-anggaran"><th colSpan={3}>Total RKAP</th><NilaiUnit unit={data.total} /><td /></tr>
       </tbody></table></div>
     </section>
     <p className="catatan-data">Ton/ha memakai luas TM dari areal statemen. Harga TBS memakai asumsi per kebun. Head Office hanya menampilkan biaya.</p>

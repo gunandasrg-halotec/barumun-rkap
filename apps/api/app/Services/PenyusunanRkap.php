@@ -161,6 +161,9 @@ final class PenyusunanRkap
         $kg = 0;
         $hasil = [];
         $pos = [];
+        // S2-02, BR-PND-01: kebun yang belum punya harga TBS. Selama daftarnya tidak kosong,
+        // pendapatan dan laba gabungan **belum dihitung** — bukan Rp 0.
+        $tanpaHarga = [];
         foreach ($units->orderBy('unit_kode')->get() as $u) {
             $baris = $this->ringkasan($u, $v->tahun_anggaran_id);
             $biaya = $biaya->plus($baris['biaya']);
@@ -172,23 +175,32 @@ final class PenyusunanRkap
             $hpp = $hpp->plus($baris['kg'] > 0 ? $baris['biaya_hpp'] : 0);
             $opexKebun = $opexKebun->plus($baris['kg'] > 0 ? $baris['biaya_opex_kebun'] : 0);
             $kg += $baris['kg'] ?? 0;
+            if ($u->jenis === 'kebun' && ($baris['rp_kg'] ?? null) === null) {
+                $tanpaHarga[$u->kebun_kode] = true;
+            }
             unset($baris['biaya_hpp'], $baris['biaya_opex_kebun'], $baris['pos_unit']);
             $hasil[] = $baris;
         }
         // CALC-04/CALC-10: EBITDA dan laba sebelum penyusutan & pajak hanya pada konsolidasi.
         $konsolidasi = AgregatPos::hasil($pos);
+        $kebunTanpaHarga = array_keys($tanpaHarga);
+        sort($kebunTanpaHarga);
+        // Tanpa harga TBS, angka yang memuat pendapatan tidak dapat dihitung; nol di sini akan
+        // terbaca sebagai hasil hitung (FR-RKP-01, BR-HIT-07).
+        $belum = static fn (mixed $nilai): mixed => $kebunTanpaHarga === [] ? $nilai : null;
 
         return ['versi' => array_intersect_key((array) $v, array_flip(['id', 'kode', 'status', 'tahun'])), 'unit' => $hasil,
-            'total' => ['kg' => $kg, 'pendapatan' => (string) $pendapatan, 'biaya' => (string) $biaya,
+            'kebun_tanpa_harga' => $kebunTanpaHarga,
+            'total' => ['kg' => $kg, 'pendapatan' => $belum((string) $pendapatan), 'biaya' => (string) $biaya,
                 'opex' => $konsolidasi['opex'], 'capex' => $konsolidasi['capex'],
-                'cop_kebun' => MesinAnggaran::rasio((string) $opexKebun, $kg),
+                'cop_kebun' => BigDecimal::of($opexKebun)->isZero() ? null : MesinAnggaran::rasio((string) $opexKebun, $kg),
                 'hpp_lapangan' => MesinAnggaran::rasio((string) $hpp, $kg),
                 'hpp' => MesinAnggaran::rasio((string) $hpp, $kg),
-                'ebitda' => $konsolidasi['ebitda'],
-                'laba_sebelum_penyusutan_pajak' => $konsolidasi['laba_sebelum_penyusutan_pajak'],
+                'ebitda' => $belum($konsolidasi['ebitda']),
+                'laba_sebelum_penyusutan_pajak' => $belum($konsolidasi['laba_sebelum_penyusutan_pajak']),
                 'belum_terpetakan' => $konsolidasi[AgregatPos::KUNCI_BELUM],
-                'laba' => $konsolidasi['ebitda'],
-                'profit_loss' => $konsolidasi['ebitda']]];
+                'laba' => $belum($konsolidasi['ebitda']),
+                'profit_loss' => $belum($konsolidasi['ebitda'])]];
     }
 
     private function ringkasan(object $u, string $tahun): array
@@ -206,6 +218,8 @@ final class PenyusunanRkap
         return [
             ...(array) $u,
             'proyek_id' => $u->jenis === 'proyek' ? DB::table('proyek_tanam_ulang')->where('rkap_unit_id', $u->id)->value('id') : null,
+            // S2-01, FR-RKP-01, API-60: kemajuan pengisian unit, bukan hasil validasi (SRS-33).
+            'kelengkapan' => KelengkapanUnit::persen($u, $pohon, $tahun),
             ...RingkasanAnggaran::unit($totalPusat, $pohon['pos_anggaran'], $kg, $luas, $harga, $u->jenis),
         ];
     }

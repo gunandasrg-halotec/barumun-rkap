@@ -4,9 +4,9 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { PanelAnggaran } from './Anggaran'
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
-const kp = { id:'kp', unit_kode:'KP', kebun_kode:'Kota Pinang', jenis:'kebun', status_siap:'draf', kg:2500, ton_ha:2.5, pendapatan:5000000, rp_kg:2000, biaya:123, hpp:30, profit_loss:4999877, luas_tm:2.5, biaya_tm_per_ha:'49', opex:123, capex:0, cop_kebun:30, hpp_lapangan:30, laba:4999877 }
-const ho = { ...kp, id:'ho', unit_kode:'HO', kebun_kode:'Head Office', jenis:'ho', biaya:440, opex:440, capex:0 }
-const ternak = { ...kp, id:'trn', unit_kode:'KP-Ternak', kebun_kode:'Kota Pinang', jenis:'ternak', kg:null, ton_ha:null, biaya:300, opex:300, capex:0, pendapatan:500, laba:200, cop_kebun:null }
+const kp = { id:'kp', unit_kode:'KP', kebun_kode:'Kota Pinang', jenis:'kebun', status_siap:'draf', kg:2500, ton_ha:2.5, pendapatan:5000000, rp_kg:2000, biaya:123, hpp:30, profit_loss:4999877, luas_tm:2.5, biaya_tm_per_ha:'49', opex:123, capex:0, cop_kebun:30, hpp_lapangan:30, laba:4999877, kelengkapan:100 }
+const ho = { ...kp, id:'ho', unit_kode:'HO', kebun_kode:'Head Office', jenis:'ho', biaya:440, opex:440, capex:0, kelengkapan:50 }
+const ternak = { ...kp, id:'trn', unit_kode:'KP-Ternak', kebun_kode:'Kota Pinang', jenis:'ternak', kg:null, ton_ha:null, biaya:300, opex:300, capex:0, pendapatan:500, laba:200, cop_kebun:null, kelengkapan:25 }
 const proyek = { ...kp, id:'rpl', unit_kode:'RPL-27', jenis:'proyek', proyek_id:'proyek' }
 const daftar = { versi:{id:'v1',kode:'v0',status:'draf',tahun:2027}, unit:[kp,ho,ternak,proyek], total:kp }
 const setup = (rute:string, jawaban:Record<string,unknown>, kodeUnit='KP') => {
@@ -31,7 +31,7 @@ it('API-21: HO hanya OPEX/CAPEX dan Ternak tanpa produksi, ton/ha, dan COP', asy
   // Ternak: produksi, ton/ha, Rp/kg, dan COP kebun tidak relevan.
   expect(within(unitTernak).getAllByText('—')).toHaveLength(4)
   expect(Array.from(document.querySelectorAll('thead th'), h => h.textContent)).toEqual(
-    ['Kebun / unit / proyek','Status','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'])
+    ['Kebun / unit / proyek','Status','Kelengkapan','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'])
 })
 
 it('API-22: pohon membuka pusat biaya dan bulan server', async () => {

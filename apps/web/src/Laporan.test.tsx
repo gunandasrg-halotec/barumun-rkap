@@ -97,6 +97,25 @@ it('S2-03: tonase kartu dasbor seragam untuk unit kecil dan besar', async () => 
   expect(screen.getByText('KP 3.527 · BN 639,0 · JM 231,7 ton')).toBeTruthy()
 })
 
+// S2-01/S2-02: kolom Kelengkapan dan kartu "Belum dihitung" selama harga TBS belum ditetapkan.
+it('S2-01/S2-02: dasbor menampilkan kelengkapan unit dan menahan pendapatan tanpa harga TBS', async () => {
+  const request = vi.fn(async (path: string) => path.includes('/laporan/dasbor')
+    ? sukses({ versi, kebun_tanpa_harga: ['BN', 'KP'], unit: [
+      { id: 'kp-id', unit_kode: 'KP', nama: 'Kota Pinang', kebun_kode: 'KP', jenis: 'kebun', status_siap: 'draf', kg: 2500, biaya: 2000, kelengkapan: 60 },
+      { id: 'bn-id', unit_kode: 'BN', nama: 'Binanga', kebun_kode: 'BN', jenis: 'kebun', status_siap: 'siap', kg: 1500, biaya: 1000, kelengkapan: 100 },
+    ], total: { kg: 4000, pendapatan: null, biaya: 3000, opex: 2800, capex: 200, cop_kebun: null, hpp_lapangan: null, hpp: null, ebitda: null, belum_terpetakan: 0, profit_loss: null } })
+    : sukses({ versi, baris: [] }))
+  vi.stubGlobal('fetch', request)
+  render(<PanelDasbor {...konteks}/>)
+  // S2-02: angka yang bergantung pada harga TBS tidak ditampilkan sebagai Rp 0.
+  expect(await screen.findByText('Harga TBS belum ditetapkan: BN, KP')).toBeTruthy()
+  expect(screen.getAllByText('Belum dihitung')).toHaveLength(2)
+  expect(screen.getByText('Menunggu harga TBS; tanpa harga, laba tidak dapat dihitung')).toBeTruthy()
+  // S2-01: kemajuan pengisian per unit, unit siap 100%.
+  expect(screen.getByRole('progressbar', { name: 'Kelengkapan KP' }).getAttribute('value')).toBe('60')
+  expect(screen.getByRole('progressbar', { name: 'Kelengkapan BN' }).getAttribute('value')).toBe('100')
+})
+
 it('API-61: tampilkan angka kumulatif dan buka rincian pada unit terpilih', async () => {
   const request = vi.fn(async (path: string) => path.endsWith('/referensi/unit') ? sukses(refs) : sukses({
     versi, bulan_sd: 2, baris: [{ unit_kode: 'KP', subcategory_id: 'x', subcategory_name: 'Pemeliharaan',

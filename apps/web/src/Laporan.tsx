@@ -39,7 +39,8 @@ export function bulanAwal(tahun: string) {
   return Number(tahun) === kini.getFullYear() ? kini.getMonth() + 1 : 12
 }
 
-type Dasbor = { label_versi?: string; keterangan?: string; versi: VersiLaporan | null; unit: (Unit & { kelengkapan?: Angka })[]; total: Unit; meta?: MetaLaporan }
+// S2-02: `kebun_tanpa_harga` menandai bahwa pendapatan dan laba gabungan belum dapat dihitung.
+type Dasbor = { label_versi?: string; keterangan?: string; versi: VersiLaporan | null; unit: Unit[]; total: Unit; kebun_tanpa_harga?: string[]; meta?: MetaLaporan }
 type Konsolidasi = { versi: VersiLaporan | null; baris: { kode: string; nama: string; total: Angka; bulan: Angka[] }[] }
 type Komposisi = { total?: Angka; pusat_biaya: { kode: string; nama: string; total: Angka }[] }
 
@@ -66,6 +67,8 @@ export function PanelDasbor(k: Konteks) {
   const berproduksi = unit.filter(u => Number(u.kg) > 0)
   const berbiaya = unit.filter(u => Number(u.biaya) > 0)
   const siap = unit.filter(u => u.status_siap === 'siap').length
+  // S2-02, BR-PND-01: tanpa harga TBS, pendapatan dan laba tidak dihitung — bukan Rp 0.
+  const tanpaHarga = data?.kebun_tanpa_harga ?? []
   const biayaMaks = Math.max(1, ...berbiaya.map(u => Number(u.biaya)))
   const kp = berbiaya.find(u => u.unit_kode === 'KP')
   const komposisi = useData<Komposisi>(kp && data?.versi
@@ -80,12 +83,16 @@ export function PanelDasbor(k: Konteks) {
         <Statistik data={[
           ['Produksi TBS', ton(data.total.kg),
             berproduksi.length ? `${berproduksi.map(u => `${u.unit_kode} ${ton(u.kg, false)}`).join(' · ')} ton` : ''],
-          ['Pendapatan', rupiahRingkas(data.total.pendapatan), berproduksi.map(u => `${u.unit_kode} ${u.rp_kg == null ? 'harga belum ditetapkan' : `${angka(u.rp_kg, true)}/kg`}`).join(' · ')],
+          ['Pendapatan', tanpaHarga.length ? 'Belum dihitung' : rupiahRingkas(data.total.pendapatan),
+            tanpaHarga.length ? `Harga TBS belum ditetapkan: ${tanpaHarga.join(', ')}`
+              : berproduksi.map(u => `${u.unit_kode} ${angka(u.rp_kg, true)}/kg`).join(' · ')],
           ['Biaya operasional (OPEX)', rupiahRingkas(data.total.opex), berbiaya.map(u => u.unit_kode).join(', ')],
           ['COP kebun', data.total.cop_kebun == null ? angka(null) : `${angka(data.total.cop_kebun, true)}/kg`,
             data.total.hpp_lapangan == null ? 'A1–A6 ÷ kg TBS' : `A1–A6 ÷ kg TBS · HPP lapangan ${angka(data.total.hpp_lapangan, true)}/kg`],
-          ['Laba (EBITDA)', <span className={Number(data.total.ebitda) < 0 ? 'angka-buruk' : ''}>{rupiahRingkas(data.total.ebitda)}</span>,
-            'Pendapatan − OPEX di luar bunga; CAPEX tidak masuk laba rugi'],
+          ['Laba (EBITDA)', tanpaHarga.length ? 'Belum dihitung'
+            : <span className={Number(data.total.ebitda) < 0 ? 'angka-buruk' : ''}>{rupiahRingkas(data.total.ebitda)}</span>,
+            tanpaHarga.length ? 'Menunggu harga TBS; tanpa harga, laba tidak dapat dihitung'
+              : 'Pendapatan − OPEX di luar bunga; CAPEX tidak masuk laba rugi'],
           ['CAPEX', rupiahRingkas(data.total.capex), 'Pemel. TBM, bibitan, tanam ulang, investasi non-tanaman'],
         ]} />
         {Number(data.total.belum_terpetakan) > 0 && <p className="catatan-data">
@@ -97,7 +104,7 @@ export function PanelDasbor(k: Konteks) {
             <Tabel nama="Status penyusunan" kolom={['Kebun', 'Unit / proyek', 'Status', 'Kelengkapan', 'Biaya']} anak={unit.map(u => <tr key={u.id ?? u.unit_kode}>
               <td>{u.kebun_kode}</td><th scope="row"><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama ?? u.unit_kode}</a>{u.nama && u.nama !== u.unit_kode && <small className="sub-dasbor"> {u.unit_kode}</small>}{u.jenis === 'proyek' && <> <span className="status-anggaran">Proyek</span></>}</th>
               <td><span className={`status-anggaran ${u.status_siap === 'siap' ? 'status-siap' : u.status_siap === 'belum' ? 'status-belum' : ''}`}>{u.status_siap === 'siap' ? 'Siap' : u.status_siap === 'draf' ? 'Draf' : 'Belum mulai'}</span></td>
-              <td>{u.kelengkapan != null ? <Progres nilai={u.kelengkapan} /> : u.status_siap === 'siap' ? 'Lengkap' : '—'}</td>
+              <td>{u.kelengkapan != null ? <Progres nilai={u.kelengkapan} label={`Kelengkapan ${u.unit_kode}`} /> : u.status_siap === 'siap' ? 'Lengkap' : '—'}</td>
               <td className="angka-anggaran">{rupiahRingkas(u.biaya)}</td>
             </tr>)} />
           </section>
@@ -127,9 +134,9 @@ export function PanelDasbor(k: Konteks) {
   </div>
 }
 
-export function Progres({ nilai, buruk = false }: { nilai?: Angka; buruk?: boolean }) {
+export function Progres({ nilai, buruk = false, label = 'Capaian' }: { nilai?: Angka; buruk?: boolean; label?: string }) {
   return <div className={`progres-laporan${buruk ? ' angka-buruk' : ''}`}>
-    {nilai != null && <progress aria-label="Capaian" value={Math.min(100, Math.max(0, Number(nilai)))} max={100} />}
+    {nilai != null && <progress aria-label={label} value={Math.min(100, Math.max(0, Number(nilai)))} max={100} />}
     <span>{nilai == null ? '—' : `${angka(nilai)}%`}</span>
   </div>
 }

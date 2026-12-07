@@ -17,6 +17,8 @@ export type Unit = {
   // CALC-04, K-35: OPEX/CAPEX, COP kebun, HPP lapangan, dan laba tanpa CAPEX.
   opex?: Angka; capex?: Angka; cop_kebun?: Angka; hpp_lapangan?: Angka; laba?: Angka
   ebitda?: Angka; laba_sebelum_penyusutan_pajak?: Angka; belum_terpetakan?: Angka
+  // S2-01, FR-RKP-01, API-60: kemajuan pengisian unit (0–100), bukan hasil validasi.
+  kelengkapan?: Angka
 }
 export type Konteks = { token: string; kedaluwarsa: () => void; versi: string; unit: Unit; tahun: string; bolehUbah: boolean; peran: string }
 
