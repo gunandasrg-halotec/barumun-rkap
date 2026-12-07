@@ -8,7 +8,7 @@ dan bukan izin deploy.
 | Increment | Branch | Story | PR | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | i1 — tampilan dasar | `sprint2/i1-tampilan` | S2-14, S2-03, S2-16 | [#17](https://github.com/gunandasrg-halotec/barumun-rkap/pull/17) | Menunggu review |
-| i2 — impor data awal | `sprint2/i2-impor-data-awal` | S2-20, S2-11, S2-24, S2-23 | — | Investigasi S2-20 selesai; perbaikan belum |
+| i2 — impor data awal | `sprint2/i2-impor-data-awal` | S2-20, S2-11, S2-24, S2-23 | — | S2-20 selesai (5 kriteria); S2-11, S2-24, S2-23 belum |
 
 ### i1 — hasil verifikasi
 
@@ -102,19 +102,65 @@ Ini menguatkan isu yang sudah terbuka `issues/Isu_Arsitek_Harga_Dan_Operand_Impo
 (berkas, nomor baris Excel, uraian, operand, Excel vs hitung) ada pada keluaran skrip rekonsiliasi dan akan
 dilampirkan pada PR i2.
 
-### 3.4 Yang akan dikerjakan sesudah ini (S2-20 butir 3–5)
+### 3.4 Perbaikan (S2-20 butir 3) — operand dibaca dari rumus Excel
 
-1. Perbaikan `operandLama` per pola di §3.3, dengan uji acuan memakai berkas KP
-   (`issues/Isu_Arsitek_Uji_Acuan_Rumus_Excel.md`).
-2. `rkap:impor-data-sumber` mencetak **Total Excel vs Total hitung per pusat biaya** di akhir setiap berkas, dan
-   `--konfirmasi` **tidak lagi** mengonfirmasi `ERR-IMP-11/12/13` (selisih nilai dan tarif) — hanya peringatan
-   lain. Keputusan selisih tetap milik manusia.
-3. Pratinjau impor di layar menampilkan Total Excel vs Total hitung per pusat biaya, selisih, dan jumlah baris
-   tak terpetakan sebelum tombol Simpan.
+Commit `a14eb8b`. Kelima pola di §3.3 bermuara pada satu sebab: `operandLama` **menebak** operand dari kolom
+Volume/Dosis, padahal Excel sendiri menyebutkan operandnya di rumus sel *Total Biaya*. `operandDariTotal`
+membaca rumus itu dan memakai kolom yang betul-betul disebutnya:
 
-**Catatan penting untuk S2-23:** sampai butir 1 selesai, impor ulang akan menghasilkan angka yang berbeda dari
-Excel pada 52 baris itu. Impor ulang data awal 2027 karena itu dijalankan **setelah** perbaikan operand, bukan
-sebelumnya.
+| Basis kuantitas menurut rumus | Jumlah baris |
+| :--- | ---: |
+| kolom Kebutuhan (satuan baris ikut kolom Kebutuhan) | 531 |
+| kolom Volume | 17 |
+| kolom Dosis (mis. `=G*J*K` pada Gramoxon KP r34) | 7 |
+
+Pembagi pada rumus menjadi `konversi`; faktor kuantitas selebihnya masuk ke `dosis`. Nilai asli Excel tetap ada
+di `volume_excel`, `dosis_excel`, `satuan_excel`, `tarif_excel`. Bila sel Total bukan rumus perkalian bertarif,
+pembacaan lama dipakai apa adanya.
+
+**Hasil: baris yang berbeda turun dari 52 → 4, dan 11 dari 13 pusat biaya sama persis dengan Excel.**
+
+| Berkas | Pusat biaya | Total Excel = Total hitung |
+| :--- | :--- | ---: |
+| TM KP (2) | TM · PNN · ANG | 2.203.101.670 · 710.902.635 · 611.405.920 |
+| TBM II KP (3) | TBM2 | 117.058.272 |
+| TBM III KP (1) | TBM3 | 702.344.717 |
+| Bibitan KP (2) | BIB | 130.890.803 |
+| Ternak KP (1) | TRN | 257.680.000 |
+| TBM II Binanga | TBM2 | 436.007.058 |
+| TM Binanga | PNN · ANG | 205.155.949 · 186.964.000 |
+| TM JM | PNN · ANG | 148.788.128 · 79.490.000 |
+
+Sisa empat baris ada di TM Binanga (−3.368.490) dan TM JM (−5.410.450): baris *"Bahan : Dolomit"* yang sel
+Totalnya **diketik tangan** `10272700` — angka yang sama pada dua baris bertarif berbeda, di dua berkas unit
+berbeda, jadi tidak dapat diturunkan dari operand mana pun. Baris itu tetap memunculkan `ERR-IMP-13` untuk
+diputuskan manusia; lihat `issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md`.
+
+Uji acuan (`ParserExcelTest`): total CALC-01 per pusat biaya untuk delapan workbook KP/Binanga/JM, ditambah
+satu uji per bentuk rumus (Kebutuhan, Dosis, dua kolom kuantitas, alokasi tarif).
+
+### 3.5 Rekonsiliasi dan konfirmasi (S2-20 butir 4–5)
+
+Commit `a131dda`.
+
+- `rkap:impor-data-sumber` mencetak per berkas: Total Excel, total hitung ulang, dan selisih **per pusat
+  biaya**, berikut jumlah baris yang belum punya sub-kategori PDO. Pusat biaya yang berselisih ditandai
+  peringatan.
+- `--konfirmasi` **tidak lagi** menyentuh `ERR-IMP-10/11/12/13`; tombol konfirmasi borongan di layar Impor
+  Excel juga tidak. Keempatnya mengubah angka anggaran, jadi dikonfirmasi orang per baris (tombol per baris
+  tetap ada).
+- Layar Impor Excel: tabel rekonsiliasi per pusat biaya kini punya baris **Jumlah \<unit\>**, dan jumlah baris
+  tanpa sub-kategori disebut tepat di atas tombol Simpan.
+
+**Catatan untuk S2-23:** impor ulang data awal 2027 kini dapat dijalankan. Yang akan muncul sebagai peringatan
+tersisa adalah empat baris Dolomit di atas, ditambah `ERR-IMP-12` (penyeragaman harga master, K-07) yang tidak
+dapat diperiksa di lokal karena master harga kosong.
+
+### 3.6 Hasil uji sesudah perbaikan
+
+`apps/api`: `vendor/bin/pint --test` → **175 berkas PASS** · `vendor/bin/phpunit` → **152 tes, 2.386 assertion,
+OK** (dasar 149/2.315). `apps/web`: `npm run lint` bersih · `npm test` **60 tes** (dasar 59) · `npm run build`
+hijau.
 
 ## 4. Status dependensi eksternal
 
@@ -131,3 +177,4 @@ sebelumnya.
 | :--- | :--- |
 | `issues/Isu_Arsitek_Desimal_Ton_Mockup.md` | Mockup memakai dua aturan desimal tonase (`#/dasbor` 0, `#/bulanan` 1). |
 | `issues/Isu_Arsitek_Isian_Target_Potongan_Sortasi.md` | Isian target potongan sortasi belum ada di mockup maupun aplikasi. |
+| `issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md` | Empat baris Dolomit (TM Binanga, TM JM) bertotal ketik tangan yang tidak konsisten di Excel. |
