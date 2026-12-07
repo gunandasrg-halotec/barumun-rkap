@@ -317,3 +317,19 @@ Claude Code → review PR.
 → Mengganti urutan "PRD → Mockup → SRS" (`DOCS/CLAUDE.md` butir 2, `README.md` §1 & §3 butir 5) dan NFR-09
 "`issues/` → revisi PRD/Mockup/SRS → kode". Disunting di tempat: PRD NFR-09, SRS (aturan keselarasan & NFR-09),
 `DOCS/CLAUDE.md`, `DOCS/README.md`, panduan agen, `AGENTS.md`, `README.md` repo. Versi tidak naik (K-16).
+
+**K-41 — Templat Gaji & Biaya Umum untuk unit ternak; harga TBS hanya untuk unit penghasil TBS; nama menu (2026-12-07).**
+
+Ditetapkan pemilik produk; mockup diubah lebih dulu, PRD/SRS menyesuaikan (K-40).
+
+1. **Templat RKAP Biaya Umum** (15 kelompok, nominal per bulan) berlaku untuk **KP, KP-Ternak, BN, JM, dan SS**.
+   Untuk unit ternak, kelompok 1–2 masuk pusat biaya *Gaji staf & karyawan* (`GSK`) dan 3–15 *Biaya umum* (`BUM`)
+   unit ternak, keduanya pos anggaran **T** (OPEX ternak), bukan A6. **Format templat HO belum ada** (K-12 tetap).
+2. **Harga TBS hanya untuk unit penghasil TBS.** Head Office (tidak memproduksi TBS), unit ternak `KP-Ternak`
+   (usaha ternak sapi di Kebun KP), dan unit proyek tanam ulang (`SS-RPL`, unit PDO proyek replanting) tidak
+   memerlukan harga TBS maupun target potongan sortasi. Tabel harga TBS hanya menampilkan kebun yang memiliki
+   unit penghasil TBS, dengan kolom unit berisi unit penghasil TBS saja.
+3. Menu **Kalender & Asumsi** berganti nama menjadi **Kalender Kerja & Asumsi Data Keuangan**.
+
+→ Mockup (`#/umum/<unit>`, `#/kalender`, menu), PRD (FR-RKP-11, BR-TRK-01, BR-PND-01, FR-DAT-09, NFR-11), SRS RKAP
+(SRS-04, SRS-09, SRS-09a, API-16) disunting di tempat. Versi tidak naik (K-16).

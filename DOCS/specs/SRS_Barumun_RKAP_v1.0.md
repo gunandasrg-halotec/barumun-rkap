@@ -72,7 +72,7 @@ biaya umum, yang dikirim ulang ke API saat disimpan dan memakai hasil API).
 radius kartu 18 px. Format angka Indonesia (titik ribuan, koma desimal), Rupiah tanpa desimal (NFR-02). Mockup
 v0.1 adalah acuan normatif tata letak; Lampiran A memetakan layar ↔ endpoint. Menu samping mengikuti NFR-11: Overview
 (Dasbor, Anggaran Tahunan, Anggaran per Unit/Kebun, Anggaran & Realisasi) → Penyusunan (Draft RKAP, Produksi &
-Pendapatan, Impor Excel, Persetujuan) → Pengendalian → Data Dasar. Sidebar dapat disembunyikan (NFR-12): tombol ☰ di bilah atas atau Ctrl/⌘ + B;
+Pendapatan, Impor Excel, Persetujuan) → Pengendalian → Data Dasar (menu asumsi bernama *Kalender Kerja & Asumsi Data Keuangan*, K-41). Sidebar dapat disembunyikan (NFR-12): tombol ☰ di bilah atas atau Ctrl/⌘ + B;
 status disimpan di `localStorage` (`rkap.sideOff`) — preferensi tampilan, tidak disimpan di server. Mode **Presentasi** (FR-LAP-07, FR-LAP-08) adalah
 lapisan layar penuh di klien (Fullscreen API; Esc keluar) yang memakai respons API yang sama — tanpa endpoint baru.
 
@@ -182,12 +182,12 @@ Pembatasan per jenis unit (ERR-RKP-02):
 - unit `kebun`: `TM`, `TBM1..3`, `BIB`, `PNN`, `ANG`, `TRK`, `GSK`, `BUM`, `INN`, `PDL`;
 - unit `ho`: `HGS`, `HBU`, `HBB`, `INN`;
 - unit `proyek`: `INV`;
-- unit `ternak`: `TRN`, `PTR`, `INN`.
+- unit `ternak`: `TRN`, `PTR`, `GSK`, `BUM`, `INN` (`GSK`/`BUM` = templat RKAP Biaya Umum unit ternak, K-41).
 
 **SRS-09a — Pos anggaran default (BR-STR-01, K-35).** Saat kelompok kegiatan dibuat (layar atau impor),
 `pos_anggaran_kode` diisi: `PNN`→`A1`; `ANG`, `TRK`→`A2`; `TM`→ dari `kegiatan.pos_anggaran_default` kelompok
 (pemupukan & jangkos `A3`; jalan, jembatan & parit `A5`; lainnya `A4`); `GSK`→`A6`; `BUM`→ dari ENT-23 (`A5` untuk
-kelompok templat 4–6, `A6` lainnya); `TRN`→`T`; `HGS`→`B1`; `HBU`→`B2`; `HBB`→`B3`; `TBM1..3`→`C1`; `BIB`→`C2`;
+kelompok templat 4–6, `A6` lainnya); pada unit `ternak`, `GSK` dan `BUM`→`T` (K-41); `TRN`→`T`; `HGS`→`B1`; `HBU`→`B2`; `HBB`→`B3`; `TBM1..3`→`C1`; `BIB`→`C2`;
 `INV`→`C3`; `INN`→`C4`; `PDL`→`P2`; `PTR`→`P3`. Kelompok tanpa pos tidak menghalangi simpan, tetapi membuat unit
 tidak *siap* (SRS-33) dan tampil di baris *Belum terpetakan* (SRS-37). Kelompok pada pusat biaya `PDL`/`PTR` hanya
 boleh ber-pos `P2`/`P3`; pusat biaya lain tidak boleh ber-pos golongan pendapatan (ERR-RKP-04).
@@ -317,7 +317,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | API-13 | `GET/PUT /tahun/{tahun}/harga?kebun=` | Daftar harga per kebun; riwayat perubahan | FR-DAT-06, BR-HRG-01 |
 | API-14 | `GET/PUT /tahun/{tahun}/norma` | Norma & dosis | FR-DAT-07 |
 | API-15 | `GET /tahun/{tahun}/kalender?unit=` | Hari libur (MCP-06) + hari efektif per bulan | FR-DAT-08 |
-| API-16 | `GET/PUT /tahun/{tahun}/asumsi` | Asumsi tahunan; `harga_tbs` per kebun hanya oleh MANAJER_KEUANGAN | FR-DAT-09, BR-PND-01 |
+| API-16 | `GET/PUT /tahun/{tahun}/asumsi` | Asumsi tahunan; `harga_tbs` per kebun hanya oleh MANAJER_KEUANGAN. `harga_tbs` dan `target_potongan_sortasi` hanya untuk kebun yang memiliki unit aktif penghasil TBS — bukan `HO`, bukan `*-TERNAK`, bukan `*-RPL`/proyek; selain itu 422 `kebun_kode` (K-41) | FR-DAT-09, BR-PND-01 |
 
 ### 5.3 Penyusunan
 
@@ -809,6 +809,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
+| 1.0 | 2026-12-07 | **K-41**: SRS-09 unit `ternak` boleh `GSK`/`BUM`; SRS-09a `GSK`/`BUM` unit ternak → `T`; API-16 harga TBS & target potongan sortasi hanya untuk kebun ber-unit penghasil TBS (422 `kebun_kode`); SRS-04 nama menu *Kalender Kerja & Asumsi Data Keuangan*. |
 | 1.0 | 2026-12-07 | **K-40**: aturan keselarasan & NFR-09 — mockup acuan utama; SRS disesuaikan mengikuti mockup. |
 | 1.0 | 2026-12-06 | **K-39**: layar Pemetaan Sub-kategori PDO — API-33/34/35, SRS-38, CALC-11, `ERR-PMT-01..03`. Manajer Keuangan dapat memindahkan `subkategori_ref` baris anggaran pada versi *Berlaku* tanpa revisi; nilai anggaran dijaga tetap (BR-PGU-05). |
 | 1.0 | 2026-12-06 | **K-38** (kebun = lokasi fisik yang beranggaran sendiri): SRS-30/API-63 — `kebun:BNG` tidak lagi ada; kebun ber-unit jamak hanya KP (KP, KP-Ternak) dan SS (SS, SS-RPL); BN dan JM kebun terpisah. Tidak ada perubahan skema: `harga_satuan`, `asumsi_tahunan`, dan `rkap_unit.kebun_kode` sudah berkunci pada `kebun_kode` yang dibaca dari `estates` PDO. |
