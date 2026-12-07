@@ -172,6 +172,18 @@ it('NFR-11: grup menu dan judul layar mengikuti struktur baru', async () => {
   expect(within(navigasi).queryByRole('link', { name: /Gaji & Biaya Umum/ })).toBeNull()
 })
 
+// S2-17, K-40: nama layar mengikuti mockup — "Kalender Kerja & Asumsi Data Keuangan".
+it('S2-17: menu dan judul layar memakai nama Kalender Kerja & Asumsi Data Keuangan', async () => {
+  buatApi('MANAJER_KEUANGAN')
+  render(<App />)
+  const pengguna = await masuk()
+  const navigasi = screen.getByRole('navigation', { name: 'Navigasi utama' })
+  const menu = within(navigasi).getByRole('link', { name: 'Kalender Kerja & Asumsi Data Keuangan' })
+  expect(within(navigasi).queryByRole('link', { name: 'Kalender & Asumsi' })).toBeNull()
+  await pengguna.click(menu)
+  expect(await screen.findByRole('heading', { name: 'Kalender Kerja & Asumsi Data Keuangan 2031' })).toBeTruthy()
+})
+
 // NFR-12: sidebar dapat disembunyikan lewat tombol ☰ dan Ctrl/⌘ + B; pilihan diingat.
 it('NFR-12: tombol menu menyembunyikan sidebar dan menyimpan pilihan di peramban', async () => {
   window.localStorage.removeItem('rkap.sideOff')

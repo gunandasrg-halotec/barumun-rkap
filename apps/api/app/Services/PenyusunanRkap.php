@@ -6,6 +6,7 @@ use App\Domain\Hitung\AgregatPos;
 use App\Domain\Hitung\MesinAnggaran;
 use App\Domain\Hitung\PosAnggaran;
 use App\Domain\Hitung\RingkasanAnggaran;
+use App\Domain\UnitRkap;
 use App\Http\ApiResponse;
 use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
@@ -79,11 +80,8 @@ final class PenyusunanRkap
                         continue;
                     }
                     // BR-TRK-01, K-36: unit PDO `KP-Ternak` adalah unit usaha ternak tersendiri.
-                    $jenis = match (true) {
-                        $kode === 'HO' => 'ho',
-                        str_ends_with($kode, '-TERNAK') => 'ternak',
-                        default => 'kebun',
-                    };
+                    // S2-15: aturan jenis unit hanya ada di satu tempat.
+                    $jenis = UnitRkap::jenis($kode);
                     $id = self::buatUnit($versi['id'], $unit['id'], $unit['code'], $kebun['code'], $jenis, $oleh, ! isset($asalUnit[$unit['id']]));
                     if (isset($asalUnit[$unit['id']])) {
                         $this->salinPohon($asalUnit[$unit['id']]->id, $id, $oleh);

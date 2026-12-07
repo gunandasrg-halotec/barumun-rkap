@@ -40,7 +40,8 @@ const navigasi = [
     { id: 'areal', ikon: '⌗', nama: 'Blok & Areal Statemen' },
     { id: 'harga', ikon: '₨', nama: 'Harga Satuan' },
     { id: 'kegiatan', ikon: '≣', nama: 'Kegiatan, Bahan & Satuan' },
-    { id: 'kalender', ikon: '☷', nama: 'Kalender & Asumsi' },
+    // S2-17: nama layar mengikuti mockup (K-40).
+    { id: 'kalender', ikon: '☷', nama: 'Kalender Kerja & Asumsi Data Keuangan' },
   ] },
 ]
 // NFR-11: Gaji & Biaya Umum dibuka dari Anggaran per Unit/Kebun, tanpa menu sendiri.
@@ -119,7 +120,7 @@ export function App() {
     serapan: 'Serapan Anggaran vs PDO', pdo: 'Form PDO dengan Pagu RKAP',
     pemetaan: `Pemetaan Sub-kategori PDO${kodeUnit ? ` — ${kodeUnit}` : ''}`,
     areal: `Blok & Areal Statemen ${tahun}`, harga: `Harga Satuan ${tahun}`,
-    kalender: `Kalender Kerja & Asumsi ${tahun}`,
+    kalender: `Kalender Kerja & Asumsi Data Keuangan ${tahun}`,
     // NFR-11: judul layar menyertakan unit yang sedang dibuka.
     unit: `Anggaran per Unit/Kebun${kodeUnit ? ` — ${kodeUnit}` : ''}`,
     umum: `Gaji & Biaya Umum${kodeUnit ? ` — ${kodeUnit}` : ''}`,

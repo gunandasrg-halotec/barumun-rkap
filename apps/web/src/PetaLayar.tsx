@@ -17,7 +17,7 @@ const peta = [
   ['Blok & Areal Statemen', 'areal', 'FR-DAT-02/03, K-09'],
   ['Harga Satuan', 'harga', 'FR-DAT-06, BR-HRG-01/02, K-07/08'],
   ['Kegiatan, Bahan & Satuan', 'kegiatan', 'FR-DAT-04/05/07, BR-HRG-03/04'],
-  ['Kalender & Asumsi', 'kalender', 'FR-DAT-08/09, BR-PRD-02'],
+  ['Kalender Kerja & Asumsi Data Keuangan', 'kalender', 'FR-DAT-08/09, BR-PRD-02, BR-PND-01, NFR-11'],
 ]
 
 const diLuarMockup = [

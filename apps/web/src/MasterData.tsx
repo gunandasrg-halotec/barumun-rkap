@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { KalenderKerja, lintasUnit, useData, useSimpan, StatusData, Tabel, type Konteks, type Referensi } from './DataDasar'
 import { formatAngka, formatRupiah, nilaiIsian } from './format'
+import { kebunPenghasilTbs, penghasilTbs } from './unit'
 
 type Nilai = string | number
 type Satuan = { id: string; kode: string; nama: string; sinonim: string[] }
@@ -225,12 +226,6 @@ function HargaKebun({ konteks, refs, bahan, satuan }: { konteks: Konteks; refs: 
   </>
 }
 
-const asumsiUmum = [
-  { kunci: 'umk', nama: 'UMK dasar (Rp)', satuan: 'Rp' },
-  { kunci: 'kenaikan_upah', nama: 'Kenaikan upah (%)', satuan: 'persen' },
-  { kunci: 'faktor_upah_mandor', nama: 'Faktor upah mandor', satuan: 'faktor' },
-]
-
 // FR-DAT-08/09, API-15/16
 export function PanelKalender(konteks: Konteks) {
   const refs = useData<Referensi>('/referensi/unit', konteks)
@@ -241,6 +236,7 @@ export function PanelKalender(konteks: Konteks) {
   const data = useData<Asumsi[]>(jalur, konteks)
   const simpan = useSimpan(konteks, data.muatUlang)
   const boleh = konteks.sesi.peran === 'MANAJER_KEUANGAN'
+  const kebunTbs = (refs.data?.kebun ?? []).filter(kebunPenghasilTbs)
   const nilai = (kunci: string, kebun?: string) => data.data?.find(a => a.kunci === kunci && (!kebun || a.kebun_kode === kebun))?.nilai
   return <div className="tumpuk-data">
     <StatusData {...refs} />
@@ -252,16 +248,17 @@ export function PanelKalender(konteks: Konteks) {
         <StatusData {...data} /><StatusData galat={simpan.galat} />{simpan.pesan && <p role="status">{simpan.pesan}</p>}
         {data.data && <>
           <h3 className="mt-3 font-semibold">Harga TBS {konteks.tahun} (Rp/kg) — satu angka per kebun</h3>
-          {refs.data?.kebun.length ? <Tabel nama="Asumsi harga TBS" kolom={['Kebun', 'Unit', 'Harga TBS']} anak={refs.data.kebun.map(k =>
-            <tr key={k.id}><th scope="row">{k.name}</th><td>{k.units.map(u => u.code).join(', ')}</td>
+          {/* S2-15: hanya kebun yang punya unit penghasil TBS — bukan HO, ternak, atau proyek tanam ulang. */}
+          {kebunTbs.length ? <Tabel nama="Asumsi harga TBS" kolom={['Kebun', 'Unit', 'Harga TBS']} anak={kebunTbs.map(k =>
+            <tr key={k.id}><th scope="row">{k.name}</th><td>{k.units.filter(u => penghasilTbs(u.code)).map(u => u.code).join(', ')}</td>
               <td><NilaiAsumsi key={`${k.code}:${data.versi}`} judul={`Harga TBS ${k.name}`} nilai={nilai('harga_tbs', k.code)}
                 boleh={boleh} sibuk={simpan.sibuk} rupiah satuan="kg"
                 kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: 'harga_tbs', kebun_kode: k.code, nilai, satuan: 'Rp/kg' })} /></td></tr>
-          )} /> : <p>Belum ada kebun dalam cakupan.</p>}
-          <div className="mt-4 grid gap-3">{asumsiUmum.map(a => <NilaiAsumsi key={`${a.kunci}:${data.versi}`} judul={a.nama}
-            nilai={nilai(a.kunci)} boleh={boleh} sibuk={simpan.sibuk} rupiah={a.kunci === 'umk'}
-            kirim={nilai => simpan.simpan(jalur, 'PUT', { kunci: a.kunci, nilai, satuan: a.satuan })} />)}</div>
+          )} /> : <p>Belum ada kebun penghasil TBS dalam cakupan.</p>}
           <p className="mt-3">Upah HK dan tarif pekerjaan dibaca dari Aplikasi Panen per unit.</p>
+          {/* S2-18, K-43: UMK, faktor upah mandor, dan kenaikan upah tidak lagi diisi di RKAP. */}
+          <p className="catatan-data mt-2">UMK, faktor upah mandor, dan kenaikan upah <b>tidak diisi di RKAP</b>:
+            dihitung di kertas kerja (Excel); yang masuk ke RKAP adalah <b>angka hasilnya</b> sebagai tarif baris rincian.</p>
         </>}
       </section>
     </div>

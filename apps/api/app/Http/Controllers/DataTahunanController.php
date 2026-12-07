@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\UnitRkap;
 use App\Http\ApiResponse;
 use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
@@ -19,6 +20,9 @@ use Illuminate\Validation\ValidationException;
 final class DataTahunanController
 {
     private const ANGKA = ['required', 'numeric', 'min:0', 'lt:100000000000000', 'decimal:0,6'];
+
+    /** S2-18, K-43: asumsi yang tidak lagi diisi di RKAP. */
+    public const ASUMSI_DIHAPUS = ['umk', 'faktor_upah_mandor', 'kenaikan_upah'];
 
     public function __construct(
         private readonly PenyimpananDataDasar $storage,
@@ -152,7 +156,10 @@ final class DataTahunanController
     {
         abort_unless(AksesRkap::boleh($request->user(), 'asumsi'), 403);
         $input = $request->validate([
-            'kunci' => 'required|string|regex:/^[a-z][a-z0-9_]{0,39}$/D',
+            // S2-18 (K-43): UMK, faktor upah mandor, dan kenaikan upah dihitung di kertas kerja
+            // Excel; yang masuk RKAP hanya angka hasilnya sebagai tarif baris rincian.
+            'kunci' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{0,39}$/D',
+                Rule::notIn(self::ASUMSI_DIHAPUS)],
             // ENT-14 (K-37): `harga_tbs` dan `target_potongan_sortasi` ditetapkan per kebun.
             'kebun_kode' => 'required_if:kunci,harga_tbs,target_potongan_sortasi|prohibited_unless:kunci,harga_tbs,target_potongan_sortasi|nullable|string|max:40',
             'nilai' => self::ANGKA,
@@ -161,6 +168,13 @@ final class DataTahunanController
                 Rule::when($request->input('kunci') === 'target_potongan_sortasi', Rule::in(['%']))],
         ]);
         [$kebun, $basi] = isset($input['kebun_kode']) ? $this->kebun($request, $input['kebun_kode']) : [null, null];
+        // S2-15, ENT-14 (K-37): harga TBS dan target potongan sortasi hanya untuk kebun yang
+        // punya unit penghasil TBS — bukan HO, bukan unit ternak, bukan proyek tanam ulang.
+        if ($kebun !== null && ! UnitRkap::kebunPenghasilTbs($kebun['units'])) {
+            throw ValidationException::withMessages([
+                'kebun_kode' => "Kebun {$kebun['code']} tidak punya unit penghasil TBS, sehingga {$input['kunci']} tidak berlaku.",
+            ]);
+        }
         $kunci = ['tahun_anggaran_id' => TahunAnggaran::idUntuk($tahun), 'kunci' => $input['kunci'], 'kebun_ref' => $kebun['id'] ?? null];
         $data = [...$kunci, 'kebun_kode' => $kebun['code'] ?? null, 'nilai' => $input['nilai'], 'satuan' => $input['satuan'], 'ref_tidak_ditemukan' => false];
 
