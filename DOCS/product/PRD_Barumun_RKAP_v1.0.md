@@ -71,7 +71,7 @@ Operasional** belum ada di PDO dan diusulkan ditambahkan lewat SRS Penyempurnaan
 | Peran (kode PDO) | Peran di RKAP |
 | :--- | :--- |
 | `MANAJER_KEBUN` | **Penyusun.** Menyiapkan areal statemen, produksi, kegiatan, RKB, dan biaya teknis kebun; mengunggah impor Excel kebun |
-| `MANAJER_KEUANGAN` | **Penyusun.** Menetapkan harga satuan & asumsi (harga TBS, UMK, HK), melengkapi biaya umum, HO, investasi; mengonsolidasi dan mengajukan RKAP |
+| `MANAJER_KEUANGAN` | **Penyusun.** Menetapkan harga satuan & asumsi (harga TBS, target potongan sortasi), melengkapi biaya umum, HO, investasi; mengonsolidasi dan mengajukan RKAP |
 | `DIREKTUR_OPERASIONAL` *(baru)* | **Penyetuju** RKAP |
 | `DIREKTUR_KEUANGAN` | **Penyetuju** RKAP |
 | `ADMIN` | Mengelola data dasar (kebun-lokasi, master kegiatan, bahan/alat, satuan, templat impor) dan pengaturan (K-31) |
@@ -234,7 +234,7 @@ sama dengan total baris.
 
 ## 7. Harga satuan dan norma
 
-**BR-HRG-01 — Daftar harga per kebun per tahun.** Harga satuan (upah HK, UMK, bahan, alat, BBM, jasa) disimpan
+**BR-HRG-01 — Daftar harga per kebun per tahun.** Harga satuan (bahan, alat, BBM, jasa; upah HK dibaca dari Aplikasi Panen — K-22) disimpan
 per kebun per tahun anggaran, beserta satuan harga dan isi kemasan. Semua unit dalam satu kebun memakai harga
 yang sama (K-07).
 
@@ -289,10 +289,10 @@ biaya, dan sub-kategori PDO.
 | FR-DAT-03 | Membuat **areal statemen** per tahun anggaran: fase tiap blok untuk tahun itu (TM, TBM I/II/III, bibitan, tanam ulang) yang merujuk ID blok Aplikasi Panen, ditambah luas non-tanaman (kantor, perumahan, bibitan, jalan); dapat disalin dari tahun sebelumnya. Fase **ditetapkan penyusun** (disalin dari tahun sebelumnya lalu disesuaikan); sistem tidak menaikkan fase secara otomatis. Luas & pokok dibaca dari Panen dan hanya disimpan sebagai snapshot saat areal statemen dibuat untuk ketertelusuran, bukan sebagai master; data ancak panen tidak dikelola di RKAP (K-22, K-31). |
 | FR-DAT-04 | Mengelola **master kegiatan** per pusat biaya (kode, nama, satuan basis, sub-kategori PDO default). |
 | FR-DAT-05 | Mengelola **master bahan/alat** (kode, nama, satuan, isi kemasan, jenis: pupuk/herbisida/insektisida/BBM/suku cadang/…), dan **satuan** baku beserta sinonim untuk impor (Pkk = Pokok, Pc = Pcs = Bh, Ltr = Liter). |
-| FR-DAT-06 | Mengelola **daftar harga bahan/alat/BBM/jasa** per kebun per tahun (BR-HRG-01). **Tarif upah pekerjaan** dibaca dari Aplikasi Panen (TarifPekerjaan, per unit) lewat MCP dan tidak disimpan ulang di RKAP (K-22); UMK & faktor upah mandor adalah asumsi tahunan (FR-DAT-09). |
+| FR-DAT-06 | Mengelola **daftar harga bahan/alat/BBM/jasa** per kebun per tahun (BR-HRG-01). **Tarif upah pekerjaan** dibaca dari Aplikasi Panen (TarifPekerjaan, per unit) lewat MCP dan tidak disimpan ulang di RKAP (K-22); UMK, faktor upah mandor, dan kenaikan upah dihitung di kertas kerja; RKAP menerima angka hasilnya sebagai tarif baris (K-43). |
 | FR-DAT-07 | Mengelola **norma & dosis**: rekomendasi pupuk per blok per semester, norma kerja. |
 | FR-DAT-08 | **Kalender kerja**: hari libur dibaca dari Aplikasi Panen (HariLibur) lewat MCP (K-22); RKAP menghitung hari efektif per bulan (BR-PRD-02). |
-| FR-DAT-09 | Mengelola **asumsi tahunan** di layar *Kalender Kerja & Asumsi Data Keuangan*: harga TBS Rp/kg per kebun yang memiliki unit penghasil TBS (satu angka setahun — BR-PND-01, K-41), **target potongan sortasi** % per kebun (BR-STR-02, K-37), kenaikan upah, dsb. |
+| FR-DAT-09 | Mengelola **asumsi tahunan** di layar *Kalender Kerja & Asumsi Data Keuangan*: harga TBS Rp/kg per kebun yang memiliki unit penghasil TBS (satu angka setahun — BR-PND-01, K-41), **target potongan sortasi** % per kebun (BR-STR-02, K-37). UMK, faktor upah mandor, dan kenaikan upah **bukan** asumsi RKAP (K-43). |
 
 ### 9.2 Impor Excel (K-11)
 
@@ -520,6 +520,7 @@ Satu kegiatan RKAP dapat pecah ke beberapa sub-kategori PDO; inilah alasan perap
 | Versi | Tanggal | Perubahan |
 | :--- | :--- | :--- |
 | 0.1 | 2026-11-26 | Draf pertama dari keputusan K-01–K-12, kode PDO, dan Excel RKAP kebun 2027. |
+| 1.0 | 2026-12-07 | **K-43**: UMK, faktor upah mandor, kenaikan upah dihapus dari asumsi RKAP — dihitung di kertas kerja, RKAP menerima angka hasil (peran Manajer Keuangan, BR-HRG-01, FR-DAT-06, FR-DAT-09). |
 | 1.0 | 2026-12-07 | **K-42**: FR-RKP-04 — kelompok kegiatan dapat ditambah/dihapus di layar, dipilih dari master kegiatan (tanpa nama bebas). |
 | 1.0 | 2026-12-07 | **K-41**: FR-RKP-11 & BR-TRK-01 — templat Gaji & Biaya Umum juga untuk KP-Ternak (pos T); format HO belum ada. BR-PND-01 & FR-DAT-09 — harga TBS hanya untuk unit penghasil TBS (tanpa HO, KP-Ternak, SS-RPL). NFR-11 — menu *Kalender Kerja & Asumsi Data Keuangan*. |
 | 1.0 | 2026-12-07 | **K-40**: NFR-09 — mockup acuan utama; alur perubahan menjadi revisi mockup → PRD & SRS menyesuaikan → kode oleh Claude Code. |

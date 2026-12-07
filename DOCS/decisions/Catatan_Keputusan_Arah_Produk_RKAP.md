@@ -349,3 +349,17 @@ pendapatan dan biaya tetap dapat disusun lewat form.
 
 → Mockup `#/unit` (tombol ＋ Kelompok, drawer pilihan master, kelompok kosong + ＋ Tambah rincian), PRD FR-RKP-04,
 SRS ENT-06, API-72, ERR-RKP-05 disunting di tempat. Versi tidak naik (K-16).
+
+**K-43 — UMK, faktor upah mandor, dan kenaikan upah tidak dihitung di RKAP (2026-12-07).**
+
+Ditetapkan pemilik produk. Ketiga angka itu dipakai di **kertas kerja (Excel)**; yang dimasukkan ke RKAP adalah
+**angka hasil perhitungannya** (mis. tarif gaji mandor per bulan sebagai tarif baris rincian). RKAP tidak
+melakukan perhitungan tersebut.
+
+- Isian **UMK**, **faktor upah mandor**, dan **kenaikan upah** dihapus dari layar *Kalender Kerja & Asumsi Data
+  Keuangan* dan dari asumsi tahunan (ENT-14); baris harga satuan "UMK × 110% (mandor)" dihapus dari daftar harga.
+- Tarif upah mandor/karyawan bulanan diisi sebagai **tarif baris** (hasil kertas kerja), lewat impor atau form.
+- Upah HK dan tarif pekerjaan tetap dibaca dari Aplikasi Panen (K-22).
+
+→ Mockup `#/kalender`, `#/harga`; PRD (peran Manajer Keuangan, BR-HRG-01, FR-DAT-06, FR-DAT-09); SRS ENT-14 disunting
+di tempat. Versi tidak naik (K-16).

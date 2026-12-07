@@ -1311,7 +1311,7 @@ V.areal = () => {
 
 V.harga = () => {
   setHead('Harga Satuan 2027','Satu daftar per kebun per tahun (BR-HRG-01)');
-  const H=[['Upah HK (dari Aplikasi Panen)','HK','—',65000,65000,'—'],['UMK × 110% (mandor)','Orang-bulan','—',2624600,'—','—'],['Dolomit','Sak','50 kg',34500,43000,'—'],['NPK 13-6-27-4','Sak','50 kg',495000,'—','—'],['Urea','Sak','50 kg',615000,472500,'—'],['MOP / KCL','Sak','50 kg',475000,430000,'—'],['Borate','Sak','25 kg',1325000,1125000,'—'],['Rock Phosphate','Sak','50 kg','—',147500,'—'],['Gramoxone','Liter','—',60000,60000,'—'],['Roundup','Liter','—',60000,60000,'—'],['Solar','Liter','—',6800,'—','—']];
+  const H=[['Upah HK (dari Aplikasi Panen)','HK','—',65000,65000,'—'],['Dolomit','Sak','50 kg',34500,43000,'—'],['NPK 13-6-27-4','Sak','50 kg',495000,'—','—'],['Urea','Sak','50 kg',615000,472500,'—'],['MOP / KCL','Sak','50 kg',475000,430000,'—'],['Borate','Sak','25 kg',1325000,1125000,'—'],['Rock Phosphate','Sak','50 kg','—',147500,'—'],['Gramoxone','Liter','—',60000,60000,'—'],['Roundup','Liter','—',60000,60000,'—'],['Solar','Liter','—',6800,'—','—']];
   return trace(['FR-DAT-06','BR-HRG-01','BR-HRG-02','K-07','K-38'])+`
   <div class="note info" style="margin-bottom:14px">Tarif upah pekerjaan (HK, borongan) dibaca dari <b>Aplikasi Panen</b> per unit lewat MCP ${tc('K-22')}; layar ini mengelola harga bahan, alat, BBM, dan jasa. Bahan yang sama boleh berbeda harga antar kebun; di dalam satu kebun harga seragam — bila sumber berbeda dipakai harga termahal ${tc('K-07')}. Kebun = lokasi fisik beranggaran sendiri ${tc('K-38')}: Kebun Binanga (unit BN) dan Kebun Janji Matogu (unit JM) punya daftar harga masing-masing; Kebun Kota Pinang mencakup unit KP dan KP-Ternak.</div>
   <div class="card"><div class="row" style="margin-bottom:10px"><h3>Daftar harga</h3><div class="sp"></div><button class="btn sm" ${dis(role==='MANAJER_KEUANGAN')} onclick="toast('Tambah harga (Manajer Keuangan)')">＋ Harga</button></div>
@@ -1344,7 +1344,7 @@ V.kegiatan = () => {
 V.kalender = () => {
   setHead('Kalender Kerja & Asumsi Data Keuangan 2027','Hari efektif panen dan asumsi tahunan');
   const libur={1:'1, 5',2:'6',3:'6, 8, 9, 10, 26',5:'1, 6, 20',6:'1',8:'14, 17',12:'25'};
-  return trace(['FR-DAT-08','FR-DAT-09','BR-PRD-02','BR-PND-01'])+`
+  return trace(['FR-DAT-08','FR-DAT-09','BR-PRD-02','BR-PND-01','K-43'])+`
   <div class="grid g2">
     <div class="card"><h3>Kalender kerja ${tc('FR-DAT-08')}</h3><div class="sub">Hari libur dibaca dari Aplikasi Panen (MCP) ${tc('K-22')}. Hari efektif = hari kalender − Minggu − hari libur ${tc('BR-PRD-02')}</div>
       <div class="tw"><table><thead><tr><th>Bulan</th><th class="num">Hari</th><th>Libur (tanggal)</th><th class="num">Efektif</th></tr></thead><tbody>
@@ -1353,9 +1353,8 @@ V.kalender = () => {
     <div class="card"><h3>Asumsi tahunan ${tc('FR-DAT-09')}</h3><div class="sub">Ditetapkan Manajer Keuangan</div>
       <label class="f">Harga TBS 2027 (Rp/kg) — satu angka setahun per kebun ${tc('BR-PND-01')} ${tc('K-18')}; kebun = lokasi fisik beranggaran sendiri, sehingga Binanga dan Janji Matogu boleh berbeda ${tc('K-38')}. Hanya unit penghasil TBS: Head Office, unit ternak (KP-Ternak), dan proyek tanam ulang (SS-RPL/RPL) tidak memerlukan harga TBS ${tc('BR-HO-01')} ${tc('BR-TRK-01')} ${tc('K-17')}</label>
       <div class="tw"><table><thead><tr><th>Kebun</th><th>Unit</th><th class="num">Harga TBS</th></tr></thead><tbody>${[['Kota Pinang','KP'],['Binanga','BN'],['Janji Matogu','JM'],['Sosa','SS']].map(k=>`<tr><td><b>${k[0]}</b></td><td>${k[1]}</td><td class="num"><input class="cell" value="${HARGA_TBS_KEBUN[k[0]]?fmt(HARGA_TBS_KEBUN[k[0]]):''}" placeholder="belum diisi" ${dis(role==='MANAJER_KEUANGAN')}>${HARGA_CONTOH.has(k[0])?' <span class="small muted">contoh</span>':''}</td></tr>`).join('')}</tbody></table></div>
-      <label class="f">UMK dasar 2027 (Rp)</label><input type="text" value="2.386.000" ${dis(role==='MANAJER_KEUANGAN')}>
-      <label class="f">Faktor upah mandor</label><input type="text" value="110%" ${dis(role==='MANAJER_KEUANGAN')}>
       <label class="f">Upah HK & tarif pekerjaan</label><input type="text" value="Dibaca dari Aplikasi Panen per unit (mis. HK Rp 65.000)" disabled>
+      <div class="note" style="margin-top:8px">UMK, faktor upah mandor, dan kenaikan upah <b>tidak diisi di RKAP</b>: dihitung di kertas kerja (Excel); yang masuk ke RKAP adalah <b>angka hasilnya</b> sebagai tarif baris rincian ${tc('K-43')}.</div>
       <label class="f">Ambang peringatan kewajaran ${tc('FR-VAL-02')}</label><input type="text" value="±15% terhadap tahun lalu / unit sejenis" ${dis(role==='MANAJER_KEUANGAN')}>
     </div>
   </div>`;

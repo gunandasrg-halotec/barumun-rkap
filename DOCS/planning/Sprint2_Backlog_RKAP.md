@@ -5,10 +5,10 @@
 | **Sprint** | 2 — Perbaikan Sprint 1, impor data awal, dan input anggaran lewat form |
 | **Status** | **FINAL** — disusun arsitek bersama pemilik produk, 7 Des 2026; siap dikerjakan Claude Code |
 | **Periode** | **Senin 7 Desember – Jumat 18 Desember 2026** (10 hari kerja) — dimulai hari ini atas keputusan pemilik produk |
-| **Acuan** | Mockup v0.1 (acuan utama, K-40) · PRD v1.0 · SRS RKAP v1.0 · keputusan K-40, K-41, K-42 · `handover/Handover_RKAP_Sprint1_2026-12-05.md` |
+| **Acuan** | Mockup v0.1 (acuan utama, K-40) · PRD v1.0 · SRS RKAP v1.0 · keputusan K-40 s.d. K-43 · `handover/Handover_RKAP_Sprint1_2026-12-05.md` |
 | **Kode yang diperiksa** | `main` @ `b3df6e1` (7 Des 2026) |
 | **Pelaksana** | Claude Code di repo `barumun-rkap` (coding aplikasi hanya oleh Claude Code, K-40) |
-| **Prasyarat** | PR dokumen **#15** (K-40) dan **#16** (K-41, K-42, mockup, backlog ini) di-merge **hari pertama sprint** sebelum Claude Code mulai |
+| **Prasyarat** | PR dokumen **#15** (K-40) dan **#16** (K-41–K-43, mockup, backlog ini) di-merge **hari pertama sprint** sebelum Claude Code mulai |
 
 > **Aturan keselarasan (NFR-09, K-40).** Mockup acuan utama. Bila backlog dan dokumen berbeda: **mockup** untuk
 > perilaku & tampilan, SRS untuk detail teknis yang tidak tergambar di mockup; catat perbedaannya di `DOCS/issues/`.
@@ -52,7 +52,7 @@
 | S2-10 | Harga TBS: jalan pintas & jejak penetapan | F | 2 | Wajib | FR-DAT-09, BR-PND-01 |
 | S2-21 | Status impor per berkas/pusat biaya per unit | F | 3 | Wajib | FR-IMP-01..03, FR-RKP-01 |
 | S2-06 | Tambah/hapus **kelompok kegiatan** lewat form, **dipilih dari master** | F | 5 | Wajib | K-42 — mockup, PRD, SRS siap |
-| S2-18 | UMK, kenaikan upah, faktor upah mandor: belum dipakai perhitungan | H | 3 | Wajib | ⚑ Usulan rumus dikirim 7 Des — menunggu keputusan PO |
+| S2-18 | **Hapus** isian UMK, faktor upah mandor, kenaikan upah (dihitung di kertas kerja) | H | 2 | Wajib | K-43 — mockup, PRD, SRS siap |
 | S2-05 | Perbaikan temuan uji staging/UAT Sprint 1 | E | 5 | Wajib | Cadangan kapasitas |
 | S2-19 | Aturan K-40 (mockup acuan utama) di dokumen repo | — | 0 | Wajib | Dokumen saja — PR #15 (arsitek) |
 | S2-04 | Keterangan kartu OPEX dan COP kebun | E | 1 | Sebaiknya | Periksa terhadap mockup |
@@ -64,7 +64,7 @@
 | X-02 | **Eksternal** — Panen PNN-T-04 (potongan sortasi) | — | — | Prasyarat live | tim Panen / `mcp-panen` |
 | X-03 | **Eksternal** — Panen: harga transaksi PKS/RAM 2026 kosong (Rp 0) di beberapa bulan | — | — | Data | tim Aplikasi Panen |
 | X-04 | **Eksternal** — templat Gaji & Biaya Umum yang sudah diisi dari KP, KP-Ternak, BN, JM, SS | — | — | Data | unit kebun — **minggu depan (14–18 Des)** |
-| | **Total Wajib** | | **52** | | + 13 poin Sebaiknya/Bergantung |
+| | **Total Wajib** | | **51** | | + 13 poin Sebaiknya/Bergantung |
 
 P1 = dikerjakan lebih dulu; tanpa P1, data awal RKAP 2027 tidak dapat dipakai menyusun anggaran.
 
@@ -213,19 +213,22 @@ Kriteria penerimaan:
    Anggaran Tahunan KPI sortasi).
 3. Ejaan baku: **Kalender** (bukan "Kalendar").
 
-### S2-18 · UMK, kenaikan upah, faktor upah mandor — 3 poin · ⚑ menunggu keputusan PO
-**Temuan:** ketiga asumsi ini bisa diisi dan disimpan (ENT-14), tetapi **tidak dipakai di perhitungan mana pun**.
-UMK hanya ditampilkan di blok Asumsi dasar Anggaran Tahunan; kenaikan upah dan faktor upah mandor tidak dibaca
-sama sekali. Biaya upah saat ini dihitung dari **tarif pekerjaan Aplikasi Panen** (K-22).
-Pilihan untuk diputuskan pemilik produk:
-- **A. Dipakai:** kenaikan upah % dikalikan ke tarif upah Panen untuk tahun anggaran; faktor upah mandor dipakai
-  menghitung baris upah mandor dari baris upah induk (`induk_upah_id`); UMK sebagai batas bawah/peringatan upah HK.
-  Butuh rumus baru di CALC (SRS) dan uji angka.
-- **B. Dihapus dari layar** bila tarif Panen sudah memuat kenaikan dan upah mandor diisi langsung.
-**Usulan perhitungan pilihan A (disampaikan ke pemilik produk 7 Des 2026)** — diambil dari rumus Excel KP:
+### S2-18 · Hapus isian UMK, faktor upah mandor, kenaikan upah — 2 poin
+**Keputusan pemilik produk (K-43, 7 Des 2026):** ketiga angka ini dipakai di **kertas kerja (Excel)**; yang masuk ke
+RKAP adalah **angka hasil perhitungan** (mis. tarif gaji mandor per bulan sebagai tarif baris). RKAP tidak melakukan
+perhitungan ini.
+Acuan: K-43 · mockup `#/kalender` (isian dihapus, catatan K-43), `#/harga` (baris "UMK × 110% (mandor)" dihapus) ·
+PRD FR-DAT-06/09, BR-HRG-01 · SRS ENT-14, API-16, API-70.
+Kriteria penerimaan:
+1. Isian **UMK dasar**, **Kenaikan upah (%)**, dan **Faktor upah mandor** dihapus dari layar *Kalender Kerja & Asumsi
+   Data Keuangan*; tampil catatan bahwa angka tersebut dihitung di kertas kerja, mengikuti mockup.
+2. API-16 menolak kunci `umk`, `faktor_upah_mandor`, `kenaikan_upah` (422 `kunci`); blok `asumsi` API-70 tidak lagi
+   memuat `umk`.
+3. Data asumsi dengan ketiga kunci itu yang telanjur tersimpan dibersihkan lewat migrasi (dapat di-rollback) atau
+   diabaikan, dan tercatat di handover.
+4. Uji API (kunci ditolak, API-70 tanpa `umk`) + Vitest (isian tidak tampil).
 
-| Asumsi | Dipakai untuk | Rumus usulan | Contoh Excel KP |
-| :--- | :--- | :--- | :--- |
+--- | :--- | :--- | :--- |
 | **UMK** (per kebun) | Dasar upah bulanan mandor/karyawan bulanan | tarif bulanan = UMK × faktor | Pemel TM: UMK Rp 2.386.000 |
 | **Faktor upah mandor** | Tarif bulanan mandor | tarif mandor/bulan = UMK × faktor (110%); baris gaji mandor = tarif × 12 × faktor alokasi (luas fase ÷ luas total) | 2.386.000 × 110% × 162,87/200 = Rp 2.137.343/bln → **Rp 25.648.116/th** (sama dengan Excel baris 8) |
 | **Kenaikan upah %** | Tarif HK Aplikasi Panen untuk tahun anggaran | tarif anggaran = tarif Panen × (1 + kenaikan %), **hanya bila** Panen belum punya tarif yang berlaku di tahun anggaran (agar tidak naik dua kali) | HK Rp 65.000 × 1,05 = Rp 68.250 |
@@ -394,21 +397,18 @@ Sprint 1 "dokumen menang … mockup untuk tata letak".
 
 ---
 
-## Keputusan yang masih dibutuhkan
+## Keputusan yang sudah diambil (7 Des 2026)
 
-| Untuk | Pertanyaan | Batas |
-| :--- | :--- | :--- |
-| S2-18 | Pilihan **A** (rumus usulan di S2-18) atau **B** (hapus isian)? Bila A: UMK per kebun atau satu angka, dan berapa UMK 2027 KP (2.386.000 atau 2.586.000)? | Paling lambat Rabu 9 Des agar masuk increment 4 |
-
-Sudah diputuskan 7 Des: S2-06 dari master (K-42); templat Gaji & Biaya Umum terisi diterima **minggu depan**
-(S2-23 bagian Gaji & Biaya Umum dikerjakan 14–18 Des); sprint dimulai **hari ini**.
+Tidak ada keputusan yang tertunda. S2-06 dipilih dari master (K-42); S2-18 isian dihapus (K-43); templat Gaji &
+Biaya Umum terisi diterima **minggu depan** (bagian Gaji & Biaya Umum S2-23 dikerjakan 14–18 Des); sprint dimulai
+**hari ini**.
 
 ## Urutan kerja untuk Claude Code
 
 1. **Increment 1 — tampilan dasar (P1):** S2-14, lalu S2-03, S2-16.
 2. **Increment 2 — impor data awal (P1):** S2-20 (investigasi → perbaikan), S2-11, S2-24, lalu S2-23 di staging (bagian Gaji & Biaya Umum menunggu X-04, minggu ke-2).
-3. **Increment 3 — dasbor & asumsi:** S2-01, S2-02, S2-15, S2-17, S2-10.
-4. **Increment 4 — input lewat form:** S2-07, S2-06, S2-09, S2-21, lalu S2-18 setelah diputuskan.
+3. **Increment 3 — dasbor & asumsi:** S2-01, S2-02, S2-15, S2-17, S2-18, S2-10.
+4. **Increment 4 — input lewat form:** S2-07, S2-06, S2-09, S2-21.
 5. **Cadangan:** S2-05 (temuan UAT), lalu S2-04, S2-08, S2-22 bila kapasitas tersisa.
 
 Satu increment = satu branch = satu PR ke `main`, dengan tangkapan layar layar yang berubah dibandingkan mockup.

@@ -150,7 +150,7 @@ Snapshot nama diperbarui oleh JOB-02 (sinkron referensi); bila referensi hilang 
 | ENT-11 | `satuan` | `kode`, `nama`, `sinonim[]` (Pkk=Pokok, Pc=Pcs=Bh, Ltr=Liter, …) | FR-DAT-05 |
 | ENT-12 | `harga_satuan` | `tahun_anggaran_id`, `kebun_kode`, `bahan_id`, `satuan_kode`, `harga`, `sumber` (`manual`,`impor_termahal`), `catatan` — unik (`tahun`,`kebun`,`bahan`) | BR-HRG-01/02 |
 | ENT-13 | `norma_dosis` | `tahun_anggaran_id`, `unit_ref`, `blok_ref` (opsional), `bahan_id`/`kegiatan_id`, `semester`, `dosis`, `satuan`, `sumber` (`PPKS`,`norma`) | BR-HRG-04, FR-DAT-07 |
-| ENT-14 | `asumsi_tahunan` | `tahun_anggaran_id`, `kunci` (`harga_tbs`, `kenaikan_upah`, `umk`, `faktor_upah_mandor`, …), `kebun_kode` (untuk `harga_tbs` dan `target_potongan_sortasi` % — K-37), `nilai`, `satuan` | FR-DAT-09, BR-PND-01 |
+| ENT-14 | `asumsi_tahunan` | `tahun_anggaran_id`, `kunci` (`harga_tbs`, `target_potongan_sortasi`, …; **bukan** `umk`/`faktor_upah_mandor`/`kenaikan_upah` — K-43), `kebun_kode` (untuk `harga_tbs` dan `target_potongan_sortasi` % — K-37), `nilai`, `satuan` | FR-DAT-09, BR-PND-01 |
 | ENT-15 | `areal_statemen` | `tahun_anggaran_id`, `unit_ref`, `blok_ref`, `blok_kode`, `fase` (`TM`,`TBM1`,`TBM2`,`TBM3`,`BIBITAN`,`TANAM_ULANG`), `luas_ha` (snapshot Panen), `pokok` (snapshot Panen), `snapshot_pada` — snapshot hanya untuk ketertelusuran, bukan master; fase diisi/disalin penyusun, tidak dinaikkan otomatis; ancak tidak dikelola (K-31) | FR-DAT-03, K-22 |
 | ENT-16 | `luas_non_tanaman` | `tahun_anggaran_id`, `unit_ref`, `jenis` (`kantor`,`perumahan`,`bibitan`,`jalan`,`lain`), `luas_ha` | FR-DAT-03 |
 | ENT-17 | `rkb` | `rkap_unit_id`, `kegiatan_id`, `blok_ref`, `bulan`, `volume` | FR-RKP-07 |
@@ -317,7 +317,7 @@ anggaran terbuka terbaru; versi default = versi *Draf* terbaru atau, untuk lapor
 | API-13 | `GET/PUT /tahun/{tahun}/harga?kebun=` | Daftar harga per kebun; riwayat perubahan | FR-DAT-06, BR-HRG-01 |
 | API-14 | `GET/PUT /tahun/{tahun}/norma` | Norma & dosis | FR-DAT-07 |
 | API-15 | `GET /tahun/{tahun}/kalender?unit=` | Hari libur (MCP-06) + hari efektif per bulan | FR-DAT-08 |
-| API-16 | `GET/PUT /tahun/{tahun}/asumsi` | Asumsi tahunan; `harga_tbs` per kebun hanya oleh MANAJER_KEUANGAN. `harga_tbs` dan `target_potongan_sortasi` hanya untuk kebun yang memiliki unit aktif penghasil TBS — bukan `HO`, bukan `*-TERNAK`, bukan `*-RPL`/proyek; selain itu 422 `kebun_kode` (K-41) | FR-DAT-09, BR-PND-01 |
+| API-16 | `GET/PUT /tahun/{tahun}/asumsi` | Asumsi tahunan; `harga_tbs` per kebun hanya oleh MANAJER_KEUANGAN. `harga_tbs` dan `target_potongan_sortasi` hanya untuk kebun yang memiliki unit aktif penghasil TBS — bukan `HO`, bukan `*-TERNAK`, bukan `*-RPL`/proyek; selain itu 422 `kebun_kode` (K-41). Kunci `umk`, `faktor_upah_mandor`, `kenaikan_upah` ditolak 422 `kunci` (K-43) | FR-DAT-09, BR-PND-01 |
 
 ### 5.3 Penyusunan
 
@@ -811,6 +811,7 @@ hanya ringkasan; bila berbeda, SRS tool yang berlaku.
 | 1.0 | 2026-12-04 | K-36: ENT-30/32 jenis pendapatan lain-lain, ternak, beban bunga & `pos_anggaran_kode`; MCP-13 seluruh realisasi pendapatan dari Mekari; SRS-30; IS-15 dan IS-17 ditutup (unit `KP-Ternak`). |
 | 1.0 | 2026-12-04 | K-35 struktur pos anggaran OPEX/CAPEX: ENT-04 jenis `ternak`; ENT-06/09/23 `pos_anggaran`; ENT-35 baru; SRS-09 pusat biaya `INN`, `PDL`, `HBB`, `PTR` dan `TRN` hanya di unit ternak; SRS-09a pos default; CALC-02, CALC-04 (OPEX/CAPEX, HPP lapangan, COP kebun, laba tanpa CAPEX, EBITDA), CALC-08, CALC-10 baru; API-21, API-60; API-70/71 baru; SRS-30 biaya OPEX/CAPEX; SRS-33 syarat (7); SRS-37 baru; ERR-RKP-04; IS-15–17; Lampiran A. |
 | 1.0 | 2026-12-02 | SRS tool MCP PDO, Panen, PMO terbit; SRS-21 MCP-08/MCP-11 memakai tool baru `get_realisasi_bulanan` dan `get_realisasi_biaya_bulanan`; Lampiran B merujuk SRS tool. |
+| 1.0 | 2026-12-07 | **K-43**: ENT-14 — `umk`, `faktor_upah_mandor`, `kenaikan_upah` bukan kunci asumsi RKAP; tidak diterima API-16 dan tidak ditampilkan di blok `asumsi` API-70. |
 | 1.0 | 2026-12-07 | **K-42**: ENT-06 `kegiatan_id`; API-72 kelompok kegiatan lewat layar dari master kegiatan; ERR-RKP-05. |
 | 1.0 | 2026-12-07 | **K-41**: SRS-09 unit `ternak` boleh `GSK`/`BUM`; SRS-09a `GSK`/`BUM` unit ternak → `T`; API-16 harga TBS & target potongan sortasi hanya untuk kebun ber-unit penghasil TBS (422 `kebun_kode`); SRS-04 nama menu *Kalender Kerja & Asumsi Data Keuangan*. |
 | 1.0 | 2026-12-07 | **K-40**: aturan keselarasan & NFR-09 — mockup acuan utama; SRS disesuaikan mengikuti mockup. |
