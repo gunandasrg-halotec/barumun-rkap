@@ -317,3 +317,49 @@ Claude Code → review PR.
 → Mengganti urutan "PRD → Mockup → SRS" (`DOCS/CLAUDE.md` butir 2, `README.md` §1 & §3 butir 5) dan NFR-09
 "`issues/` → revisi PRD/Mockup/SRS → kode". Disunting di tempat: PRD NFR-09, SRS (aturan keselarasan & NFR-09),
 `DOCS/CLAUDE.md`, `DOCS/README.md`, panduan agen, `AGENTS.md`, `README.md` repo. Versi tidak naik (K-16).
+
+**K-41 — Templat Gaji & Biaya Umum untuk unit ternak; harga TBS hanya untuk unit penghasil TBS; nama menu (2026-12-07).**
+
+Ditetapkan pemilik produk; mockup diubah lebih dulu, PRD/SRS menyesuaikan (K-40).
+
+1. **Templat RKAP Biaya Umum** (15 kelompok, nominal per bulan) berlaku untuk **KP, KP-Ternak, BN, JM, dan SS**.
+   Untuk unit ternak, kelompok 1–2 masuk pusat biaya *Gaji staf & karyawan* (`GSK`) dan 3–15 *Biaya umum* (`BUM`)
+   unit ternak, keduanya pos anggaran **T** (OPEX ternak), bukan A6. **Format templat HO belum ada** (K-12 tetap).
+2. **Harga TBS hanya untuk unit penghasil TBS.** Head Office (tidak memproduksi TBS), unit ternak `KP-Ternak`
+   (usaha ternak sapi di Kebun KP), dan unit proyek tanam ulang (`SS-RPL`, unit PDO proyek replanting) tidak
+   memerlukan harga TBS maupun target potongan sortasi. Tabel harga TBS hanya menampilkan kebun yang memiliki
+   unit penghasil TBS, dengan kolom unit berisi unit penghasil TBS saja.
+3. Menu **Kalender & Asumsi** berganti nama menjadi **Kalender Kerja & Asumsi Data Keuangan**.
+
+→ Mockup (`#/umum/<unit>`, `#/kalender`, menu), PRD (FR-RKP-11, BR-TRK-01, BR-PND-01, FR-DAT-09, NFR-11), SRS RKAP
+(SRS-04, SRS-09, SRS-09a, API-16) disunting di tempat. Versi tidak naik (K-16).
+
+**K-42 — Kelompok kegiatan dapat ditambah lewat form, dipilih dari master kegiatan (2026-12-07).**
+
+Ditetapkan pemilik produk; mockup diubah lebih dulu (K-40). Impor Excel hanya untuk data awal; seluruh anggaran
+pendapatan dan biaya tetap dapat disusun lewat form.
+
+1. Penyusun (Manajer Keuangan, Manajer Kebun) pada versi Draf/Dikembalikan dapat **menambah kelompok kegiatan** di
+   setiap pusat biaya ber-rincian (bukan `GSK`/`BUM` yang memakai templat, bukan `INV`/WBD, bukan pusat biaya
+   nominal bulanan) dengan **memilih dari master kegiatan** pusat biaya itu (Data Dasar › Kegiatan, Bahan &
+   Satuan). **Nama bebas tidak diizinkan**; kegiatan yang belum ada diminta ke ADMIN untuk ditambahkan ke master.
+2. Pos anggaran kelompok = `kegiatan.pos_anggaran_default` (SRS-09a); ADMIN tetap dapat mengubahnya lewat API-71.
+3. Satu kegiatan master hanya sekali per pusat biaya unit. Kelompok yang masih berisi baris rincian tidak dapat
+   dihapus.
+
+→ Mockup `#/unit` (tombol ＋ Kelompok, drawer pilihan master, kelompok kosong + ＋ Tambah rincian), PRD FR-RKP-04,
+SRS ENT-06, API-72, ERR-RKP-05 disunting di tempat. Versi tidak naik (K-16).
+
+**K-43 — UMK, faktor upah mandor, dan kenaikan upah tidak dihitung di RKAP (2026-12-07).**
+
+Ditetapkan pemilik produk. Ketiga angka itu dipakai di **kertas kerja (Excel)**; yang dimasukkan ke RKAP adalah
+**angka hasil perhitungannya** (mis. tarif gaji mandor per bulan sebagai tarif baris rincian). RKAP tidak
+melakukan perhitungan tersebut.
+
+- Isian **UMK**, **faktor upah mandor**, dan **kenaikan upah** dihapus dari layar *Kalender Kerja & Asumsi Data
+  Keuangan* dan dari asumsi tahunan (ENT-14); baris harga satuan "UMK × 110% (mandor)" dihapus dari daftar harga.
+- Tarif upah mandor/karyawan bulanan diisi sebagai **tarif baris** (hasil kertas kerja), lewat impor atau form.
+- Upah HK dan tarif pekerjaan tetap dibaca dari Aplikasi Panen (K-22).
+
+→ Mockup `#/kalender`, `#/harga`; PRD (peran Manajer Keuangan, BR-HRG-01, FR-DAT-06, FR-DAT-09); SRS ENT-14 disunting
+di tempat. Versi tidak naik (K-16).
