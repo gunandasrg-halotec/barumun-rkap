@@ -131,6 +131,8 @@ h1 { font-size: 19px; font-weight: 850; }
 .grid-kpi-unit { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .grid-kpi-arus { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .catatan-data { border: 1px solid #cfe1fb; border-radius: 14px; background: #eef6ff; color: #1e3a8a; padding: 10px 13px; font-size: 12.5px; }
+/* S2-16: nilai terformat di sebelah isian angka (mis. Rp 3.020/kg). */
+.nilai-terformat { padding-bottom: 7px; color: var(--redup); font-size: 12.5px; white-space: nowrap; }
 .bar-data { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .tab-data { display: flex; flex-wrap: wrap; gap: 5px; }
 .tab-data button, .tombol-data { padding: 6px 10px; border: 1px solid var(--garis); border-radius: 9px; background: #fff; font-weight: 650; cursor: pointer; }
@@ -254,15 +256,20 @@ h1 { font-size: 19px; font-weight: 850; }
    S1-12 / SRS-04 — gaya tabel seragam untuk semua tabel aplikasi.
    Acuan normatif: CSS mockup v0.1 (`table th`, `table td`, `stripeTables()`).
    ------------------------------------------------------------------ */
-.app table th {
+.app table thead th {
   background: var(--hijau);
   color: #fff;
   border-bottom: 1px solid #0c3d2c;
   border-right: 1px solid rgb(255 255 255 / 28%);
 }
-.app table td { border-bottom: 1px solid #8fa396; border-right: 1px solid #8fa396; }
+/* S2-14: judul baris di badan tabel (`tbody th`) memakai warna teks dan garis sel
+   data seperti mockup `table td`; hanya `thead th` yang hijau-putih. Tombol dan
+   tautan di dalamnya mewarisi warna itu (Tailwind preflight: `color: inherit`). */
+.app table td, .app table tbody th { border-bottom: 1px solid #8fa396; border-right: 1px solid #8fa396; }
+.app table tbody th { color: var(--tinta); font-weight: 700; }
 .app table th:last-child, .app table td:last-child { border-right: 0; }
-.app table th small, .app table th .sub-dasbor { color: rgb(255 255 255 / 78%); }
+.app table thead th small, .app table thead th .sub-dasbor { color: rgb(255 255 255 / 78%); }
+.app table tbody th small, .app table tbody th .sub-dasbor { color: var(--redup); }
 /* Pemisah grup kolom (mis. per bulan) 2 px. */
 .app table td.grup-kolom, .app table tbody th.grup-kolom { border-left: 2px solid #8fa396; }
 .app table thead th.grup-kolom { border-left: 2px solid rgb(255 255 255 / 45%); }
@@ -273,8 +280,11 @@ h1 { font-size: 19px; font-weight: 850; }
 .app table tbody tr.baris-terpilih > * { background: #fef9c3; }
 .app table tbody tr.baris-klik:hover > *, .app table tbody tr.baris-item:hover > * { background: #e3f1e8; }
 
-/* Baris judul kelompok dan baris total tidak ikut selang-seling. */
+/* Baris judul kelompok dan baris total tidak ikut selang-seling.
+   S2-14: nama pusat biaya, tombol ▸/▾, dan ＋ Rincian di baris grup memakai hijau
+   tebal di atas mint (acuan mockup `tr.grp td`), kontras ≥ 4,5:1. */
 .app table tbody tr.grup-anggaran > *, .app .tabel-data .grup-anggaran th { background: var(--mint); }
+.app table tbody tr.grup-anggaran > * { color: var(--hijau); font-weight: 800; }
 .app table tbody tr.baris-total > * { background: #e3f1e8; font-weight: 700; }
 .app .tabel-data thead { background: var(--hijau); }
 .app .tabel-data thead th { color: #fff; border-bottom-color: #0c3d2c; }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, apiDenganMeta, GalatApi, type Sesi, type SumberBasi } from './api'
-import { formatAngka } from './format'
+import { formatAngka, nilaiIsian } from './format'
 
 export type Konteks = { tahun: string; sesi: Sesi; kedaluwarsa: () => void }
 export type Unit = { id: string; code: string; name: string; is_active: boolean }
@@ -114,11 +114,12 @@ function ArealUnit({ konteks, unit }: { konteks: Konteks; unit: Unit }) {
 }
 
 function FormAreal({ areal, tahun, ubah, sibuk, salin, kirim }: { areal: Areal; tahun: string; ubah: boolean; sibuk: boolean; salin: () => void; kirim: (data: object) => void }) {
+  // S2-16: luas dari API bertipe desimal ENT (`162.870000`) — isian memakai nilai tanpa nol di belakang koma.
   const awal = (): Record<string, BarisBlok[]> => Object.fromEntries(areal.blok.map(b => [b.id, b.komposisi?.length
-    ? b.komposisi.map((k): BarisBlok => ({ tahun_tanam: k.tahun_tanam, fase: k.fase, luas_ha: String(k.luas_ha), pokok: String(k.pokok) }))
-    : [{ tahun_tanam: b.tahun_tanam, fase: '', luas_ha: String(b.luas_ha), pokok: String(b.pokok) }]]))
+    ? b.komposisi.map((k): BarisBlok => ({ tahun_tanam: k.tahun_tanam, fase: k.fase, luas_ha: nilaiIsian(k.luas_ha), pokok: nilaiIsian(k.pokok) }))
+    : [{ tahun_tanam: b.tahun_tanam, fase: '', luas_ha: nilaiIsian(b.luas_ha), pokok: nilaiIsian(b.pokok) }]]))
   const [komposisi, aturKomposisi] = useState<Record<string, BarisBlok[]>>(awal)
-  const [luas, aturLuas] = useState<Record<string, string>>(() => Object.fromEntries(areal.luas_non_tanaman.map(a => [a.jenis, String(a.luas_ha)])))
+  const [luas, aturLuas] = useState<Record<string, string>>(() => Object.fromEntries(areal.luas_non_tanaman.map(a => [a.jenis, nilaiIsian(a.luas_ha)])))
   const totalNon = Object.values(luas).reduce((sum, n) => sum + (Number(n) || 0), 0)
   const bagian = Object.values(komposisi).flat()
   const totalLuas = (saring: (k: { fase: string }) => boolean) => bagian.filter(saring).reduce((sum, k) => sum + (Number(k.luas_ha) || 0), 0)

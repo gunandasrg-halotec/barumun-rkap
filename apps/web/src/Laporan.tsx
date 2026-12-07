@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react'
 import { angka, bulan, Statistik, type Angka, type Konteks as UnitKonteks, type Unit } from './anggaranBersama'
 import { StatusData, Tabel, useData, type Konteks, type Referensi } from './DataDasar'
+import { formatTon } from './format'
 import { labelStatusVersi } from './Persetujuan'
 
 export type VersiLaporan = { id: string; kode: string; status?: string }
@@ -42,8 +43,11 @@ type Dasbor = { label_versi?: string; keterangan?: string; versi: VersiLaporan |
 type Konsolidasi = { versi: VersiLaporan | null; baris: { kode: string; nama: string; total: Angka; bulan: Angka[] }[] }
 type Komposisi = { total?: Angka; pusat_biaya: { kode: string; nama: string; total: Angka }[] }
 
-function ton(kg?: Angka) {
-  return kg == null ? angka(kg) : `${angka(Number(kg) / 1000)} ton`
+// S2-03: satu aturan desimal untuk tonase (format.ts), dipakai kartu dan tabel.
+function ton(kg?: Angka, satuan = true) {
+  if (kg == null) return angka(kg)
+
+  return `${formatTon(Number(kg))}${satuan ? ' ton' : ''}`
 }
 
 function rupiahRingkas(nilai?: Angka) {
@@ -74,7 +78,8 @@ export function PanelDasbor(k: Konteks) {
       {!!data.versi && data.total && <>
         {/* FR-LAP-01 (K-35): urutan kartu Produksi, Pendapatan, OPEX, COP kebun, Laba (EBITDA), CAPEX. */}
         <Statistik data={[
-          ['Produksi TBS', ton(data.total.kg), berproduksi.map(u => `${u.unit_kode} ${ton(u.kg)}`).join(' · ')],
+          ['Produksi TBS', ton(data.total.kg),
+            berproduksi.length ? `${berproduksi.map(u => `${u.unit_kode} ${ton(u.kg, false)}`).join(' · ')} ton` : ''],
           ['Pendapatan', rupiahRingkas(data.total.pendapatan), berproduksi.map(u => `${u.unit_kode} ${u.rp_kg == null ? 'harga belum ditetapkan' : `${angka(u.rp_kg, true)}/kg`}`).join(' · ')],
           ['Biaya operasional (OPEX)', rupiahRingkas(data.total.opex), berbiaya.map(u => u.unit_kode).join(', ')],
           ['COP kebun', data.total.cop_kebun == null ? angka(null) : `${angka(data.total.cop_kebun, true)}/kg`,

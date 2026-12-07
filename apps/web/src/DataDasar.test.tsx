@@ -109,6 +109,24 @@ it('API-13: pembaca memilih unit tarif Panen tanpa aksi ubah harga', async () =>
   expect(screen.queryByRole('button', { name: '+ Harga' })).toBeNull()
 })
 
+// S2-16, ENT-14: desimal API (`3148.000000`) tidak boleh tampil apa adanya di isian.
+it('S2-16: isian asumsi tanpa nol di belakang koma dan nilai Rupiah terformat', async () => {
+  siapkanApi({
+    'GET /referensi/unit': referensi,
+    'GET /tahun/2027/asumsi': [
+      { id: 'a1', kunci: 'harga_tbs', kebun_kode: 'BINANGA', nilai: '3148.000000', satuan: 'Rp/kg' },
+      { id: 'a2', kunci: 'kenaikan_upah', nilai: '2.500000', satuan: 'persen' },
+    ],
+    'GET /tahun/2027/kalender': { hari_libur: [], bulan: [] },
+    'GET /tahun/2027/kalender?unit=unit-bn': { hari_libur: [], bulan: [] },
+  })
+  render(<PanelKalender {...konteks('MANAJER_KEUANGAN')} />)
+  const harga = await screen.findByLabelText('Harga TBS Kebun Binanga') as HTMLInputElement
+  expect(harga.value).toBe('3148')
+  expect((screen.getByLabelText('Kenaikan upah (%)') as HTMLInputElement).value).toBe('2.5')
+  expect(screen.getByText('Rp 3.148/kg')).toBeTruthy()
+})
+
 it('API-15/16: menampilkan hari efektif dari server dan menyimpan harga TBS per kebun', async () => {
   const calls = siapkanApi({
     'GET /referensi/unit': referensi, 'GET /tahun/2027/asumsi': [], 'PUT /tahun/2027/asumsi': null,

@@ -4,6 +4,7 @@ import { angka, bulan, FormAnggaran, Galat, Statistik, useDataAnggaran, type Ang
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
 import { PanelNominalBulanan } from './NominalBulanan'
 import { TombolEkspor } from './Ekspor'
+import { nilaiIsian } from './format'
 
 // CALC-02: pusat biaya yang diisi sebagai nominal per bulan di luar templat biaya umum.
 const PUSAT_NOMINAL = ['PDL', 'PTR', 'HBB']
@@ -182,8 +183,9 @@ function EditorBaris(k: Konteks & { id?:string; data?:RincianData; kelompok:Kelo
       <label>Uraian<input name="uraian" required maxLength={255} defaultValue={nilai('uraian')}/></label>
       <label>Satuan<select name="satuan_kode" required defaultValue={nilai('satuan_kode')}><option value="">Pilih satuan</option>{satuan?.map(x=><option key={x.id} value={x.kode}>{x.nama}</option>)}</select></label>
       <label>Sumber volume<select value={sumber} onChange={e=>setSumber(e.target.value)}><option value="manual">Manual</option><option value="areal">Areal statemen</option><option value="produksi">Produksi</option></select></label>
+      {/* S2-16: desimal ENT (`numeric(20,6)`) tampil tanpa nol di belakang koma. */}
       {[['volume','Volume','1'],['dosis','Dosis','1'],['konversi','Konversi','1'],['rotasi','Rotasi','1'],['tarif','Tarif',''],['faktor_alokasi','Faktor alokasi','1']].map(([nama,label,awal])=>
-        <label key={nama}>{label}<input name={nama} type="number" min={0} step="any" defaultValue={nilai(nama,awal)} disabled={nama==='volume' && sumber!=='manual'}/></label>)}
+        <label key={nama}>{label}<input name={nama} type="number" min={0} step="any" defaultValue={nilaiIsian(nilai(nama,awal))} disabled={nama==='volume' && sumber!=='manual'}/></label>)}
       <label>Sub-kategori PDO<select name="subkategori_ref" defaultValue={nilai('subkategori_ref')}><option value="">Belum dipetakan</option>{sub?.map(x=><option key={x.id} value={x.id}>{x.category?.name} › {x.name}</option>)}</select></label>
       <label>Kegiatan<select name="kegiatan_id" defaultValue={nilai('kegiatan_id')}><option value="">Tanpa kegiatan</option>{kegiatan?.map(x=><option key={x.id} value={x.id}>{x.nama}</option>)}</select></label>
       <label>Bahan<select name="bahan_id" defaultValue={nilai('bahan_id')}><option value="">Tanpa bahan</option>{bahan?.map(x=><option key={x.id} value={x.id}>{x.nama}</option>)}</select></label>
