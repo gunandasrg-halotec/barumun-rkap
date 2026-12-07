@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useState } from 'react'
 import { api, GalatApi } from './api'
 import { alasanTakDapatMenyunting, angka, bulan, FormAnggaran, Galat, PERAN_PENYUSUN, Statistik, STATUS_TERBUKA, useDataAnggaran, type Angka, type Konteks, type PropsAnggaran, type Unit } from './anggaranBersama'
 import { PanelModul, FormProyek, PanelWbd, PanelRkb } from './ModulAnggaran'
@@ -9,6 +9,12 @@ import { nilaiIsian } from './format'
 
 // CALC-02: pusat biaya yang diisi sebagai nominal per bulan di luar templat biaya umum.
 const PUSAT_NOMINAL = ['PDL', 'PTR', 'HBB']
+/**
+ * S2-06, K-42, ERR-RKP-02 — pusat biaya yang kelompoknya tidak dibuat di layar ini: `GSK`/`BUM`
+ * memakai templat Gaji & Biaya Umum, `INV` memakai WBD proyek, sisanya nominal bulanan.
+ * Sama dengan `KelompokKegiatanController::PUSAT_TANPA_KELOMPOK` di API; ubah keduanya bersama.
+ */
+const PUSAT_TANPA_KELOMPOK = ['GSK', 'BUM', 'INV', ...PUSAT_NOMINAL]
 
 type Daftar = { versi: { id: string; kode: string; status: string; tahun: number }; unit: Unit[]; total: Unit }
 
@@ -74,7 +80,7 @@ function NilaiUnit({unit}: {unit:Unit}) {
 
 type Ringkas = { id: string; total: Angka; bulan: Angka[] }
 type BarisRingkas = Ringkas & { uraian: string }
-type Kelompok = Ringkas & { nama: string; baris: BarisRingkas[] }
+type Kelompok = Ringkas & { nama: string; baris: BarisRingkas[]; kegiatan_id?: string | null; pos_anggaran_kode?: string | null }
 type Pusat = Ringkas & { kode: string; nama: string; kelompok: Kelompok[] }
 type Pohon = { unit: Unit; pusat_biaya: Pusat[]; total?: Angka; bulan?: Angka[] }
 type Temuan = { kode: string; pesan: string; tingkat: string }
@@ -85,12 +91,20 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void; alasanKunci: strin
   const jalur = `/versi/${k.versi}/unit/${k.unit.id}`
   const { data, galat, muat } = useDataAnggaran<Pohon>(`${jalur}/pohon?bulan=1`, k.token, k.kedaluwarsa)
   const [bulanAktif, setBulanAktif] = useState(false)
-  const [terbuka, setTerbuka] = useState<string[]>([])
+  // `null` berarti pengguna belum membuka/menutup apa pun, sehingga bawaan S2-07 masih berlaku.
+  const [terbuka, setTerbuka] = useState<string[] | null>(null)
   const [detail, setDetail] = useState<{ kelompok: Kelompok; id?: string }>()
   const [validasi, setValidasi] = useState<Validasi>()
   const [pesan, setPesan] = useState('')
   const [tampilRkb, setTampilRkb] = useState(false)
   const [nominal, setNominal] = useState<string>()
+  const [kelompokBaru, setKelompokBaru] = useState<Pusat>()
+  function muatPohon() { muat(); k.muatRingkasan() }
+  async function hapusKelompok(id: string) {
+    setPesan('')
+    try { await api(`/kelompok/${id}`, { metode:'DELETE', token:k.token }); muatPohon() }
+    catch (e) { if(e instanceof GalatApi && e.status === 401) k.kedaluwarsa(); else setPesan(e instanceof Error ? e.message : 'Kelompok tidak dapat dihapus.') }
+  }
   async function validasiUnit() {
     setPesan('')
     try { setValidasi(await api<Validasi>(`${jalur}/validasi`, { token:k.token })) }
@@ -102,7 +116,9 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void; alasanKunci: strin
   // S2-07: unit yang belum punya satu pun rincian dibuka seluruhnya, supaya tombol tambah
   // terlihat tanpa harus membuka pusat biaya satu per satu.
   const kosong = data ? !data.pusat_biaya.some(p => p.kelompok.some(g => g.baris.length > 0)) : false
-  useEffect(() => { if (data && kosong) setTerbuka(data.pusat_biaya.map(p => p.id)) }, [data, kosong])
+  const semua = data?.pusat_biaya.map(p => p.id) ?? []
+  const dibuka = terbuka ?? (kosong ? semua : [])
+  const buka = (id: string) => setTerbuka(dibuka.includes(id) ? dibuka.filter(x => x !== id) : [...dibuka, id])
   const kpi: Parameters<typeof Statistik>[0]['data'] = [
     [`Total biaya ${k.unit.unit_kode}`, angka(data?.total ?? k.unit.biaya, true),
       data && `${data.pusat_biaya.filter(p => p.kelompok.some(g => g.baris.length > 0)).length} dari ${data.pusat_biaya.length} pusat biaya terisi`],
@@ -120,7 +136,7 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void; alasanKunci: strin
         {k.bolehUbah && k.unit.jenis === 'kebun' && <a className="tombol-data" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Impor Excel</a>}
         {k.unit.jenis === 'kebun' && <button type="button" className="tombol-data" aria-expanded={tampilRkb} onClick={()=>setTampilRkb(x=>!x)}>Rencana Kerja Bulanan</button>}
         <button type="button" className="tombol-data" onClick={validasiUnit}>Validasi unit</button>
-        <button type="button" className="tombol-data" onClick={() => setTerbuka(data?.pusat_biaya.map(p=>p.id) ?? [])}>Buka semua</button>
+        <button type="button" className="tombol-data" onClick={() => setTerbuka(semua)}>Buka semua</button>
         <label className="kontrol"><input type="checkbox" checked={bulanAktif} onChange={e=>setBulanAktif(e.target.checked)} /> Tampilkan 12 bulan</label>
       </div></div>
       <Galat pesan={galat || pesan} />
@@ -130,27 +146,69 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void; alasanKunci: strin
       {!data && !galat && <p role="status">Memuat pohon anggaran…</p>}
       {data && <div className="tabel-data"><table><thead><tr><th>Pusat biaya / kelompok kegiatan</th><th>Total setahun</th>{bulanAktif && bulan.map(b=><th key={b}>{b}</th>)}</tr></thead><tbody>
         {data.pusat_biaya.map(p=><Fragment key={p.id}>
-          <tr className="grup-anggaran"><th><button type="button" aria-expanded={terbuka.includes(p.id)} onClick={()=>setTerbuka(x=>x.includes(p.id)?x.filter(id=>id!==p.id):[...x,p.id])}>{terbuka.includes(p.id)?'▾':'▸'} {p.nama}</button></th>{sel(p)}</tr>
+          <tr className="grup-anggaran"><th><button type="button" aria-expanded={dibuka.includes(p.id)} onClick={()=>buka(p.id)}>{dibuka.includes(p.id)?'▾':'▸'} {p.nama}</button>
+            {/* S2-06, K-42: kelompok kegiatan baru dipilih dari master, tidak diketik bebas. */}
+            {k.bolehUbah && !PUSAT_TANPA_KELOMPOK.includes(p.kode) && <button type="button" className="tombol-data"
+              aria-label={`Tambah kelompok kegiatan ${p.nama}`} onClick={()=>setKelompokBaru(p)}>＋ Kelompok</button>}</th>{sel(p)}</tr>
           {/* FR-RKP-15 (a)/(c): pusat biaya nominal bulanan diisi di grid tersendiri, bukan Level 2. */}
-          {terbuka.includes(p.id) && PUSAT_NOMINAL.includes(p.kode) && <tr><td colSpan={bulanAktif ? 14 : 2}>
+          {dibuka.includes(p.id) && PUSAT_NOMINAL.includes(p.kode) && <tr><td colSpan={bulanAktif ? 14 : 2}>
             <button className="tombol-data" type="button" onClick={()=>setNominal(x=>x===p.kode?undefined:p.kode)}>
               {nominal===p.kode ? 'Tutup nominal bulanan' : 'Isi nominal bulanan'}</button></td></tr>}
-          {terbuka.includes(p.id) && !PUSAT_NOMINAL.includes(p.kode) && p.kelompok.map(g=><Fragment key={g.id}>
+          {dibuka.includes(p.id) && !PUSAT_NOMINAL.includes(p.kode) && p.kelompok.map(g=><Fragment key={g.id}>
             <tr><th>{g.nama} {k.bolehUbah && <button className="tombol-data" type="button" onClick={()=>setDetail({kelompok:g})}>＋ Rincian</button>}</th>{sel(g)}</tr>
             {/* S2-07: kelompok kosong menyebutkan dua jalan masuknya data — form dan impor data awal. */}
             {g.baris.length === 0 && <tr><td className="anak-anggaran kosong-anggaran" colSpan={lebarBaris}>Belum ada rincian —{' '}
               {k.bolehUbah && <><button className="tombol-data" type="button" onClick={()=>setDetail({kelompok:g})}>＋ Tambah rincian</button> atau{' '}</>}
-              {k.unit.jenis === 'kebun' ? <a className="tautan-anggaran" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Impor Excel</a> : 'Impor Excel'} untuk data awal.</td></tr>}
+              {k.unit.jenis === 'kebun' ? <a className="tautan-anggaran" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Impor Excel</a> : 'Impor Excel'} untuk data awal.
+              {/* S2-06, ERR-RKP-05: kelompok kosong boleh dihapus; yang berisi ditolak API. */}
+              {k.bolehUbah && !PUSAT_TANPA_KELOMPOK.includes(p.kode) && <button type="button" className="tombol-data"
+                aria-label={`Hapus kelompok ${g.nama}`} onClick={()=>void hapusKelompok(g.id)}>Hapus kelompok</button>}</td></tr>}
             {g.baris.map(b=><tr key={b.id}><td className="anak-anggaran"><button className="tautan-anggaran" type="button" onClick={()=>setDetail({kelompok:g,id:b.id})}>{b.uraian}</button></td>{sel(b)}</tr>)}
           </Fragment>)}
         </Fragment>)}
       </tbody></table></div>}
       <p className="mt-2">Nominal dihitung dari rincian, bukan diisi langsung pada Level 1.</p>
     </section>
+    {kelompokBaru && <KelompokBaru key={kelompokBaru.id} {...k} pusat={kelompokBaru}
+      tutup={()=>setKelompokBaru(undefined)} muat={muatPohon} />}
     {nominal && <PanelNominalBulanan key={nominal} {...k} pusat={nominal} />}
     {tampilRkb && <PanelRkb {...k} />}
     {detail && <Rincian key={detail.id || detail.kelompok.id} {...k} {...detail} tutup={()=>setDetail(undefined)} muat={()=>{muat(); k.muatRingkasan()}} />}
   </>
+}
+
+type KegiatanMaster = { id: string; kode: string; nama: string; pos_anggaran_default: string | null }
+
+/**
+ * S2-06, API-72, K-42 — drawer *Tambah kelompok kegiatan*.
+ *
+ * Nama kelompok tidak dapat diketik: daftarnya adalah master kegiatan pusat biaya ini yang
+ * belum dipakai, dan pos anggarannya mengikuti pos default kegiatan (hanya ADMIN yang dapat
+ * mengubahnya, API-71).
+ */
+function KelompokBaru(k: Konteks & { pusat: Pusat; tutup: () => void; muat: () => void }) {
+  const { data, galat } = useDataAnggaran<{ kegiatan: KegiatanMaster[] }>(
+    `/pusat-biaya/${k.pusat.id}/kegiatan-tersedia`, k.token, k.kedaluwarsa)
+  return <dialog open className="drawer-anggaran" aria-label="Tambah kelompok kegiatan">
+    <div className="bar-data"><div><h2>Tambah kelompok kegiatan</h2><p>{k.unit.unit_kode} › {k.pusat.nama}</p></div>
+      <button type="button" className="tombol-data" onClick={k.tutup}>Tutup</button></div>
+    <p className="catatan-data">Kelompok kegiatan dipilih dari master kegiatan pusat biaya ini (Data Dasar › Kegiatan,
+      Bahan &amp; Satuan); nama tidak dapat diketik bebas. Pos anggaran mengikuti pos default kegiatan; hanya Admin
+      yang dapat mengubahnya. Kegiatan yang belum ada di master diminta ke Admin lebih dulu.</p>
+    <Galat pesan={galat} />
+    {!data && !galat && <p role="status">Memuat kegiatan master…</p>}
+    {data && (data.kegiatan.length === 0
+      ? <p>Semua kegiatan master pusat biaya ini sudah dipakai, atau masternya belum diisi Admin.</p>
+      : <FormAnggaran judul="Tambah kelompok" kedaluwarsa={k.kedaluwarsa} kirim={async f=>{
+        await api(`/pusat-biaya/${k.pusat.id}/kelompok`, { metode:'POST', token:k.token, data:{ kegiatan_id:String(f.get('kegiatan_id')) } })
+        k.muat(); k.tutup()
+      }}>
+        <div className="tabel-data"><table><thead><tr><th /><th>Kode</th><th>Kegiatan (master)</th><th>Pos anggaran</th></tr></thead><tbody>
+          {data.kegiatan.map((x,i)=><tr key={x.id}><td><input type="radio" name="kegiatan_id" value={x.id} required defaultChecked={i===0}
+            aria-label={`Pilih kegiatan ${x.nama}`} /></td><td>{x.kode}</td><td>{x.nama}</td><td>{x.pos_anggaran_default ?? '—'}</td></tr>)}
+        </tbody></table></div>
+      </FormAnggaran>)}
+  </dialog>
 }
 
 type RincianData = BarisRingkas & Record<string, unknown> & { rumus?: Record<string, Angka>; sumber_angka?: Record<string, string> }

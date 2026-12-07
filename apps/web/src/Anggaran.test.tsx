@@ -44,7 +44,8 @@ it('API-22: pohon membuka pusat biaya dan bulan server', async () => {
         baris:[{id:'baris',uraian:'Baris uji',total:100,bulan:[100]}]}]}],
     }})
     const user=userEvent.setup()
-    await user.click(await screen.findByRole('button',{name:/Pemeliharaan TM/}))
+    // S2-06 menambah tombol ＋ Kelompok di baris yang sama, jadi tombol bukanya disebut persis.
+    await user.click(await screen.findByRole('button',{name:'▸ Pemeliharaan TM'}))
   const kartuTm = screen.getByText('Biaya TM per ha').closest('section')!
   expect(within(kartuTm).getByText(/Rp.*49/)).toBeTruthy()
   expect(within(kartuTm).getByText('Pemeliharaan TM ÷ 2,5 ha')).toBeTruthy()
@@ -143,4 +144,36 @@ it('S2-07: versi yang sudah diajukan menyebut status versi sebagai alasannya', a
   expect(await screen.findByText(/Versi sudah diajukan \(diajukan\)/)).toBeTruthy()
   expect(await screen.findByText(/Belum ada rincian/)).toBeTruthy()
   expect(screen.queryByRole('button',{name:'＋ Tambah rincian'})).toBeNull()
+})
+
+// S2-06, K-42, API-72: kelompok kegiatan ditambah dari master kegiatan, tanpa nama bebas,
+// dan kelompok kosong dapat dihapus kembali.
+it('S2-06: drawer menambah kelompok dari master kegiatan, bukan nama ketikan', async () => {
+  const calls = setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1':pohonKosong,
+    'GET /pusat-biaya/tm/kegiatan-tersedia': { pusat_biaya:{id:'tm',kode:'TM',nama:'Pemeliharaan TM',unit_kode:'KP'},
+      kegiatan:[{id:'keg-pp',kode:'TM-PP',nama:'Pemupukan',pos_anggaran_default:'A3'}] },
+    'POST /pusat-biaya/tm/kelompok': { kelompok:{id:'kel-baru',nama:'Pemupukan',pos_anggaran_kode:'A3'}, baris:[] }})
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button',{name:'Tambah kelompok kegiatan Pemeliharaan TM'}))
+  const drawer = await screen.findByRole('dialog',{name:'Tambah kelompok kegiatan'})
+  // Pilihan datang dari master; tidak ada isian nama.
+  expect(within(drawer).getByText('TM-PP')).toBeTruthy()
+  expect(within(drawer).getByText('A3')).toBeTruthy()
+  expect(within(drawer).queryByRole('textbox')).toBeNull()
+  await user.click(within(drawer).getByRole('button',{name:'Tambah kelompok'}))
+  await waitFor(()=>expect(calls).toHaveBeenCalledWith('/api/v1/pusat-biaya/tm/kelompok',
+    expect.objectContaining({method:'POST',body:JSON.stringify({kegiatan_id:'keg-pp'})})))
+})
+
+it('S2-06: kelompok kosong dapat dihapus, dan tombolnya tidak ada di pusat biaya templat', async () => {
+  const calls = setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1':{...pohonKosong,
+    pusat_biaya:[...pohonKosong.pusat_biaya,
+      {id:'gsk',kode:'GSK',nama:'Gaji staf & karyawan kebun',total:0,bulan:[0],kelompok:[{id:'kel-gsk',nama:'Gaji',total:0,bulan:[0],baris:[]}]}]},
+    'DELETE /kelompok/kel':null})
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button',{name:'Hapus kelompok Pemupukan'}))
+  await waitFor(()=>expect(calls).toHaveBeenCalledWith('/api/v1/kelompok/kel',expect.objectContaining({method:'DELETE'})))
+  // ERR-RKP-02: GSK memakai templat Gaji & Biaya Umum, jadi kelompoknya tidak dikelola di sini.
+  expect(screen.queryByRole('button',{name:'Hapus kelompok Gaji'})).toBeNull()
+  expect(screen.queryByRole('button',{name:'Tambah kelompok kegiatan Gaji staf & karyawan kebun'})).toBeNull()
 })
