@@ -1,7 +1,8 @@
 import { Fragment, useState } from 'react'
 import { api } from './api'
-import { angka, bulan, FormAnggaran, Galat, Statistik, TautanHargaTbs, useDataAnggaran, type Konteks, type Unit } from './anggaranBersama'
+import { angka, bulan, FormAnggaran, Galat, Statistik, TautanHargaTbs, useDataAnggaran, type Angka, type Konteks, type Unit } from './anggaranBersama'
 import { ProduksiVsRealisasi } from './Laporan'
+import { PanelNominalBulanan } from './NominalBulanan'
 import { nilaiIsian } from './format'
 
 type Bilangan = number | string
@@ -11,7 +12,43 @@ type Sub = { id: string; name: string; category?: { name: string } }
 type UnitRef = {id:string;code:string;name:string}
 
 export function PanelModul(k:Konteks & {rute:string}) {
-  return k.rute==='produksi' ? <Produksi {...k} /> : <BiayaUmum {...k} />
+  if (k.rute !== 'produksi') return <BiayaUmum {...k} />
+  // S2-09, BR-TRK-01: unit ternak tidak menjual TBS, jadi layarnya hanya pendapatan ternak (P3).
+  return k.unit.jenis === 'ternak' ? <Pendapatan {...k} /> : <Produksi {...k} />
+}
+
+/**
+ * S2-09, FR-RKP-09, FR-RKP-15 (a), BR-PND-01 — pendapatan unit dalam satu layar.
+ *
+ * Penjualan TBS (P1) dihitung dari rencana produksi × harga TBS kebun, sedangkan pendapatan
+ * lain-lain (P2) dan pendapatan ternak (P3) diisi sebagai nominal bulanan. Grid yang dibuka
+ * di sini sama dengan yang ada di pohon anggaran, bukan salinannya.
+ */
+function Pendapatan(k:Konteks & {p1?:Angka}) {
+  const ternak = k.unit.jenis === 'ternak'
+  const pusat = ternak ? 'PTR' : 'PDL'
+  const {data,galat} = useDataAnggaran<{total:Angka}>(`${refJalur(k)}/nominal/${pusat}`,k.token,k.kedaluwarsa)
+  const [buka,setBuka] = useState(false)
+  const lain = data?.total ?? null
+  // S2-02: tanpa harga TBS, P1 belum dapat dihitung sehingga totalnya pun belum ada.
+  const total = k.p1 == null ? null : Number(k.p1) + Number(lain ?? 0)
+  return <>
+    <Statistik data={ternak
+      ? [['P3 pendapatan ternak', angka(lain,true), 'nominal per bulan']]
+      : [['P1 penjualan TBS', angka(k.p1,true), 'kg × harga TBS kebun'],
+        ['P2 pendapatan lain-lain', angka(lain,true), 'nominal per bulan'],
+        ['Total pendapatan', angka(total,true), 'P1 + P2']]} />
+    <section className="kartu"><div className="bar-data">
+      <h2>Pendapatan {k.unit.unit_kode}</h2>
+      <button className="tombol-data" type="button" aria-expanded={buka} onClick={()=>setBuka(x=>!x)}>
+        {buka ? 'Tutup form pendapatan' : ternak ? 'Isi pendapatan ternak' : 'Isi pendapatan lain-lain'}</button>
+    </div>
+      <Galat pesan={galat} />
+      <p>{ternak ? 'Pendapatan ternak (pos T/P3) diisi per bulan.'
+        : 'Pendapatan lain-lain (pos P2) diisi per bulan; penjualan TBS mengikuti rencana produksi dan harga TBS kebun.'}</p>
+    </section>
+    {buka && <PanelNominalBulanan {...k} pusat={pusat} />}
+  </>
 }
 
 type Produksi = {
@@ -48,6 +85,8 @@ function Produksi(k:Konteks) {
         <h3 className="mt-4 font-bold">Histori produksi (kg)</h3>{!data.histori?.length ? <p>Belum ada histori.</p> : <ul>{data.histori.map(h=><li key={`${h.tahun}:${h.bulan}`}>{h.tahun} {h.bulan ? bulan[h.bulan-1] : ''}: {angka(h.kg)} kg</li>)}</ul>}
       </section>
     </div>
+    {/* S2-09: ringkasan pendapatan unit dan jalan masuk ke pendapatan lain-lain. */}
+    <Pendapatan {...k} p1={data.pendapatan_setahun ?? k.unit.pendapatan ?? null} />
     <ProduksiVsRealisasi {...k} />
   </>
 }

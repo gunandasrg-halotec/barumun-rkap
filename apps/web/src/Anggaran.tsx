@@ -35,7 +35,8 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
   // S2-24, K-41: Gaji & Biaya Umum memakai templat yang sama untuk kebun dan unit ternak
   // (KP, KP-Ternak, BN, JM, SS) — bukan Head Office (templatnya belum ada, K-12) dan bukan proyek.
   const unitTampil = rute === 'umum' ? data.unit.filter(u => ['kebun', 'ternak'].includes(u.jenis))
-    : rute === 'produksi' ? data.unit.filter(u => u.jenis === 'kebun') : data.unit
+    // S2-09, BR-HO-01: Produksi & Pendapatan untuk kebun dan unit ternak (P3), bukan HO atau proyek.
+    : rute === 'produksi' ? data.unit.filter(u => ['kebun', 'ternak'].includes(u.jenis)) : data.unit
   const unit = unitTampil.find(cocok) ?? unitTampil[0]
   const editable = penyusun && STATUS_TERBUKA.includes(data.versi.status)
   // S2-07, NFR-11: bila layar hanya dapat dibaca, pengguna diberi tahu sebabnya.

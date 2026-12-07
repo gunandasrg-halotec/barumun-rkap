@@ -8,6 +8,8 @@ const kp = { id:'kp', unit_kode:'KP', kebun_kode:'Kota Pinang', jenis:'kebun', s
 const ho = { ...kp, id:'ho', unit_kode:'HO', kebun_kode:'Head Office', jenis:'ho', biaya:440, opex:440, capex:0, kelengkapan:50 }
 const ternak = { ...kp, id:'trn', unit_kode:'KP-Ternak', kebun_kode:'Kota Pinang', jenis:'ternak', kg:null, ton_ha:null, biaya:300, opex:300, capex:0, pendapatan:500, laba:200, cop_kebun:null, kelengkapan:25 }
 const proyek = { ...kp, id:'rpl', unit_kode:'RPL-27', jenis:'proyek', proyek_id:'proyek' }
+// S2-09: grid pendapatan lain-lain (P2) ikut dibaca layar Produksi & Pendapatan.
+const pdl = { unit_kode:'KP', pusat_biaya:{kode:'PDL',nama:'Pendapatan lain-lain'}, pos_anggaran_kode:'P2', item:[], total:250000 }
 const daftar = { versi:{id:'v1',kode:'v0',status:'draf',tahun:2027}, unit:[kp,ho,ternak,proyek], total:kp }
 const setup = (rute:string, jawaban:Record<string,unknown>, kodeUnit='KP', peran='MANAJER_KEUANGAN') => {
   const calls = vi.fn(async (jalur:string, init:RequestInit) => {
@@ -83,12 +85,14 @@ it('API-25: menyimpan hanya sel nominal yang berubah', async () => {
 it('S2-10: Produksi & Pendapatan menautkan ke isian harga TBS kebun tanpa harga', async () => {
   const tanpaHarga = { ...daftar, unit: [{ ...kp, rp_kg: null }, ho, ternak, proyek] }
   setup('produksi', { 'GET /versi/v0/unit?tahun=2027': tanpaHarga,
-    'GET /versi/v1/unit/kp/produksi': { bulan: [{ bulan: 1, kg: 777 }], histori: [], harga_tbs: null } })
+    'GET /versi/v1/unit/kp/produksi': { bulan: [{ bulan: 1, kg: 777 }], histori: [], harga_tbs: null },
+    'GET /versi/v1/unit/kp/nominal/PDL': pdl })
   const tautan = await screen.findByRole('link', { name: 'Tetapkan harga TBS Kota Pinang' })
   expect(tautan.getAttribute('href')).toBe('#/kalender/Kota%20Pinang')
   cleanup()
   setup('produksi', { 'GET /versi/v0/unit?tahun=2027': daftar,
-    'GET /versi/v1/unit/kp/produksi': { bulan: [{ bulan: 1, kg: 777 }], histori: [], harga_tbs: '2000' } })
+    'GET /versi/v1/unit/kp/produksi': { bulan: [{ bulan: 1, kg: 777 }], histori: [], harga_tbs: '2000' },
+    'GET /versi/v1/unit/kp/nominal/PDL': pdl })
   expect(await screen.findByText('777')).toBeTruthy()
   expect(screen.queryByRole('link', { name: /Tetapkan harga TBS/ })).toBeNull()
 })
@@ -109,7 +113,8 @@ it('S2-24: pilihan unit Gaji & Biaya Umum dan keterangan pos per jenis unit', as
 })
 
 it('API-26/29: membaca produksi dan WBD dari API terpisah', async () => {
-  setup('produksi',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/produksi':{bulan:[{bulan:1,kg:777}],histori:[]}})
+  setup('produksi',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/produksi':{bulan:[{bulan:1,kg:777}],histori:[]},
+    'GET /versi/v1/unit/kp/nominal/PDL':pdl})
   expect(await screen.findByText('777')).toBeTruthy()
   cleanup()
   setup('unit',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /proyek/proyek/wbd':{id:'proyek',nama:'Tanam Ulang Uji',total:11,kelompok:[]},'GET /referensi/subkategori':[]},'RPL-27')
@@ -176,4 +181,35 @@ it('S2-06: kelompok kosong dapat dihapus, dan tombolnya tidak ada di pusat biaya
   // ERR-RKP-02: GSK memakai templat Gaji & Biaya Umum, jadi kelompoknya tidak dikelola di sini.
   expect(screen.queryByRole('button',{name:'Hapus kelompok Gaji'})).toBeNull()
   expect(screen.queryByRole('button',{name:'Tambah kelompok kegiatan Gaji staf & karyawan kebun'})).toBeNull()
+})
+
+// S2-09, FR-RKP-09, FR-RKP-15 (a), API-70: pendapatan unit dalam satu layar.
+it('S2-09: Produksi & Pendapatan menjumlahkan P1 + P2 dan membuka grid PDL yang sama', async () => {
+  setup('produksi', {'GET /versi/v0/unit?tahun=2027':daftar,
+    'GET /versi/v1/unit/kp/produksi':{bulan:[{bulan:1,kg:777}],histori:[],harga_tbs:'2000',pendapatan_setahun:1000000},
+    'GET /versi/v1/unit/kp/nominal/PDL':pdl})
+  const user = userEvent.setup()
+  // Total = P1 + P2 (API-70); nilainya datang dari grid nominal bulanan, jadi ditunggu dulu.
+  const total = (await screen.findByText(/^Rp.1\.250\.000$/)).closest('section')!
+  expect(within(total).getByText('Total pendapatan')).toBeTruthy()
+  const p2 = screen.getByText(/^Rp.250\.000$/).closest('section')!
+  expect(within(p2).getByText('P2 pendapatan lain-lain')).toBeTruthy()
+  const p1 = screen.getByText('P1 penjualan TBS').closest('section')!
+  expect(within(p1).getByText(/^Rp.1\.000\.000$/)).toBeTruthy()
+  // Tombolnya membuka grid nominal bulanan yang sama dengan di pohon anggaran.
+  await user.click(screen.getByRole('button',{name:'Isi pendapatan lain-lain'}))
+  expect(await screen.findByRole('heading',{name:/Pendapatan lain-lain — KP/})).toBeTruthy()
+})
+
+it('S2-09: unit ternak mengisi pendapatan ternak di layar yang sama, HO tidak tampil', async () => {
+  const ptr = { unit_kode:'KP-Ternak', pusat_biaya:{kode:'PTR',nama:'Pendapatan ternak'}, pos_anggaran_kode:'P3', item:[], total:400000 }
+  setup('produksi', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/trn/nominal/PTR':ptr}, 'KP-Ternak')
+  const user = userEvent.setup()
+  const kartu = (await screen.findByText(/^Rp.400\.000$/)).closest('section')!
+  expect(within(kartu).getByText('P3 pendapatan ternak')).toBeTruthy()
+  // BR-HO-01: Head Office tidak punya layar Produksi & Pendapatan.
+  const tab = screen.getByRole('navigation',{name:'Unit anggaran'})
+  expect(within(tab).getAllByRole('link').map(a=>a.textContent)).toEqual(['KP','KP-Ternak'])
+  await user.click(screen.getByRole('button',{name:'Isi pendapatan ternak'}))
+  expect(await screen.findByRole('heading',{name:/Pendapatan ternak — KP-Ternak/})).toBeTruthy()
 })
