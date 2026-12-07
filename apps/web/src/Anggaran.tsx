@@ -83,7 +83,7 @@ type Ringkas = { id: string; total: Angka; bulan: Angka[] }
 type BarisRingkas = Ringkas & { uraian: string }
 type Kelompok = Ringkas & { nama: string; baris: BarisRingkas[]; kegiatan_id?: string | null; pos_anggaran_kode?: string | null }
 type Pusat = Ringkas & { kode: string; nama: string; kelompok: Kelompok[] }
-type Pohon = { unit: Unit; pusat_biaya: Pusat[]; total?: Angka; bulan?: Angka[] }
+type Pohon = { unit: Unit; pusat_biaya: Pusat[]; total?: Angka; bulan?: Angka[]; batch_tertunda?: number }
 type Temuan = { kode: string; pesan: string; tingkat: string }
 type Validasi = { status_siap: string; temuan: Temuan[] }
 
@@ -143,6 +143,9 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void; alasanKunci: strin
       <Galat pesan={galat || pesan} />
       {/* S2-07, NFR-11: sebab layar ini hanya dapat dibaca. */}
       {k.alasanKunci && <p className="catatan-data">{k.alasanKunci}</p>}
+      {/* S2-21, FR-IMP-02: berkas impor yang berhenti sebelum disimpan — angkanya belum masuk. */}
+      {!!data?.batch_tertunda && <p className="catatan-data">{data.batch_tertunda} batch belum disimpan.{' '}
+        <a className="tautan-anggaran" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Selesaikan di Impor Excel</a></p>}
       {validasi &&<div className="catatan-data" role="status"><b>{validasi.status_siap}</b><ul>{validasi.temuan.map((t,i)=><li key={i}>{t.kode}: {t.pesan}</li>)}</ul></div>}
       {!data && !galat && <p role="status">Memuat pohon anggaran…</p>}
       {data && <div className="tabel-data"><table><thead><tr><th>Pusat biaya / kelompok kegiatan</th><th>Total setahun</th>{bulanAktif && bulan.map(b=><th key={b}>{b}</th>)}</tr></thead><tbody>

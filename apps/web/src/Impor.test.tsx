@@ -24,10 +24,15 @@ const batch = {
     penyeragaman_harga: [{ bahan: 'Urea', tarif_excel: 500000, tarif_kebun: 600000, tarif_hitung: 600000 }],
   },
 }
+// S2-21: layar impor selalu membaca status pengisian per pusat biaya unit terpilih.
+const statusDasar = { unit_kode: 'KP', jenis: 'kebun', batch_tertunda: [], pusat_biaya: [
+  { kode: 'TM', nama: 'Pemeliharaan TM', status: 'kosong', baris: 0, baris_impor: 0, total: '0', impor: null }] }
+
 function setup(jawaban: Record<string, unknown>, peran = 'MANAJER_KEBUN') {
   const panggilan = vi.fn(async (jalur: string, init: RequestInit) => {
     const k = `${init.method || 'GET'} ${jalur.slice(7)}`
     if (k === `GET ${daftarJalur}`) return Response.json({ success: true, data: daftar })
+    if (k === `GET ${koleksi}/status` && !(k in jawaban)) return Response.json({ success: true, data: statusDasar })
     if (!(k in jawaban)) throw new Error(`Permintaan tak terduga: ${k}`)
     const hasil = jawaban[k]
     if (typeof hasil === 'function') return hasil(init)
@@ -130,4 +135,20 @@ it('API-40, SRS-06, IS-08: pembaca bisa mengunduh templat aktif tanpa bisa mengu
   await user.click(screen.getByRole('button', { name: 'Unduh Pemeliharaan TM' }))
   expect(panggilan).toHaveBeenCalledWith('/api/v1/templat/tm', expect.objectContaining({ headers: { Authorization: 'Bearer uji' } }))
   expect(klik).toHaveBeenCalled()
+})
+
+// S2-21, FR-IMP-01..03, FR-RKP-01: bagian mana yang belum diimpor, dan batch yang berhenti.
+it('S2-21: status per pusat biaya dan tanda batch belum disimpan', async () => {
+  setup({ [`GET ${koleksi}/status`]: { unit_kode:'KP', jenis:'kebun', batch_tertunda:[{id:'b9',nama_berkas:'tm.xlsx',status:'divalidasi',pada:'2027-01-05T09:00:00Z'}],
+    pusat_biaya:[
+      {kode:'TM',nama:'Pemeliharaan TM',status:'batch_tertunda',baris:0,baris_impor:0,total:'0',impor:null},
+      {kode:'PNN',nama:'Panen',status:'diimpor',baris:3,baris_impor:3,total:'900000',impor:{nama_berkas:'panen.xlsx',pada:'2027-01-04T09:00:00Z',total:'900000'}},
+      {kode:'ANG',nama:'Angkutan TBS',status:'form',baris:2,baris_impor:0,total:'500000',impor:null},
+      {kode:'BIB',nama:'Bibitan',status:'kosong',baris:0,baris_impor:0,total:'0',impor:null}] } })
+  expect(await screen.findByText('Belum ada data')).toBeTruthy()
+  expect(screen.getByText('Diisi lewat form')).toBeTruthy()
+  expect(screen.getByText(/Diimpor 4\/1\/2027 · panen\.xlsx/)).toBeTruthy()
+  expect(screen.getByText('Batch belum disimpan')).toBeTruthy()
+  expect(screen.getByText(/1 batch belum disimpan/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'tm.xlsx' })).toBeTruthy()
 })

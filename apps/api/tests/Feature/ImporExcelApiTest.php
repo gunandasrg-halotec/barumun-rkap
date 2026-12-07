@@ -190,6 +190,54 @@ final class ImporExcelApiTest extends TestCase
         $this->assertDatabaseHas('produksi_rencana', ['rkap_unit_id' => $unit, 'bulan' => 1, 'kg' => 1000]);
     }
 
+    /**
+     * S2-21, FR-IMP-01..03, FR-RKP-01, SRS-09 — status tiap pusat biaya unit: belum ada data,
+     * diimpor (berkas & tanggal), diisi lewat form, atau batch yang belum disimpan.
+     */
+    public function test_s2_21_status_impor_per_pusat_biaya_unit(): void
+    {
+        $versi = $this->bukaRkap();
+        $akun = $this->token('MANAJER_KEUANGAN', []);
+        $path = "/api/v1/versi/{$versi}/unit/KP/impor";
+        $status = fn (): array => collect($this->getJson("{$path}/status", $akun)->assertOk()->json('data.pusat_biaya'))
+            ->pluck('status', 'kode')->all();
+
+        // Awalnya seluruh pusat biaya unit (SRS-09) belum ada datanya.
+        $awal = $status();
+        self::assertSame(['TM', 'TBM1', 'TBM2', 'TBM3', 'BIB', 'PNN', 'ANG', 'TRK', 'GSK', 'BUM', 'PDL', 'INN'],
+            array_keys($awal), 'pusat biaya kebun menurut SRS-09');
+        self::assertSame(['kosong'], array_values(array_unique($awal)));
+
+        // Batch yang berhenti di pratinjau menandai pusat biaya yang disentuhnya.
+        $batch = $this->unggah($akun, $path, ['subkategori_ref' => self::SUBKATEGORI, 'total' => 100])
+            ->assertAccepted()->json('data');
+        self::assertSame('batch_tertunda', $status()['TM']);
+        $this->getJson("/api/v1/versi/{$versi}/unit/KP/pohon", $akun)->assertOk()
+            ->assertJsonPath('data.batch_tertunda', 1);
+
+        // Sesudah disimpan: diimpor, berikut berkas dan tanggalnya.
+        $this->postJson("/api/v1/impor/{$batch['id']}/simpan", [], $akun)->assertOk();
+        $hasil = $this->getJson("{$path}/status", $akun)->assertOk()->json('data');
+        $tm = collect($hasil['pusat_biaya'])->firstWhere('kode', 'TM');
+        self::assertSame('diimpor', $tm['status']);
+        self::assertSame(1, $tm['baris_impor']);
+        self::assertSame('uji.xlsx', $tm['impor']['nama_berkas']);
+        self::assertNotNull($tm['impor']['pada']);
+        self::assertSame([], $hasil['batch_tertunda']);
+        $this->getJson("/api/v1/versi/{$versi}/unit/KP/pohon", $akun)->assertOk()
+            ->assertJsonPath('data.batch_tertunda', 0);
+
+        // Baris yang diisi lewat form dibedakan dari baris hasil impor.
+        $kelompok = DB::table('kelompok_kegiatan as g')->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')
+            ->join('rkap_unit as u', 'u.id', '=', 'p.rkap_unit_id')->where('u.rkap_versi_id', $versi)
+            ->where('u.unit_kode', 'KP')->where('p.kode', 'PNN')->value('g.id');
+        $this->postJson("/api/v1/kelompok/{$kelompok}/baris", [
+            'uraian' => 'Upah panen', 'satuan_kode' => 'HA', 'sumber_volume' => 'manual', 'metode_fasing' => 'rata',
+            'volume' => 1, 'tarif' => 500, 'tarif_ditimpa' => true, 'alasan_tarif' => 'Uji',
+        ], $akun)->assertCreated();
+        self::assertSame('form', $status()['PNN']);
+    }
+
     private function bukaRkap(): string
     {
         $finance = $this->token('MANAJER_KEUANGAN', []);

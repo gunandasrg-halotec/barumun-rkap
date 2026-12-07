@@ -213,3 +213,11 @@ it('S2-09: unit ternak mengisi pendapatan ternak di layar yang sama, HO tidak ta
   await user.click(screen.getByRole('button',{name:'Isi pendapatan ternak'}))
   expect(await screen.findByRole('heading',{name:/Pendapatan ternak — KP-Ternak/})).toBeTruthy()
 })
+
+// S2-21, FR-IMP-02: batch yang berhenti sebelum disimpan ditandai di pohon anggaran.
+it('S2-21: pohon anggaran menyebut batch yang belum disimpan', async () => {
+  setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,
+    'GET /versi/v1/unit/kp/pohon?bulan=1':{...pohonKosong, batch_tertunda:1}})
+  const catatan = await screen.findByText(/1 batch belum disimpan/)
+  expect(within(catatan).getByRole('link',{name:'Selesaikan di Impor Excel'}).getAttribute('href')).toBe('#/impor/KP')
+})
