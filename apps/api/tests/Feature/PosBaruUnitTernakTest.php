@@ -35,7 +35,8 @@ final class PosBaruUnitTernakTest extends TestCase
         $unit = DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_kode', 'KP-Ternak')->first();
         self::assertNotNull($unit);
         self::assertSame('ternak', $unit->jenis);
-        self::assertSame(['INN', 'PTR', 'TRN'],
+        // S2-24, K-41: unit ternak juga punya gaji staf dan biaya umumnya sendiri.
+        self::assertSame(['BUM', 'GSK', 'INN', 'PTR', 'TRN'],
             DB::table('pusat_biaya')->where('rkap_unit_id', $unit->id)->orderBy('kode')->pluck('kode')->all());
         // SRS-09: pusat biaya Ternak tidak ada lagi di unit kebun.
         $kebun = DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_kode', 'KP')->value('id');

@@ -98,7 +98,10 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
   const dipilih = unit.find(u => u.id === unitId)
   const jalur = `/versi/${encodeURIComponent(k.daftar.versi.id)}/unit/${encodeURIComponent(unitId)}/impor`
   const editable = k.penyusun && ['draf', 'dikembalikan'].includes(k.daftar.versi.status)
-  const bolehUnggah = editable && dipilih?.jenis === 'kebun'
+  // S2-24, K-41: unit ternak hanya menerima templat Gaji & Biaya Umum; templat kebun lainnya
+  // tidak berlaku di sana (SRS-09).
+  const hanyaBiayaUmum = dipilih?.jenis === 'ternak'
+  const bolehUnggah = editable && (dipilih?.jenis === 'kebun' || hanyaBiayaUmum)
   const bolehBiayaUmum = k.sesi.peran === 'MANAJER_KEUANGAN'
   const bolehUbahBatch = editable && (batch?.jenis_templat !== 'biaya_umum' || bolehBiayaUmum)
   const menunggu = batch?.status === 'diunggah' ? batch.id : undefined
@@ -150,9 +153,10 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
         <form className="form-anggaran" onSubmit={e => { e.preventDefault(); void unggah(new FormData(e.currentTarget)) }}>
           <fieldset disabled={sibuk}>
             <div className="bidang-data">
-              <label>Jenis templat<select name="jenis_templat" defaultValue="excel_kebun_2027">
-                <option value="excel_kebun_2027">Excel kebun 2027 (format lama)</option>
-                {templat.map(([id, nama, , aktif]) => <option key={id} value={id} disabled={aktif === false || (id === 'biaya_umum' && !bolehBiayaUmum)}>{nama}</option>)}
+              <label>Jenis templat<select name="jenis_templat" defaultValue={hanyaBiayaUmum ? 'biaya_umum' : 'excel_kebun_2027'}>
+                <option value="excel_kebun_2027" disabled={hanyaBiayaUmum}>Excel kebun 2027 (format lama)</option>
+                {templat.map(([id, nama, , aktif]) => <option key={id} value={id}
+                  disabled={aktif === false || (id === 'biaya_umum' ? !bolehBiayaUmum : hanyaBiayaUmum)}>{nama}</option>)}
               </select></label>
               <label>Berkas Excel<input name="berkas" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
             </div>

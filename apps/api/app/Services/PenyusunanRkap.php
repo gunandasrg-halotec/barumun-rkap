@@ -36,7 +36,8 @@ final class PenyusunanRkap
         'kebun' => ['TM', 'TBM1', 'TBM2', 'TBM3', 'BIB', 'PNN', 'ANG', 'TRK', 'GSK', 'BUM', 'INN', 'PDL'],
         'ho' => ['HGS', 'HBU', 'HBB', 'INN'],
         'proyek' => ['INV'],
-        'ternak' => ['TRN', 'PTR', 'INN'],
+        // S2-24, K-41: unit ternak punya gaji dan biaya umumnya sendiri (pos `T`, SRS-09a).
+        'ternak' => ['TRN', 'PTR', 'GSK', 'BUM', 'INN'],
     ];
 
     public function buka(Request $request, McpClient $mcp): array

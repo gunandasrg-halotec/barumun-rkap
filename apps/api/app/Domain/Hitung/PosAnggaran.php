@@ -26,9 +26,18 @@ final class PosAnggaran
         'C4' => ['nama' => 'Investasi non-tanaman', 'golongan' => 'capex', 'ukuran' => 'rp'],
     ];
 
-    /** SRS-09a: pos anggaran default saat kelompok kegiatan dibuat. */
-    public static function bawaan(string $pusatBiaya, ?string $posKegiatan = null, ?int $kelompokTemplat = null): ?string
+    /**
+     * SRS-09a: pos anggaran default saat kelompok kegiatan dibuat.
+     *
+     * S2-24, K-41: pada unit ternak, gaji dan biaya umum adalah biaya ternak — `GSK`/`BUM` di
+     * sana memakai pos `T`, bukan `A6`/`A5` seperti di kebun.
+     */
+    public static function bawaan(string $pusatBiaya, ?string $posKegiatan = null, ?int $kelompokTemplat = null, ?string $jenisUnit = null): ?string
     {
+        if ($jenisUnit === 'ternak' && in_array($pusatBiaya, ['GSK', 'BUM'], true)) {
+            return 'T';
+        }
+
         return match ($pusatBiaya) {
             'PNN' => 'A1',
             'ANG', 'TRK' => 'A2',
