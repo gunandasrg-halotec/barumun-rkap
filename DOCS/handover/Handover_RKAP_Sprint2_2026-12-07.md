@@ -7,8 +7,10 @@ dan bukan izin deploy.
 
 | Increment | Branch | Story | PR | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| i1 — tampilan dasar | `sprint2/i1-tampilan` | S2-14, S2-03, S2-16 | [#17](https://github.com/gunandasrg-halotec/barumun-rkap/pull/17) | Menunggu review |
-| i2 — impor data awal | `sprint2/i2-impor-data-awal` | S2-20, S2-11, S2-24, S2-23 | — | S2-20, S2-11, S2-24 selesai; **S2-23 belum dijalankan** (butuh staging + persetujuan, lihat §3C) |
+| i1 — tampilan dasar | `sprint2/i1-tampilan` | S2-14, S2-03, S2-16 | [#17](https://github.com/gunandasrg-halotec/barumun-rkap/pull/17) | **Masuk `main`** |
+| i2 — impor data awal | `sprint2/i2-impor-data-awal` | S2-20, S2-11, S2-24, S2-23 | [#18](https://github.com/gunandasrg-halotec/barumun-rkap/pull/18) | **Masuk `main`**; S2-20, S2-11, S2-24 selesai, **S2-23 belum dijalankan** (butuh staging + persetujuan, lihat §3C) |
+| i3 — dasbor & asumsi | `sprint2/i3-dasbor-asumsi` | S2-01, S2-02, S2-15, S2-17, S2-18, S2-10 | [#19](https://github.com/gunandasrg-halotec/barumun-rkap/pull/19) | **Masuk `main`** (§3D) |
+| i4 — input lewat form | `sprint2/i4-input-form` | S2-07, S2-06, S2-09, S2-21 | [#20](https://github.com/gunandasrg-halotec/barumun-rkap/pull/20) | **Menunggu review** (§3E) |
 
 ### i1 — hasil verifikasi
 
@@ -243,6 +245,62 @@ dan rekonsiliasi staging disetujui sebelum impor produksi.
 5. Jalankan **Validasi unit** untuk KP, KP-Ternak, BN, JM; catat syarat SRS-33 yang belum terpenuhi.
 6. Produksi hanya **setelah** rekonsiliasi staging disetujui pemilik produk.
 
+## 3D. i3 — Dasbor kelengkapan, harga TBS, Kalender & Asumsi
+
+PR [#19](https://github.com/gunandasrg-halotec/barumun-rkap/pull/19), masuk `main` pada `59e18b7`.
+Kode tercakup: `FR-RKP-01`, `FR-LAP-01`, `FR-DAT-08/09`, `FR-VAL-02`, `BR-PND-01`, `BR-TRK-01`, `BR-HO-01`,
+`API-16`, `API-60`, `API-70`, `ENT-14`, `ENT-34`, `SRS-33`, `CALC-07`, `K-36`, `K-37`, `K-38`, `K-40`, `K-43`.
+
+| Story | Hasil | Commit |
+| :--- | :--- | :--- |
+| S2-01 | Kolom **Kelengkapan** 0–100% per unit di Dasbor dan Draft RKAP. `KelengkapanUnit::persen` menghitung dari basis data saja (tanpa MCP per unit), jadi **bukan** validasi: syarat SRS-33 (6) tidak dihitung dan syarat (3) hanya memeriksa `subkategori_ref` terisi. Unit berstatus *siap* selalu 100%. | `a49687f` |
+| S2-02 | Selama harga TBS belum ditetapkan, `pendapatan`, `ebitda`, `laba`, `profit_loss`, dan `cop_kebun` dikirim `null`, bukan Rp 0; API-60 menambah `kebun_tanpa_harga`; kartu Dasbor menampilkan "Belum dihitung". | `a49687f` |
+| S2-15 | Satu aturan "unit penghasil TBS" di dua berkas kembar `apps/api/app/Domain/UnitRkap.php` dan `apps/web/src/unit.ts` (bukan HO, bukan `*-TERNAK`, bukan `*-RPL`/`RPL-*`). API-16 menolak `harga_tbs` dan `target_potongan_sortasi` untuk kebun lain (422 pada `kebun_kode`). | `5ade104` |
+| S2-17 | Layar dinamai **Kalender Kerja & Asumsi Data Keuangan** di menu, judul, Peta Layar, dan teks yang merujuknya (K-40). | `5ade104` |
+| S2-18 | Isian UMK, faktor upah mandor, dan kenaikan upah dihapus (K-43); API-16 menolak ketiga kunci dan blok `asumsi` API-70 tidak lagi membawa `umk`. Nilai yang telanjur tersimpan **tidak dibuang** — migrasi `2026_12_07_000002_hapus_asumsi_upah_excel` memindahkannya ke `asumsi_tahunan_arsip` sehingga rollback mengembalikannya utuh. | `5ade104` |
+| S2-10 | Kartu Pendapatan di Dasbor dan Produksi & Pendapatan menautkan ke layar penetapan harga bila ada kebun tanpa harga; Manajer Keuangan mendapat tautan langsung per kebun (`#/kalender/<kebun>`), terbuka tersorot dan terfokus. Tabel harga TBS mendapat kolom **Ditetapkan** (nama + tanggal) dari `audit_log` lewat `pdo_user_id`. | `a536184` |
+
+**Hasil verifikasi i3.** `apps/api`: `pint --test` bersih (178 berkas) · `phpunit` **157 tes, 2.375 asersi, hijau**
+(dasar 150 tes). `apps/web`: `lint` bersih · `npm test` **71 tes** (dasar 65) · `build` hijau. `apps/mcp` tidak
+tersentuh. Migrasi baru diuji `migrate:rollback` lalu `migrate` ulang.
+
+Diperiksa berdampingan dengan mockup pada 1366 px dan 1920 px pada aplikasi yang berjalan (API Laravel +
+Vite + PostgreSQL Docker, MCP fake). Isu yang dibuka: `Isu_Arsitek_Harga_TBS_Janji_Matogu_Satu_Kebun_PDO.md`
+dan `Isu_Arsitek_Ambang_Kewajaran_Belum_Ada_Di_Layar_Kalender.md`.
+
+## 3E. i4 — input lewat form
+
+PR [#20](https://github.com/gunandasrg-halotec/barumun-rkap/pull/20), **belum di-merge**.
+Kode tercakup: `FR-RKP-04`, `FR-RKP-09`, `FR-RKP-15`, `FR-IMP-01..03`, `FR-RKP-01`, `BR-PND-01`,
+`BR-TRK-01`, `API-70`, `API-72`, `ENT-06`, `ERR-RKP-02`, `ERR-RKP-05`, `SRS-09`, `NFR-11`, `K-42`.
+
+| Story | Hasil | Commit |
+| :--- | :--- | :--- |
+| S2-07 | Aturan peran penyusun dan status versi dipusatkan di `apps/web/src/anggaranBersama.tsx`. Bila layar terkunci, alasannya **ditulis** ("Anda masuk sebagai …" / "Versi sudah diajukan …") alih-alih tombolnya hilang diam-diam. Kelompok kosong menampilkan "Belum ada rincian — ＋ Tambah rincian atau Impor Excel untuk data awal"; pusat biaya terbuka sendiri selama pohon masih kosong. | `81e378a` |
+| S2-06 | `KelompokKegiatanController` baru: `GET /pusat-biaya/{id}/kegiatan-tersedia`, `POST /pusat-biaya/{id}/kelompok`, `DELETE /kelompok/{id}` (API-72). Nama dan pos anggaran **selalu** diambil dari master kegiatan — isian bebas ditolak 422 (K-42). Pusat biaya bertemplat/nominal (`GSK`, `BUM`, `INV`, `PDL`, `PTR`, `HBB`) tidak menerima kelompok baru (ERR-RKP-02); kelompok yang masih punya baris tidak dapat dihapus (ERR-RKP-05, 409). Migrasi `2026_12_07_000003_kelompok_dari_master_kegiatan` menambah `kelompok_kegiatan.kegiatan_id` (FK nullable) + unik per pusat biaya; `down()` membatalkan keduanya dan **diuji lewat PHPUnit** (rollback lalu migrate ulang). | `9f68038` |
+| S2-09 | Kartu **P1 penjualan TBS**, **P2 pendapatan lain-lain**, dan **Total pendapatan** di layar Produksi & Pendapatan, dengan tombol pengisian pendapatan lain-lain (kebun) atau pendapatan ternak (P3). Seluruhnya sisi web — API-70 sudah menjumlahkan P1+P2 dan endpoint grid PDL/PTR sudah terbaca oleh pemegang akses unit, jadi tidak ada perubahan API. | `9f4e8ef` |
+| S2-21 | `StatusImporUnit` + `GET /versi/{versi}/unit/{unit}/impor/status`: status tiap pusat biaya unit — `kosong` / `batch_tertunda` / `diimpor` (berkas + tanggal + total) / `form`. Urutannya mengikuti `PenyusunanRkap::PUSAT` (SRS-09), bukan abjad. Syarat `batch_tertunda` **sama persis** dengan `KelengkapanUnit` syarat (5), sehingga kolom Kelengkapan dan layar Impor tidak mungkin berbeda. `PenyusunanRkap::pohon()` ikut mengembalikan `batch_tertunda`. | `66bcbb4`, `f2530b9` |
+
+**Hasil verifikasi i4.** `apps/api`: `pint --test` bersih (183 berkas) · `phpunit` **172 tes, 2.553 asersi, OK**
+(dasar 157). `apps/web`: `lint` bersih · `vitest` **82 tes** (dasar 71) · `build` hijau. `apps/mcp` tidak tersentuh.
+
+Uji baru dengan kode story di namanya: `KelompokKegiatanTest` (tambah dari master + pos bawaan, tolak isian
+bebas, tolak kegiatan pusat biaya lain, tolak pusat bertemplat, hapus kosong vs ERR-RKP-05, peran & versi
+terkunci, rollback migrasi) dan `test_s2_21_status_impor_per_pusat_biaya_unit` di `ImporExcelApiTest`; di web
+3 uji S2-07, 2 uji S2-06, 2 uji S2-09, 2 uji S2-21.
+
+Diperiksa pada aplikasi yang berjalan dan dibandingkan dengan mockup pada 1366 px dan 1920 px. Perbedaan yang
+masih ada — kolom **Fasing** dan **Sub-kategori PDO** pada pohon anggaran mockup — sudah tercatat di
+`issues/Isu_Arsitek_Acuan_dan_Fasing_Mockup.md` dan termasuk lingkup S2-08/S2-22 yang berstatus ⚑ *Mockup dulu*.
+
+**Catatan basis data.** Untuk mencoba laci `＋ Kelompok` secara langsung, basis data **pengembangan lokal**
+diisi 1 satuan (HA) dan 5 kegiatan TM (TM-GJ/A4, TM-JK/A3, TM-JP/A5, TM-PP/A3, TM-PT/A4). Ini **bukan** seeder
+repositori dan tidak menyentuh staging maupun produksi; staging perlu master kegiatan terisi sendiri sebelum
+S2-06 dapat dipakai di sana.
+
+**Catatan pemeliharaan.** Daftar `PUSAT_TANPA_KELOMPOK` ada di dua tempat — `KelompokKegiatanController` dan
+`apps/web/src/Anggaran.tsx` — dan sudah diberi komentar silang; keduanya harus diubah bersama.
+
 ## 4. Status dependensi eksternal
 
 | Kode | Isi | Status |
@@ -259,3 +317,20 @@ dan rekonsiliasi staging disetujui sebelum impor produksi.
 | `issues/Isu_Arsitek_Desimal_Ton_Mockup.md` | Mockup memakai dua aturan desimal tonase (`#/dasbor` 0, `#/bulanan` 1). |
 | `issues/Isu_Arsitek_Isian_Target_Potongan_Sortasi.md` | Isian target potongan sortasi belum ada di mockup maupun aplikasi. |
 | `issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md` | Empat baris Dolomit (TM Binanga, TM JM) bertotal ketik tangan yang tidak konsisten di Excel. |
+| `issues/Isu_Arsitek_Harga_TBS_Janji_Matogu_Satu_Kebun_PDO.md` | Mockup dan K-38 menghendaki harga TBS Binanga dan Janji Matogu boleh berbeda, tetapi PDO menempatkan JM sebagai unit di bawah kebun BN. Tiga pilihan penyelesaian diajukan. |
+| `issues/Isu_Arsitek_Ambang_Kewajaran_Belum_Ada_Di_Layar_Kalender.md` | Isian *Ambang peringatan kewajaran* (FR-VAL-02) ada di mockup layar Kalender Kerja & Asumsi, di aplikasi hanya sebagai pengaturan ENT-33 tanpa layar; bawaannya juga berbeda (mockup 15%, aplikasi 20%). |
+
+Pada i4 tidak ada isu baru: perbedaan Fasing/Sub-kategori PDO yang ditemukan sudah tercakup
+`issues/Isu_Arsitek_Acuan_dan_Fasing_Mockup.md` yang dibuka sebelum sprint ini.
+
+## 6. Sisa pekerjaan sprint (per 7 Des 2026)
+
+| Story | Isi | Keadaan |
+| :--- | :--- | :--- |
+| **S2-23** | Impor ulang data awal 2027 | Prasyaratnya selesai; menunggu persetujuan tabel rekonsiliasi §3C, lalu staging. Bagian Gaji & Biaya Umum menunggu X-04 (14–18 Des). |
+| **S2-05** | Perbaikan temuan UAT | Menunggu daftar temuan dari pemilik produk — belum ada. |
+| **S2-04** | — | Belum dikerjakan; dapat dimulai setelah i4 masuk `main`. |
+| **S2-08**, **S2-22** | Fasing & sub-kategori PDO pada pohon anggaran | ⚑ *Mockup dulu* — **tidak boleh dimulai** sebelum arsitek memutakhirkan mockup. |
+| **S2-12**, **S2-13** | — | Dilewati sprint ini: bergantung pada keputusan/templat yang belum ada. |
+
+Urutan yang disarankan berikutnya: merge PR #20 → S2-04 → S2-23 begitu tabel rekonsiliasi disetujui.
