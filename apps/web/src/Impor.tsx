@@ -216,7 +216,11 @@ function Pratinjau(k: {
   const peringatan = batch.temuan.filter(t => t.tingkat === 'peringatan')
   const belum = peringatan.filter(t => !t.dikonfirmasi_pada)
   const perluPemetaan = ['ERR-IMP-10', 'ERR-IMP-14']
-  const dapatKonfirmasi = belum.filter(t => ![...perluPemetaan, 'ERR-IMP-11'].includes(t.kode))
+  // S2-20: peringatan yang mengubah angka anggaran dikonfirmasi satu per satu, bukan borongan —
+  // selisih nilai (ERR-IMP-13) dan tarif (ERR-IMP-11/12) adalah keputusan orang atas tiap baris.
+  const putusanSatuan = [...perluPemetaan, 'ERR-IMP-11', 'ERR-IMP-12', 'ERR-IMP-13']
+  const dapatKonfirmasi = belum.filter(t => !putusanSatuan.includes(t.kode))
+  const takTerpeta = batch.baris.filter(b => b.hasil_pemetaan && !b.hasil_pemetaan.subkategori_ref).length
   const dataBahan = useDataAnggaran<Bahan[]>(k.editable && belum.some(t => ['ERR-IMP-10', 'ERR-IMP-11'].includes(t.kode)) ? '/bahan' : null, k.token, k.kedaluwarsa)
   const dataSub = useDataAnggaran<Sub[]>(k.editable && galat.some(t => t.kode === 'ERR-IMP-14') ? '/referensi/subkategori' : null, k.token, k.kedaluwarsa)
   const cariBaris = (t: Temuan) => t.impor_baris_id ? baris.get(t.impor_baris_id) : undefined
@@ -266,17 +270,31 @@ function Pratinjau(k: {
     </section>
     <section className="kartu">
       <h2>Ringkasan setelah koreksi</h2>
+      {/* S2-20: rekonsiliasi Total Excel vs hasil hitung ulang per pusat biaya, berikut jumlahnya,
+          harus terbaca di atas tombol Simpan — itu yang disetujui pemilik produk sebelum impor. */}
       {([['Pusat biaya', batch.ringkasan?.pusat_biaya], ['Kelompok', batch.ringkasan?.kelompok]] as const).map(([judul, data]) =>
-        data?.length ? <Tabel key={judul} kolom={[judul, 'Excel', 'Hitung ulang', 'Selisih']} anak={data.map((r, i) =>
-          <tr key={i}><th scope="row">{r.nama || r.kode}</th><NilaiBanding nilai={r} /></tr>)} /> : null)}
+        data?.length ? <Tabel key={judul} kolom={[judul, 'Excel', 'Hitung ulang', 'Selisih']} anak={<>
+          {data.map((r, i) => <tr key={i}><th scope="row">{r.nama || r.kode}</th><NilaiBanding nilai={r} /></tr>)}
+          {judul === 'Pusat biaya' && <tr className="grup-anggaran"><th scope="row">Jumlah {batch.unit_kode}</th>
+            <NilaiBanding nilai={jumlah(data)} /></tr>}
+        </>} /> : null)}
+      <p>{takTerpeta ? `${angka(takTerpeta)} baris belum punya sub-kategori PDO.` : 'Semua baris sudah punya sub-kategori PDO.'}{' '}
+        Selisih yang tersisa berarti hasil hitung ulang CALC-01 berbeda dari kolom Total Biaya di Excel;
+        nilai yang disimpan adalah hasil hitung ulang.</p>
       {k.editable && <div className="bar-data mt-4">
         {!!dapatKonfirmasi.length && <button type="button" className="tombol-data" disabled={k.sibuk}
-          onClick={() => k.konfirmasi({ temuan_ids: dapatKonfirmasi.map(t => t.id) })}>Konfirmasi peringatan selain bahan dan anomali harga</button>}
+          onClick={() => k.konfirmasi({ temuan_ids: dapatKonfirmasi.map(t => t.id) })}>Konfirmasi peringatan selain bahan, harga, dan selisih nilai</button>}
         <button type="button" className="tombol-utama" disabled={k.sibuk || !!galat.length || !!belum.length} onClick={k.simpan}>Simpan ke RKAP {batch.unit_kode}</button>
       </div>}
       {k.editable && (!!galat.length || !!belum.length) && <p>Perbaiki semua galat dan konfirmasi semua peringatan sebelum menyimpan.</p>}
     </section>
   </>
+}
+
+/** S2-20 — baris jumlah rekonsiliasi; dijumlah di layar supaya sama dengan tabel di atasnya. */
+function jumlah(data: readonly Ringkasan[]): Pick<Ringkasan, 'total_excel' | 'total_hitung' | 'selisih'> {
+  const total = (ambil: (r: Ringkasan) => Angka) => data.reduce((n, r) => n + Number(ambil(r) ?? 0), 0)
+  return { total_excel: total(r => r.total_excel), total_hitung: total(r => r.total_hitung), selisih: total(r => r.selisih) }
 }
 
 function NilaiBanding({ nilai }: { nilai: Pick<Baris, 'total_excel' | 'total_hitung' | 'selisih'> }) {

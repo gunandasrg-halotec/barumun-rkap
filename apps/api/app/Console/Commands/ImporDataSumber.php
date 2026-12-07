@@ -43,7 +43,7 @@ final class ImporDataSumber extends Command
         {--bersihkan : Batalkan dulu batch unit sasaran yang belum tersimpan}
         {--peta= : Berkas aturan usulan sub-kategori PDO; bawaan database/data/peta_subkategori_pdo.json}
         {--tanpa-peta : Jangan usulkan sub-kategori sama sekali}
-        {--konfirmasi : Konfirmasi seluruh peringatan atas nama pengguna --sebagai}
+        {--konfirmasi : Konfirmasi peringatan yang bukan selisih nilai/tarif, atas nama --sebagai}
         {--dir= : Folder sumber; bawaan /srv/DOCS/data lalu DOCS/data di repositori}';
 
     protected $description = 'Impor workbook RKAP dari DOCS/data lewat alur Impor Excel yang sama dengan layar';
@@ -67,6 +67,13 @@ final class ImporDataSumber extends Command
         'RKAP BIBITAN KP Tahun  2027 (2).xlsx' => 'KP',
         'RKAP ternak KP Tahun  2027 (1).xlsx' => 'KP-TERNAK',
     ];
+
+    /**
+     * S2-20 — peringatan yang mengubah angka anggaran; `--konfirmasi` tidak menyentuhnya.
+     *
+     * @var list<string>
+     */
+    public const PUTUSAN_MANUSIA = ['ERR-IMP-10', 'ERR-IMP-11', 'ERR-IMP-12', 'ERR-IMP-13'];
 
     /** @var list<array{pusat: list<string>, cocok: string, kode: string, bahan?: bool}> */
     private array $aturan = [];
@@ -275,10 +282,15 @@ final class ImporDataSumber extends Command
         if (! $this->option('konfirmasi')) {
             return $pratinjau;
         }
-        // ERR-IMP-10 sengaja tidak bisa dikonfirmasi: bahan yang tidak cocok harus dipetakan orang.
+        // S2-20: peringatan yang menyangkut uang tidak boleh dikonfirmasi borongan dari konsol.
+        // ERR-IMP-10 (bahan tidak cocok), ERR-IMP-11 (harga janggal), ERR-IMP-12 (tarif
+        // diseragamkan) dan ERR-IMP-13 (total berbeda dari Excel) diputuskan orang di layar
+        // Impor Excel, satu per satu, karena masing-masing mengubah angka anggaran.
         $ids = [];
         foreach ($pratinjau['temuan'] ?? [] as $temuan) {
-            if ($temuan['tingkat'] === 'peringatan' && $temuan['kode'] !== 'ERR-IMP-10' && $temuan['dikonfirmasi_pada'] === null) {
+            if ($temuan['tingkat'] === 'peringatan'
+                && ! in_array($temuan['kode'], self::PUTUSAN_MANUSIA, true)
+                && $temuan['dikonfirmasi_pada'] === null) {
                 $ids[] = $temuan['id'];
             }
         }
@@ -312,6 +324,39 @@ final class ImporDataSumber extends Command
         $this->takTerpeta[$pusat.' · '.$uraian]++;
 
         return null;
+    }
+
+    /**
+     * S2-20 — tabel rekonsiliasi per pusat biaya sebelum penyimpanan: Total Excel, total hasil
+     * hitung ulang CALC-01, selisihnya, dan berapa baris yang belum punya sub-kategori. Angka
+     * yang sama ditampilkan layar Impor Excel di atas tombol Simpan.
+     *
+     * @param  array<string, mixed>  $pratinjau
+     */
+    private function rekonsiliasi(array $pratinjau): void
+    {
+        $rekap = $pratinjau['ringkasan']['pusat_biaya'] ?? [];
+        if ($rekap === []) {
+            return;
+        }
+        $rupiah = static fn (mixed $nilai): string => number_format((float) ($nilai ?? 0), 0, ',', '.');
+        foreach ($rekap as $pusat) {
+            $selisih = (float) ($pusat['selisih'] ?? 0);
+            $baris = sprintf('    %-5s %3d baris · Excel %18s · hitung %18s · selisih %18s',
+                $pusat['kode'], $pusat['jumlah_baris'] ?? 0,
+                $rupiah($pusat['total_excel'] ?? 0), $rupiah($pusat['total_hitung'] ?? 0), $rupiah($selisih));
+            abs($selisih) < 1 ? $this->line($baris) : $this->warn($baris);
+        }
+        $tanpa = 0;
+        foreach ($pratinjau['baris'] ?? [] as $row) {
+            $m = $row['hasil_pemetaan'] ?? [];
+            if (isset($m['pusat_biaya_kode']) && ($m['subkategori_ref'] ?? null) === null) {
+                $tanpa++;
+            }
+        }
+        if ($tanpa > 0) {
+            $this->warn(sprintf('    %d baris belum punya sub-kategori PDO', $tanpa));
+        }
     }
 
     /** @param iterable<array<string, mixed>> $temuan */
@@ -356,6 +401,7 @@ final class ImporDataSumber extends Command
         $baris = count($pratinjau['baris'] ?? []);
         $galat = count(array_filter($temuan, static fn (array $t): bool => ($t['tingkat'] ?? null) === 'galat'));
         $this->line(sprintf('  %d baris, %d temuan (%d galat)', $baris, count($temuan), $galat));
+        $this->rekonsiliasi($pratinjau);
 
         if (! $this->option('simpan')) {
             $this->line('  divalidasi saja (tanpa --simpan)');

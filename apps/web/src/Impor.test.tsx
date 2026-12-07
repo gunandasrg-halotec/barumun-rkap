@@ -79,6 +79,33 @@ it('API-41..44, JOB-01: multipart, pratinjau, koreksi, konfirmasi dan simpan', a
   expect(await screen.findByText('Impor disimpan ke RKAP KP.')).toBeTruthy()
 })
 
+it('S2-20, FR-IMP-04: rekonsiliasi per pusat biaya, jumlahnya, dan baris tanpa sub-kategori di atas tombol Simpan', async () => {
+  const kedua = { ...baris, id: 'baris-2', baris_excel: 18, hasil_pemetaan: { subkategori_ref: 's1' },
+    total_excel: '8000', total_hitung: '8000', selisih: '0' }
+  const dua = {
+    ...batch,
+    baris: [{ ...baris, hasil_pemetaan: { uraian: 'Bahan uji' } }, kedua],
+    temuan: [peringatan],
+    ringkasan: { ...batch.ringkasan, pusat_biaya: [
+      { kode: 'TM', nama: 'Pemeliharaan TM', ...baris },
+      { kode: 'PNN', nama: 'Panen', ...kedua },
+    ] },
+  }
+  setup({ [`POST ${koleksi}`]: { ...dua, status: 'diunggah' }, 'GET /impor/b1': dua })
+  const user = userEvent.setup()
+  await pilihBerkas(user)
+
+  // Jumlah seluruh pusat biaya: Excel 12.000 + 8.000, hitung 14.500 + 8.000, selisih 2.500.
+  const total = (await screen.findByText('Jumlah KP')).closest('tr')!
+  expect(within(total).getAllByRole('cell').map(sel => sel.textContent?.replace(/\s/g, ' ')))
+    .toEqual(['Rp 20.000', 'Rp 22.500', 'Rp 2.500'])
+  // Satu dari dua baris belum punya sub-kategori PDO.
+  expect(screen.getByText(/1 baris belum punya sub-kategori PDO/)).toBeTruthy()
+  // Selisih nilai tidak boleh ikut tombol konfirmasi borongan; hanya tombol per baris.
+  expect(screen.queryByRole('button', { name: /Konfirmasi peringatan selain/ })).toBeNull()
+  expect(screen.getByRole('button', { name: /Konfirmasi ERR-IMP-13/ })).toBeTruthy()
+})
+
 it('FR-IMP-06/07: buka riwayat dan batalkan batch sebelum unggah ulang', async () => {
   setup({ [`GET ${koleksi}`]: [batch], 'GET /impor/b1': batch,
     'GET /referensi/subkategori': [], 'DELETE /impor/b1': { ...batch, status: 'dibatalkan' } })
