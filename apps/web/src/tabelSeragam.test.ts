@@ -1,6 +1,10 @@
 import { afterEach, expect, it } from 'vitest'
 import { KELAS_ZEBRA, terapkanZebra } from './tabelSeragam'
 import { pintasanSidebar } from './sidebar'
+// @ts-expect-error — apps/web tidak memasang @types/node; modul ini hanya dipakai saat uji.
+import { existsSync, readFileSync } from 'node:fs'
+
+declare const process: { cwd(): string }
 
 afterEach(() => { document.body.innerHTML = '' })
 
@@ -46,6 +50,29 @@ it('zebra lama dibersihkan saat baris berubah menjadi grup', () => {
   akar.querySelectorAll('tr')[1].classList.add('baris-total')
   terapkanZebra(akar)
   expect(selang(akar)).toEqual([false, false])
+})
+
+// S2-14, SRS-04: gaya header hijau-putih hanya untuk `thead th`. Judul baris di badan
+// tabel (`tbody th`) memakai warna teks dan garis sel data, agar tidak putih di atas
+// latar putih/mint (regresi S1-12 pada pohon anggaran, Kalender, dan Harga TBS).
+it('S2-14: gaya header tidak dipakai judul baris di badan tabel', () => {
+  const berkas = ['src/style.css', 'apps/web/src/style.css']
+    .map(jalur => `${process.cwd()}/${jalur}`).find(existsSync)
+  expect(berkas).toBeTruthy()
+  const gaya = readFileSync(berkas as string, 'utf8')
+  const aturan = (pemilih: string) => {
+    const mulai = gaya.indexOf(`\n${pemilih} {`)
+
+    return mulai < 0 ? null : gaya.slice(mulai + 1, gaya.indexOf('}', mulai))
+  }
+  // Tidak ada lagi aturan header yang berlaku untuk semua `th`.
+  expect(gaya).not.toMatch(/\n\.app table th \{/)
+  expect(aturan('.app table thead th')).toContain('color: #fff')
+  expect(aturan('.app table tbody th')).toContain('color: var(--tinta)')
+  // Judul baris memakai garis sel data, bukan garis header.
+  expect(aturan('.app table td, .app table tbody th')).toContain('#8fa396')
+  // Baris grup pohon anggaran terbaca: hijau tebal di atas mint.
+  expect(aturan('.app table tbody tr.grup-anggaran > *')).toContain('color: var(--hijau)')
 })
 
 // NFR-12: pintasan tidak aktif saat fokus di input/select/textarea.
