@@ -370,6 +370,14 @@ final class ParserExcel
         foreach (['volume', 'satuan', 'dosis', 'tarif'] as $nama) {
             $data[$nama.'_excel'] = $data[$nama];
         }
+        // S2-20: rumus kolom Total Biaya menyebut sendiri operand mana yang dipakai Excel.
+        // Bila rumus itu terbaca, ia yang menentukan operand — bukan tebakan atas kolom
+        // volume/dosis — sehingga CALC-01 menghasilkan angka yang sama dengan Excel.
+        if ($this->operandDariTotal($lembar, $r, $c, $data)) {
+            $this->alokasiTarif($lembar, $r, $c, $data);
+
+            return;
+        }
         $rumus = strtoupper(str_replace(['$', ' '], '', (string) $lembar->getCell([$c + 5, $r])->getValue()));
         $vol = Coordinate::stringFromColumnIndex($c + 3).$r;
         $dosis = Coordinate::stringFromColumnIndex($c + 4).$r;
@@ -399,12 +407,113 @@ final class ParserExcel
             $data['dosis'] = 1;
         }
 
+        $this->alokasiTarif($lembar, $r, $c, $data);
+    }
+
+    /**
+     * Tarif yang sudah dialokasikan di Excel (`=2386000/200*162.87`) dipecah menjadi tarif penuh
+     * × faktor alokasi, supaya hasil kalinya tetap sama tetapi asal angkanya terlihat.
+     */
+    private function alokasiTarif(Worksheet $lembar, int $r, int $c, array &$data): void
+    {
         $tarif = str_replace(' ', '', (string) $lembar->getCell([$c + 7, $r])->getValue());
         if (is_numeric($data['tarif']) && preg_match('/^=([0-9]+(?:\.[0-9]+)?)\/([0-9]+(?:\.[0-9]+)?)\*\d+(?:\*\d+%)?$/', $tarif, $m)
             && $m[2] > 0 && $m[1] > 0 && $m[1] <= $m[2]) {
             $data['faktor_alokasi'] = round($m[1] / $m[2], 6);
             $data['tarif'] = round($data['tarif'] / ($m[1] / $m[2]), 6);
         }
+    }
+
+    /**
+     * S2-20 — turunkan operand dari rumus kolom *Total Biaya* (kolom ke-10 lembar lama).
+     *
+     * Rumus itu adalah pernyataan Excel sendiri tentang biaya baris: yang disebutnya sebagai
+     * faktor itulah operand yang berlaku. Kolom *Kebutuhan setahun* kerap menjadi basis yang
+     * sepadan dengan tarif (24 HK, 3.319 sak, 0,9468 liter), sedangkan kolom *Volume* dan
+     * *Dosis* hanya menjadi bahan hitungnya — memakai Volume membuat angka impor berbeda dari
+     * Excel. Nilai sel dipakai apa adanya (termasuk hasil rumus antar baris), jadi rujukan di
+     * dalam Kebutuhan tidak perlu ditafsirkan ulang.
+     *
+     * Hanya rumus berupa perkalian/pembagian sel baris ini dan angka tetap yang diterima;
+     * `SUM`, penjumlahan, atau rujukan baris lain dikembalikan ke penafsiran lama.
+     *
+     * @return bool true bila operand berhasil diturunkan dari rumus Total Biaya.
+     */
+    private function operandDariTotal(Worksheet $lembar, int $r, int $c, array &$data): bool
+    {
+        $rumus = strtoupper(str_replace(['$', ' '], '', (string) $lembar->getCell([$c + 9, $r])->getValue()));
+        if ($rumus === '' || $rumus[0] !== '=') {
+            return false;
+        }
+        // Kolom ke-4..ke-9 lembar lama: volume, dosis, kebutuhan, satuan kebutuhan, tarif, rotasi.
+        $kolom = [];
+        foreach (['volume' => 3, 'dosis' => 4, 'kebutuhan' => 5, 'tarif' => 7, 'rotasi' => 8] as $nama => $geser) {
+            $kolom[Coordinate::stringFromColumnIndex($c + $geser).$r] = $nama;
+        }
+
+        $faktor = [];
+        $kali = 1.0;
+        $bagi = 1.0;
+        $pembagi = false;
+        foreach (preg_split('/(?<=[\/*])|(?=[\/*])/', substr($rumus, 1)) as $bagian) {
+            if ($bagian === '*' || $bagian === '/') {
+                $pembagi = $bagian === '/';
+
+                continue;
+            }
+            if ($bagian === '') {
+                continue;
+            }
+            if (isset($kolom[$bagian])) {
+                if ($pembagi || isset($faktor[$kolom[$bagian]])) {
+                    return false;
+                }
+                $faktor[$kolom[$bagian]] = true;
+
+                continue;
+            }
+            if (! preg_match('/^[0-9]+(?:\.[0-9]+)?$/', $bagian) || (float) $bagian === 0.0) {
+                return false;
+            }
+            $pembagi ? $bagi *= (float) $bagian : $kali *= (float) $bagian;
+        }
+
+        // Tanpa tarif, rumus itu bukan perkalian biaya baris (mis. jumlah antar kolom).
+        if (! isset($faktor['tarif']) || ! is_numeric($data['tarif'])) {
+            return false;
+        }
+
+        $nilai = static fn (string $nama): float => is_numeric($data[$nama] ?? null) ? (float) $data[$nama] : 1.0;
+        // Basis kuantitas: kolom Kebutuhan lebih dulu, lalu Volume, lalu Dosis — mengikuti kolom
+        // mana yang betul-betul disebut rumus. Faktor kuantitas sisanya masuk ke dosis.
+        $basis = null;
+        foreach (['kebutuhan', 'volume', 'dosis'] as $nama) {
+            if ($basis === null && isset($faktor[$nama]) && is_numeric($data[$nama] ?? null)) {
+                $basis = $nama;
+            }
+        }
+        $dosis = $kali;
+        foreach (['kebutuhan', 'volume', 'dosis'] as $nama) {
+            if ($nama !== $basis && isset($faktor[$nama])) {
+                $dosis *= $nilai($nama);
+            }
+        }
+        if ($basis === 'kebutuhan') {
+            $satuan = is_string($data['satuan_kebutuhan']) ? trim($data['satuan_kebutuhan']) : '';
+            if ($satuan !== '') {
+                $data['satuan'] = $satuan;
+            }
+        }
+        // Excel kadang menghitung biaya tanpa kuantitas sama sekali (mis. `=tarif*rotasi`).
+        // Kuantitas Excel tetap tersimpan di `volume_excel` dan kolom Kebutuhan.
+        $volume = $basis === null ? 1.0 : (float) $data[$basis];
+
+        $data['volume'] = $volume;
+        $data['dosis'] = $dosis;
+        $data['konversi'] = $bagi;
+        $data['rotasi'] = isset($faktor['rotasi']) ? $nilai('rotasi') : 1;
+
+        return true;
     }
 
     private function produksiLama(Worksheet $lembar): array
