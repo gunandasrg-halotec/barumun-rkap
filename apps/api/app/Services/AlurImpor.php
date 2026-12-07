@@ -37,7 +37,10 @@ final class AlurImpor
                 $konteks = KonteksRkap::unit($request, $versi, $unit, true);
                 $jenis = $request->input('jenis_templat');
                 $this->izinImpor($request, $konteks, $jenis);
-                abort_unless($konteks->jenis === 'kebun', 422);
+                // S2-24, K-41: templat Gaji & Biaya Umum juga berlaku untuk unit ternak;
+                // templat kebun lainnya tetap hanya untuk unit kebun (SRS-09).
+                abort_unless($konteks->jenis === 'kebun'
+                    || ($jenis === 'biaya_umum' && $konteks->jenis === 'ternak'), 422);
                 $oleh = $request->user()->pdo_user_id;
                 $kolom = KonteksRkap::kolom($oleh);
                 $hash = hash_file('sha256', $berkas->getRealPath());

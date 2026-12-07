@@ -26,9 +26,18 @@ final class PosAnggaran
         'C4' => ['nama' => 'Investasi non-tanaman', 'golongan' => 'capex', 'ukuran' => 'rp'],
     ];
 
-    /** SRS-09a: pos anggaran default saat kelompok kegiatan dibuat. */
-    public static function bawaan(string $pusatBiaya, ?string $posKegiatan = null, ?int $kelompokTemplat = null): ?string
+    /**
+     * SRS-09a: pos anggaran default saat kelompok kegiatan dibuat.
+     *
+     * S2-24, K-41: pada unit ternak, gaji dan biaya umum adalah biaya ternak — `GSK`/`BUM` di
+     * sana memakai pos `T`, bukan `A6`/`A5` seperti di kebun.
+     */
+    public static function bawaan(string $pusatBiaya, ?string $posKegiatan = null, ?int $kelompokTemplat = null, ?string $jenisUnit = null): ?string
     {
+        if ($jenisUnit === 'ternak' && in_array($pusatBiaya, ['GSK', 'BUM'], true)) {
+            return 'T';
+        }
+
         return match ($pusatBiaya) {
             'PNN' => 'A1',
             'ANG', 'TRK' => 'A2',
@@ -46,6 +55,26 @@ final class PosAnggaran
             'PDL' => 'P2',
             'PTR' => 'P3',
             default => null,
+        };
+    }
+
+    /**
+     * S2-11, SRS-09a — pos anggaran default sebuah kegiatan Pemeliharaan TM, dari namanya.
+     *
+     * Aturan S1-01 butir 4: pemupukan dan jangkos ke A3, jalan dan parit ke A5, sisanya (gaji
+     * mandor, pemeliharaan tanaman, tunas, lain-lain) ke A4. Hasilnya hanya nilai awal yang
+     * dapat diubah ADMIN lewat master kegiatan; kegiatan di luar TM tidak memakainya.
+     */
+    public static function bawaanKegiatanTm(string $nama): string
+    {
+        $teks = mb_strtoupper(trim((string) preg_replace('/\s+/u', ' ', $nama)));
+
+        return match (true) {
+            // "Memupuk" dan "Pemupukan" sama-sama mengandung "MUPUK"; "Bahan : Urea" tidak,
+            // tetapi baris bahan selalu ikut kelompok kegiatan pemupukannya.
+            (bool) preg_match('/MUPUK|PUPUK|JANGKOS|JJK|TANDAN KOSONG/u', $teks) => 'A3',
+            (bool) preg_match('/JALAN|PARIT|JEMBATAN|GORONG|TITI/u', $teks) => 'A5',
+            default => 'A4',
         };
     }
 

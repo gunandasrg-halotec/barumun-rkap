@@ -89,6 +89,21 @@ it('S2-10: Produksi & Pendapatan menautkan ke isian harga TBS kebun tanpa harga'
   expect(screen.queryByRole('link', { name: /Tetapkan harga TBS/ })).toBeNull()
 })
 
+// S2-24, K-41, BR-TRK-01: Gaji & Biaya Umum berlaku untuk kebun dan unit ternak, bukan HO
+// (templatnya belum ada, K-12) dan bukan proyek; pos anggarannya berbeda menurut jenis unit.
+it('S2-24: pilihan unit Gaji & Biaya Umum dan keterangan pos per jenis unit', async () => {
+  const biaya = { total:0, kelompok:[{ kelompok_no:1, nama:'Gaji', pusat_biaya_kode:'GSK', item:[] }] }
+  setup('umum', {'GET /versi/v0/unit?tahun=2027':daftar, 'GET /versi/v1/unit/kp/biaya-umum':biaya, 'GET /referensi/subkategori':[]})
+  const tab = (await screen.findByRole('link',{name:'KP'})).closest('nav')!
+  expect(within(tab).getAllByRole('link').map(a => a.textContent)).toEqual(['KP','KP-Ternak'])
+  expect(await screen.findByText(/A6 — Biaya umum kebun/)).toBeTruthy()
+  cleanup()
+
+  setup('umum', {'GET /versi/v0/unit?tahun=2027':daftar, 'GET /versi/v1/unit/trn/biaya-umum':biaya, 'GET /referensi/subkategori':[]}, 'KP-Ternak')
+  expect(await screen.findByText(/T — Biaya ternak/)).toBeTruthy()
+  expect(screen.queryByText(/A6 — Biaya umum kebun/)).toBeNull()
+})
+
 it('API-26/29: membaca produksi dan WBD dari API terpisah', async () => {
   setup('produksi',{'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/produksi':{bulan:[{bulan:1,kg:777}],histori:[]}})
   expect(await screen.findByText('777')).toBeTruthy()

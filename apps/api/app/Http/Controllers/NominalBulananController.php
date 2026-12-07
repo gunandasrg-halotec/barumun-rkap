@@ -65,7 +65,7 @@ final class NominalBulananController
             $u = KonteksRkap::unit($request, $versi, $unit, true);
             $p = $this->pusat($u, $pusat);
             $oleh = $request->user()->pdo_user_id;
-            $kelompok = $this->kelompok($p, $pusat, $oleh);
+            $kelompok = $this->kelompok($p, $pusat, $oleh, $u->jenis);
             $milik = DB::table('baris_rincian')->where('kelompok_id', $kelompok)->pluck('id')->flip();
 
             foreach ($input['hapus'] ?? [] as $id) {
@@ -125,13 +125,13 @@ final class NominalBulananController
         return $p;
     }
 
-    private function kelompok(object $p, string $kode, ?string $oleh): string
+    private function kelompok(object $p, string $kode, ?string $oleh, ?string $jenisUnit = null): string
     {
         $id = DB::table('kelompok_kegiatan')->where('pusat_biaya_id', $p->id)->orderBy('urutan')->orderBy('id')->value('id');
         if ($id === null) {
             $data = KonteksRkap::kolom($oleh);
             DB::table('kelompok_kegiatan')->insert([...$data, 'pusat_biaya_id' => $p->id,
-                'nama' => PenyusunanRkap::PUSAT[$kode], 'pos_anggaran_kode' => PosAnggaran::bawaan($kode)]);
+                'nama' => PenyusunanRkap::PUSAT[$kode], 'pos_anggaran_kode' => PosAnggaran::bawaan($kode, null, null, $jenisUnit)]);
             $id = $data['id'];
         }
 
@@ -148,7 +148,7 @@ final class NominalBulananController
             'bulan' => PenyusunanRkap::bulan($b->id), 'total' => (string) $b->total])->values()->all();
 
         return ['unit_kode' => $u->unit_kode, 'pusat_biaya' => ['kode' => $p->kode, 'nama' => $p->nama],
-            'pos_anggaran_kode' => $kelompok->pos_anggaran_kode ?? PosAnggaran::bawaan($p->kode),
+            'pos_anggaran_kode' => $kelompok->pos_anggaran_kode ?? PosAnggaran::bawaan($p->kode, null, null, $u->jenis),
             'item' => $item,
             'total' => (string) array_sum(array_map(fn (array $i): int => (int) $i['total'], $item))];
     }

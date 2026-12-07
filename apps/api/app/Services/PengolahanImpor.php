@@ -400,7 +400,7 @@ final class PengolahanImpor
                         'no' => $no, 'nama' => $nama, 'urutan' => $no, 'templat_kelompok_kode' => $templat,
                         'pos_anggaran_kode' => PosAnggaran::bawaan($kode,
                             isset($m['kegiatan_id']) ? DB::table('kegiatan')->where('id', $m['kegiatan_id'])->value('pos_anggaran_default') : null,
-                            $isNominal ? $no : null)]);
+                            $isNominal ? $no : null, $unit->jenis)]);
                 }
                 $kelompok[$kunci] = $data;
             }

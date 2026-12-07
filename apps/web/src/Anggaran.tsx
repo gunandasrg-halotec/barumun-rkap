@@ -26,7 +26,10 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     return <section className="kartu">{galat ? <Galat pesan={galat} /> : <p role="status">Memuat RKAP…</p>}</section>
   }
   const cocok = (u: Unit) => u.unit_kode === kodeUnit || u.id === kodeUnit
-  const unitTampil = rute === 'umum' || rute === 'produksi' ? data.unit.filter(u => u.jenis === 'kebun') : data.unit
+  // S2-24, K-41: Gaji & Biaya Umum memakai templat yang sama untuk kebun dan unit ternak
+  // (KP, KP-Ternak, BN, JM, SS) — bukan Head Office (templatnya belum ada, K-12) dan bukan proyek.
+  const unitTampil = rute === 'umum' ? data.unit.filter(u => ['kebun', 'ternak'].includes(u.jenis))
+    : rute === 'produksi' ? data.unit.filter(u => u.jenis === 'kebun') : data.unit
   const unit = unitTampil.find(cocok) ?? unitTampil[0]
   const editable = penyusun && ['draf','dikembalikan'].includes(data.versi.status)
   const konteks = unit ? { token:sesi.token, kedaluwarsa, versi:data.versi.id, unit, tahun, bolehUbah:editable, peran:sesi.peran } : undefined
@@ -106,7 +109,7 @@ function PanelPohon(k: Konteks & { muatRingkasan: () => void }) {
     <Statistik data={kpi} className={kebun ? 'grid-kpi-unit' : undefined} />
     <section className="kartu">
       <div className="bar-data"><h2>Pohon anggaran — {k.unit.unit_kode}</h2><div className="tab-data">
-        {k.unit.jenis === 'kebun' && <a className="tombol-data" href={`#/umum/${encodeURIComponent(k.unit.unit_kode)}`}>Gaji & Biaya Umum</a>}
+        {['kebun', 'ternak'].includes(k.unit.jenis) && <a className="tombol-data" href={`#/umum/${encodeURIComponent(k.unit.unit_kode)}`}>Gaji & Biaya Umum</a>}
         {k.bolehUbah && k.unit.jenis === 'kebun' && <a className="tombol-data" href={`#/impor/${encodeURIComponent(k.unit.unit_kode)}`}>Impor Excel</a>}
         {k.unit.jenis === 'kebun' && <button type="button" className="tombol-data" aria-expanded={tampilRkb} onClick={()=>setTampilRkb(x=>!x)}>Rencana Kerja Bulanan</button>}
         <button type="button" className="tombol-data" onClick={validasiUnit}>Validasi unit</button>

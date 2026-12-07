@@ -35,6 +35,35 @@ final class ModulAnggaranTest extends TestCase
         $this->assertDatabaseCount('baris_bulan', 12);
     }
 
+    /**
+     * S2-24, K-41, BR-TRK-01, SRS-09a — unit ternak memakai templat Gaji & Biaya Umum yang sama
+     * dengan kebun, tetapi kelompoknya masuk pos `T` (biaya ternak), bukan `A5`/`A6` kebun.
+     */
+    public function test_s2_24_biaya_umum_unit_ternak_memakai_pos_t(): void
+    {
+        [$versi, $header] = $this->buka();
+        $path = "/api/v1/versi/{$versi}/unit/KP-Ternak/biaya-umum";
+        $kelompok = $this->getJson($path, $header)->assertOk()->assertJsonCount(15, 'data.kelompok')->json('data.kelompok');
+        $item = $kelompok[0]['item'][0]['id'];
+        $this->putJson($path, ['sel' => [['item_id' => $item, 'bulan' => 1, 'nilai' => 90000]]], $header)
+            ->assertOk()->assertJsonPath('data.kelompok.0.item.0.bulan.0', 90000);
+
+        $unit = DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_kode', 'KP-Ternak')->value('id');
+        $pos = DB::table('kelompok_kegiatan as g')->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')
+            ->where('p.rkap_unit_id', $unit)->whereIn('p.kode', ['GSK', 'BUM'])
+            ->pluck('g.pos_anggaran_kode')->unique()->values()->all();
+        self::assertSame(['T'], $pos);
+
+        // Kebun tetap memakai pos biaya umum kebun (A5 kelompok 4–6, A6 selebihnya).
+        $this->putJson("/api/v1/versi/{$versi}/unit/KP/biaya-umum",
+            ['sel' => [['item_id' => $this->getJson("/api/v1/versi/{$versi}/unit/KP/biaya-umum", $header)
+                ->json('data.kelompok.0.item.0.id'), 'bulan' => 1, 'nilai' => 1000]]], $header)->assertOk();
+        $kebun = DB::table('rkap_unit')->where('rkap_versi_id', $versi)->where('unit_kode', 'KP')->value('id');
+        self::assertSame(['A6'], DB::table('kelompok_kegiatan as g')->join('pusat_biaya as p', 'p.id', '=', 'g.pusat_biaya_id')
+            ->where('p.rkap_unit_id', $kebun)->whereIn('p.kode', ['GSK', 'BUM'])
+            ->pluck('g.pos_anggaran_kode')->unique()->values()->all());
+    }
+
     public function test_api26_rencana_produksi_dengan_hari_panen_dan_total(): void
     {
         [$versi, $header] = $this->buka();

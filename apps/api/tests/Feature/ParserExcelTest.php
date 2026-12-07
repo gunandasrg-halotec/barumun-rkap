@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Hitung\MesinAnggaran;
 use App\Services\Impor\ParserExcel;
+use Brick\Math\BigDecimal;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -29,18 +31,13 @@ final class ParserExcelTest extends TestCase
         $tm = $pemetaan['RKAP TM KP Tahun  2027 (2).xlsx'];
         $gramoxone = $this->cari($tm, 'TM', 34);
         self::assertSame(9_600_000, $gramoxone['total']);
-        self::assertSame('1000', $gramoxone['konversi']);
-        // SRS-10: pecahan disimpan sebagai desimal persis, bukan float — float yang masuk ke
-        // brick/math dipotong diam-diam menjadi bilangan bulat.
-        self::assertSame('2426.5', $gramoxone['volume']);
-        self::assertSame(80, $gramoxone['dosis']);
         self::assertTrue($gramoxone['indikasi_bahan']);
         $mandor = $this->cari($tm, 'TM', 8);
         self::assertSame('0.81435', $mandor['faktor_alokasi']);
         self::assertSame('2624600.0', $mandor['tarif']);
         $tbm = $this->cari($pemetaan['RKAP TBM III  KP Tahun  2027 (1).xlsx'], 'TBM3', 29);
-        self::assertEquals(31.68, $tbm['volume']);
         self::assertSame(750_000, $tbm['total']);
+        self::assertEquals(31.68, $tbm['volume_excel']);
         $dolomit = $this->cari($pemetaan['RKAP TM Binanga Tahun  2027.xlsx'], 'TM', 63);
         self::assertSame(147_500, $dolomit['tarif']);
         self::assertStringContainsString('Rock Phospat', $dolomit['uraian_induk']);
@@ -77,6 +74,96 @@ final class ParserExcelTest extends TestCase
             }
         }
         fclose($csv);
+    }
+
+    /**
+     * S2-20, FR-IMP-04, CALC-01 — uji acuan rumus Excel.
+     *
+     * Operand diambil dari rumus kolom *Total Biaya* milik Excel sendiri, sehingga hitung ulang
+     * CALC-01 menghasilkan angka yang sama dengan Excel. Yang diuji di sini adalah angka hasil
+     * akhir per pusat biaya, bukan jalur impor, supaya kegagalan menunjuk langsung ke parser.
+     */
+    public function test_s2_20_calc01_hitung_ulang_sama_dengan_total_excel(): void
+    {
+        $parser = new ParserExcel;
+        // Pengecualian: dua baris "Bahan : Dolomit" per berkas yang kolom Total-nya diketik tangan
+        // (10.272.700 yang sama pada dua baris bertarif berbeda), jadi Excel sendiri tidak konsisten.
+        // Baris itu tetap memunculkan peringatan ERR-IMP-13 untuk diputuskan manusia.
+        $acuan = [
+            'RKAP TM KP Tahun  2027 (2).xlsx' => ['TM' => 0, 'PNN' => 0, 'ANG' => 0],
+            'RKAP TBM II  KP Tahun  2027 (3).xlsx' => ['TBM2' => 0],
+            'RKAP TBM III  KP Tahun  2027 (1).xlsx' => ['TBM3' => 0],
+            'RKAP BIBITAN KP Tahun  2027 (2).xlsx' => ['BIB' => 0],
+            'RKAP ternak KP Tahun  2027 (1).xlsx' => ['TRN' => 0],
+            'RKAP TBM II  BINANGA Tahun  2027.xlsx' => ['TBM2' => 0],
+            'RKAP TM Binanga Tahun  2027.xlsx' => ['TM' => 2, 'PNN' => 0, 'ANG' => 0],
+            'RKAP TM JM Tahun  2027.xlsx' => ['TM' => 2, 'PNN' => 0, 'ANG' => 0],
+        ];
+        foreach ($acuan as $nama => $diizinkan) {
+            $berbeda = [];
+            $selisih = [];
+            foreach ($parser->baca(base_path('../../DOCS/data/'.$nama), 'excel_kebun_2027')['baris'] as $row) {
+                $m = $row['data_mentah'];
+                if (($m['jenis'] ?? '') !== 'hitung' || ! is_numeric($m['total'] ?? null)) {
+                    continue;
+                }
+                $pusat = $m['pusat_biaya_kode'];
+                $hitung = MesinAnggaran::hitung($m)['total'];
+                $beda = BigDecimal::of($hitung)->minus($m['total']);
+                $selisih[$pusat] = BigDecimal::of($selisih[$pusat] ?? 0)->plus($beda);
+                if (! $beda->abs()->isLessThanOrEqualTo(1)) {
+                    $berbeda[$pusat][] = "r{$row['baris_excel']} {$m['uraian']}: Excel {$m['total']} vs hitung {$hitung}";
+                }
+            }
+            self::assertSame(array_keys($diizinkan), array_keys($selisih), $nama);
+            foreach ($diizinkan as $pusat => $jumlah) {
+                self::assertCount($jumlah, $berbeda[$pusat] ?? [],
+                    $nama." {$pusat}:\n".implode("\n", $berbeda[$pusat] ?? []));
+                if ($jumlah === 0) {
+                    // Batas satu rupiah: total Excel menyimpan pecahan sen, CALC-01 membulatkan ke rupiah.
+                    self::assertTrue($selisih[$pusat]->abs()->isLessThanOrEqualTo(1),
+                        "{$nama} {$pusat}: selisih total {$selisih[$pusat]}");
+                }
+            }
+        }
+    }
+
+    /**
+     * S2-20, CALC-01 — tiap bentuk rumus Total Biaya menentukan operand mana yang dipakai.
+     * Nilai Excel asli tetap tersimpan di `*_excel` supaya selisih dapat ditelusuri manusia.
+     */
+    public function test_s2_20_operand_mengikuti_bentuk_rumus_total_biaya(): void
+    {
+        $parser = new ParserExcel;
+        $tm = $parser->baca(base_path('../../DOCS/data/RKAP TM KP Tahun  2027 (2).xlsx'), 'excel_kebun_2027')['baris'];
+
+        // `=Kebutuhan*Tarif*Rotasi` — basis kuantitas kolom Kebutuhan, bukan kolom Volume;
+        // satuannya pun ikut kolom Kebutuhan (keft), bukan satuan baris (Pokok).
+        $semprot = $this->cari($tm, 'TM', 32);
+        self::assertSame('keft', $semprot['satuan']);
+        self::assertSame('Pokok', $semprot['satuan_excel']);
+        self::assertEquals($semprot['kebutuhan'], $semprot['volume']);
+        self::assertSame(38_824_000, (int) MesinAnggaran::hitung($semprot)['total']);
+
+        // `=Dosis*Tarif*Rotasi` — Excel memakai kolom Dosis sebagai kuantitas; kolom Volume
+        // dan Kebutuhan tidak ikut dikalikan sama sekali.
+        $gramoxon = $this->cari($tm, 'TM', 34);
+        self::assertEquals(80, $gramoxon['volume']);
+        self::assertEquals(1, $gramoxon['dosis']);
+        self::assertEquals(2, $gramoxon['rotasi']);
+        self::assertEqualsWithDelta(1.1918, $gramoxon['volume_excel'], 0.0001);
+        self::assertSame(80, $gramoxon['dosis_excel']);
+        self::assertSame(9_600_000, (int) MesinAnggaran::hitung($gramoxon)['total']);
+
+        // Dua kolom kuantitas sekaligus (`=Kebutuhan*Dosis*Tarif`): yang pertama menjadi basis,
+        // sisanya masuk ke `dosis` supaya CALC-01 mengalikan keduanya.
+        $premi = $this->cari($tm, 'PNN', 12);
+        self::assertEquals(104, $premi['volume']);
+        self::assertEquals(4, $premi['dosis']);
+        self::assertSame(27_040_000, (int) MesinAnggaran::hitung($premi)['total']);
+
+        // Alokasi tarif (mis. gaji mandor dibagi antar pusat biaya) tetap jalan seperti semula.
+        self::assertSame('0.81435', $this->cari($tm, 'TM', 8)['faktor_alokasi']);
     }
 
     public function test_srs28_biaya_umum_baca_jabatan_bulan_dan_nama_lanjutan(): void
