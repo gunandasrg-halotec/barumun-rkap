@@ -57,6 +57,25 @@ final class PosAnggaranTest extends TestCase
         self::assertSame(['P2', 'P3'], array_map(PosAnggaran::bawaan(...), ['PDL', 'PTR']));
     }
 
+    /**
+     * S2-11, SRS-09a — nama kegiatan Pemeliharaan TM menentukan pos defaultnya (S1-01 butir 4).
+     * Inilah yang membuat kelompok TM tidak lagi masuk `belum_terpetakan`.
+     */
+    public function test_s2_11_pos_default_kegiatan_tm_dari_namanya(): void
+    {
+        foreach (['Memupuk NPK 13-6-27-4', 'Pemupukan SM I', 'Bahan : Dolomit  (pupuk)', '- Serak Jangkos'] as $nama) {
+            self::assertSame('A3', PosAnggaran::bawaanKegiatanTm($nama), $nama);
+        }
+        foreach (['Pemeliharaan Jalan Manual', 'Cuci Parit Mekanis', 'Bahan gorong gorong', 'Titi Panen'] as $nama) {
+            self::assertSame('A5', PosAnggaran::bawaanKegiatanTm($nama), $nama);
+        }
+        foreach (['Gaji Mandor Pemeliharaan', 'Tunas Pokok', 'Babat Gawangan', 'Sensus Pokok', ''] as $nama) {
+            self::assertSame('A4', PosAnggaran::bawaanKegiatanTm($nama), $nama);
+        }
+        // Pos hasil aturan ini mengalir ke kelompok lewat PosAnggaran::bawaan('TM', …).
+        self::assertSame('A3', PosAnggaran::bawaan('TM', PosAnggaran::bawaanKegiatanTm('Memupuk Urea')));
+    }
+
     public function test_err_rkp_04_pos_pendapatan_hanya_untuk_pdl_dan_ptr(): void
     {
         self::assertTrue(PosAnggaran::sesuaiPusat('PDL', 'P2'));

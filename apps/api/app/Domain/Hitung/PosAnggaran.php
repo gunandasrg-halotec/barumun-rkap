@@ -49,6 +49,26 @@ final class PosAnggaran
         };
     }
 
+    /**
+     * S2-11, SRS-09a — pos anggaran default sebuah kegiatan Pemeliharaan TM, dari namanya.
+     *
+     * Aturan S1-01 butir 4: pemupukan dan jangkos ke A3, jalan dan parit ke A5, sisanya (gaji
+     * mandor, pemeliharaan tanaman, tunas, lain-lain) ke A4. Hasilnya hanya nilai awal yang
+     * dapat diubah ADMIN lewat master kegiatan; kegiatan di luar TM tidak memakainya.
+     */
+    public static function bawaanKegiatanTm(string $nama): string
+    {
+        $teks = mb_strtoupper(trim((string) preg_replace('/\s+/u', ' ', $nama)));
+
+        return match (true) {
+            // "Memupuk" dan "Pemupukan" sama-sama mengandung "MUPUK"; "Bahan : Urea" tidak,
+            // tetapi baris bahan selalu ikut kelompok kegiatan pemupukannya.
+            (bool) preg_match('/MUPUK|PUPUK|JANGKOS|JJK|TANDAN KOSONG/u', $teks) => 'A3',
+            (bool) preg_match('/JALAN|PARIT|JEMBATAN|GORONG|TITI/u', $teks) => 'A5',
+            default => 'A4',
+        };
+    }
+
     /** SRS-09/SRS-30: golongan pos anggaran dari pusat biaya, untuk memisah OPEX/CAPEX/pendapatan. */
     public const GOLONGAN_PUSAT = [
         'TM' => 'opex_kebun', 'PNN' => 'opex_kebun', 'ANG' => 'opex_kebun', 'TRK' => 'opex_kebun',
