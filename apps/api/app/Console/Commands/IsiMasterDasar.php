@@ -2,9 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Domain\Hitung\PosAnggaran;
 use App\Models\PenggunaSesi;
 use App\Otorisasi\AksesRkap;
 use App\Services\PenyimpananDataDasar;
+use App\Services\PenyusunanRkap;
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,18 +34,18 @@ use Throwable;
 final class IsiMasterDasar extends Command
 {
     protected $signature = 'rkap:isi-master
-        {master : satuan atau bahan}
+        {master : satuan, bahan, atau kegiatan}
         {--sebagai= : Email pengguna ADMIN yang pernah masuk; perubahan dicatat atas namanya}
         {--berkas= : Berkas JSON berisi daftarnya}
         {--paksa : Perbarui baris yang kodenya sudah ada}';
 
-    protected $description = 'Isi master satuan atau bahan dari berkas JSON lewat jalur Data Dasar yang sama dengan layar';
+    protected $description = 'Isi master satuan, bahan, atau kegiatan dari berkas JSON lewat jalur Data Dasar yang sama dengan layar';
 
     public function handle(PenyimpananDataDasar $storage): int
     {
         $master = (string) $this->argument('master');
-        if (! in_array($master, ['satuan', 'bahan'], true)) {
-            $this->error('Master harus "satuan" atau "bahan".');
+        if (! in_array($master, ['satuan', 'bahan', 'kegiatan'], true)) {
+            $this->error('Master harus "satuan", "bahan", atau "kegiatan".');
 
             return self::FAILURE;
         }
@@ -74,11 +76,26 @@ final class IsiMasterDasar extends Command
 
                 continue;
             }
-            $data = [
-                'kode' => $kode,
-                'nama' => (string) $baris['nama'],
-                'sinonim' => json_encode($baris['sinonim'] ?? [], JSON_THROW_ON_ERROR),
-            ];
+            $data = ['kode' => $kode, 'nama' => (string) $baris['nama']];
+            if ($master !== 'kegiatan') {
+                $data['sinonim'] = json_encode($baris['sinonim'] ?? [], JSON_THROW_ON_ERROR);
+            }
+            if ($master === 'kegiatan') {
+                $pusat = (string) $baris['pusat_biaya_kode'];
+                // S2-11, SRS-09a: tanpa pos_anggaran_default, kelompok Pemeliharaan TM masuk
+                // `belum_terpetakan` dan unit tidak pernah siap (SRS-33 syarat 7). Bila berkas
+                // tidak menyebutnya, pos diturunkan dari nama kegiatan menurut aturan S1-01.
+                $data += [
+                    'pusat_biaya_kode' => $pusat,
+                    'satuan_basis' => (string) $baris['satuan_basis'],
+                    'pos_anggaran_default' => $baris['pos_anggaran_default']
+                        ?? ($pusat === 'TM' ? PosAnggaran::bawaanKegiatanTm((string) $baris['nama']) : PosAnggaran::bawaan($pusat)),
+                    'subkategori_ref_default' => null,
+                    'subkategori_nama' => null,
+                    'ref_tidak_ditemukan' => false,
+                    'aktif' => $baris['aktif'] ?? true,
+                ];
+            }
             if ($master === 'bahan') {
                 $data += [
                     'jenis' => (string) $baris['jenis'],
@@ -125,7 +142,7 @@ final class IsiMasterDasar extends Command
             return null;
         }
         if (! is_array($isi) || ! array_is_list($isi) || $isi === []) {
-            $this->error('Berkas harus berisi daftar objek satuan.');
+            $this->error("Berkas harus berisi daftar objek {$master}.");
 
             return null;
         }
@@ -135,6 +152,9 @@ final class IsiMasterDasar extends Command
             if (! is_array($baris) || ! is_string($baris['kode'] ?? null) || ! is_string($baris['nama'] ?? null)) {
                 $this->error("Baris ke-{$i} tidak punya kode dan nama berupa teks.");
 
+                return null;
+            }
+            if ($master === 'kegiatan' && ! $this->kegiatanSah($i, $baris)) {
                 return null;
             }
             if ($master === 'bahan') {
@@ -161,6 +181,36 @@ final class IsiMasterDasar extends Command
         }
 
         return $isi;
+    }
+
+    /**
+     * S2-11 — syarat satu baris master kegiatan, diperiksa sebelum apa pun ditulis.
+     *
+     * @param  array<string, mixed>  $baris
+     */
+    private function kegiatanSah(int $i, array $baris): bool
+    {
+        $kode = (string) $baris['kode'];
+        $pusat = $baris['pusat_biaya_kode'] ?? null;
+        if (! is_string($pusat) || ! isset(PenyusunanRkap::PUSAT[$pusat])) {
+            $this->error("Baris ke-{$i} ({$kode}) wajib punya pusat_biaya_kode yang dikenal.");
+
+            return false;
+        }
+        if (! is_string($baris['satuan_basis'] ?? null)
+            || ! DB::table('satuan')->where('kode', $baris['satuan_basis'])->exists()) {
+            $this->error("Satuan basis pada {$kode} belum ada di master satuan.");
+
+            return false;
+        }
+        $pos = $baris['pos_anggaran_default'] ?? null;
+        if ($pos !== null && ! in_array($pos, PosAnggaran::kode(), true)) {
+            $this->error("Pos anggaran \"{$pos}\" pada {$kode} bukan kode pos anggaran yang ada.");
+
+            return false;
+        }
+
+        return true;
     }
 
     private function pengguna(): ?PenggunaSesi

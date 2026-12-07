@@ -20,7 +20,8 @@ final class BiayaUmumController
     public function baca(Request $request, string $versi, string $unit): JsonResponse
     {
         $u = KonteksRkap::unit($request, $versi, $unit);
-        abort_unless($u->jenis === 'kebun', 404);
+        // S2-24, K-41: unit ternak punya Gaji & Biaya Umum sendiri (SRS-09, pos `T`).
+        abort_unless(in_array($u->jenis, ['kebun', 'ternak'], true), 404);
 
         return ApiResponse::success($this->grid($u->id));
     }
@@ -51,7 +52,7 @@ final class BiayaUmumController
 
         return DB::transaction(function () use ($request, $versi, $unit, $input, $ref, $namaRef): JsonResponse {
             $u = KonteksRkap::unit($request, $versi, $unit, true);
-            abort_unless($u->jenis === 'kebun', 404);
+            abort_unless(in_array($u->jenis, ['kebun', 'ternak'], true), 404);
             $oleh = $request->user()->pdo_user_id;
             $awal = collect($this->grid($u->id)['kelompok']);
             $items = $awal->flatMap(fn (array $kelompok) => array_map(
@@ -70,7 +71,7 @@ final class BiayaUmumController
                 foreach ($sel as $b => $nilai) {
                     $bulan[$b - 1] = $nilai;
                 }
-                $this->tulis($request, $u->id, $item['kelompok'], $item, $bulan);
+                $this->tulis($request, $u->id, $item['kelompok'], $item, $bulan, $u->jenis);
             }
             if (isset($input['item_baru'])) {
                 $baru = $input['item_baru'];
@@ -78,7 +79,7 @@ final class BiayaUmumController
                 $this->tulis($request, $u->id, $kelompok, [
                     'baris_id' => null, 'templat_item_id' => null, 'uraian' => $baru['uraian'],
                     'subkategori_ref' => $ref, 'subkategori_nama' => $namaRef,
-                ], array_fill(0, 12, 0));
+                ], array_fill(0, 12, 0), $u->jenis);
             }
 
             if ($perItem !== [] || isset($input['item_baru'])) {
@@ -89,7 +90,7 @@ final class BiayaUmumController
         });
     }
 
-    private function tulis(Request $request, string $unit, array $kelompok, array $item, array $bulan): void
+    private function tulis(Request $request, string $unit, array $kelompok, array $item, array $bulan, string $jenisUnit): void
     {
         $oleh = $request->user()->pdo_user_id;
         $id = $item['baris_id'];
@@ -108,7 +109,7 @@ final class BiayaUmumController
                 // SRS-09a: pos anggaran default kelompok templat biaya umum (ENT-23).
                 DB::table('kelompok_kegiatan')->insert([...$data, 'pusat_biaya_id' => $pusat, 'templat_kelompok_kode' => $kode,
                     'no' => $kelompok['kelompok_no'], 'urutan' => $kelompok['kelompok_no'], 'nama' => $kelompok['nama'],
-                    'pos_anggaran_kode' => PosAnggaran::bawaan($kelompok['pusat_biaya_kode'], null, (int) $kelompok['kelompok_no'])]);
+                    'pos_anggaran_kode' => PosAnggaran::bawaan($kelompok['pusat_biaya_kode'], null, (int) $kelompok['kelompok_no'], $jenisUnit)]);
                 $g = $data['id'];
             }
             $data = KonteksRkap::kolom($oleh);

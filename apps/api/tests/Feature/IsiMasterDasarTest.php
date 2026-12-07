@@ -131,6 +131,68 @@ final class IsiMasterDasarTest extends TestCase
     }
 
     /**
+     * S2-11, SRS-09a — master kegiatan Pemeliharaan TM mendapat pos anggaran default dari
+     * namanya (S1-01 butir 4: pupuk & jangkos A3, jalan & parit A5, sisanya A4), dan pos yang
+     * disebut berkas tetap dipakai apa adanya supaya pilihan ADMIN tidak ditimpa.
+     */
+    public function test_s2_11_kegiatan_tm_mendapat_pos_anggaran_default(): void
+    {
+        $this->sesi('ADMIN');
+        $this->jalankan([
+            'master' => 'satuan', '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => $this->berkas([['kode' => 'HA', 'nama' => 'Hektar'], ['kode' => 'HK', 'nama' => 'Hari Kerja']]),
+        ]);
+
+        [$kode, $keluaran] = $this->jalankan([
+            'master' => 'kegiatan',
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => $this->berkas([
+                ['kode' => 'TM-PUPUK', 'nama' => 'Memupuk NPK', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HA'],
+                ['kode' => 'TM-JANGKOS', 'nama' => 'Serak Jangkos', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HA'],
+                ['kode' => 'TM-JALAN', 'nama' => 'Pemeliharaan Jalan Manual', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HK'],
+                ['kode' => 'TM-PARIT', 'nama' => 'Cuci Parit Manual', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HK'],
+                ['kode' => 'TM-TUNAS', 'nama' => 'Tunas Pokok', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HK'],
+                ['kode' => 'TM-MANDOR', 'nama' => 'Gaji Mandor Pemeliharaan', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HK'],
+                // Pos yang disebut berkas menang atas aturan nama.
+                ['kode' => 'TM-KHUSUS', 'nama' => 'Memupuk Khusus', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HA',
+                    'pos_anggaran_default' => 'A4'],
+                // Pusat biaya selain TM memakai bawaan pusat biayanya (SRS-09a).
+                ['kode' => 'PNN-POTONG', 'nama' => 'Potong Buah', 'pusat_biaya_kode' => 'PNN', 'satuan_basis' => 'HK'],
+            ]),
+        ]);
+
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        $pos = DB::table('kegiatan')->pluck('pos_anggaran_default', 'kode');
+        self::assertSame([
+            'TM-PUPUK' => 'A3', 'TM-JANGKOS' => 'A3', 'TM-JALAN' => 'A5', 'TM-PARIT' => 'A5',
+            'TM-TUNAS' => 'A4', 'TM-MANDOR' => 'A4', 'TM-KHUSUS' => 'A4', 'PNN-POTONG' => 'A1',
+        ], $pos->all(), $keluaran);
+    }
+
+    public function test_s2_11_kegiatan_menolak_pusat_biaya_dan_pos_yang_tidak_dikenal(): void
+    {
+        $this->sesi('ADMIN');
+        $this->jalankan([
+            'master' => 'satuan', '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => $this->berkas([['kode' => 'HA', 'nama' => 'Hektar']]),
+        ]);
+        $argumen = ['master' => 'kegiatan', '--sebagai' => 'penguji@rkap.test'];
+
+        [$kode, $keluaran] = $this->jalankan($argumen + ['--berkas' => $this->berkas([
+            ['kode' => 'X', 'nama' => 'Entah', 'pusat_biaya_kode' => 'ZZZ', 'satuan_basis' => 'HA'],
+        ])]);
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('pusat_biaya_kode yang dikenal', $keluaran);
+
+        [$kode, $keluaran] = $this->jalankan($argumen + ['--berkas' => $this->berkas([
+            ['kode' => 'X', 'nama' => 'Entah', 'pusat_biaya_kode' => 'TM', 'satuan_basis' => 'HA', 'pos_anggaran_default' => 'Z9'],
+        ])]);
+        self::assertSame(self::GAGAL, $kode);
+        self::assertStringContainsString('bukan kode pos anggaran', $keluaran);
+        self::assertSame(0, DB::table('kegiatan')->count(), 'tidak boleh menulis apa pun saat berkas ditolak');
+    }
+
+    /**
      * @param  array<string, mixed>  $argumen
      * @return array{0: int, 1: string}
      */

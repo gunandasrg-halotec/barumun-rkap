@@ -92,6 +92,21 @@ final class ImporExcelApiTest extends TestCase
         $this->deleteJson("/api/v1/impor/{$batch}", [], $akun)->assertConflict()->assertJsonPath('error.code', 'ERR-RKP-01');
     }
 
+    /**
+     * S2-24, K-41 — unit ternak menerima templat Gaji & Biaya Umum, tetapi tidak templat kebun
+     * lainnya: templat teknis kebun tidak berlaku di unit ternak (SRS-09).
+     */
+    public function test_s2_24_unit_ternak_menerima_templat_biaya_umum_saja(): void
+    {
+        Queue::fake([ProsesImporExcel::class]);
+        $versi = $this->bukaRkap();
+        $akun = $this->token('MANAJER_KEUANGAN', [self::KP]);
+        $path = "/api/v1/versi/{$versi}/unit/KP-Ternak/impor";
+
+        $this->unggah($akun, $path, [], 'tm')->assertUnprocessable();
+        $this->unggah($akun, $path, [], 'biaya_umum')->assertAccepted()->assertJsonPath('data.unit_kode', 'KP-Ternak');
+    }
+
     public function test_api_42_44_pemetaan_konfirmasi_dan_penggantian_baris_impor(): void
     {
         $versi = $this->bukaRkap();

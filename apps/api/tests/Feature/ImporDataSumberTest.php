@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\Otentikasi;
+use App\Console\Commands\ImporDataSumber;
 use App\Models\PenggunaSesi;
 use Brick\Math\BigDecimal;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -190,6 +191,39 @@ final class ImporDataSumberTest extends TestCase
         self::assertSame(231728, (int) $rencana->sum('kg'));
         self::assertSame(16475, (int) $rencana->firstWhere('bulan', 1)->kg);
         self::assertSame('100.00', (string) BigDecimal::sum(...$rencana->pluck('sebaran_persen')->all()));
+    }
+
+    /**
+     * S2-20, FR-IMP-04 — perintah mencetak rekonsiliasi Total Excel vs total hitung ulang per
+     * pusat biaya, dan `--konfirmasi` tidak menyentuh peringatan yang mengubah angka anggaran
+     * (ERR-IMP-10/11/12/13): selisih nilai dan tarif tetap diputuskan orang di layar Impor Excel.
+     */
+    public function test_s2_20_mencetak_rekonsiliasi_dan_tidak_mengonfirmasi_selisih_nilai(): void
+    {
+        $this->bukaRkap();
+        $this->sesi('MANAJER_KEUANGAN');
+
+        [$kode, $keluaran] = $this->jalankan([
+            '--sebagai' => 'penguji@rkap.test',
+            '--berkas' => ['RKAP TM JM Tahun  2027.xlsx'],
+            '--dir' => base_path('../../DOCS/data'),
+            '--konfirmasi' => true,
+        ]);
+
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        // Tiga pusat biaya berkas TM Binanga, masing-masing dengan Excel, hitung, dan selisihnya.
+        foreach (['TM', 'PNN', 'ANG'] as $pusat) {
+            self::assertMatchesRegularExpression(
+                '/\n\s*'.$pusat.'\s+\d+ baris · Excel\s+[\d.]+ · hitung\s+[\d.]+ · selisih\s+-?[\d.]+/u',
+                $keluaran, $pusat);
+        }
+        // Dua baris Dolomit yang sel Totalnya diketik tangan tetap berselisih, dan selisih itu
+        // tidak ikut dikonfirmasi walaupun --konfirmasi diberikan.
+        $selisih = DB::table('impor_temuan')->whereIn('kode', ImporDataSumber::PUTUSAN_MANUSIA)->get();
+        self::assertNotEmpty($selisih, $keluaran);
+        foreach ($selisih as $temuan) {
+            self::assertNull($temuan->dikonfirmasi_pada, $temuan->kode.': '.$temuan->pesan);
+        }
     }
 
     /**

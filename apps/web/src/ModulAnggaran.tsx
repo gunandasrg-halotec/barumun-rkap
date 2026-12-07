@@ -62,7 +62,12 @@ function BiayaUmum(k:Konteks) {
   const [sel,setSel]=useState<Record<string,{item_id:string;bulan:number;nilai:number}>>({})
   const [tambah,setTambah]=useState(false)
   if(!data) return <section className="kartu">{galat?<Galat pesan={galat}/>:<p role="status">Memuat templat biaya umum…</p>}</section>
-  return <><p className="catatan-data">Templat RKAP Biaya Umum: 15 kelompok. Isi nominal tiap bulan; hasil setahun dihitung server.</p>
+  // S2-24, K-41, BR-TRK-01: templat yang sama dipakai kebun dan unit ternak; yang berbeda hanya
+  // pos anggarannya — kebun ke A6 (biaya umum kebun), ternak ke T (OPEX ternak).
+  const ternak = k.unit.jenis === 'ternak'
+  return <><p className="catatan-data">Templat RKAP Biaya Umum: 15 kelompok. Isi nominal tiap bulan; hasil setahun dihitung server.{' '}
+      {ternak ? <>Unit ternak: kelompok 1–2 masuk <b>Gaji staf &amp; karyawan</b>, 3–15 masuk <b>Biaya umum</b> unit ternak, keduanya pos anggaran <b>T — Biaya ternak</b>.</>
+        : <>Kelompok 1–2 masuk pusat biaya <b>Gaji staf &amp; karyawan kebun</b>, 3–15 masuk <b>Biaya umum</b>; keduanya pos anggaran <b>A6 — Biaya umum kebun</b>.</>}</p>
     <Statistik data={ [['Gaji staf & karyawan',angka(data.gaji,true),'Kelompok 1–2'],['Biaya umum',angka(data.umum,true),'Kelompok 3–15'],['Total setahun',angka(data.total,true)]] }/>
     <section className="kartu"><div className="bar-data"><h2>Rencana anggaran biaya umum {k.unit.unit_kode} {k.tahun}</h2><div className="tab-data">
       <button className="tombol-data" type="button" onClick={()=>setBuka(data.kelompok.map(g=>g.kelompok_no))}>Buka semua</button>
