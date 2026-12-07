@@ -8,7 +8,7 @@ dan bukan izin deploy.
 | Increment | Branch | Story | PR | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | i1 — tampilan dasar | `sprint2/i1-tampilan` | S2-14, S2-03, S2-16 | [#17](https://github.com/gunandasrg-halotec/barumun-rkap/pull/17) | Menunggu review |
-| i2 — impor data awal | `sprint2/i2-impor-data-awal` | S2-20, S2-11, S2-24, S2-23 | — | S2-20 selesai (5 kriteria); S2-11, S2-24, S2-23 belum |
+| i2 — impor data awal | `sprint2/i2-impor-data-awal` | S2-20, S2-11, S2-24, S2-23 | — | S2-20, S2-11, S2-24 selesai; **S2-23 belum dijalankan** (butuh staging + persetujuan, lihat §3C) |
 
 ### i1 — hasil verifikasi
 
@@ -158,9 +158,90 @@ dapat diperiksa di lokal karena master harga kosong.
 
 ### 3.6 Hasil uji sesudah perbaikan
 
-`apps/api`: `vendor/bin/pint --test` → **175 berkas PASS** · `vendor/bin/phpunit` → **152 tes, 2.386 assertion,
-OK** (dasar 149/2.315). `apps/web`: `npm run lint` bersih · `npm test` **60 tes** (dasar 59) · `npm run build`
-hijau.
+Sesudah S2-20: `pint` 175 berkas PASS · `phpunit` 152 tes / 2.386 assertion OK (dasar 149 / 2.315);
+web lint bersih, 60 tes (dasar 59), build hijau.
+
+**Sesudah seluruh i2 (S2-20, S2-11, S2-24):** `apps/api` `vendor/bin/pint --test` → **176 berkas PASS** ·
+`vendor/bin/phpunit` → **157 tes, 2.421 assertion, OK**. `apps/web`: `npm run lint` bersih · `npm test`
+**61 tes** · `npm run build` hijau. Migrasi baru diuji `migrate:rollback` lalu `migrate` ulang.
+
+## 3A. S2-11 — pos anggaran default Pemeliharaan TM
+
+Commit `9db294e`. Pos kelompok Pemeliharaan TM diambil dari `kegiatan.pos_anggaran_default` baris pertamanya;
+selama kolom itu kosong, kelompok TM masuk `belum_terpetakan` dan unit tidak pernah *siap* (SRS-33 syarat 7).
+
+- `PosAnggaran::bawaanKegiatanTm` menurunkan pos dari nama kegiatan (S1-01 butir 4): pemupukan dan jangkos →
+  **A3**, jalan dan parit → **A5**, sisanya (gaji mandor, pemeliharaan tanaman, tunas, lain-lain) → **A4**.
+- `rkap:isi-master` kini menerima master **`kegiatan`**; pos yang disebut berkas dipakai apa adanya, jadi
+  pilihan ADMIN tidak ditimpa. ADMIN tetap dapat mengubahnya lewat master kegiatan (API-12, FR-RKP-16).
+- Migrasi `2026_12_07_000001_pos_default_kegiatan_tm` mengisi kegiatan TM dan kelompok TM yang sudah ada dan
+  masih kosong. `down()` sengaja tidak mengosongkan apa pun — pos pilihan orang tidak dapat dibedakan dari
+  isian migrasi. **Diuji `migrate:rollback` lalu `migrate` ulang: keduanya bersih.**
+
+## 3B. S2-24 — Gaji & Biaya Umum untuk unit ternak
+
+Commit `85087b0`.
+
+| Kriteria | Hasil |
+| :--- | :--- |
+| 1. Unit ternak boleh punya `GSK`/`BUM` | `PUSAT_JENIS['ternak']` = `TRN, PTR, GSK, BUM, INN`. Unit ternak yang **sudah** dibuka mendapat keduanya saat pertama kali menyimpan, lewat jalur yang sama seperti kebun. |
+| 2. Pilihan unit KP, KP-Ternak, BN, JM, SS | Layar *Gaji & Biaya Umum* kini menampilkan unit kebun **dan** ternak (bukan HO, bukan proyek), dengan keterangan pos A6 (kebun) / T (ternak) seperti mockup `#/umum`. |
+| 3. Pos default `GSK`/`BUM` ternak = `T` | `PosAnggaran::bawaan` menerima jenis unit; diteruskan dari `BiayaUmumController`, `NominalBulananController`, dan `PengolahanImpor`. |
+| 4. Impor `biaya_umum` untuk KP-Ternak | `AlurImpor::unggah` menerima templat itu untuk unit ternak; templat teknis kebun lainnya tetap ditolak (422). |
+| 5. Uji | `PosBaruUnitTernakTest`, `ModulAnggaranTest` (pos T vs A6), `ImporExcelApiTest`, Vitest `Anggaran.test.tsx`. |
+
+## 3C. S2-23 — impor ulang data awal 2027: **belum dijalankan**
+
+Perbaikan yang menjadi prasyaratnya (S2-20, S2-11, S2-24) sudah selesai, tetapi impornya **belum dilakukan**
+dan tidak dapat dilakukan dari sesi ini:
+
+- Impor harus dijalankan di **staging** lebih dulu, dan `--sebagai` wajib menunjuk pengguna sungguhan yang
+  pernah masuk. Lingkungan lokal tidak punya master satuan/bahan/harga, jadi setiap baris berhenti di
+  `ERR-IMP-03`/`ERR-IMP-10` dan angkanya tidak mewakili staging.
+- Pemetaan `ERR-IMP-10` dan usulan sub-kategori PDO adalah keputusan **Manajer Keuangan** di layar Impor
+  Excel, bukan keputusan sesi ini.
+- Bagian **Gaji & Biaya Umum** menunggu templat terisi dari unit (X-04, 14–18 Des).
+
+### Tabel rekonsiliasi untuk disetujui sebelum impor (S2-23 kriteria 2)
+
+Sumber: `ParserExcel` + CALC-01 atas berkas di `DOCS/data` sesudah perbaikan operand. "Total aplikasi" di
+staging akan sama dengan kolom *Total hitung* ini, kecuali penyeragaman harga master (`ERR-IMP-12`, K-07)
+yang hanya terlihat bila master harga terisi.
+
+| Unit | Pusat biaya | Total Excel | Total hitung | Selisih | Penyebab |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| KP | TM | 2.203.101.670 | 2.203.101.670 | 0 | — |
+| KP | PNN | 710.902.635 | 710.902.635 | 0 | — |
+| KP | ANG | 611.405.920 | 611.405.920 | 0 | — |
+| KP | TBM2 | 117.058.272 | 117.058.272 | 0 | — |
+| KP | TBM3 | 702.344.717 | 702.344.717 | 0 | — |
+| KP | BIB | 130.890.803 | 130.890.803 | 0 | — |
+| KP-Ternak | TRN | 257.680.000 | 257.680.000 | 0 | — |
+| BN | TM | 594.943.080 | 591.574.590 | −3.368.490 | 2 baris Dolomit bertotal ketik tangan (isu terbuka) |
+| BN | PNN | 205.155.949 | 205.155.949 | 0 | — |
+| BN | ANG | 186.964.000 | 186.964.000 | 0 | — |
+| BN | TBM2 | 436.007.058 | 436.007.058 | 0 | — |
+| JM | TM | 432.621.148 | 427.210.698 | −5.410.450 | 2 baris Dolomit bertotal ketik tangan (isu terbuka) |
+| JM | PNN | 148.788.128 | 148.788.128 | 0 | — |
+| JM | ANG | 79.490.000 | 79.490.000 | 0 | — |
+
+**Persetujuan pemilik produk:** _belum_ — tabel ini yang perlu disetujui sebelum impor staging disimpan,
+dan rekonsiliasi staging disetujui sebelum impor produksi.
+
+### Langkah di staging (urut)
+
+1. Dry run per unit, tanpa `--simpan`:
+   `php artisan rkap:impor-data-sumber --sebagai=<email Manajer Keuangan> --unit=KP`
+   (lalu `--unit=BN`, `--unit=JM`, `--unit=KP-TERNAK`). Perintah mencetak sendiri tabel Total Excel vs Total
+   hitung per pusat biaya dan jumlah baris tanpa sub-kategori.
+2. Bersihkan batch lama yang tertahan: tambahkan `--bersihkan`. Penggantian data KP yang selisih (TBM II,
+   Bibitan) lewat **jalur impor**, bukan `DELETE` di database.
+3. Manajer Keuangan menyelesaikan `ERR-IMP-10` dan pemetaan sub-kategori di layar Impor Excel. **Jangan**
+   memakai `--konfirmasi` untuk peringatan selisih nilai/tarif — sejak commit `a131dda` opsi itu memang tidak
+   lagi menyentuh `ERR-IMP-10/11/12/13`.
+4. Simpan per berkas, lalu bandingkan total pohon anggaran dengan tabel di atas.
+5. Jalankan **Validasi unit** untuk KP, KP-Ternak, BN, JM; catat syarat SRS-33 yang belum terpenuhi.
+6. Produksi hanya **setelah** rekonsiliasi staging disetujui pemilik produk.
 
 ## 4. Status dependensi eksternal
 
