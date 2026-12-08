@@ -134,8 +134,17 @@ satu per satu. **Jangan memakai `--konfirmasi` untuk peringatan selisih nilai/ta
 `a131dda` opsi itu memang tidak lagi menyentuh `ERR-IMP-10/11/12/13`, dan tombol konfirmasi borongan di layar
 juga tidak. Keempatnya mengubah angka anggaran.
 
-Empat baris Dolomit (§3) akan muncul sebagai `ERR-IMP-13` dan menunggu keputusan: terima angka hitung ulang,
-atau perbaiki Excel lebih dulu.
+**Pemetaan yang sudah diputuskan pemilik produk 8 Des** (§6A temuan 2) — petakan ke master bahan
+**Rock Phosphate**, bukan Dolomit:
+
+| Berkas | Baris | Uraian di Excel | Petakan ke |
+| :--- | ---: | :--- | :--- |
+| `RKAP TM Binanga Tahun 2027.xlsx` | r63 | Bahan : Dolomit — Rp147.500 | **Rock Phosphate** |
+| `RKAP TM JM Tahun 2027.xlsx` | r61 | Bahan : Dolomit — Rp147.500 | **Rock Phosphate** |
+
+Baris Dolomit yang sungguhan (TM BN r61, TM JM r59, masing-masing Rp43.000) dibiarkan sebagai Dolomit.
+Keempatnya tetap muncul sebagai `ERR-IMP-13` karena total di Excel diketik tangan; terima angka hitung
+ulang aplikasi — selisihnya sudah tercantum di tabel §3 yang disetujui.
 
 **4.4 Simpan per berkas, lalu rekonsiliasi**
 
@@ -247,7 +256,7 @@ Inilah yang tidak dapat dibuktikan tanpa master terisi, dan sebabnya persetujuan
 **Dua belas baris tabel §3 lainnya tetap persis nol**, termasuk KP TM/PNN/ANG/TBM2/TBM3/BIB,
 BN PNN/ANG/TBM2, JM PNN/ANG, dan KP-Ternak TRN Rp 257.680.000.
 
-### Temuan 2 — penyebabnya: dua baris Dolomit yang identitasnya meragukan
+### Temuan 2 — penyebabnya: dua baris Dolomit yang identitasnya meragukan (**selesai 8 Des**)
 
 > **Ralat.** Versi pertama bagian ini menyebut penyebabnya "harga master hanya ada untuk KP, sehingga BN dan
 > JM mewarisi harga KP". **Itu keliru.** Temuan impor yang sesungguhnya diperiksa sesudahnya, dan harga per
@@ -270,14 +279,45 @@ sejak S2-20 (`issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md`): Rp147.500 pa
 hampir pasti **Rock Phosphate** — harga master Rock Phosphate memang Rp125.000 dan Dolomit Rp43.000 di
 Binanga. Aplikasi sudah punya aturan khusus untuk kasus ini dan menolak memutuskannya sendiri.
 
-**Keputusan yang diperlukan pemilik produk**, di layar Impor Excel, per baris:
+#### Keputusan pemilik produk, 8 Des 2026 — baris itu **Rock Phosphate**
 
-1. Baris Dolomit Rp147.500 di TM Binanga dan TM JM — Dolomit atau Rock Phosphate?
-2. Baris Metsul (`ERR-IMP-03`) — satuan tarif Excel `Kep` versus satuan harga master `KG`; ini bagian dari
-   sembilan baris memo seed 6 Des §2.
+Pemilik produk memutuskan baris Rp147.500 berlabel "Bahan : Dolomit" di TM Binanga dan TM JM adalah
+**Rock Phosphate**, sesuai `BR-HRG-03` dan `Review_Anomali_RKAP_2027_2026-11-27.md` §2.5 dan §2.7.
 
-Selama keduanya belum diputuskan, impor BN dan JM **jangan** disimpan. Tidak ada yang perlu diubah pada
-harga master: **harga bahan tiap kebun memang diambil dari workbook kebun itu sendiri.**
+Bukti pendukung dari `data/rkap_excel_2027_baris_anggaran.csv` — tiap baris `Bahan :` berpasangan dengan
+baris upah tepat di atasnya, dan kebutuhan saknya sama persis:
+
+| Berkas | Baris | Uraian | Kebutuhan | Tarif |
+| :--- | ---: | :--- | ---: | ---: |
+| TM BN | r60 | − Memupuk **Dolomit** (0,75 kg/pk) | 71,67 sak | 12.000 |
+| TM BN | r61 | Bahan : Dolomit | 71,67 sak | 43.000 |
+| TM BN | r62 | − Memupuk **Rock Phospat** (1 kg/pk) | 95,56 sak | 12.000 |
+| TM BN | **r63** | Bahan : Dolomit → **Rock Phosphate** | 95,56 sak | **147.500** |
+| TM JM | r60 | − Memupuk **Rock Phospat** (1 kg/pk) | 84,2 sak | 12.000 |
+| TM JM | **r61** | Bahan : Dolomit → **Rock Phosphate** | 84,2 sak | **147.500** |
+
+Di lembar yang sama, TM BN r51 menulis **"Bahan : Rock phosphate"** dengan tarif **Rp147.500** — nama benar,
+harga sama. Jadi yang salah hanya namanya.
+
+**Tidak ada perubahan kode.** Penyelesaiannya adalah pemetaan bahan per baris di layar Impor Excel —
+jalur yang memang diminta `ERR-IMP-10`. Aturan khusus di `PengolahanImpor.php` dan contohnya di
+`BR-HRG-03` tetap berlaku apa adanya.
+
+**Akibatnya pada rekonsiliasi.** Setelah dipetakan, `ERR-IMP-12` tidak lagi muncul (tarif Rock Phosphate
+di berkas itu seragam Rp147.500) dan kedua total kembali ke angka tabel §3 yang sudah disetujui:
+
+| Unit | Pusat biaya | Gladi tanpa pemetaan | Setelah dipetakan | Tabel §3 |
+| :--- | :--- | ---: | ---: | ---: |
+| BN | TM | −13.354.510 | **−3.368.490** | −3.368.490 |
+| JM | TM | −14.209.350 | **−5.410.450** | −5.410.450 |
+
+Selisih yang tersisa **bukan cacat impor**: sel `L61` di TM BN dan `L59` di TM JM diketik tangan
+Rp10.272.700, tidak sesuai kebutuhan × harga (71,67 × 43.000 = 3.081.810; 63,15 × 43.000 = 2.715.450).
+Angka hitung ulang aplikasi yang benar; Excel yang salah — lihat `issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md`.
+
+**Keputusan yang masih diperlukan**: baris Metsul (`ERR-IMP-03`) — satuan tarif Excel `Kep` versus satuan
+harga master `KG`; bagian dari sembilan baris memo seed 6 Des §2. Tidak ada yang perlu diubah pada harga
+master: **harga bahan tiap kebun memang diambil dari workbook kebun itu sendiri.**
 
 ### Temuan 3 — master kegiatan kosong di produksi, dan isinya kini tersedia
 
@@ -333,16 +373,17 @@ berisi angka biaya sungguhan: simpan di mesin pemilik produk dan hapus setelah s
 
 ## 7. Ringkasan: apa yang menghalangi S2-23 hari ini
 
-1. **Identitas dua baris Dolomit Rp147.500** di TM Binanga dan TM JM — Dolomit atau Rock Phosphate — dan
-   satuan tarif baris Metsul (§6A temuan 2). Diputuskan Manajer Keuangan **per baris di layar Impor Excel**;
-   bagian dari sembilan baris memo seed 6 Des §2. Inilah satu-satunya sumber selisih yang tersisa.
+1. **Satuan tarif baris Metsul** (`ERR-IMP-03`, §6A temuan 2) — `Kep` di Excel versus `KG` di harga master;
+   bagian dari sembilan baris memo seed 6 Des §2. Diputuskan Manajer Keuangan **per baris di layar Impor
+   Excel**. Inilah satu-satunya keputusan data yang tersisa.
 2. **Master kegiatan dimuat ke produksi** — berkasnya sudah siap dan teruji (§6A temuan 3), tinggal dimuat
    ADMIN setelah dua catatan penamaan di sana diperiksa.
 3. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
-Tidak satu pun memerlukan perubahan kode. Tiga penghalang sudah hilang: **jalur impor unit ternak**
-(8 Des), **persetujuan tabel rekonsiliasi** (8 Des, §3), dan **lingkungan uji** — pilihan A dijalankan
-8 Des, lihat §6A.
+Tidak satu pun memerlukan perubahan kode. Empat penghalang sudah hilang: **jalur impor unit ternak**
+(8 Des), **persetujuan tabel rekonsiliasi** (8 Des, §3), **lingkungan uji** — pilihan A dijalankan
+8 Des, lihat §6A — dan **identitas baris Dolomit Rp147.500**, diputuskan **Rock Phosphate** 8 Des
+(§6A temuan 2, pemetaannya di §4.3).
 
 Butir 1 adalah yang menentukan: selama belum diputuskan, impor BN dan JM tidak boleh disimpan. Impor **KP**
 dan **KP-Ternak** sendiri sudah terbukti nol selisih terhadap master sungguhan dan dapat disimpan lebih
