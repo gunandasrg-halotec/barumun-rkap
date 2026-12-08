@@ -40,18 +40,19 @@ yang membuat kelengkapan KP 0% (S2-21).
 | 1 | Perbaikan operand impor (S2-20) ada di lingkungan tujuan | ✅ di `main` sejak PR #18 | — |
 | 2 | Pos default Pemeliharaan TM (S2-11) | ✅ di `main` sejak PR #18 | — |
 | 3 | Gaji & Biaya Umum unit ternak (S2-24) | ✅ di `main` sejak PR #18 | — |
-| 4 | **Master satuan** terisi | ❓ **belum dipastikan** — tidak ada seeder di repositori; diisi lewat `rkap:isi-master satuan --berkas=<json>`, dan berkas JSON-nya sengaja **tidak disimpan di repositori** | Pemilik produk / ADMIN |
-| 5 | **Master bahan** terisi | ❓ sama seperti (4). Tanpa ini setiap baris bahan berhenti di `ERR-IMP-10` | Pemilik produk / ADMIN |
-| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ❓ sama seperti (4). Tanpa ini kelompok tidak punya pos dan unit tidak pernah *siap* (SRS-33 syarat 7) | Pemilik produk / ADMIN |
-| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ❓ **menunggu keputusan** — lihat memo seed 6 Des §2 (Round up, Mantab, Metsul, Decis, …) | Pemilik produk |
-| 8 | Referensi sub-kategori PDO aktif | ❓ di lokal hanya 39 referensi dan **0 aturan** yang terpakai; di staging/produksi harus memakai PDO sungguhan (bukan `MCP_FAKE`) | Tim PDO / ADMIN |
-| 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ❓ wajib Manajer Keuangan di lingkungan tujuan; **tidak boleh pengguna sintetis** (ENT-02) | Pemilik produk |
-| 10 | Tahun 2027 terbuka dan versi v0 ada di lingkungan tujuan | ✅ ada di produksi menurut memo seed | — |
+| 4 | **Master satuan** terisi | ✅ **27 baris di produksi** (dipastikan 8 Des, kueri baca-saja) | — |
+| 5 | **Master bahan** terisi | ✅ **26 baris di produksi**; 10 di antaranya belum punya harga | — |
+| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ❌ **0 baris di produksi**. Tanpa ini kelompok TM tidak punya pos dan unit tidak pernah *siap* (SRS-33 syarat 7); laci `＋ Kelompok` (S2-06) juga kosong. Diisi lewat `rkap:isi-master kegiatan --berkas=<json>` atau layar Data Dasar | ADMIN |
+| 6a | **Harga master BN, JM, SS** | ❌ **tidak ada** — `harga_satuan` hanya punya 16 baris, seluruhnya `kebun_kode = KP`. Akibatnya tarif BN/JM diseragamkan ke harga KP (K-07) dan dua total bergeser; lihat §6A | Pemilik produk |
+| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ❓ **menunggu keputusan** — memo seed 6 Des §2 (Round up, Mantab, Metsul, Decis, …); menyentuh baris yang sama dengan (6a) | Pemilik produk |
+| 8 | Referensi sub-kategori PDO aktif | ❓ lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai), jadi angkanya tidak mewakili; di produksi API menjangkau `mcp-pdo` lewat `JARINGAN_TAMBAHAN` | Tim PDO / ADMIN |
+| 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ✅ ada Manajer Keuangan sungguhan di produksi; dipakai pada gladi §6A | — |
+| 10 | Tahun 2027 terbuka dan versi v0 ada di lingkungan tujuan | ✅ v0 berstatus draf, dipastikan 8 Des | — |
 | 11 | **Templat Gaji & Biaya Umum terisi (X-04)** | ⏳ dijadwalkan 14–18 Des; berkas di `DOCS/data` masih kosong | Unit KP, KP-Ternak, BN, JM, SS |
 | 12 | Jalur impor untuk unit **ternak** | ✅ **selesai 8 Des** — `excel_kebun_2027` kini diterima unit ternak; lihat `issues/Isu_Impor_Unit_Ternak_Belum_Punya_Jalur_Excel.md` §Keputusan | — |
 
-Prasyarat 4–9 adalah yang membuat angka di lokal tidak mewakili staging: dry run lokal menghasilkan ratusan
-`ERR-IMP-03`/`ERR-IMP-10` yang **tidak** akan muncul bila masternya terisi.
+Baris 4, 5, 9, dan 10 dipastikan pada 8 Des lewat gladi §6A. Yang tersisa — **6, 6a, 7, 8, 11** — tidak satu
+pun dapat diselesaikan dari sesi pengkodean: semuanya data atau keputusan pemilik produk.
 
 ---
 
@@ -59,6 +60,10 @@ Prasyarat 4–9 adalah yang membuat angka di lokal tidak mewakili staging: dry r
 
 Diverifikasi ulang 8 Des 2026 dengan dry run lokal pada `main`; angkanya identik dengan Handover Sprint 2 §3C,
 dan tercakup uji acuan `ParserExcelTest`.
+
+> **Sudah tersusul gladi.** Tabel di bawah berasal dari parser + CALC-01 saja. Gladi di lingkungan uji pada
+> hari yang sama (§6A) membuktikan **12 dari 14 barisnya tepat**, tetapi dua baris TM (BN dan JM) bergeser
+> terhadap harga master sungguhan. **Angka yang mengikat untuk impor adalah §6A, bukan tabel ini.**
 
 | Unit | Pusat biaya | Baris | Total Excel | Total hitung | Selisih |
 | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -223,16 +228,81 @@ tanpa server baru; pilihan B tetap benar sebagai pekerjaan terpisah untuk sprint
 
 ---
 
+## 6A. Hasil gladi di lingkungan uji (8 Des 2026)
+
+Pilihan A dijalankan: cadangan `sebelum-59e18b7….sql.gz` (7 Des 14.54, dibuat CD sebelum rilis i3)
+dipulihkan ke basis data lokal **`rkap_uji`** — terpisah dari `rkap` (pengembangan) dan `rkap_test` (PHPUnit).
+Migrasi dijalankan, lalu `rkap:impor-data-sumber` **tanpa `--simpan`** atas 11 berkas, atas nama Manajer
+Keuangan sungguhan. Produksi tidak disentuh selain membaca cadangan dan satu kueri hitung baca-saja.
+
+### Temuan 1 — dua total berubah terhadap master sungguhan
+
+Inilah yang tidak dapat dibuktikan tanpa master terisi, dan sebabnya persetujuan kedua (§4.6) ada:
+
+| Unit | Pusat biaya | Tabel §3 (parser) | Gladi (master sungguhan) | Beda |
+| :--- | :--- | ---: | ---: | ---: |
+| BN | TM | −3.368.490 | **−13.354.510** | −9.986.020 |
+| JM | TM | −5.410.450 | **−14.209.350** | −8.798.900 |
+
+**Dua belas baris tabel §3 lainnya tetap persis nol**, termasuk KP TM/PNN/ANG/TBM2/TBM3/BIB,
+BN PNN/ANG/TBM2, JM PNN/ANG, dan KP-Ternak TRN Rp 257.680.000.
+
+### Temuan 2 — penyebabnya: harga master hanya ada untuk KP
+
+| Fakta di basis data produksi | Nilai |
+| :--- | ---: |
+| Baris `harga_satuan` | **16, seluruhnya `kebun_kode = KP`** |
+| Baris untuk BN, JM, SS | **0** |
+| Bahan tanpa harga sama sekali | 10 dari 26 |
+
+Karena BN dan JM tidak punya harga sendiri, `ERR-IMP-12` menyeragamkan tarif barisnya ke harga **KP**
+(K-07) — dan di situlah selisih tambahan muncul. KP sendiri tidak bergerak karena harganya memang harga KP.
+
+**Keputusan yang diperlukan pemilik produk:** apakah harga KP memang berlaku untuk BN dan JM pada 2027,
+atau BN/JM harus punya baris `harga_satuan` sendiri lebih dulu. Ini pertanyaan yang sama dengan sembilan
+baris satuan tarif di memo seed 6 Des §2, dan menyentuh baris yang sama (Dolomit, Metsul, Decis, Roundup,
+Mantab). Selama belum diputuskan, impor BN dan JM **jangan** disimpan.
+
+### Temuan 3 — master kegiatan kosong di produksi
+
+`kegiatan` = **0 baris**. Akibatnya kelompok Pemeliharaan TM tidak mendapat pos anggaran dari master
+(S2-11), sehingga biayanya masuk `belum_terpetakan` dan unit **tidak pernah berstatus siap**
+(SRS-33 syarat 7). Langkah 4.5 akan selalu gagal sampai master kegiatan diisi — lewat
+`rkap:isi-master kegiatan --berkas=<json>` atau layar Data Dasar oleh ADMIN. Ini juga yang membuat laci
+`＋ Kelompok` (S2-06, PR #20) kosong di produksi.
+
+### Yang gladi ini **belum** buktikan
+
+- **Usulan sub-kategori PDO.** Lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai), jadi
+  angka "belum punya sub-kategori PDO" pada keluaran gladi **tidak mewakili produksi**. Di produksi,
+  kontainer API menjangkau `mcp-pdo` lewat `JARINGAN_TAMBAHAN`.
+- **Antrean, penjadwal, dan penyimpanan berkas.** Tidak diuji di sini; di server keduanya wajib hidup.
+- **Penyimpanan itu sendiri.** Gladi berhenti di validasi; `--simpan` belum pernah dijalankan.
+
+### Cara mengulang gladi
+
+```bash
+scp -i ~/.ssh/BPN.pem ubuntu@54.206.23.51:/var/www/rkap.barumun-plantation.com/.rilis/sebelum-<sha>.sql.gz .
+```
+
+Lalu buat ulang `rkap_uji`, pulihkan, `php artisan migrate --force`, dan jalankan §4.1. Salinan cadangan
+berisi angka biaya sungguhan: simpan di mesin pemilik produk dan hapus setelah selesai.
+
+---
+
 ## 7. Ringkasan: apa yang menghalangi S2-23 hari ini
 
-1. **Lingkungan uji** — staging tidak ada; menunggu keputusan atas pilihan A/B/C di §6.
-2. **Master satuan/bahan/kegiatan** — berkas JSON-nya tidak ada di repositori. Teratasi sendiri oleh
-   pilihan A, karena masternya ikut dalam cadangan produksi.
-3. **Sembilan baris satuan tarif** (memo seed 6 Des §2) — menunggu keputusan.
-4. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
+1. **Harga master BN dan JM** — tidak ada sama sekali, sehingga tarifnya diseragamkan ke harga KP dan dua
+   total bergeser (§6A temuan 1–2). **Menunggu keputusan pemilik produk**, bersama sembilan baris satuan
+   tarif di memo seed 6 Des §2 yang menyentuh baris yang sama.
+2. **Master kegiatan** — 0 baris di produksi; tanpa itu tidak ada unit yang dapat berstatus siap
+   (§6A temuan 3). Diisi ADMIN lewat `rkap:isi-master kegiatan` atau layar Data Dasar.
+3. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
-Tidak satu pun memerlukan perubahan kode. Dua penghalang sudah hilang: **jalur impor unit ternak** selesai
-8 Des, dan **persetujuan tabel rekonsiliasi** diberikan 8 Des (§3).
+Tidak satu pun memerlukan perubahan kode. Tiga penghalang sudah hilang: **jalur impor unit ternak**
+(8 Des), **persetujuan tabel rekonsiliasi** (8 Des, §3), dan **lingkungan uji** — pilihan A dijalankan
+8 Des, lihat §6A.
 
-Butir 3 adalah yang paling menentukan setelah butir 1: sembilan baris itu memblokir penyimpanan karena
-nilainya ikut berubah, dan keputusannya tidak dapat diambil oleh sesi ini.
+Butir 1 adalah yang menentukan: selama belum diputuskan, impor BN dan JM tidak boleh disimpan. Impor **KP**
+dan **KP-Ternak** sendiri sudah terbukti nol selisih terhadap master sungguhan dan dapat disimpan lebih
+dulu bila pemilik produk menghendaki, setelah butir 2 dibereskan agar validasi unit dapat lulus.
