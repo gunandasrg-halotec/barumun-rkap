@@ -26,10 +26,10 @@ Dua baris pertama itulah yang menjadi alasan S2-23 ada. Keduanya **harus diganti
 Lima batch yang tertahan adalah yang muncul sebagai *"5 batch belum disimpan"* di layar Impor Excel dan
 yang membuat kelengkapan KP 0% (S2-21).
 
-> **Perhatian.** Backlog meminta S2-23 dijalankan di **staging lebih dulu**, tetapi Handover Sprint 1 §6
-> mencatat *"lingkungan staging belum tersedia"*, sedangkan impor sebelumnya sudah berjalan di produksi.
-> Status staging per hari ini **tidak dapat saya pastikan dari sesi ini** dan perlu dikonfirmasi sebelum
-> langkah 3 di bawah.
+> **Perhatian.** Backlog meminta S2-23 dijalankan di **staging lebih dulu**, tetapi pemilik produk
+> memastikan pada 8 Des 2026 bahwa **lingkungan staging belum ada** — sejalan dengan Handover Sprint 1 §6 —
+> sedangkan impor sebelumnya sudah berjalan langsung di produksi. Lingkungan uji penggantinya dibahas di
+> **§6**, dan langkah §4 dijalankan di lingkungan itu, bukan di produksi.
 
 ---
 
@@ -103,7 +103,8 @@ Tabel ini berasal dari parser + CALC-01, sehingga belum memuat pengaruh penyerag
 
 ## 4. Langkah pelaksanaan (urut)
 
-Jalankan di **staging** lebih dulu; produksi hanya setelah rekonsiliasi staging disetujui.
+Jalankan di **lingkungan uji** lebih dulu — staging bila sudah ada, atau penggantinya menurut §6.
+Produksi hanya setelah rekonsiliasi di lingkungan uji itu disetujui pemilik produk.
 
 **4.1 Dry run per unit — tanpa `--simpan`**
 
@@ -147,12 +148,13 @@ tidak ada pusat biaya yang tertinggal `kosong` atau `batch_tertunda`.
 
 **4.5 Validasi unit**
 
-Jalankan **Validasi unit** untuk KP, BN, JM (dan KP-Ternak bila §5 terselesaikan). Catat syarat SRS-33 yang
-belum terpenuhi. Kolom **Kelengkapan** di Dasbor (S2-01) memakai syarat yang sama, jadi keduanya harus sejalan.
+Jalankan **Validasi unit** untuk KP, KP-Ternak, BN, dan JM. Catat syarat SRS-33 yang belum terpenuhi. Kolom
+**Kelengkapan** di Dasbor (S2-01) memakai syarat yang sama, jadi keduanya harus sejalan.
 
 **4.6 Produksi**
 
-Hanya setelah rekonsiliasi staging disetujui pemilik produk.
+Hanya setelah rekonsiliasi di lingkungan uji (§6) disetujui pemilik produk — persetujuan **kedua**, atas
+angka hasil impor yang sesungguhnya, bukan atas tabel §3 yang berasal dari parser.
 
 ---
 
@@ -167,15 +169,70 @@ Hanya setelah rekonsiliasi staging disetujui pemilik produk.
 
 ---
 
-## 6. Ringkasan: apa yang menghalangi S2-23 hari ini
+## 6. Tidak ada lingkungan staging — lingkungan uji pengganti
 
-1. **Status lingkungan staging** — belum dipastikan; backlog mensyaratkan staging sebelum produksi.
-2. **Master satuan/bahan/kegiatan** di lingkungan tujuan — berkas JSON-nya tidak ada di repositori.
+**Dipastikan pemilik produk 8 Des 2026: lingkungan staging belum ada.** Membangunnya di server yang
+sekarang tidak realistis: `infra/deploy/README.md` mencatat server bersama hanya menyisakan **±0,9 GB RAM**
+dan PHP-nya 8.3, sehingga gambar API pun dibangun di GitHub, bukan di server. Menumpuk satu tumpukan penuh
+kedua di sana berisiko mengganggu produksi yang sedang dipakai.
+
+Tetapi staging di sini hanya dibutuhkan untuk **satu hal**: membuktikan angka impor terhadap master
+sungguhan sebelum produksi disentuh. Itu dapat dicapai tanpa server baru.
+
+### Pilihan A — pemulihan basis data produksi ke Docker lokal (disarankan)
+
+CD sudah mencadangkan basis data sebelum tiap rilis: `${DEPLOY_DIR}/.rilis/sebelum-<sha>.sql.gz`, tiga
+terakhir disimpan (`infra/deploy/README.md`). Cadangan itu dipulihkan ke tumpukan Docker lokal
+(`infra/docker/docker-compose.yml`), lalu seluruh §4 dijalankan di sana.
+
+Yang membuatnya setara staging untuk keperluan S2-23:
+
+- master satuan, bahan, kegiatan, dan harga **sungguhan** — justru penyebab angka lokal selama ini tidak
+  mewakili apa pun (§2 prasyarat 4–6);
+- lima batch tertahan dan dua unit berangka salah (§1) ada apa adanya, sehingga langkah `--bersihkan` dan
+  penggantian lewat jalur impor teruji pada keadaan yang sebenarnya;
+- jalur kodenya identik — `rkap:impor-data-sumber` memanggil `AlurImpor` yang sama dengan layar Impor Excel.
+
+Yang **tidak** tercakup, dan harus disadari:
+
+- integrasi MCP sungguhan (PDO, Panen, Mekari). Usulan sub-kategori PDO bergantung pada referensi PDO aktif;
+  bila lokal memakai `MCP_FAKE`, jumlah baris "belum punya sub-kategori" tidak mewakili produksi. Arahkan
+  MCP ke sumber sungguhan **baca-saja**, atau catat butir ini sebagai yang hanya terbukti di produksi;
+- nginx, worker, dan scheduler. Pastikan antrean berjalan (atau `QUEUE_CONNECTION=sync`), karena di server
+  impor Excel mengendap diam-diam tanpa `rkap-api-worker`;
+- MinIO/penyimpanan berkas: unggahan gagal **diam-diam** bila penyimpanan tidak siap.
+
+Data produksi berisi angka biaya sungguhan: salinan itu tinggal di mesin kerja pemilik produk dan dihapus
+setelah selesai. Keputusan menyalinnya ada pada pemilik produk.
+
+### Pilihan B — tunggu staging dibangun
+
+Paling aman, dan satu-satunya yang memenuhi backlog secara harfiah, tetapi membangun staging adalah
+pekerjaan infrastruktur tersendiri (server/instance baru, basis data, MinIO, Redis, rahasia MCP) yang tidak
+ada di backlog Sprint 2 dan tidak muat di sisa sprint. S2-23 mundur ke sprint berikutnya.
+
+### Pilihan C — langsung ke produksi
+
+**Tidak disarankan dan tidak dijalankan dari sesi ini.** Walaupun tabel rekonsiliasi §3 sudah disetujui dan
+penggantian terjadi lewat jalur impor (bukan `DELETE`), angka terhadap master sungguhan belum pernah
+terbukti satu kali pun. Produksi sudah pernah menerima angka hasil hitung ulang yang salah dengan cara
+seperti ini — itulah sebab S2-23 ada.
+
+**Usul: pilihan A.** Ia memberi satu-satunya hal yang staging dibutuhkan untuk S2-23, dalam hitungan jam,
+tanpa server baru; pilihan B tetap benar sebagai pekerjaan terpisah untuk sprint berikutnya.
+
+---
+
+## 7. Ringkasan: apa yang menghalangi S2-23 hari ini
+
+1. **Lingkungan uji** — staging tidak ada; menunggu keputusan atas pilihan A/B/C di §6.
+2. **Master satuan/bahan/kegiatan** — berkas JSON-nya tidak ada di repositori. Teratasi sendiri oleh
+   pilihan A, karena masternya ikut dalam cadangan produksi.
 3. **Sembilan baris satuan tarif** (memo seed 6 Des §2) — menunggu keputusan.
 4. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
 Tidak satu pun memerlukan perubahan kode. Dua penghalang sudah hilang: **jalur impor unit ternak** selesai
 8 Des, dan **persetujuan tabel rekonsiliasi** diberikan 8 Des (§3).
 
-Butir 2 dan 3 adalah yang paling menentukan: keduanya harus selesai sebelum dry run di staging menghasilkan
-angka yang berarti, karena tanpa master terisi setiap baris berhenti di `ERR-IMP-03`/`ERR-IMP-10`.
+Butir 3 adalah yang paling menentukan setelah butir 1: sembilan baris itu memblokir penyimpanan karena
+nilainya ikut berubah, dan keputusannya tidak dapat diambil oleh sesi ini.
