@@ -85,7 +85,19 @@ berkas unit berbeda, sehingga tidak dapat diturunkan dari operand mana pun. Bari
 Catatan teknis: total hitung TM KP sebenarnya Rp 2.203.101.671 — beda **Rp 1** dari Excel karena pembulatan
 per baris, dan dilaporkan sebagai selisih 0 setelah pembulatan. Tidak perlu tindakan.
 
-**Persetujuan pemilik produk atas tabel ini: _belum_.** Tanpa persetujuan, langkah 4 di bawah tidak dimulai.
+### Persetujuan
+
+**Disetujui pemilik produk (Gunanda Siregar) pada 8 Desember 2026**, atas tabel 14 baris di atas —
+termasuk baris `KP-Ternak · TRN · Rp 257.680.000` yang baru dapat diimpor sejak hari yang sama, dan
+termasuk dua selisih Dolomit yang dijelaskan di bawah tabel.
+
+Yang **diizinkan** oleh persetujuan ini: menjalankan langkah 4.1–4.5 di **staging**, begitu prasyarat §2
+yang tersisa terpenuhi.
+
+Yang **belum** diizinkan: impor ke **produksi**. Langkah 4.6 mensyaratkan persetujuan kedua, yaitu atas
+rekonsiliasi hasil impor staging yang sesungguhnya (total pohon anggaran vs Excel), bukan atas tabel ini.
+Tabel ini berasal dari parser + CALC-01, sehingga belum memuat pengaruh penyeragaman harga master
+(`ERR-IMP-12`, K-07) yang hanya terlihat bila master harga terisi.
 
 ---
 
@@ -157,11 +169,13 @@ Hanya setelah rekonsiliasi staging disetujui pemilik produk.
 
 ## 6. Ringkasan: apa yang menghalangi S2-23 hari ini
 
-1. **Persetujuan tabel rekonsiliasi §3** oleh pemilik produk — belum ada.
-2. **Status lingkungan staging** — belum dipastikan; backlog mensyaratkan staging sebelum produksi.
-3. **Master satuan/bahan/kegiatan** di lingkungan tujuan — berkas JSON-nya tidak ada di repositori.
-4. **Sembilan baris satuan tarif** (memo seed 6 Des §2) — menunggu keputusan.
-5. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
+1. **Status lingkungan staging** — belum dipastikan; backlog mensyaratkan staging sebelum produksi.
+2. **Master satuan/bahan/kegiatan** di lingkungan tujuan — berkas JSON-nya tidak ada di repositori.
+3. **Sembilan baris satuan tarif** (memo seed 6 Des §2) — menunggu keputusan.
+4. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
-Tidak satu pun memerlukan perubahan kode lagi. Penghalang yang sebelumnya tercatat sebagai butir 5 —
-tidak adanya jalur impor untuk unit ternak — **sudah selesai 8 Des** dan dapat dicoret.
+Tidak satu pun memerlukan perubahan kode. Dua penghalang sudah hilang: **jalur impor unit ternak** selesai
+8 Des, dan **persetujuan tabel rekonsiliasi** diberikan 8 Des (§3).
+
+Butir 2 dan 3 adalah yang paling menentukan: keduanya harus selesai sebelum dry run di staging menghasilkan
+angka yang berarti, karena tanpa master terisi setiap baris berhenti di `ERR-IMP-03`/`ERR-IMP-10`.
