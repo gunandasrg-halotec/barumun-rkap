@@ -42,16 +42,16 @@ yang membuat kelengkapan KP 0% (S2-21).
 | 3 | Gaji & Biaya Umum unit ternak (S2-24) | ✅ di `main` sejak PR #18 | — |
 | 4 | **Master satuan** terisi | ✅ **27 baris di produksi** (dipastikan 8 Des, kueri baca-saja) | — |
 | 5 | **Master bahan** terisi | ✅ **26 baris di produksi**; 10 di antaranya belum punya harga | — |
-| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ❌ **0 baris di produksi**. Tanpa ini kelompok TM tidak punya pos dan unit tidak pernah *siap* (SRS-33 syarat 7); laci `＋ Kelompok` (S2-06) juga kosong. Diisi lewat `rkap:isi-master kegiatan --berkas=<json>` atau layar Data Dasar | ADMIN |
-| 6a | **Harga master BN, JM, SS** | ❌ **tidak ada** — `harga_satuan` hanya punya 16 baris, seluruhnya `kebun_kode = KP`. Akibatnya tarif BN/JM diseragamkan ke harga KP (K-07) dan dua total bergeser; lihat §6A | Pemilik produk |
-| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ❓ **menunggu keputusan** — memo seed 6 Des §2 (Round up, Mantab, Metsul, Decis, …); menyentuh baris yang sama dengan (6a) | Pemilik produk |
+| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ⏳ **0 baris di produksi**, tetapi berkas 34 kegiatan sudah disusun dari Excel dan teruji di lingkungan uji (§6A temuan 3) — tinggal dimuat | ADMIN |
+| 6a | **Harga bahan per kebun** | ✅ **bekerja sebagaimana mestinya** — `harga_satuan` berkolom `kebun_ref` dan diisi dari workbook kebun itu sendiri saat impor disimpan. Baris yang ada baru KP karena baru impor KP yang pernah disimpan | — |
+| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ❓ **menunggu keputusan** — memo seed 6 Des §2 (Round up, Mantab, Metsul, Decis, …); menyentuh baris yang sama dengan §6A temuan 2 | Pemilik produk |
 | 8 | Referensi sub-kategori PDO aktif | ❓ lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai), jadi angkanya tidak mewakili; di produksi API menjangkau `mcp-pdo` lewat `JARINGAN_TAMBAHAN` | Tim PDO / ADMIN |
 | 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ✅ ada Manajer Keuangan sungguhan di produksi; dipakai pada gladi §6A | — |
 | 10 | Tahun 2027 terbuka dan versi v0 ada di lingkungan tujuan | ✅ v0 berstatus draf, dipastikan 8 Des | — |
 | 11 | **Templat Gaji & Biaya Umum terisi (X-04)** | ⏳ dijadwalkan 14–18 Des; berkas di `DOCS/data` masih kosong | Unit KP, KP-Ternak, BN, JM, SS |
 | 12 | Jalur impor untuk unit **ternak** | ✅ **selesai 8 Des** — `excel_kebun_2027` kini diterima unit ternak; lihat `issues/Isu_Impor_Unit_Ternak_Belum_Punya_Jalur_Excel.md` §Keputusan | — |
 
-Baris 4, 5, 9, dan 10 dipastikan pada 8 Des lewat gladi §6A. Yang tersisa — **6, 6a, 7, 8, 11** — tidak satu
+Baris 4, 5, 9, dan 10 dipastikan pada 8 Des lewat gladi §6A. Yang tersisa — **6, 7, 8, 11** — tidak satu
 pun dapat diselesaikan dari sesi pengkodean: semuanya data atau keputusan pemilik produk.
 
 ---
@@ -247,29 +247,70 @@ Inilah yang tidak dapat dibuktikan tanpa master terisi, dan sebabnya persetujuan
 **Dua belas baris tabel §3 lainnya tetap persis nol**, termasuk KP TM/PNN/ANG/TBM2/TBM3/BIB,
 BN PNN/ANG/TBM2, JM PNN/ANG, dan KP-Ternak TRN Rp 257.680.000.
 
-### Temuan 2 — penyebabnya: harga master hanya ada untuk KP
+### Temuan 2 — penyebabnya: dua baris Dolomit yang identitasnya meragukan
 
-| Fakta di basis data produksi | Nilai |
-| :--- | ---: |
-| Baris `harga_satuan` | **16, seluruhnya `kebun_kode = KP`** |
-| Baris untuk BN, JM, SS | **0** |
-| Bahan tanpa harga sama sekali | 10 dari 26 |
+> **Ralat.** Versi pertama bagian ini menyebut penyebabnya "harga master hanya ada untuk KP, sehingga BN dan
+> JM mewarisi harga KP". **Itu keliru.** Temuan impor yang sesungguhnya diperiksa sesudahnya, dan harga per
+> kebun bekerja sebagaimana mestinya: `harga_satuan` memang berkolom `kebun_ref`, dan `PengolahanImpor::
+> simpanHarga` menulis harga tiap kebun dari workbook kebun itu sendiri saat impor disimpan. Baris
+> `harga_satuan` hanya ada untuk KP semata-mata karena **baru impor KP yang pernah disimpan**.
 
-Karena BN dan JM tidak punya harga sendiri, `ERR-IMP-12` menyeragamkan tarif barisnya ke harga **KP**
-(K-07) — dan di situlah selisih tambahan muncul. KP sendiri tidak bergerak karena harganya memang harga KP.
+Temuan sesungguhnya untuk TM Binanga, dibaca dari `impor_temuan` sesudah validasi:
 
-**Keputusan yang diperlukan pemilik produk:** apakah harga KP memang berlaku untuk BN dan JM pada 2027,
-atau BN/JM harus punya baris `harga_satuan` sendiri lebih dulu. Ini pertanyaan yang sama dengan sembilan
-baris satuan tarif di memo seed 6 Des §2, dan menyentuh baris yang sama (Dolomit, Metsul, Decis, Roundup,
-Mantab). Selama belum diputuskan, impor BN dan JM **jangan** disimpan.
+| Kode | Baris | Uraian | Isi |
+| :--- | ---: | :--- | :--- |
+| `ERR-IMP-12` | r63 | Bahan : Dolomit | Tarif diseragamkan dari **Rp147.500 ke Rp43.000** |
+| `ERR-IMP-10` | r63 | Bahan : Dolomit | "Dolomit Rp147.500 di Binanga/JM mungkin **Rock Phosphate**; pilih bahan yang benar" |
+| `ERR-IMP-11` | r63 | Bahan : Dolomit | Harga janggal; periksa identitas bahan dan satuan harga |
+| `ERR-IMP-13` | r61, r63 | Bahan : Dolomit | Total hasil hitung ulang berbeda dari Excel |
+| `ERR-IMP-03` | r33 | Metsul | **Satuan tarif Excel berbeda dari satuan harga master bahan** |
 
-### Temuan 3 — master kegiatan kosong di produksi
+Jadi seluruh selisih TM Binanga dan TM JM berasal dari **dua baris Dolomit per berkas** yang sudah dikenal
+sejak S2-20 (`issues/Isu_Arsitek_Total_Dolomit_Diketik_Tangan.md`): Rp147.500 pada baris berlabel Dolomit
+hampir pasti **Rock Phosphate** — harga master Rock Phosphate memang Rp125.000 dan Dolomit Rp43.000 di
+Binanga. Aplikasi sudah punya aturan khusus untuk kasus ini dan menolak memutuskannya sendiri.
 
-`kegiatan` = **0 baris**. Akibatnya kelompok Pemeliharaan TM tidak mendapat pos anggaran dari master
-(S2-11), sehingga biayanya masuk `belum_terpetakan` dan unit **tidak pernah berstatus siap**
-(SRS-33 syarat 7). Langkah 4.5 akan selalu gagal sampai master kegiatan diisi — lewat
-`rkap:isi-master kegiatan --berkas=<json>` atau layar Data Dasar oleh ADMIN. Ini juga yang membuat laci
-`＋ Kelompok` (S2-06, PR #20) kosong di produksi.
+**Keputusan yang diperlukan pemilik produk**, di layar Impor Excel, per baris:
+
+1. Baris Dolomit Rp147.500 di TM Binanga dan TM JM — Dolomit atau Rock Phosphate?
+2. Baris Metsul (`ERR-IMP-03`) — satuan tarif Excel `Kep` versus satuan harga master `KG`; ini bagian dari
+   sembilan baris memo seed 6 Des §2.
+
+Selama keduanya belum diputuskan, impor BN dan JM **jangan** disimpan. Tidak ada yang perlu diubah pada
+harga master: **harga bahan tiap kebun memang diambil dari workbook kebun itu sendiri.**
+
+### Temuan 3 — master kegiatan kosong di produksi, dan isinya kini tersedia
+
+`kegiatan` = **0 baris** di produksi. Akibatnya kelompok Pemeliharaan TM tidak mendapat pos anggaran dari
+master (S2-11), biayanya masuk `belum_terpetakan`, dan unit **tidak pernah berstatus siap** (SRS-33 syarat
+7); laci `＋ Kelompok` (S2-06) juga kosong.
+
+Atas instruksi pemilik produk 8 Des, master kegiatan **disusun dari seluruh berkas Excel** dan disortir agar
+tidak ada yang ganda: **34 kegiatan** pada 7 pusat biaya. Ejaan yang sama artinya disatukan — `Lain Lain`,
+`Lain - Lain`, dan `Lain-lain` menjadi satu. Nama kegiatan harus **unik di seluruh master**, bukan hanya per
+pusat biaya (pengimpor menolak kunci yang menunjuk dua baris), sehingga nama yang berulang diberi keterangan
+pusat biayanya: `Gaji (TM)`, `Gaji (TBM II)`, `Pemeliharaan Tanaman (TBM III)`, dan seterusnya.
+
+Pos anggaran bawaan diturunkan dengan aturan S2-11 yang sudah ada: TM → A3 untuk pemupukan dan jangkos,
+A5 untuk jalan dan parit, A4 selebihnya; PNN → A1, ANG → A2, TBM → C1, BIB → C2, TRN → T. Sebarannya
+A1 2 · A2 3 · A3 2 · A4 4 · A5 1 · C1 13 · C2 6 · T 3 — tidak ada yang tanpa pos.
+
+Berkasnya: `Claude outputs/sprint2-s223/master_kegiatan_2027.json`, dimuat dengan
+
+```bash
+php artisan rkap:isi-master kegiatan --sebagai=<email ADMIN> --berkas=<jalur json>
+```
+
+Sudah diuji di lingkungan uji: **dibuat 34, gagal 0**. Berkasnya sengaja **tidak** disimpan di repositori,
+mengikuti aturan `IsiMasterDasar` bahwa isi master adalah data milik produk.
+
+**Dua hal yang perlu diperiksa pemilik produk sebelum dimuat ke produksi:**
+
+1. `Pemeliharaan Ternak 82 Ekor` membawa jumlah ternak di dalam namanya — kemungkinan perlu diganti menjadi
+   nama yang tidak lekang tahun.
+2. Master satuan belum punya **EKOR** dan **KANDANG**, sehingga dua kegiatan ternak terpaksa memakai satuan
+   basis kedua yang paling sering dipakai (LITER dan ORANG). Bila dua satuan itu ditambahkan, `satuan_basis`
+   kedua kegiatan itu sebaiknya dibetulkan.
 
 ### Yang gladi ini **belum** buktikan
 
@@ -292,11 +333,11 @@ berisi angka biaya sungguhan: simpan di mesin pemilik produk dan hapus setelah s
 
 ## 7. Ringkasan: apa yang menghalangi S2-23 hari ini
 
-1. **Harga master BN dan JM** — tidak ada sama sekali, sehingga tarifnya diseragamkan ke harga KP dan dua
-   total bergeser (§6A temuan 1–2). **Menunggu keputusan pemilik produk**, bersama sembilan baris satuan
-   tarif di memo seed 6 Des §2 yang menyentuh baris yang sama.
-2. **Master kegiatan** — 0 baris di produksi; tanpa itu tidak ada unit yang dapat berstatus siap
-   (§6A temuan 3). Diisi ADMIN lewat `rkap:isi-master kegiatan` atau layar Data Dasar.
+1. **Identitas dua baris Dolomit Rp147.500** di TM Binanga dan TM JM — Dolomit atau Rock Phosphate — dan
+   satuan tarif baris Metsul (§6A temuan 2). Diputuskan Manajer Keuangan **per baris di layar Impor Excel**;
+   bagian dari sembilan baris memo seed 6 Des §2. Inilah satu-satunya sumber selisih yang tersisa.
+2. **Master kegiatan dimuat ke produksi** — berkasnya sudah siap dan teruji (§6A temuan 3), tinggal dimuat
+   ADMIN setelah dua catatan penamaan di sana diperiksa.
 3. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
 Tidak satu pun memerlukan perubahan kode. Tiga penghalang sudah hilang: **jalur impor unit ternak**

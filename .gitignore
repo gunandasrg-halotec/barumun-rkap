@@ -27,3 +27,6 @@ coverage/
 
 # Lain-lain
 *.log
+
+# Berkas kerja dan tangkapan layar untuk pemilik produk, bukan bagian kode.
+Claude outputs/
