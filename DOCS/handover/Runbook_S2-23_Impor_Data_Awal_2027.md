@@ -40,9 +40,9 @@ yang membuat kelengkapan KP 0% (S2-21).
 | 1 | Perbaikan operand impor (S2-20) ada di lingkungan tujuan | ✅ di `main` sejak PR #18 | — |
 | 2 | Pos default Pemeliharaan TM (S2-11) | ✅ di `main` sejak PR #18 | — |
 | 3 | Gaji & Biaya Umum unit ternak (S2-24) | ✅ di `main` sejak PR #18 | — |
-| 4 | **Master satuan** terisi | ✅ **27 baris di produksi** (dipastikan 8 Des, kueri baca-saja) | — |
+| 4 | **Master satuan** terisi | ✅ **30 baris di produksi** — 27 semula, ditambah EKOR, GONI, KANDANG beserta sinonim `Tdn`/`Liter/Ha`/`Kg/Ha` yang dimuat 8 Des (§6B) | — |
 | 5 | **Master bahan** terisi | ✅ **26 baris di produksi**; 10 di antaranya belum punya harga | — |
-| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ⏳ **0 baris di produksi**, tetapi berkas 34 kegiatan sudah disusun dari Excel dan teruji di lingkungan uji (§6A temuan 3) — tinggal dimuat | ADMIN |
+| 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ✅ **34 baris di produksi**, dimuat 8 Des oleh ADMIN (`dibuat=34 gagal=0`). Diperiksa sesudahnya: tidak ada `pos_anggaran_default` kosong, tidak ada baris nonaktif, seluruh `satuan_basis` cocok ke master satuan. Sebaran pos A1 2 · A2 3 · A3 2 · A4 4 · A5 1 · C1 13 · C2 6 · T 3 | — |
 | 6a | **Harga bahan per kebun** | ✅ **bekerja sebagaimana mestinya** — `harga_satuan` berkolom `kebun_ref` dan diisi dari workbook kebun itu sendiri saat impor disimpan. Baris yang ada baru KP karena baru impor KP yang pernah disimpan | — |
 | 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ⏳ **diputuskan 8 Des, lihat §6B** — batu padas tetap **M3** (baris `Trip` menggabungkan ongkos angkut; akan dipecah unit KP). 4 baris karena kolom `satuan kebutuhan` kosong (`issues/Isu_Arsitek_Satuan_Kebutuhan_Kosong_Dibaca_Beda.md`), 3 baris sel Excel salah label. Semuanya kini pembetulan workbook oleh unit | Unit KP, BN, JM |
 | 7a | Sepuluh baris "satuan tidak dikenal" | ✅ **selesai 8 Des** — EKOR, GONI, KANDANG ditambahkan, `Tdn`/`Liter/Ha`/`Kg/Ha` jadi sinonim, `Premi` → **ORANG** (premi = upah), Minyak Gemuk → **KG**. Tidak ada satuan baru selain ketiga di atas; §6B perkara A | — |
@@ -320,9 +320,9 @@ Angka hitung ulang aplikasi yang benar; Excel yang salah — lihat `issues/Isu_A
 harga master `KG`; bagian dari sembilan baris memo seed 6 Des §2. Tidak ada yang perlu diubah pada harga
 master: **harga bahan tiap kebun memang diambil dari workbook kebun itu sendiri.**
 
-### Temuan 3 — master kegiatan kosong di produksi, dan isinya kini tersedia
+### Temuan 3 — master kegiatan kosong di produksi (**selesai 8 Des**)
 
-`kegiatan` = **0 baris** di produksi. Akibatnya kelompok Pemeliharaan TM tidak mendapat pos anggaran dari
+`kegiatan` = **0 baris** di produksi saat gladi dijalankan. Akibatnya kelompok Pemeliharaan TM tidak mendapat pos anggaran dari
 master (S2-11), biayanya masuk `belum_terpetakan`, dan unit **tidak pernah berstatus siap** (SRS-33 syarat
 7); laci `＋ Kelompok` (S2-06) juga kosong.
 
@@ -342,16 +342,36 @@ Berkasnya: `Claude outputs/sprint2-s223/master_kegiatan_2027.json`, dimuat denga
 php artisan rkap:isi-master kegiatan --sebagai=<email ADMIN> --berkas=<jalur json>
 ```
 
-Sudah diuji di lingkungan uji: **dibuat 34, gagal 0**. Berkasnya sengaja **tidak** disimpan di repositori,
-mengikuti aturan `IsiMasterDasar` bahwa isi master adalah data milik produk.
+Berkasnya sengaja **tidak** disimpan di repositori, mengikuti aturan `IsiMasterDasar` bahwa isi master
+adalah data milik produk.
 
-**Dua hal yang perlu diperiksa pemilik produk sebelum dimuat ke produksi:**
+#### Dimuat ke produksi 8 Des 2026
 
-1. `Pemeliharaan Ternak 82 Ekor` membawa jumlah ternak di dalam namanya — kemungkinan perlu diganti menjadi
-   nama yang tidak lekang tahun.
-2. Master satuan belum punya **EKOR** dan **KANDANG**, sehingga dua kegiatan ternak terpaksa memakai satuan
-   basis kedua yang paling sering dipakai (LITER dan ORANG). Bila dua satuan itu ditambahkan, `satuan_basis`
-   kedua kegiatan itu sebaiknya dibetulkan.
+Diuji lebih dulu di lingkungan uji (dibuat 34, gagal 0), lalu dijalankan di produksi atas persetujuan
+pemilik produk, atas nama ADMIN sungguhan: **`dibuat=34 diubah=0 sudah-ada=0 gagal=0`, total kegiatan 34.**
+Master satuan dimuat lebih dulu pada hari yang sama (27 → 30 baris), karena `satuan_basis` merujuknya.
+
+Diperiksa sesudahnya langsung di basis data produksi:
+
+| Pemeriksaan | Hasil |
+| :--- | :--- |
+| Jumlah baris | 34 |
+| `pos_anggaran_default` kosong | 0 |
+| Baris nonaktif | 0 |
+| `satuan_basis` yang tidak ada di master satuan | 0 |
+| Sebaran pusat biaya | ANG 3 · BIB 6 · PNN 2 · TBM2 7 · TBM3 6 · TM 7 · TRN 3 |
+| Sebaran pos | A1 2 · A2 3 · A3 2 · A4 4 · A5 1 · C1 13 · C2 6 · T 3 |
+
+Dua catatan penamaan yang disebut sebelumnya diselesaikan begini:
+
+1. **Satuan ternak.** EKOR dan KANDANG kini ada di master (§6B), jadi `Pemeliharaan Ternak` memakai
+   `satuan_basis` **EKOR**, bukan LITER. `Lain-lain (Ternak)` tetap **ORANG**: kelompoknya memuat satu
+   baris berkandang dan satu baris berorang, dan ORANG lebih masuk akal sebagai basis kelompok serba-ada.
+2. **`Pemeliharaan Ternak 82 Ekor` masih membawa jumlah ternak di namanya.** Namanya dibiarkan persis
+   seperti itu **dengan sengaja**: pengimpor mencocokkan baris Excel ke kegiatan lewat **nama**, dan tabel
+   `kegiatan` tidak punya kolom sinonim. Mengganti namanya sekarang membuat empat baris lembar Ternak
+   kehilangan `kegiatan_id`. Kodenya sudah dibersihkan menjadi `TRN-PT`. Nama itu sebaiknya diganti
+   bersamaan dengan judul kelompok di workbook — paling wajar saat workbook 2028 disusun.
 
 ### Yang gladi ini **belum** buktikan
 
@@ -544,19 +564,17 @@ sekalian dengan X-04 (14–18 Des).
    keputusan yang tertunda**: seluruh 12 baris adalah pembetulan sel workbook oleh unit KP, BN, dan JM,
    dan tidak satu pun mengubah total. **Tidak dapat diselesaikan di layar Impor Excel** — `ERR-IMP-03`
    bertingkat galat dan `pemetaan_manual` tidak menerima satuan.
-2. **Master kegiatan dimuat ke produksi** — berkasnya sudah siap dan teruji (§6A temuan 3), tinggal dimuat
-   ADMIN. Satuan EKOR dan KANDANG yang semula belum ada kini sudah ditambahkan (§6B), jadi tinggal nama
-   `Pemeliharaan Ternak 82 Ekor` yang membawa jumlah ternak — diperiksa, lalu muat.
-3. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
+2. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 
-Tidak satu pun memerlukan perubahan kode. Empat penghalang sudah hilang: **jalur impor unit ternak**
-(8 Des), **persetujuan tabel rekonsiliasi** (8 Des, §3), **lingkungan uji** — pilihan A dijalankan
-8 Des, lihat §6A — dan **identitas baris Dolomit Rp147.500**, diputuskan **Rock Phosphate** 8 Des
-(§6A temuan 2, pemetaannya di §4.3).
+Tidak satu pun memerlukan perubahan kode. Enam penghalang sudah hilang, semuanya 8 Des: **jalur impor
+unit ternak**, **persetujuan tabel rekonsiliasi** (§3), **lingkungan uji** (pilihan A, §6A), **identitas
+baris Dolomit Rp147.500** → Rock Phosphate (§6A temuan 2, pemetaannya di §4.3), **master satuan**
+(27 → 30 baris, §6B), dan **master kegiatan** (0 → 34 baris di produksi, §6A temuan 3).
 
-Butir 1 adalah yang menentukan, dan kini jelas sebarannya. **KP-Ternak sudah bersih** — tiga baris
-satuannya selesai 8 Des — dan totalnya nol selisih, jadi dapat disimpan lebih dulu setelah butir 2
-dibereskan agar validasi unit lulus. **KP, BN, dan JM masih tertahan** butir 1: Batu padas dan Minyak
-Gemuk di berkas KP, Round up/Mantab di TBM II BN dan TBM III KP, Metsul di TM BN dan TM JM, Decis di
-TBM II BN. Urutan yang masuk akal: kerjakan dua butir master hari ini, kumpulkan tujuh pembetulan sel
-Excel dalam satu permintaan ke unit bersama X-04.
+Butir 1 kini satu-satunya yang menahan impor, dan sebarannya jelas. **KP-Ternak sudah bersih** — tiga
+baris satuannya selesai 8 Des, totalnya nol selisih, dan master kegiatan yang dibutuhkan validasi unit
+sudah ada — jadi dapat disimpan lebih dulu bila pemilik produk menghendaki. **KP, BN, dan JM masih
+tertahan**: Batu padas dan Minyak Gemuk di berkas KP, Round up/Mantab di TBM II BN dan TBM III KP,
+Metsul di TM BN dan TM JM, Decis di TBM II BN. Permintaan pembetulannya sudah disusun lengkap dengan
+nomor sel di `handover/Permintaan_Pembetulan_Workbook_RKAP_2027_2026-12-08.md`, tinggal dikirim bersama
+X-04.
