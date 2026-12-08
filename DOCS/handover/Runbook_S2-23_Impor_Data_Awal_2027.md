@@ -44,8 +44,8 @@ yang membuat kelengkapan KP 0% (S2-21).
 | 5 | **Master bahan** terisi | ✅ **26 baris di produksi**; 10 di antaranya belum punya harga | — |
 | 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ⏳ **0 baris di produksi**, tetapi berkas 34 kegiatan sudah disusun dari Excel dan teruji di lingkungan uji (§6A temuan 3) — tinggal dimuat | ADMIN |
 | 6a | **Harga bahan per kebun** | ✅ **bekerja sebagaimana mestinya** — `harga_satuan` berkolom `kebun_ref` dan diisi dari workbook kebun itu sendiri saat impor disimpan. Baris yang ada baru KP karena baru impor KP yang pernah disimpan | — |
-| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ⏳ **dibedah 8 Des, lihat §6B** — tidak satu pun mengubah angka. 4 baris karena kolom `satuan kebutuhan` kosong (`issues/Isu_Arsitek_Satuan_Kebutuhan_Kosong_Dibaca_Beda.md`), 3 baris sel Excel salah label, 2 baris satuan master Batu padas yang perlu diubah | Pemilik produk + unit |
-| 7a | Sepuluh baris "satuan tidak dikenal" | ✅ **7 selesai 8 Des** — EKOR, GONI, KANDANG ditambahkan, `Tdn`/`Liter/Ha`/`Kg/Ha` jadi sinonim; sisa 3 (`Premi` ×2, `File`) menunggu keputusan, §6B perkara A | Pemilik produk |
+| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ⏳ **diputuskan 8 Des, lihat §6B** — batu padas tetap **M3** (baris `Trip` menggabungkan ongkos angkut; akan dipecah unit KP). 4 baris karena kolom `satuan kebutuhan` kosong (`issues/Isu_Arsitek_Satuan_Kebutuhan_Kosong_Dibaca_Beda.md`), 3 baris sel Excel salah label. Semuanya kini pembetulan workbook oleh unit | Unit KP, BN, JM |
+| 7a | Sepuluh baris "satuan tidak dikenal" | ✅ **9 selesai 8 Des** — EKOR, GONI, KANDANG ditambahkan, `Tdn`/`Liter/Ha`/`Kg/Ha` jadi sinonim, dan dua baris `Premi` diputuskan memakai **ORANG** (premi = upah, tanpa satuan baru). Sisa 1: Minyak Gemuk `File`, §6B perkara A | Pemilik produk |
 | 8 | Referensi sub-kategori PDO aktif | ❓ lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai), jadi angkanya tidak mewakili; di produksi API menjangkau `mcp-pdo` lewat `JARINGAN_TAMBAHAN` | Tim PDO / ADMIN |
 | 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ✅ ada Manajer Keuangan sungguhan di produksi; dipakai pada gladi §6A | — |
 | 10 | Tahun 2027 terbuka dan versi v0 ada di lingkungan tujuan | ✅ v0 berstatus draf, dipastikan 8 Des | — |
@@ -402,12 +402,31 @@ Tiga baris sisanya memakai kata yang memang **bukan satuan**, jadi perlu keputus
 
 | Berkas | Baris | Uraian | Satuan di Excel | Usul |
 | :--- | ---: | :--- | :--- | :--- |
-| TBM II BN | r39 | Premi Poding Semprot | `Premi` | tambah satuan **PREMI**; lembar memang memakainya sebagai basis |
-| TM JM | r38 | Premi Poding | `Premi` | sama |
+| TBM II BN | r39 | Premi Poding Semprot | `Premi` | → **ORANG**, lihat keputusan di bawah |
+| TM JM | r38 | Premi Poding | `Premi` | → **ORANG** |
 | TM KP (Angkutan) | r43 | Minyak Gemuk | `File` | besar dugaan salah ketik **`Pail`** — minyak gemuk dijual per pail, Rp2.100.000 × 2 kali = Rp4.200.000, cocok dengan Excel. Tambah satuan **PAIL**, atau unit membetulkan selnya |
 
 Angka ketiganya tidak berubah apa pun pilihannya: nilai dihitung dari volume × dosis × rotasi × tarif,
 dan kolom satuan tidak ikut dalam rumus.
+
+#### Keputusan pemilik produk, 8 Des — **tidak ada satuan PREMI; premi = upah**
+
+Kedua baris itu memang baris **upah**, bukan baris bahan: `indikasi_bahan: false` dan `bahan_id` kosong.
+Data mentahnya sudah menyimpan satuan yang sebenarnya:
+
+| Berkas | Baris | Uraian | `satuan_excel` | `volume_excel` | Kebutuhan | Tarif | Rotasi | Total |
+| :--- | ---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| TBM II BN | r39 | Premi Poding Semprot | `kep` | 914,2 | 9,142 | 30.000 | 2 | 548.520 |
+| TM JM | r38 | Premi Poding | `kep` | 947,25 | 9,4725 | 30.000 | 2 | 568.350 |
+
+Keterangan di sel TBM II BN menjelaskan angkanya: *"Prestasi ( 30.000 untuk 100 keft/orang )"*. Jadi
+914,2 kep ÷ 100 kep per orang = **9,142 orang**, masing-masing Rp30.000. Satuan yang benar adalah
+**ORANG**, yang sudah ada di master — tidak perlu satuan baru dan tidak ada angka yang berubah.
+
+Kata `Premi` masuk ke kolom satuan karena `ParserExcel` (baris 500–505) menimpa satuan basis dengan isi
+kolom *satuan kebutuhan* ketika rumus Excel memakai kolom Kebutuhan sebagai basis; di lembar ini sel itu
+berisi label upah, bukan satuan. **Tindakan**: unit mengubah sel satuan kebutuhan kedua baris itu dari
+`Premi` menjadi `Orang`.
 
 ### Perkara B — "Satuan tarif Excel berbeda dari satuan harga master bahan" (9 baris)
 
@@ -444,31 +463,62 @@ Tarifnya sama persis dengan yang dipakai berkas BN/JM/TBM, hanya labelnya berbed
 | TM BN | r33 | − Metsul | `Liter` | **KG** | master benar — Metsul serbuk, dan KP menilainya Rp45.000/KG. Unit membetulkan sel Excel |
 | TM JM | r31 | − Metsul | `Liter` | **KG** | sama |
 | TBM II BN | r93 | Bahan : Decis | `Kg` | **LITER** | master benar — Decis cairan, KP Rp290.000/LITER. Unit membetulkan sel Excel |
-| TM KP | r17 | Bahan : Batu Padas | **`Trip`** | M3 | **Excel yang benar.** Rp1.300.000 per m³ tidak masuk akal; per trip masuk akal. Usul: ubah satuan master Batu padas ke **TRIP** |
+| TM KP | r17 | Bahan : Batu Padas | **`Trip`** | M3 | **master benar**, lihat keputusan di bawah |
 | TBM III KP | r17 | Bahan : Batu Padas | **`Trip`** | M3 | sama |
 
-Batu padas belum punya baris `harga_satuan` sama sekali, jadi mengubah satuan masternya tidak mengganggu
-harga tersimpan mana pun.
+#### Keputusan pemilik produk, 8 Des — **satuan batu padas adalah M3**
 
-### Yang diperlukan dari pemilik produk
+Baris `Trip` menggabungkan **pembelian batu padas dan ongkos angkutnya** dalam satu tarif. Itu keliru:
+mulai sekarang satuan batu padas adalah **M3**, dan ongkos angkut dibuatkan item tersendiri.
 
-1. **PREMI** dan **PAIL** ditambahkan ke master satuan, atau unit membetulkan kedua label itu (3 baris).
-2. Satuan master **Batu padas** diubah dari M3 ke **TRIP** (2 baris).
-3. Unit membetulkan sel Excel pada enam baris: `satuan kebutuhan` kosong di empat baris Round up/Mantab,
-   `Liter`→`Kg` pada dua baris Metsul, `Kg`→`Liter` pada satu baris Decis (butir 3 menyentuh 7 baris).
+Master tidak perlu diubah — `bahan.satuan_kode` batu padas memang sudah `M3`. Dua berkas lain sudah
+menulisnya dengan benar, dan harganya pun sejalan:
 
-Butir 1 dan 2 adalah data master dan dapat dikerjakan hari ini. Butir 3 memerlukan workbook yang dibetulkan
-unit — satu putaran bersama X-04 (14–18 Des) adalah waktu yang wajar.
+| Berkas | Baris | Satuan | Volume | Tarif | Rotasi | Total Excel |
+| :--- | ---: | :--- | ---: | ---: | ---: | ---: |
+| TM BN | r19 | **M3** | 15 | 150.000 | 1 | 2.250.000 |
+| TM JM | r20 | **M3** | 100 | 150.000 | 1 | 15.000.000 |
+| TM KP | r17 | `Trip` | 48 | 1.300.000 | 1 | 62.400.000 |
+| TBM III KP | r17 | `Trip` | 2 | 1.300.000 | 2 | 5.200.000 |
+
+**Tindakan untuk unit KP** (dua baris, keduanya di bawah kelompok *Pemeliharaan Jalan dan Parit*, induk
+*Pemeliharaan Jalan Manual*): pecah tiap baris `Trip` menjadi dua — batu padas dalam **m³** dengan tarif
+Rp150.000/m³ seperti BN dan JM, ditambah baris ongkos angkut tersendiri. Berapa m³ yang terkandung dalam
+48 trip dan 2 trip hanya unit KP yang tahu; Rp1.300.000 ÷ Rp150.000 ≈ 8,67 m³ tidak dapat dipakai karena
+angka itu masih memuat ongkos angkut.
+
+Batu padas belum punya baris `harga_satuan` sama sekali, jadi tidak ada harga tersimpan yang terganggu.
+
+### Yang tersisa sesudah keputusan 8 Des
+
+Dua keputusan sudah diambil dan **tidak menyisakan pekerjaan master sama sekali**: tidak ada satuan PREMI
+(premi = upah → ORANG), dan satuan batu padas tetap M3. Jadi seluruh sisa `ERR-IMP-03` kini berupa
+**pembetulan sel di workbook oleh unit**, 11 baris:
+
+| # | Pembetulan | Baris | Unit |
+| :--- | :--- | ---: | :--- |
+| 1 | Isi kolom `satuan kebutuhan` dengan `Liter` pada baris Round up dan Mantab | 4 | BN (TBM II), KP (TBM III) |
+| 2 | `Liter` → `Kg` pada baris Metsul | 2 | BN, JM |
+| 3 | `Kg` → `Liter` pada baris Decis | 1 | BN (TBM II) |
+| 4 | `Premi` → `Orang` pada baris Premi Poding | 2 | BN (TBM II), JM |
+| 5 | Pecah baris batu padas `Trip` menjadi m³ + ongkos angkut | 2 | KP |
+| 6 | Betulkan satuan Minyak Gemuk (`File`) — **belum diputuskan** | 1 | KP |
+
+Butir 5 adalah satu-satunya yang mengubah angka baris, dan hanya memindahkannya antar baris: totalnya
+tetap kecuali unit KP memang meralat volumenya. Semua yang lain tidak menyentuh angka mana pun.
+
+Paling hemat dikirim sebagai **satu permintaan pembetulan workbook** kepada KP, BN, dan JM, sekalian
+dengan X-04 (14–18 Des).
 
 ---
 
 ## 7. Ringkasan: apa yang menghalangi S2-23 hari ini
 
-1. **Satuan — 12 baris `ERR-IMP-03` yang tersisa** (§6B). Dua di antaranya data master yang dapat
-   dikerjakan hari ini (tambah satuan **PREMI** dan **PAIL**; ubah satuan **Batu padas** ke **TRIP**);
-   tujuh lainnya menunggu unit membetulkan sel Excel, sebaiknya satu putaran dengan X-04. Tidak satu pun
-   mengubah angka anggaran. **Tidak dapat diselesaikan di layar Impor Excel** — `ERR-IMP-03` bertingkat
-   galat dan `pemetaan_manual` tidak menerima satuan.
+1. **Satuan — 12 baris `ERR-IMP-03` yang tersisa** (§6B). Sesudah dua keputusan 8 Des (tidak ada satuan
+   PREMI; batu padas tetap M3), **tidak ada lagi pekerjaan master**: 11 baris menunggu unit membetulkan
+   sel workbook, 1 baris (Minyak Gemuk `File`) masih menunggu keputusan. Hanya pemecahan baris batu padas
+   yang menyentuh angka, dan itu pun hanya memindahkannya antar baris. **Tidak dapat diselesaikan di layar
+   Impor Excel** — `ERR-IMP-03` bertingkat galat dan `pemetaan_manual` tidak menerima satuan.
 2. **Master kegiatan dimuat ke produksi** — berkasnya sudah siap dan teruji (§6A temuan 3), tinggal dimuat
    ADMIN. Satuan EKOR dan KANDANG yang semula belum ada kini sudah ditambahkan (§6B), jadi tinggal nama
    `Pemeliharaan Ternak 82 Ekor` yang membawa jumlah ternak — diperiksa, lalu muat.
