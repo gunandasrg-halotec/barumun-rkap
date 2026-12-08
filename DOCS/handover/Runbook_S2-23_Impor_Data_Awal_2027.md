@@ -531,8 +531,9 @@ Butir 5 dan 6 menyentuh isi baris, tetapi tidak mengubah total mana pun: butir 5
 baris, butir 6 menyatakan ulang angka yang sama sebagai kuantitas × harga satuan. Butir 1–4 tidak
 menyentuh angka sama sekali.
 
-Paling hemat dikirim sebagai **satu permintaan pembetulan workbook** kepada KP, BN, dan JM, sekalian
-dengan X-04 (14–18 Des).
+Permintaannya sudah disusun lengkap dengan nomor sel di
+`handover/Permintaan_Pembetulan_Workbook_RKAP_2027_2026-12-08.md`, siap dikirim ke KP, BN, dan JM
+sekalian dengan X-04 (14–18 Des).
 
 ---
 
