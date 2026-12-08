@@ -227,8 +227,13 @@ yang hanya terlihat bila master harga terisi.
 | JM | PNN | 148.788.128 | 148.788.128 | 0 | — |
 | JM | ANG | 79.490.000 | 79.490.000 | 0 | — |
 
-**Persetujuan pemilik produk:** _belum_ — tabel ini yang perlu disetujui sebelum impor staging disimpan,
-dan rekonsiliasi staging disetujui sebelum impor produksi.
+**Persetujuan pemilik produk:** **diberikan 8 Des 2026** atas tabel ini, termasuk baris `KP-Ternak · TRN ·
+Rp 257.680.000` yang ditambahkan hari itu juga dan dua selisih Dolomit yang dijelaskan di atas. Persetujuan
+ini membuka impor **staging** saja; rekonsiliasi hasil impor staging yang sesungguhnya masih harus disetujui
+tersendiri sebelum impor produksi.
+
+Rincian prasyarat, langkah, dan penghalang yang tersisa ada di
+`handover/Runbook_S2-23_Impor_Data_Awal_2027.md`, yang sejak 8 Des menjadi acuan pelaksanaan S2-23.
 
 ### Langkah di staging (urut)
 
