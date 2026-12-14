@@ -22,8 +22,9 @@ type Bahan = { id: string; kode: string; nama: string }
 type Sub = { id: string; name: string; is_active?: boolean; category?: { name: string } }
 type Konfirmasi = { temuan_ids?: string[]; pemetaan?: { impor_baris_id: string; bahan_id?: string; subkategori_ref?: string }[] }
 
+// K-22: blok, luas, dan pokok milik Aplikasi Panen; fase dan luas non-tanaman diisi di layar Areal & Kalender.
+// Impor areal hanya menghasilkan baris referensi (PengolahanImpor), jadi tidak ditawarkan di layar ini.
 const templat = [
-  ['areal', 'Areal Statemen', 'Blok dan fase; luas non-tanaman'],
   ['produksi', 'Produksi', 'Histori bulanan, target kg/ha, BJR, sebaran'],
   ['tm', 'Pemeliharaan TM', 'Gaji, pemeliharaan tanaman, pemupukan, jangkos, tunas'],
   ['tbm', 'Pemeliharaan TBM', 'Per fase TBM I/II/III'],
@@ -79,7 +80,7 @@ function Templat(k: Konteks) {
   }
   return <section className="kartu">
     <h2>Templat Excel baku</h2>
-    <p>Gunakan kolom pada templat sesuai jenis RKAP. Format Excel kebun 2027 dapat diimpor langsung untuk migrasi.</p>
+    <p>Gunakan kolom pada templat sesuai jenis RKAP. Impor dilakukan per bagian: unggah satu berkas untuk setiap templat.</p>
     <Galat pesan={pesan} />
     <Tabel kolom={['Templat', 'Isi', 'Status', 'Unduhan']} anak={templat.map(([id, nama, isi, aktif]) =>
       <tr key={id}><th scope="row">{nama}</th><td>{isi}</td><td>{aktif === false ? 'Disusun (K-12)' : 'Tersedia'}</td>
@@ -100,11 +101,26 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
   const dipilih = unit.find(u => u.id === unitId)
   const jalur = `/versi/${encodeURIComponent(k.daftar.versi.id)}/unit/${encodeURIComponent(unitId)}/impor`
   const editable = k.penyusun && ['draf', 'dikembalikan'].includes(k.daftar.versi.status)
-  // S2-24, K-41: unit ternak hanya menerima templat Gaji & Biaya Umum; templat kebun lainnya
-  // tidak berlaku di sana (SRS-09).
-  const hanyaBiayaUmum = dipilih?.jenis === 'ternak'
-  const bolehUnggah = editable && (dipilih?.jenis === 'kebun' || hanyaBiayaUmum)
+  // S2-24, K-41: unit ternak hanya menerima templat Gaji & Biaya Umum dan Ternak (pusat biaya TRN);
+  // templat kebun lainnya tidak berlaku di sana (SRS-09).
+  const unitTernak = dipilih?.jenis === 'ternak'
+  const bolehUnggah = editable && (dipilih?.jenis === 'kebun' || unitTernak)
   const bolehBiayaUmum = k.sesi.peran === 'MANAJER_KEUANGAN'
+  // Alasan sebuah jenis tidak dapat dipilih ditampilkan di label opsinya, supaya pilihan yang abu-abu
+  // tidak membingungkan penyusun (FR-IMP-01, K-12, K-41).
+  // Impor dilakukan per bagian supaya prosesnya singkat dan kesalahan cukup diperbaiki di bagian itu;
+  // workbook 2027 utuh (`excel_kebun_2027`) hanya untuk perintah migrasi `rkap:impor-data-sumber`.
+  const pilihanJenis: { id: string; nama: string; isi: string; alasan?: string }[] = templat.map(([id, nama, isi, aktif]) => ({
+    id, nama, isi,
+    alasan: aktif === false ? 'templat menyusul (K-12)'
+      : id === 'biaya_umum' ? (bolehBiayaUmum ? undefined : 'khusus Manajer Keuangan')
+        : unitTernak && id !== 'ternak' ? 'tidak berlaku untuk unit ternak' : undefined,
+  }))
+  const jenisAwal = (unitTernak ? 'ternak' : pilihanJenis.find(p => !p.alasan)?.id) ?? ''
+  // Pilihan jenis berlaku untuk unit tempat ia dipilih; ganti unit kembali ke bawaan unit itu.
+  const [pilihan, setPilihan] = useState<{ unitId: string; jenis: string }>()
+  const jenis = pilihan?.unitId === unitId ? pilihan.jenis : jenisAwal
+  const keteranganJenis = pilihanJenis.find(p => p.id === jenis)?.isi
   const bolehUbahBatch = editable && (batch?.jenis_templat !== 'biaya_umum' || bolehBiayaUmum)
   const menunggu = batch?.status === 'diunggah' ? batch.id : undefined
   const { kedaluwarsa } = k
@@ -155,13 +171,12 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
         <form className="form-anggaran" onSubmit={e => { e.preventDefault(); void unggah(new FormData(e.currentTarget)) }}>
           <fieldset disabled={sibuk}>
             <div className="bidang-data">
-              <label>Jenis templat<select name="jenis_templat" defaultValue={hanyaBiayaUmum ? 'biaya_umum' : 'excel_kebun_2027'}>
-                <option value="excel_kebun_2027" disabled={hanyaBiayaUmum}>Excel kebun 2027 (format lama)</option>
-                {templat.map(([id, nama, , aktif]) => <option key={id} value={id}
-                  disabled={aktif === false || (id === 'biaya_umum' ? !bolehBiayaUmum : hanyaBiayaUmum)}>{nama}</option>)}
+              <label>Jenis templat<select name="jenis_templat" value={jenis} onChange={e => setPilihan({ unitId, jenis: e.target.value })}>
+                {pilihanJenis.map(p => <option key={p.id} value={p.id} disabled={Boolean(p.alasan)}>{p.alasan ? `${p.nama} — ${p.alasan}` : p.nama}</option>)}
               </select></label>
               <label>Berkas Excel<input name="berkas" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
             </div>
+            {keteranganJenis && <p className="catatan-data">{keteranganJenis}</p>}
             <button type="submit" className="tombol-utama">{sibuk ? 'Memproses…' : 'Unggah berkas'}</button>
           </fieldset>
         </form>}

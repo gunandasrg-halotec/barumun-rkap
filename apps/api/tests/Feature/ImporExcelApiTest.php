@@ -94,7 +94,7 @@ final class ImporExcelApiTest extends TestCase
 
     /**
      * S2-24, K-41 — unit ternak menerima templat Gaji & Biaya Umum; S2-23 menambahkan workbook
-     * 2027 (lembar "Ternak" → TRN). Templat teknis kebun lainnya tetap ditolak di unit ternak
+     * 2027 (lembar "Ternak" → TRN), dan templat baku Ternak (TRN) untuk impor per bagian. Templat teknis kebun lainnya tetap ditolak di unit ternak
      * (SRS-09): tm, tbm, bibitan, panen, angkutan hanya berlaku untuk unit kebun.
      */
     public function test_s2_24_s2_23_unit_ternak_menerima_biaya_umum_dan_workbook_2027(): void
@@ -109,6 +109,7 @@ final class ImporExcelApiTest extends TestCase
         }
         $this->unggah($akun, $path, [], 'biaya_umum')->assertAccepted()->assertJsonPath('data.unit_kode', 'KP-Ternak');
         $this->unggah($akun, $path, [], 'excel_kebun_2027')->assertAccepted()->assertJsonPath('data.unit_kode', 'KP-Ternak');
+        $this->unggah($akun, $path, [], 'ternak')->assertAccepted()->assertJsonPath('data.unit_kode', 'KP-Ternak');
     }
 
     public function test_api_42_44_pemetaan_konfirmasi_dan_penggantian_baris_impor(): void
