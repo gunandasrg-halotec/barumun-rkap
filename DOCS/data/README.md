@@ -31,6 +31,18 @@ Folder ini memuat dua jenis berkas:
 | `RENCANA_ANGGARAN_BIAYA_UMUM_BPN_TAHUN_2027.xlsx` | semua kebun | **Templat** RKAP Biaya Umum (diterima 2026-11-27, kosong): 15 kelompok gaji staf & biaya umum, item per baris, kolom Jan–Des + Jumlah (K-26) |
 | `rkap_excel_2027_baris_anggaran.csv` | semua | Ekstrak 673 baris anggaran dari lembar biaya di atas (kolom: unit, lembar, kelompok, uraian, satuan, volume, dosis, kebutuhan, tarif, rotasi, total) |
 
+## Bahan sumber (RKAP 2027 Kebun Sosa, revisi diterima 2026-12-14)
+
+Revisi Manajer Kebun Sosa setelah pemeriksaan arsitek 14 Des 2026. Status 29 temuan: 16 selesai, 2 selesai
+sebagian, 11 belum selesai (data areal & histori produksi, BBM jangkos di lembar Angkutan, empat angka belum
+dikonfirmasi). Judul blok 2027 sudah dikenali parser sebagai rencana. Unit tujuan: SS (K-44).
+
+| File | Unit | Isi |
+| :--- | :--- | :--- |
+| `RKAP Produksi Sosa Tahun  2027.xlsx` | SS | Areal statemen, histori 2023–2026 & rencana produksi 2027 (1.262.267 kg, 64,51 ha) |
+| `RKAP TM Sosa Tahun  2027.xlsx` | SS | HPP, Pemel. TM (Rp 1.064.348.216), Panen (Rp 390.558.538), Angkutan (Rp 388.586.495), RKB, RKH, rekomendasi pupuk PPKS |
+| `RKAP TBM I  Sosa Tahun  2027.xlsx` | SS | Pemel. TBM I tanam 2026, 30 ha, termasuk pemeliharaan kacangan (Rp 310.531.043), RKB, RKH, dosis pupuk TBM |
+
 Analisis isi: `handover/Analisis_Excel_RKAP_Kebun_2027_2026-11-26.md`.
 
 Aturan dataset kanonik: ubah isi → naikkan `version` di dalam file → perbarui tabel ini dan `CURRENT.md`

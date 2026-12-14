@@ -65,7 +65,7 @@
 | X-02 | **Eksternal** — Panen PNN-T-04 (potongan sortasi) | — | — | Prasyarat live | tim Panen / `mcp-panen` |
 | X-03 | **Eksternal** — Panen: harga transaksi PKS/RAM 2026 kosong (Rp 0) di beberapa bulan | — | — | Data | tim Aplikasi Panen |
 | X-05 | **Eksternal** — master blok Sosa di Aplikasi Panen diperbarui setelah tanam ulang (TM 64,51 ha + blok TBM 2026) | — | — | Prasyarat S2-25 | tim Aplikasi Panen |
-| X-06 | **Eksternal** — berkas RKAP Sosa revisi sesuai hasil pemeriksaan 14 Des | — | — | Prasyarat S2-25 | Manajer Kebun Sosa |
+| X-06 | **Eksternal** — berkas RKAP Sosa revisi sesuai hasil pemeriksaan 14 Des | — | — | Prasyarat S2-25 | **Diterima 14 Des** (`DOCS/data/`); 11 temuan non-penghambat masih terbuka |
 | X-04 | **Eksternal** — templat Gaji & Biaya Umum yang sudah diisi dari KP, KP-Ternak, BN, JM, SS | — | — | Data | unit kebun — **minggu depan (14–18 Des)** |
 | | **Total Wajib** | | **54** | | + 13 poin Sebaiknya/Bergantung |
 
@@ -376,7 +376,9 @@ Temuan yang harus beres sebelum impor:
 - Kesalahan rumus dan biaya salah tempat (R1–R6, S1–S2) diperbaiki di berkas; kacangan dipindah ke TBM I unit SS (K-44).
 
 Kriteria penerimaan:
-1. Tambah ketiga berkas Sosa revisi ke `ImporDataSumber::PETA` dengan unit `SS` (TBM I → pusat biaya `TBM1` unit SS).
+1. Tambah ketiga berkas Sosa revisi ke `ImporDataSumber::PETA` dengan unit `SS` (TBM I → pusat biaya `TBM1` unit SS):
+   `RKAP Produksi Sosa Tahun  2027.xlsx`, `RKAP TM Sosa Tahun  2027.xlsx`, `RKAP TBM I  Sosa Tahun  2027.xlsx`
+   di `DOCS/data/` (revisi 14 Des 2026; X-06 diterima sebagian — 11 temuan non-penghambat masih terbuka).
 2. Catat pasangan kode blok Excel ↔ Aplikasi Panen di `database/data/alias_blok_areal.json` bila kodenya berbeda
    setelah X-05.
 3. Dry run tanpa `--simpan` di staging; tabel rekonsiliasi Total Excel vs Total hitung per pusat biaya (TM, PNN, ANG,
