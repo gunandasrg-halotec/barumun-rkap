@@ -22,6 +22,13 @@ export class GalatApi extends Error {
 type OpsiApi = { metode?: 'POST' | 'PUT' | 'DELETE'; token?: string; data?: object; signal?: AbortSignal }
 export type SumberBasi = { server: string; terakhir_sukses_pada: string }
 
+// Jawaban tanpa amplop RKAP datang dari nginx, bukan dari API (mis. batas unggah atau API mati).
+function pesanTanpaAmplop(status: number) {
+  if (status === 413) return 'Berkas terlalu besar untuk diterima server. Batas unggah 10 MB.'
+  if (status === 502 || status === 503 || status === 504) return 'Layanan RKAP sedang tidak dapat dihubungi. Coba lagi beberapa saat.'
+  return 'Layanan RKAP tidak tersedia.'
+}
+
 export async function apiDenganMeta<T>(jalur: string, opsi: OpsiApi = {}) {
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (opsi.token) headers.Authorization = `Bearer ${opsi.token}`
@@ -39,7 +46,7 @@ export async function apiDenganMeta<T>(jalur: string, opsi: OpsiApi = {}) {
   })
   const isi = await respons.json().catch(() => null)
   if (!respons.ok || isi?.success !== true) {
-    throw new GalatApi(respons.status, isi?.error?.message || 'Layanan RKAP tidak tersedia.')
+    throw new GalatApi(respons.status, isi?.error?.message || pesanTanpaAmplop(respons.status))
   }
   return { data: isi.data as T, sumberBasi: isi.meta?.sumber_basi as SumberBasi | undefined }
 }

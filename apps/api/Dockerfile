@@ -4,6 +4,8 @@
 # Rahasia TIDAK ikut masuk gambar: `.env` diberikan saat menjalankan kontainer lewat `--env-file`.
 FROM php:8.4-apache
 
+# FR-IMP-01: bawaan PHP hanya 2 MB per berkas, padahal workbook RKAP 2027 1–5 MB dan aturan
+# UnggahImporRequest mengizinkan 10 MiB. post_max_size sedikit lebih besar untuk ruang multipart.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
        libpq-dev libzip-dev libpng-dev libjpeg-dev libfreetype-dev unzip \
@@ -13,6 +15,7 @@ RUN apt-get update \
   && sed -i 's|/var/www/html|/srv/apps/api/public|g' /etc/apache2/sites-available/000-default.conf \
   && printf '<Directory /srv/apps/api/public>\nAllowOverride All\nRequire all granted\nFallbackResource /index.php\n</Directory>\n' \
        > /etc/apache2/conf-enabled/rkap.conf \
+  && printf 'upload_max_filesize=10M\npost_max_size=12M\n' > /usr/local/etc/php/conf.d/rkap-unggah.ini \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
