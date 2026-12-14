@@ -37,6 +37,10 @@ export function PanelNominalBulanan(k: Konteks & { pusat: string }) {
         </select></label>}
       </div>
     </FormAnggaran>}
+    {/* Tanpa hak ubah, jelaskan alasannya agar panel tidak tampak "tidak bekerja". */}
+    {!bolehUbah && <p className="catatan-data">{!k.bolehUbah
+      ? 'Versi ini tidak berstatus draf atau dikembalikan, jadi item tidak dapat ditambah atau diubah.'
+      : `Item ${pendapatan ? 'pendapatan' : 'biaya'} ini ditambah dan diisi oleh Manajer Keuangan.`}</p>}
     {!data.item.length && <p>Belum ada item.</p>}
     {!!data.item.length && <div className="tabel-data"><table>
       <thead><tr><th>Uraian</th>{bulan.map(b => <th key={b}>{b}</th>)}<th>Jumlah</th>{!pendapatan && <th>Sub-kategori PDO</th>}{bolehUbah && <th>Aksi</th>}</tr></thead>
