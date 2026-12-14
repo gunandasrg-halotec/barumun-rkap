@@ -183,11 +183,40 @@ dua baris Rock Phosphate berlabel Dolomit yang belum dipetakan. Setelah dipetaka
 | `FR-IMP-08` | peringatan | 36 | konfirmasi penggantian rencana produksi unit |
 | `ERR-IMP-14` | **galat** | **543** | sub-kategori PDO tidak dapat ditentukan — **lihat catatan** |
 
-**Catatan `ERR-IMP-14`.** Ini kini satu-satunya galat yang menahan penyimpanan, dan angkanya **tidak
-mewakili produksi**: lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai). Di produksi,
-usulan sub-kategori memakai referensi PDO sungguhan dan `peta_subkategori_pdo.json`, sehingga sebagian
-besar baris seharusnya terusulkan sendiri. Berapa yang tersisa untuk dipetakan manusia hanya terlihat
-pada dry run di produksi, yang belum dijalankan.
+**Catatan `ERR-IMP-14`.** Angka 543 di atas khas lingkungan uji (`MCP_FAKE`, 0 aturan terpakai). Di produksi
+hasilnya berbeda — lihat dry run produksi di bawah.
+
+### Dry run di **produksi**, 14 Des 2026 (tanpa `--simpan`)
+
+Atas persetujuan pemilik produk, salinan kerja dijalankan di produksi tanpa `--simpan`, atas nama Manajer
+Keuangan sungguhan (Toto, `MANAJER_KEUANGAN`). Server memakai MCP sungguhan (`MCP_FAKE=false`): **aturan
+sub-kategori 28, referensi PDO aktif 78**.
+
+| Unit | Berkas | Baris | Galat | Temuan (peringatan) | Total Excel = hitung? |
+| :--- | ---: | ---: | ---: | ---: | :--- |
+| KP | 5 | 72+120+62+61+97 | **0** | 12, 2, 1, 0, 0 | ya, semua pusat biaya (TM selisih Rp1 pembulatan) |
+| BN | 3 | 76+99+49 | **0** | 12, 5, 0 | ya, kecuali TM **−13.354.510** (dua baris Rock Phosphate belum dipetakan) |
+| JM | 2 | 51+100 | **0** | 12, 5 | ya, kecuali TM **−14.209.350** (sama) |
+
+- **`ERR-IMP-14` = 0.** Setiap baris mendapat usulan sub-kategori (108, 50, 49, 85 baris pada berkas KP; 98 dan
+  46 pada BN; 97 pada JM). Kekhawatiran 543 galat **tidak terjadi di produksi**: tidak ada pemetaan
+  sub-kategori manual yang tersisa.
+- **Total identik dengan lingkungan uji** pada setiap pusat biaya, jadi tabel §3A berlaku apa adanya di
+  produksi.
+- Temuan yang tersisa, semuanya peringatan: 36 × `FR-IMP-08` (penggantian rencana produksi, dikonfirmasi di
+  layar); 4 baris Dolomit `ERR-IMP-13` + 2 × `-10/-11/-12` (dua baris Rock Phosphate, dipetakan di layar);
+  dan **tiga baris `ERR-IMP-13` baru di berkas KP** — TBM II KP r77 (Borate, −Rp0,02), TM KP r59 dan r74
+  (Cucian Beras, +Rp0,02 masing-masing). Itu pembulatan desimal, bukan selisih nilai; tetap dikonfirmasi
+  manusia di layar karena `--konfirmasi` memang tidak menyentuh `ERR-IMP-13`.
+- **KP-Ternak tidak dapat dijalankan di produksi**: perintah menjawab "unit berjenis ternak; impor Excel hanya
+  untuk unit kebun". Produksi masih di `main` sesudah PR #19, sedangkan perubahan jalur ternak (`73bc242`)
+  ada di PR #21 yang **belum digabung**. Gabungkan #21 dan tunggu CD lebih dulu.
+
+**Jejak yang tertinggal di produksi** — dry run tetap mengunggah berkas dan membuat batch: **10 batch baru
+berstatus `divalidasi`** atas nama Toto (KP 5, BN 3, JM 2), sehingga `divalidasi` naik dari 5 ke 15. Tidak
+ada yang **disimpan**: `disimpan` tetap 11. Batch baru tampil di layar Impor Excel sebagai batch tertunda dan
+dapat langsung dipakai untuk pemetaan §4.3. Lima batch lama (berkas asli, masih memuat 12 baris bermasalah)
+belum dibatalkan; itu langkah 4.2. Berkas sementara di server (`/tmp/salinan_kerja`) sudah dihapus.
 
 ---
 
@@ -647,8 +676,8 @@ sekalian dengan X-04 (14–18 Des).
    `ERR-IMP-03` kini **nol** di semua unit. Unit menginput ulang lewat form; nilai yang dilepas Rp84,77 juta
    (KP 73,61 · BN 10,40 · JM 0,76 juta), 80% di antaranya batu padas.
 2. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
-3. **`ERR-IMP-14` — sub-kategori PDO** (§3A): 543 baris bergalat di lingkungan uji, **tidak mewakili produksi**.
-   Jumlah yang sungguh tersisa hanya terlihat pada dry run di produksi.
+3. ~~`ERR-IMP-14`~~ **Selesai 14 Des** — dry run produksi: 0 galat, semua baris terusulkan sendiri (§3A).
+4. **Gabungkan PR #21** agar jalur impor unit ternak ada di produksi.
 
 Tidak satu pun memerlukan perubahan kode. Penghalang yang sudah hilang: **jalur impor unit ternak**,
 **persetujuan tabel rekonsiliasi** (§3), **lingkungan uji** (pilihan A, §6A), **identitas baris Dolomit
@@ -658,7 +687,7 @@ Rp147.500** → Rock Phosphate (§6A temuan 2, pemetaannya di §4.3), **master s
 
 **Yang dapat berjalan sekarang.** KP-Ternak lengkap dan nol selisih. KP, BN, dan JM kini tidak lagi
 tertahan satuan: dengan salinan kerja (§3A), sisanya hanya pemetaan dua baris Rock Phosphate dan
-`ERR-IMP-14` di layar. Persetujuan **kedua** atas tabel rekonsiliasi revisi §3A masih diperlukan sebelum
+`ERR-IMP-14` (sudah nol di produksi). Persetujuan **kedua** atas tabel rekonsiliasi revisi §3A masih diperlukan sebelum
 `--simpan` di produksi.
 
 > **Permintaan pembetulan workbook tidak berlaku.** `Permintaan_Pembetulan_Workbook_RKAP_2027_2026-12-08.md`
