@@ -5,7 +5,7 @@
 | **Sprint** | 2 — Perbaikan Sprint 1, impor data awal, dan input anggaran lewat form |
 | **Status** | **FINAL** — disusun arsitek bersama pemilik produk, 7 Des 2026; siap dikerjakan Claude Code |
 | **Periode** | **Senin 7 Desember – Jumat 18 Desember 2026** (10 hari kerja) — dimulai hari ini atas keputusan pemilik produk |
-| **Acuan** | Mockup v0.1 (acuan utama, K-40) · PRD v1.0 · SRS RKAP v1.0 · keputusan K-40 s.d. K-43 · `handover/Handover_RKAP_Sprint1_2026-12-05.md` |
+| **Acuan** | Mockup v0.1 (acuan utama, K-40) · PRD v1.0 · SRS RKAP v1.0 · keputusan K-40 s.d. K-44 · `handover/Handover_RKAP_Sprint1_2026-12-05.md` |
 | **Kode yang diperiksa** | `main` @ `b3df6e1` (7 Des 2026) |
 | **Pelaksana** | Claude Code di repo `barumun-rkap` (coding aplikasi hanya oleh Claude Code, K-40) |
 | **Prasyarat** | PR dokumen **#15** (K-40) dan **#16** (K-41–K-43, mockup, backlog ini) di-merge **hari pertama sprint** sebelum Claude Code mulai |
@@ -40,6 +40,7 @@
 | S2-20 | Selisih nilai impor vs Excel (TBM II KP 217,3 jt vs 117,1 jt; Bibitan KP 50,5 jt vs 130,9 jt) + impor tertahan | E | 5 | **Wajib · P1** | Bug — investigasi `rkap:impor-data-sumber` |
 | S2-11 | Isi `pos_anggaran_default` kegiatan Pemeliharaan TM | G | 2 | **Wajib · P1** | SRS-09a — prasyarat S2-23 |
 | S2-23 | **Impor ulang data awal RKAP 2027** semua unit + rekonsiliasi Excel | F | 5 | **Wajib · P1** | Bergantung S2-20, S2-11, S2-24 |
+| S2-25 | **Impor data awal Sosa** (Produksi, TM, TBM I) + rekonsiliasi | F | 3 | Wajib · P1 | K-44 — bergantung X-05, X-06 |
 | S2-24 | Gaji & Biaya Umum untuk **KP-Ternak** (pusat biaya `GSK`/`BUM`, pos T) | F | 3 | Wajib | K-41 — mockup, PRD, SRS siap |
 | S2-01 | Kolom *Kelengkapan* di dasbor selalu "—" | E | 2 | Wajib | Bug — FR-RKP-01 |
 | S2-02 | Pendapatan, laba & COP tampil Rp 0 padahal harga TBS belum ditetapkan | E | 3 | Wajib | Bug — FR-RKP-01, BR-PND-01 |
@@ -63,8 +64,10 @@
 | X-01 | **Eksternal** — PDO `ditransfer` | — | — | Prasyarat live | tim `barumun-pdo` / `mcp-pdo` |
 | X-02 | **Eksternal** — Panen PNN-T-04 (potongan sortasi) | — | — | Prasyarat live | tim Panen / `mcp-panen` |
 | X-03 | **Eksternal** — Panen: harga transaksi PKS/RAM 2026 kosong (Rp 0) di beberapa bulan | — | — | Data | tim Aplikasi Panen |
+| X-05 | **Eksternal** — master blok Sosa di Aplikasi Panen diperbarui setelah tanam ulang (TM 64,51 ha + blok TBM 2026) | — | — | Prasyarat S2-25 | tim Aplikasi Panen |
+| X-06 | **Eksternal** — berkas RKAP Sosa revisi sesuai hasil pemeriksaan 14 Des | — | — | Prasyarat S2-25 | **Diterima 14 Des** (`DOCS/data/`); 11 temuan non-penghambat masih terbuka |
 | X-04 | **Eksternal** — templat Gaji & Biaya Umum yang sudah diisi dari KP, KP-Ternak, BN, JM, SS | — | — | Data | unit kebun — **minggu depan (14–18 Des)** |
-| | **Total Wajib** | | **51** | | + 13 poin Sebaiknya/Bergantung |
+| | **Total Wajib** | | **54** | | + 13 poin Sebaiknya/Bergantung |
 
 P1 = dikerjakan lebih dulu; tanpa P1, data awal RKAP 2027 tidak dapat dipakai menyusun anggaran.
 
@@ -358,6 +361,32 @@ Kriteria penerimaan:
 4. Impor templat Biaya Umum (`biaya_umum`) diterima untuk KP-Ternak.
 5. Uji: SRS-09 ternak + GSK/BUM, SRS-09a pos T, API biaya umum untuk unit ternak, Vitest pilihan unit.
 
+### S2-25 · Impor data awal Sosa — 3 poin · prioritas 1
+**Konteks:** berkas RKAP Sosa 2027 (Produksi, TM berisi Pemeliharaan TM/Panen/Angkutan, TBM I) diterima 14 Des 2026 dan
+diperiksa arsitek. Parser membaca ketiganya tanpa temuan tingkat berkas (57 baris TM, 22 Panen, 55 Angkutan, 54 TBM I,
+produksi 2023–2027), tetapi belum bisa di-seed. Acuan: **K-44**, dokumen *Hasil Pemeriksaan RKAP Kebun Sosa 2027*.
+Bergantung pada **X-05** (master blok Sosa di Aplikasi Panen) dan **X-06** (berkas revisi dari Manajer Kebun).
+
+Temuan yang harus beres sebelum impor:
+- **H1** — judul blok 2027 di lembar Produksi tertulis "DATA REALISASI …", sehingga `rencana_excel` = false dan 12 baris
+  rencana 2027 ditolak ERR-IMP-01. Diperbaiki di berkas (X-06).
+- **H2** — master blok Sosa di Aplikasi Panen masih 6 blok TM (I A–I F, 97,94 ha); Excel 5 blok TM (1A–1E, 64,51 ha)
+  + blok TBM 2026 30 ha (X-05).
+- **H3** — berkas Sosa belum ada di `ImporDataSumber::PETA`.
+- Kesalahan rumus dan biaya salah tempat (R1–R6, S1–S2) diperbaiki di berkas; kacangan dipindah ke TBM I unit SS (K-44).
+
+Kriteria penerimaan:
+1. Tambah ketiga berkas Sosa revisi ke `ImporDataSumber::PETA` dengan unit `SS` (TBM I → pusat biaya `TBM1` unit SS):
+   `RKAP Produksi Sosa Tahun  2027.xlsx`, `RKAP TM Sosa Tahun  2027.xlsx`, `RKAP TBM I  Sosa Tahun  2027.xlsx`
+   di `DOCS/data/` (revisi 14 Des 2026; X-06 diterima sebagian — 11 temuan non-penghambat masih terbuka).
+2. Catat pasangan kode blok Excel ↔ Aplikasi Panen di `database/data/alias_blok_areal.json` bila kodenya berbeda
+   setelah X-05.
+3. Dry run tanpa `--simpan` di staging; tabel rekonsiliasi Total Excel vs Total hitung per pusat biaya (TM, PNN, ANG,
+   TBM1) dan rencana produksi 2027 (1.262.267 kg) dilampirkan di handover; selisih dijelaskan.
+4. ERR-IMP-10 (bahan baru: Pastop, Decis, Metsulindo, NPK 15-15-6-4, Batu sungai, Sertu, Minyak gemuk, dll.)
+   diselesaikan Manajer Keuangan di layar; `--konfirmasi` tidak dipakai untuk selisih nilai/tarif.
+5. Tidak ada anggaran 2027 untuk SS-RPL (K-44). Impor ke produksi setelah rekonsiliasi disetujui pemilik produk.
+
 ### S2-21 · Status impor per berkas/pusat biaya per unit — 3 poin
 Saat ini pengguna tidak tahu bagian mana yang belum diimpor (KP: TM, Panen, Angkutan, TBM III kosong tanpa
 tanda apa pun). Kriteria penerimaan:
@@ -406,7 +435,7 @@ Biaya Umum terisi diterima **minggu depan** (bagian Gaji & Biaya Umum S2-23 dike
 ## Urutan kerja untuk Claude Code
 
 1. **Increment 1 — tampilan dasar (P1):** S2-14, lalu S2-03, S2-16.
-2. **Increment 2 — impor data awal (P1):** S2-20 (investigasi → perbaikan), S2-11, S2-24, lalu S2-23 di staging (bagian Gaji & Biaya Umum menunggu X-04, minggu ke-2).
+2. **Increment 2 — impor data awal (P1):** S2-20 (investigasi → perbaikan), S2-11, S2-24, lalu S2-23 di staging (bagian Gaji & Biaya Umum menunggu X-04, minggu ke-2). S2-25 (Sosa) setelah X-05 dan X-06 diterima.
 3. **Increment 3 — dasbor & asumsi:** S2-01, S2-02, S2-15, S2-17, S2-18, S2-10.
 4. **Increment 4 — input lewat form:** S2-07, S2-06, S2-09, S2-21.
 5. **Cadangan:** S2-05 (temuan UAT), lalu S2-04, S2-08, S2-22 bila kapasitas tersisa.

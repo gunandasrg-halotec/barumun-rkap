@@ -66,6 +66,10 @@ final class ImporDataSumber extends Command
         'RKAP TBM III  KP Tahun  2027 (1).xlsx' => 'KP',
         'RKAP BIBITAN KP Tahun  2027 (2).xlsx' => 'KP',
         'RKAP ternak KP Tahun  2027 (1).xlsx' => 'KP-TERNAK',
+        // K-44: TBM I Sosa (tanam 2026, termasuk kacangan) dianggarkan di unit SS, bukan SS-RPL.
+        'RKAP Produksi Sosa Tahun  2027.xlsx' => 'SS',
+        'RKAP TM Sosa Tahun  2027.xlsx' => 'SS',
+        'RKAP TBM I  Sosa Tahun  2027.xlsx' => 'SS',
     ];
 
     /**
