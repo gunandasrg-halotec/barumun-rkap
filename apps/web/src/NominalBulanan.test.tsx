@@ -56,3 +56,14 @@ it('FR-RKP-15: beban bunga HO menampilkan kolom sub-kategori PDO', async () => {
   expect(screen.getAllByText('Sub-kategori PDO').length).toBeGreaterThan(0)
   expect(screen.getByText('BUNGA BANK')).toBeTruthy()
 })
+
+// Tanpa hak ubah, panel menjelaskan alasannya alih-alih hanya "Belum ada item".
+it('FR-RKP-15: peran selain Manajer Keuangan diberi tahu siapa yang mengisi', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ success: true, data: { ...grid, item: [], total: 0 } })))
+  render(<PanelNominalBulanan {...konteks} peran="ADMIN" pusat="PDL" />)
+  expect(await screen.findByText('Item pendapatan ini ditambah dan diisi oleh Manajer Keuangan.')).toBeTruthy()
+  expect(screen.queryByRole('button', { name: '＋ Tambah item' })).toBeNull()
+  cleanup()
+  render(<PanelNominalBulanan {...konteks} bolehUbah={false} pusat="PDL" />)
+  expect(await screen.findByText(/tidak berstatus draf atau dikembalikan/)).toBeTruthy()
+})
