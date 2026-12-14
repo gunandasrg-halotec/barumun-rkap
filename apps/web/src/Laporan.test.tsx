@@ -64,6 +64,24 @@ it('API-60/64, FR-LAP-01: enam kartu OPEX/CAPEX berurutan dan filter konsolidasi
   expect(request.mock.calls.some(([url]) => url.endsWith('tingkat=kategori'))).toBe(true)
 })
 
+// S2-04, BR-STR-01 (K-40): keterangan kartu OPEX menyebut komponennya seperti mockup #/dasbor,
+// bukan hanya daftar kode unit.
+it('S2-04 BR-STR-01: keterangan kartu OPEX menyebut komponen A1–A6, ternak, dan HO beserta unit penyumbang', async () => {
+  const request = vi.fn(async (path: string) => path.includes('/laporan/dasbor')
+    ? sukses({ versi, unit: [
+      { id: 'kp-id', unit_kode: 'KP', nama: 'Kota Pinang', kebun_kode: 'KP', jenis: 'kebun', status_siap: 'siap', kg: 2500, biaya: 2000 },
+      { id: 'tr-id', unit_kode: 'KP-TERNAK', nama: 'Unit Usaha Ternak', kebun_kode: 'KP', jenis: 'ternak', status_siap: 'draf', kg: null, biaya: 500 },
+      { id: 'ho-id', unit_kode: 'HO', nama: 'Head Office', kebun_kode: 'HO', jenis: 'ho', status_siap: 'belum', kg: null, biaya: 0 },
+    ], total: { kg: 2500, pendapatan: 3000, biaya: 2500, opex: 2300, capex: 200, cop_kebun: 18, hpp_lapangan: 20, hpp: 20, ebitda: 700, belum_terpetakan: 0, profit_loss: 700 } })
+    : sukses({ versi, baris: [] }))
+  vi.stubGlobal('fetch', request)
+  render(<PanelDasbor {...konteks}/>)
+  const keterangan = await screen.findByText(/Biaya produksi kebun A1–A6 \+ ternak \(T\) \+ HO \(B1–B3\)/)
+  // Unit penyumbang tetap disebut; unit tanpa biaya (HO) tidak.
+  expect(keterangan.textContent).toContain('KP · KP-TERNAK')
+  expect(keterangan.textContent).not.toContain('HO ·')
+})
+
 it('FR-LAP-01: dasbor memakai status, produksi, dan komposisi biaya dari API', async () => {
   const request = vi.fn(async (path: string) => {
     if (path.includes('/laporan/dasbor')) return sukses({ versi, unit: [

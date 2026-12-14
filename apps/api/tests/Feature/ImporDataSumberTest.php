@@ -104,7 +104,11 @@ final class ImporDataSumberTest extends TestCase
         Storage::disk()->assertExists($batch->berkas_s3_key);
     }
 
-    public function test_srs09_melewati_unit_ternak_karena_impor_hanya_untuk_kebun(): void
+    /**
+     * S2-23, SRS-09 — berkas Ternak KP diimpor ke unit ternak, bukan dilewati. Lembar "Ternak"
+     * workbook 2027 memetakan ke pusat biaya TRN, yang memang dimiliki unit ternak (K-41).
+     */
+    public function test_s2_23_mengimpor_berkas_ternak_ke_unit_ternak(): void
     {
         $this->bukaRkap();
         $this->sesi('MANAJER_KEUANGAN');
@@ -115,10 +119,15 @@ final class ImporDataSumberTest extends TestCase
             '--dir' => base_path('../../DOCS/data'),
         ]);
 
-        // Tidak ada berkas yang tersisa setelah unit ternak dilewati.
-        self::assertSame(self::GAGAL, $kode);
-        self::assertStringContainsString('impor Excel hanya untuk unit kebun', $keluaran);
-        self::assertSame(0, DB::table('impor_batch')->count());
+        self::assertSame(self::SUKSES, $kode, $keluaran);
+        self::assertStringNotContainsString('Dilewati', $keluaran);
+        self::assertStringContainsString('RKAP ternak KP', $keluaran);
+        // Rekonsiliasi TRN dicetak dan cocok dengan Excel (S2-20): tidak ada selisih.
+        self::assertMatchesRegularExpression('/TRN\s+10 baris · Excel\s+257\.680\.000/', $keluaran);
+        $batch = DB::table('impor_batch')->first();
+        self::assertNotNull($batch, 'batch impor unit ternak harus tercatat');
+        self::assertSame('excel_kebun_2027', $batch->jenis_templat);
+        self::assertNotSame('disimpan', $batch->status);
     }
 
     public function test_frimp01_melewati_unit_yang_tidak_ada_di_versi(): void

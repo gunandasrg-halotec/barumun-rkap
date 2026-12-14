@@ -86,7 +86,9 @@ export function PanelDasbor(k: Konteks) {
           ['Pendapatan', tanpaHarga.length ? 'Belum dihitung' : rupiahRingkas(data.total.pendapatan),
             tanpaHarga.length ? `Harga TBS belum ditetapkan: ${tanpaHarga.join(', ')}`
               : berproduksi.map(u => `${u.unit_kode} ${angka(u.rp_kg, true)}/kg`).join(' · ')],
-          ['Biaya operasional (OPEX)', rupiahRingkas(data.total.opex), berbiaya.map(u => u.unit_kode).join(', ')],
+          // S2-04, BR-STR-01: keterangan menyebut komponen OPEX seperti mockup #/dasbor, lalu unit penyumbangnya.
+          ['Biaya operasional (OPEX)', rupiahRingkas(data.total.opex),
+            `Biaya produksi kebun A1–A6 + ternak (T) + HO (B1–B3)${berbiaya.length ? ` · ${berbiaya.map(u => u.unit_kode).join(' · ')}` : ''}`],
           ['COP kebun', data.total.cop_kebun == null ? angka(null) : `${angka(data.total.cop_kebun, true)}/kg`,
             data.total.hpp_lapangan == null ? 'A1–A6 ÷ kg TBS' : `A1–A6 ÷ kg TBS · HPP lapangan ${angka(data.total.hpp_lapangan, true)}/kg`],
           ['Laba (EBITDA)', tanpaHarga.length ? 'Belum dihitung'
