@@ -19,3 +19,14 @@ export const penghasilTbs = (kode: string) => jenisUnit(kode) === 'kebun'
 /** Kebun yang punya unit penghasil TBS aktif — dasar tampil/tidaknya harga TBS (ENT-14, K-37). */
 export const kebunPenghasilTbs = (kebun: { units: { code: string; is_active?: boolean }[] }) =>
   kebun.units.some(u => u.is_active !== false && penghasilTbs(u.code))
+
+/**
+ * K-44: unit PDO yang bukan unit RKAP. SS-RPL (tanam ulang Sosa) berakhir 31 Des 2026; TBM I Sosa
+ * dianggarkan di unit SS. Sama dengan `UnitRkap::BUKAN_UNIT_RKAP` di API.
+ */
+export const BUKAN_UNIT_RKAP = ['SS-RPL']
+export const dipakaiRkap = (kode: string) => !BUKAN_UNIT_RKAP.includes(kode.trim().toUpperCase())
+
+/** Peran PDO yang berkedudukan di HO dan berakses semua unit (sama dengan `Peran::punyaAksesSemuaUnit`). */
+export const PERAN_SEMUA_UNIT = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN',
+  'ADMIN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING']

@@ -44,6 +44,19 @@ final class ReferensiMcpTest extends TestCase
         self::assertSame(2, McpCallLog::count(), 'Cache segar tidak memanggil MCP ulang.');
     }
 
+    // K-44: SS-RPL (tanam ulang Sosa, berakhir 31 Des 2026) bukan unit RKAP.
+    public function test_k44_ss_rpl_tidak_ditawarkan_sebagai_unit_rkap(): void
+    {
+        config(['mcp.fake' => true]);
+        $hasil = $this->getJson('/api/v1/referensi/unit', $this->token('MANAJER_KEUANGAN', []))->assertOk();
+        $kode = array_column($hasil->json('data.unit'), 'code');
+        self::assertContains('SS', $kode);
+        self::assertNotContains('SS-RPL', array_map('strtoupper', $kode));
+        foreach ($hasil->json('data.kebun') as $kebun) {
+            self::assertNotContains('SS-RPL', array_map('strtoupper', array_column($kebun['units'], 'code')));
+        }
+    }
+
     public function test_api05_memfilter_subkategori_nonaktif_dan_job02_menyegarkan_cache(): void
     {
         config(['mcp.fake' => true]);
