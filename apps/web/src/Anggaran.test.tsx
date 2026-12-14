@@ -27,13 +27,13 @@ it('API-21: HO hanya OPEX/CAPEX dan Ternak tanpa produksi, ton/ha, dan COP', asy
   setup('rkap',{'GET /versi/v0/unit?tahun=2027':daftar})
   const kantor=(await screen.findByRole('link',{name:'HO'})).closest('tr')!
   // Kolom relevan HO: OPEX dan CAPEX saja (6 kolom lain kosong).
-  expect(within(kantor).getAllByText('—')).toHaveLength(6)
+  expect(within(kantor).getAllByText('—')).toHaveLength(7)
   expect(within(kantor).getByText(/Rp.*440/)).toBeTruthy()
   const unitTernak=screen.getByRole('link',{name:'KP-Ternak'}).closest('tr')!
   // Ternak: produksi, ton/ha, Rp/kg, dan COP kebun tidak relevan.
-  expect(within(unitTernak).getAllByText('—')).toHaveLength(4)
+  expect(within(unitTernak).getAllByText('—')).toHaveLength(5)
   expect(Array.from(document.querySelectorAll('thead th'), h => h.textContent)).toEqual(
-    ['Kebun / unit / proyek','Status','Kelengkapan','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'])
+    ['Kebun / unit / proyek','Status','Kelengkapan','Luas lahan (ha)','Ton/ha','Produksi (kg)','Harga TBS (Rp/kg)','Pendapatan','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'])
 })
 
 it('API-22: pohon membuka pusat biaya dan bulan server', async () => {

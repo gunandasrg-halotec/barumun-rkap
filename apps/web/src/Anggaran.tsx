@@ -46,8 +46,8 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
     <section className="kartu">
       <div className="bar-data"><h2>Daftar unit, proyek, dan versi</h2><span className="status-anggaran">{data.versi.status} · {data.versi.kode}</span></div>
       {editable && sesi.peran==='MANAJER_KEUANGAN' && <FormProyek versi={data.versi.id} unit={data.unit} token={sesi.token} kedaluwarsa={kedaluwarsa} muat={muat} tahun={tahun} />}
-      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Kelengkapan','Produksi (kg)','Ton/ha','Pendapatan','Rp/kg','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
-        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={12}>{kebun || 'Unit tanpa kebun'}</th></tr>
+      <div className="tabel-data"><table><thead><tr>{['Kebun / unit / proyek','Status','Kelengkapan','Luas lahan (ha)','Ton/ha','Produksi (kg)','Harga TBS (Rp/kg)','Pendapatan','OPEX','CAPEX','COP kebun (Rp/kg)','Laba','Aksi'].map(k => <th key={k}>{k}</th>)}</tr></thead><tbody>
+        {[...new Set(data.unit.map(u => u.kebun_kode))].map(kebun => <Fragment key={kebun}><tr className="grup-anggaran"><th colSpan={13}>{kebun || 'Unit tanpa kebun'}</th></tr>
           {data.unit.filter(u => u.kebun_kode === kebun).map(u => <tr key={u.id}><th><a href={`#/unit/${encodeURIComponent(u.unit_kode)}`}>{u.nama || u.unit_kode}</a></th><td>{u.status_siap}</td><td><Progres nilai={u.kelengkapan} label={`Kelengkapan ${u.unit_kode}`} /></td><NilaiUnit unit={u} />
             <td>{editable && u.jenis === 'kebun' && <a href={`#/impor/${encodeURIComponent(u.unit_kode)}`} aria-label={`Impor Excel ${u.unit_kode}`} className="tombol-data">Impor</a>}</td></tr>)}
         </Fragment>)}
@@ -69,14 +69,14 @@ export function PanelAnggaran({ sesi, tahun, rute, kodeUnit, versi = 'v0', muatV
 }
 
 // FR-RKP-01 (K-35): urutan kolom PRD; HO dan Ternak hanya kolom yang relevan (BR-HO-01, BR-TRK-01).
-const KOLOM_UNIT = ['kg','ton_ha','pendapatan','rp_kg','opex','capex','cop_kebun','laba'] as const
+const KOLOM_UNIT = ['luas_tm','ton_ha','kg','rp_kg','pendapatan','opex','capex','cop_kebun','laba'] as const
 const KOLOM_HO = ['opex','capex']
 const KOLOM_TERNAK = ['pendapatan','opex','capex','laba']
 
 function NilaiUnit({unit}: {unit:Unit}) {
   const relevan = unit.jenis === 'ho' ? KOLOM_HO : unit.jenis === 'ternak' ? KOLOM_TERNAK : null
   return <>{KOLOM_UNIT.map(k =>
-    <td key={k} className="angka-anggaran">{angka(relevan && !relevan.includes(k) ? null : unit[k], !['kg','ton_ha'].includes(k))}</td>)}</>
+    <td key={k} className="angka-anggaran">{angka(relevan && !relevan.includes(k) ? null : unit[k], !['luas_tm','kg','ton_ha'].includes(k))}</td>)}</>
 }
 
 type Ringkas = { id: string; total: Angka; bulan: Angka[] }
