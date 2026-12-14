@@ -22,8 +22,9 @@ type Bahan = { id: string; kode: string; nama: string }
 type Sub = { id: string; name: string; is_active?: boolean; category?: { name: string } }
 type Konfirmasi = { temuan_ids?: string[]; pemetaan?: { impor_baris_id: string; bahan_id?: string; subkategori_ref?: string }[] }
 
+// K-22: blok, luas, dan pokok milik Aplikasi Panen; fase dan luas non-tanaman diisi di layar Areal & Kalender.
+// Impor areal hanya menghasilkan baris referensi (PengolahanImpor), jadi tidak ditawarkan di layar ini.
 const templat = [
-  ['areal', 'Areal Statemen', 'Blok dan fase; luas non-tanaman'],
   ['produksi', 'Produksi', 'Histori bulanan, target kg/ha, BJR, sebaran'],
   ['tm', 'Pemeliharaan TM', 'Gaji, pemeliharaan tanaman, pemupukan, jangkos, tunas'],
   ['tbm', 'Pemeliharaan TBM', 'Per fase TBM I/II/III'],

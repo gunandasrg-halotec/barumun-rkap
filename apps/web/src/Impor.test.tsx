@@ -52,9 +52,9 @@ it('FR-IMP-01, K-12, K-41: impor per bagian; jenis yang tidak dapat dipilih meny
   const user = userEvent.setup()
   const pilih = await screen.findByLabelText('Jenis templat') as HTMLSelectElement
   const opsi = (nama: RegExp) => within(pilih).getByRole('option', { name: nama }) as HTMLOptionElement
-  expect(pilih.value).toBe('areal')
-  expect(within(pilih).queryByRole('option', { name: /Excel/ })).toBeNull()
-  expect(screen.getByText('Blok dan fase; luas non-tanaman')).toBeTruthy()
+  expect(pilih.value).toBe('produksi')
+  expect(within(pilih).queryByRole('option', { name: /Excel|Areal/ })).toBeNull()
+  expect(screen.getByText('Histori bulanan, target kg/ha, BJR, sebaran')).toBeTruthy()
   expect(opsi(/^Head Office — templat menyusul \(K-12\)$/).disabled).toBe(true)
   expect(opsi(/^Traksi & kendaraan — templat menyusul/).disabled).toBe(true)
   expect(opsi(/^Gaji & Biaya Umum — khusus Manajer Keuangan$/).disabled).toBe(true)
@@ -97,7 +97,7 @@ it('API-41..44, JOB-01: multipart, pratinjau, koreksi, konfirmasi dan simpan', a
   expect(screen.getByText('Urea')).toBeTruthy()
   const unggah = panggilan.mock.calls.find(([, init]) => init.method === 'POST')![1]
   expect(unggah.body).toBeInstanceOf(FormData)
-  expect((unggah.body as FormData).get('jenis_templat')).toBe('areal')
+  expect((unggah.body as FormData).get('jenis_templat')).toBe('produksi')
   expect((unggah.body as FormData).get('berkas')).toBeInstanceOf(File)
   expect(new Headers(unggah.headers).has('Content-Type')).toBe(false)
   const simpan = screen.getByRole('button', { name: 'Simpan ke RKAP KP' }) as HTMLButtonElement

@@ -12,6 +12,10 @@ dropdown jenis templat, jadi aplikasi menambahkannya tanpa acuan (K-40).
   "Excel kebun 2027 (format lama)" dihapus dari dropdown, supaya proses impor singkat dan kesalahan
   cukup diperbaiki di bagian yang salah. API tetap menerima `excel_kebun_2027` untuk perintah migrasi
   `rkap:impor-data-sumber` (S2-23); FR-IMP-02 kini hanya berlaku lewat jalur itu.
+- **Areal Statemen tidak lagi ditawarkan** di dropdown impor maupun tab Templat (K-22): blok, luas, dan
+  pokok milik Aplikasi Panen, fase dan luas non-tanaman diisi di layar Areal & Kalender. Impor areal hanya
+  menghasilkan baris referensi tanpa mengubah `areal_statemen`. Selama isu X-06 terbuka, pengisian 2027
+  tetap lewat `rkap:isi-areal`.
 - Opsi yang tidak dapat dipilih menyebut alasannya di labelnya:
   *templat menyusul (K-12)* untuk Traksi, Investasi & tanam ulang, Head Office;
   *khusus Manajer Keuangan* untuk Gaji & Biaya Umum; *tidak berlaku untuk unit ternak* untuk templat teknis kebun.
