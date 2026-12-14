@@ -243,7 +243,10 @@ final class OtentikasiTest extends TestCase
         $id = $this->getJson('/api/v1/pengguna-rkap', $admin)->assertOk()->assertJsonCount(1, 'data')->json('data.0.id');
         $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'peran_rkap', 'aksi' => 'buat']);
 
+        // Guard Sanctum menyimpan pengguna antar-request dalam satu uji; lupakan sebelum ganti token.
+        $this->app['auth']->forgetGuards();
         $this->getJson('/api/v1/pengguna-rkap', $this->tokenSesi('MANAJER_KEUANGAN', 'mk@rkap.test'))->assertForbidden();
+        $this->app['auth']->forgetGuards();
         $this->deleteJson('/api/v1/pengguna-rkap/'.$id, [], $admin)->assertOk();
         $this->assertDatabaseCount('peran_rkap', 0);
     }
