@@ -208,15 +208,40 @@ sub-kategori 28, referensi PDO aktif 78**.
   dan **tiga baris `ERR-IMP-13` baru di berkas KP** — TBM II KP r77 (Borate, −Rp0,02), TM KP r59 dan r74
   (Cucian Beras, +Rp0,02 masing-masing). Itu pembulatan desimal, bukan selisih nilai; tetap dikonfirmasi
   manusia di layar karena `--konfirmasi` memang tidak menyentuh `ERR-IMP-13`.
-- **KP-Ternak tidak dapat dijalankan di produksi**: perintah menjawab "unit berjenis ternak; impor Excel hanya
-  untuk unit kebun". Produksi masih di `main` sesudah PR #19, sedangkan perubahan jalur ternak (`73bc242`)
-  ada di PR #21 yang **belum digabung**. Gabungkan #21 dan tunggu CD lebih dulu.
+- **KP-Ternak — dijalankan sesudah PR #21 digabung (14 Des), dan ternyata belum bersih.** Sebelum #21,
+  produksi menolak unit ternak ("impor Excel hanya untuk unit kebun"). Sesudahnya jalurnya aktif dan
+  angkanya benar (10 baris, Excel = hitung = **Rp257.680.000**, selisih 0), **tetapi seluruh 10 baris
+  bergalat `ERR-IMP-14`**: tidak satu pun uraian ternak tercakup aturan sub-kategori
+  (`peta_subkategori_pdo.json` belum punya pusat biaya TRN). Penyimpanan baru bisa setelah Manajer Keuangan
+  memilih sub-kategori PDO untuk tiap baris di layar — lihat daftarnya di bawah.
 
 **Jejak yang tertinggal di produksi** — dry run tetap mengunggah berkas dan membuat batch: **10 batch baru
 berstatus `divalidasi`** atas nama Toto (KP 5, BN 3, JM 2), sehingga `divalidasi` naik dari 5 ke 15. Tidak
 ada yang **disimpan**: `disimpan` tetap 11. Batch baru tampil di layar Impor Excel sebagai batch tertunda dan
 dapat langsung dipakai untuk pemetaan §4.3. Lima batch lama (berkas asli, masih memuat 12 baris bermasalah)
 belum dibatalkan; itu langkah 4.2. Berkas sementara di server (`/tmp/salinan_kerja`) sudah dihapus.
+
+#### Daftar sub-kategori yang harus dipilih manusia — KP-Ternak (`ERR-IMP-14`)
+
+Disiapkan sesuai aturan "pemetaan sub-kategori diselesaikan manusia di layar Impor Excel — siapkan
+daftarnya, jangan putuskan sendiri". Ke-10 baris ini **belum diputuskan siapa pun**:
+
+| Baris | Uraian | Rp | Kelompok Excel |
+| ---: | :--- | ---: | :--- |
+| r8 | Upah Anak Kandang | 50.400.000 | Gaji |
+| r9 | Upah Petugas Balai Peternakan | 120.000.000 | Gaji |
+| r10 | THR Anak Kandang | 4.200.000 | Gaji |
+| r11 | THR Petugas Balai Peternakan | 5.000.000 | Gaji |
+| r14 | Suntik/Vaksin Ternak | 32.800.000 | Pemeliharaan Ternak 82 Ekor |
+| r15 | Garam (Bal) | 3.000.000 | Pemeliharaan Ternak 82 Ekor |
+| r16 | Molase/ Tetes Tebu (Ltr) | 21.600.000 | Pemeliharaan Ternak 82 Ekor |
+| r17 | Solid | 4.680.000 | Pemeliharaan Ternak 82 Ekor |
+| r21 | Buat Kandang Karantina | 15.000.000 | Lain - Lain |
+| r22 | Piket Lebaran Jaga Ternak | 1.000.000 | Lain - Lain |
+| | **Jumlah** | **257.680.000** | |
+
+Jalan pintas yang **tidak** diambil: menambahkan aturan TRN ke `peta_subkategori_pdo.json`. Itu memutuskan
+sub-kategori atas nama pemilik produk dan akan berlaku untuk semua impor ternak berikutnya.
 
 ---
 
@@ -677,7 +702,8 @@ sekalian dengan X-04 (14–18 Des).
    (KP 73,61 · BN 10,40 · JM 0,76 juta), 80% di antaranya batu padas.
 2. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
 3. ~~`ERR-IMP-14`~~ **Selesai 14 Des** — dry run produksi: 0 galat, semua baris terusulkan sendiri (§3A).
-4. **Gabungkan PR #21** agar jalur impor unit ternak ada di produksi.
+4. ~~Gabungkan PR #21~~ **Selesai 14 Des** (`a3645c2`); jalur ternak aktif di produksi. KP-Ternak masih punya 10
+   baris `ERR-IMP-14` yang dipilih manusia di layar (§3A).
 
 Tidak satu pun memerlukan perubahan kode. Penghalang yang sudah hilang: **jalur impor unit ternak**,
 **persetujuan tabel rekonsiliasi** (§3), **lingkungan uji** (pilihan A, §6A), **identitas baris Dolomit
@@ -685,7 +711,8 @@ Rp147.500** → Rock Phosphate (§6A temuan 2, pemetaannya di §4.3), **master s
 **master kegiatan** (0 → 34 baris di produksi, §6A temuan 3), dan **12 baris bersatuan bermasalah**
 (dikeluarkan dari impor, §3A).
 
-**Yang dapat berjalan sekarang.** KP-Ternak lengkap dan nol selisih. KP, BN, dan JM kini tidak lagi
+**Yang dapat berjalan sekarang.** KP-Ternak angkanya benar (nol selisih) tetapi masih memerlukan 10 pilihan
+sub-kategori di layar. KP, BN, dan JM kini tidak lagi
 tertahan satuan: dengan salinan kerja (§3A), sisanya hanya pemetaan dua baris Rock Phosphate dan
 `ERR-IMP-14` (sudah nol di produksi). Persetujuan **kedua** atas tabel rekonsiliasi revisi §3A masih diperlukan sebelum
 `--simpan` di produksi.
