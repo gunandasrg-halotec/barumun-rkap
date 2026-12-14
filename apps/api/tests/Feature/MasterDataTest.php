@@ -216,6 +216,10 @@ final class MasterDataTest extends TestCase
         // Unit penghasil TBS yang sudah tidak aktif tidak membuat kebunnya ikut terhitung.
         self::assertFalse(UnitRkap::kebunPenghasilTbs([
             ['code' => 'SS', 'is_active' => false], ['code' => 'SS-RPL', 'is_active' => true]]));
+        // K-44: SS-RPL bukan unit RKAP; unit lain tetap dipakai.
+        self::assertFalse(UnitRkap::dipakaiRkap('ss-rpl'));
+        self::assertTrue(UnitRkap::dipakaiRkap('SS'));
+        self::assertTrue(UnitRkap::dipakaiRkap('RPL-27'));
     }
 
     public function test_pengaturan_ent33_dibatasi_dan_diaudit(): void

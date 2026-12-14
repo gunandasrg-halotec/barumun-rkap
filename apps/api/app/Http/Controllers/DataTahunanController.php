@@ -36,7 +36,7 @@ final class DataTahunanController
         [$kebun, $basi] = $this->kebun($request, $input['kebun']);
         $tarif = [];
         if (isset($input['unit'])) {
-            $unit = collect($kebun['units'])->first(fn (array $row): bool => $row['is_active'] && strtolower($row['id']) === strtolower($input['unit']));
+            $unit = collect($kebun['units'])->first(fn (array $row): bool => $row['is_active'] && UnitRkap::dipakaiRkap($row['code']) && strtolower($row['id']) === strtolower($input['unit']));
             if (! $unit || ! AksesRkap::boleh($request->user(), 'baca', strtolower($unit['id']))) {
                 $this->tolakUnit();
             }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, GalatApi, type Profil, type Sesi, type StatusIntegrasi } from './api'
+import { dipakaiRkap, PERAN_SEMUA_UNIT } from './unit'
 
 // SRS-04, API-01: formulir tidak menyimpan kredensial.
 export function FormMasuk({ masuk, pesan }: { masuk: (sesi: Sesi) => void; pesan: string }) {
@@ -90,13 +91,33 @@ export function PanelIntegrasi({ sesi, kedaluwarsa }: { sesi: Sesi; kedaluwarsa:
 }
 
 // API-03, SRS-06/07: peran dan unit ditampilkan dari server, bukan pilihan pengguna.
-export function RingkasanProfil({ profil }: { profil: Profil }) {
+// Profil membawa UUID unit PDO; yang ditampilkan adalah kode unitnya, bukan UUID. Peran HO
+// berakses semua unit cukup ditulis "semua unit". Unit yang bukan unit RKAP (K-44) tidak tampil.
+export function RingkasanProfil({ profil }: { profil: Profil & { token?: string } }) {
   const namaPeran = profil.peran.toLocaleLowerCase('id-ID').replaceAll('_', ' ')
+  const semuaUnit = PERAN_SEMUA_UNIT.includes(profil.peran)
+  const [kode, aturKode] = useState<string[] | null>(null)
+  const perluKode = !semuaUnit && profil.unit.length > 0 && Boolean(profil.token)
+
+  useEffect(() => {
+    if (!perluKode || !profil.token) return
+    const kontrol = new AbortController()
+    api<{ unit: { id: string; code: string }[] }>('/referensi/unit', { token: profil.token, signal: kontrol.signal })
+      .then(hasil => {
+        if (kontrol.signal.aborted) return
+        const cakupan = new Set(profil.unit.map(u => u.toLowerCase()))
+        aturKode(hasil.unit.filter(u => cakupan.has(u.id.toLowerCase()) && dipakaiRkap(u.code)).map(u => u.code))
+      })
+      .catch(() => { if (!kontrol.signal.aborted) aturKode([]) })
+    return () => kontrol.abort()
+  }, [perluKode, profil.token, profil.unit])
+
+  const teksUnit = semuaUnit ? 'semua unit' : kode && kode.length > 0 ? kode.join(', ') : null
   return (
     <>
       <strong>{profil.pengguna.nama}</strong>
       <div className="nama-peran">{namaPeran}</div>
-      {profil.unit.length > 0 && <div className="cakupan-unit">Unit: {profil.unit.join(', ')}</div>}
+      {teksUnit && <div className="cakupan-unit">Unit: {teksUnit}</div>}
     </>
   )
 }

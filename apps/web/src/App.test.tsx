@@ -11,11 +11,16 @@ afterEach(() => {
 })
 
 function buatApi(peran = 'MANAJER_KEBUN', statusHttp = 200) {
-  const profil = { pengguna: { id: 'u1', nama: 'Pengguna Uji', email: 'uji@example.test' }, peran, unit: ['KP'] }
+  const profil = { pengguna: { id: 'u1', nama: 'Pengguna Uji', email: 'uji@example.test' }, peran,
+    unit: ['UNIT-KP', 'UNIT-SSR'] }
   const request = vi.fn(async (jalur: string) => {
     if (jalur === '/api/v1/auth/login') return Response.json({ success: true, data: { ...profil, token: 'token-uji' } })
     if (jalur === '/api/v1/tahun') return Response.json({ success: true, data: [{ tahun: 2031, status: 'dibuka' }, { tahun: 2030, status: 'ditutup' }] })
     if (jalur === '/api/v1/me') return Response.json({ success: true, data: profil })
+    if (jalur === '/api/v1/referensi/unit') return Response.json({ success: true, data: { kebun: [], unit: [
+      { id: 'unit-kp', code: 'KP', name: 'Kota Pinang', is_active: true },
+      { id: 'unit-ssr', code: 'SS-RPL', name: 'Sosa - Replanting', is_active: true },
+    ] } })
     if (jalur === '/api/v1/auth/logout') return Response.json({ success: true, data: null })
     if (jalur === '/api/v1/integrasi/status' && statusHttp === 200) {
       return Response.json({ success: true, data: [{ server: 'barumun-pdo', terakhir_sukses_pada: null, galat_terakhir: 'Koneksi gagal' }] })
@@ -28,6 +33,15 @@ function buatApi(peran = 'MANAJER_KEBUN', statusHttp = 200) {
   vi.stubGlobal('fetch', request)
   return request
 }
+
+// API-03, K-44: peran terikat unit melihat kode unit, bukan UUID, dan SS-RPL tidak tampil.
+it('API-03: profil menampilkan kode unit, bukan UUID PDO', async () => {
+  buatApi('ASISTEN_KEBUN')
+  render(<App />)
+  await masuk()
+  expect(await screen.findByText('Unit: KP')).toBeTruthy()
+  expect(screen.queryByText(/SS-RPL|UNIT-KP/i)).toBeNull()
+})
 
 async function masuk() {
   const pengguna = userEvent.setup()
@@ -44,7 +58,9 @@ it('API-01/02/03: formulir masuk memuat profil bearer dan Keluar mencabut sesi',
   expect(screen.queryByRole('navigation')).toBeNull()
   const pengguna = await masuk()
   expect(screen.getByText('Pengguna Uji')).toBeTruthy()
-  expect(screen.getByText('Unit: KP')).toBeTruthy()
+  // Manajer Kebun berakses semua unit: tidak ada daftar UUID di bawah nama.
+  expect(screen.getByText('Unit: semua unit')).toBeTruthy()
+  expect(screen.queryByText(/UNIT-KP/i)).toBeNull()
   expect(request).toHaveBeenCalledWith('/api/v1/auth/login', expect.objectContaining({
     method: 'POST', body: JSON.stringify({ email: 'uji@example.test', password: 'kata-sandi-uji' }),
   }))

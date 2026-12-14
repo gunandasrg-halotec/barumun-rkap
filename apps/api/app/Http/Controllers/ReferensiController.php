@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\UnitRkap;
 use App\Http\ApiResponse;
 use App\Integrasi\GalatMcp;
 use App\Integrasi\McpClient;
@@ -28,8 +29,12 @@ final class ReferensiController
         }
 
         $pengguna = $request->user();
-        $units = $unit['data'];
-        $estates = $kebun['data'];
+        // K-44: unit PDO yang bukan unit RKAP (SS-RPL) tidak ditawarkan di mana pun.
+        $rkap = fn (array $row): bool => UnitRkap::dipakaiRkap($row['code']);
+        $units = array_values(array_filter($unit['data'], $rkap));
+        $estates = array_values(array_filter(array_map(fn (array $estate): array => [
+            ...$estate, 'units' => array_values(array_filter($estate['units'], $rkap)),
+        ], $kebun['data']), fn (array $estate): bool => $estate['units'] !== []));
         if (! $pengguna->punyaAksesSemuaUnit()) {
             $boleh = fn (array $row): bool => in_array($row['id'], $pengguna->unit_refs, true);
             $units = array_values(array_filter($units, $boleh));

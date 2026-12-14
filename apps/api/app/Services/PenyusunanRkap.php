@@ -77,7 +77,8 @@ final class PenyusunanRkap
                     // Kode unit PDO dicocokkan tanpa memandang huruf besar/kecil: PDO menulis
                     // `KP-TERNAK` dan `SS-RPL`, sedangkan dokumen menulis `KP-Ternak`.
                     $kode = strtoupper($unit['code']);
-                    if (! $unit['is_active'] || str_ends_with($kode, '-RPL')) {
+                    // K-44: SS-RPL bukan unit RKAP; proyek tanam ulang dibuat di RKAP sendiri.
+                    if (! $unit['is_active'] || str_ends_with($kode, '-RPL') || ! UnitRkap::dipakaiRkap($kode)) {
                         continue;
                     }
                     // BR-TRK-01, K-36: unit PDO `KP-Ternak` adalah unit usaha ternak tersendiri.

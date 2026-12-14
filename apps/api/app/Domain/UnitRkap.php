@@ -11,6 +11,19 @@ namespace App\Domain;
  */
 final class UnitRkap
 {
+    /**
+     * K-44: unit PDO yang bukan unit RKAP. SS-RPL adalah proyek tanam ulang Sosa yang berakhir
+     * 31 Des 2026; TBM I Sosa dianggarkan di unit SS. Unit ini tetap ada di PDO, tetapi tidak
+     * ditawarkan di daftar unit, profil, atau pembuatan versi RKAP.
+     */
+    public const BUKAN_UNIT_RKAP = ['SS-RPL'];
+
+    /** K-44: apakah unit PDO ini dipakai di RKAP. */
+    public static function dipakaiRkap(string $kode): bool
+    {
+        return ! in_array(strtoupper(trim($kode)), self::BUKAN_UNIT_RKAP, true);
+    }
+
     /** @return 'ho'|'ternak'|'proyek'|'kebun' */
     public static function jenis(string $kode): string
     {
