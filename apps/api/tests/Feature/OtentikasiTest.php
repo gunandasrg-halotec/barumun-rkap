@@ -274,7 +274,7 @@ final class OtentikasiTest extends TestCase
         $sesi = PenggunaSesi::create(['pdo_user_id' => (string) Str::uuid(), 'nama' => $peran, 'email' => $email,
             'peran' => $peran, 'unit_refs' => [], 'diperbarui_pada' => now()]);
 
-        return ['Authorization' => 'Bearer '.$sesi->createToken('RKAP PDO')->plainTextToken];
+        return ['Authorization' => 'Bearer '.$sesi->createToken('RKAP PDO', expiresAt: now()->addHours(8))->plainTextToken];
     }
 
     private function masuk(): TestResponse
