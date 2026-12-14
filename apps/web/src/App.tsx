@@ -8,7 +8,7 @@ import { PanelArusKas } from './ArusKas'
 import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
 import { Galat, useDataAnggaran } from './anggaranBersama'
 import { PemetaanMekari } from './PemetaanMekari'
-import { PemetaanSubkategori } from './PemetaanSubkategori'
+import { PanelPemetaan, PERAN_PEMETAAN } from './PemetaanDraf'
 import { PanelPenggunaRkap } from './PenggunaRkap'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
@@ -132,9 +132,12 @@ export function App() {
   if (!sesi) return <FormMasuk masuk={aturSesi} pesan={pesanMasuk} />
   const labelSide = sembunyiSide ? 'Tampilkan menu' : 'Sembunyikan menu'
 
+  // Pemetaan Sub-kategori PDO: hanya Manajer Keuangan dan Staff Keuangan (API tetap memeriksa peran).
+  const navPeran = PERAN_PEMETAAN.includes(sesi.peran) ? navigasi
+    : navigasi.map(g => ({ ...g, menu: g.menu.filter(m => m.id !== 'pemetaan') }))
   const menu = ['ADMIN', 'MANAJER_KEUANGAN'].includes(sesi.peran)
-    ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'},
-      ...(sesi.peran === 'ADMIN' ? [menuPengguna] : [])] }] : navigasi
+    ? [...navPeran, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'},
+      ...(sesi.peran === 'ADMIN' ? [menuPengguna] : [])] }] : navPeran
   const daftarMenu = [...menu.flatMap(({ menu }) => menu), ...ruteTersembunyi]
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan }[aktif.id]
@@ -234,7 +237,7 @@ export function App() {
           ) : aktif.id === 'serapan' ? (
             <PanelSerapan key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeUnit={kodeUnit} />
           ) : aktif.id === 'pemetaan' ? (
-            <PemetaanSubkategori key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} kodeUnit={kodeUnit} sesi={sesi} kedaluwarsa={kedaluwarsa} />
+            <PanelPemetaan key={`${tahun}:${kodeUnit ?? ''}`} tahun={tahun} kodeUnit={kodeUnit} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : tampilVersi && !daftar.data ? (
             <section className="kartu">{daftar.galat ? <Galat pesan={daftar.galat} /> : <p role="status">Memuat versi RKAP…</p>}</section>
           ) : aktif.id === 'persetujuan' ? (

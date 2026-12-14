@@ -10,3 +10,10 @@ di menu *Pemetaan Sub-kategori PDO*, dan `ValidasiRkap` (SRS-33) tetap menahan p
 
 **Perlu disesuaikan arsitek**: SRS §12 baris ERR-IMP-14 (galat → tidak lagi dipakai saat impor) dan SRS-33/FR-IMP-05;
 mockup layar Impor.
+
+## Tambahan: pemetaan pada versi draf (2026-12-15)
+
+Menu *Pemetaan Sub-kategori PDO* kini punya tab **Draft RKAP (per kebun)**: baris dikelompokkan per pusat biaya
+(TM, TBM, dst), dipilih lalu dipetakan massal (API `GET/PUT /pemetaan/draf`, aksi `pemetaan-draf`). Menu hanya terlihat
+dan dapat dipakai **Manajer Keuangan dan Staff Keuangan**. Tab *Versi Berlaku* (FR-PDO-06, K-39) tetap hanya untuk
+Manajer Keuangan. Perlu disesuaikan arsitek: mockup menu pemetaan, PRD FR-PDO-06/FR-IMP-05, SRS (API baru, ERR-PMT-04).

@@ -17,6 +17,8 @@ Route::get('/komentar', [PenyusunanRkapController::class, 'komentar']);
 Route::post('/komentar', [PenyusunanRkapController::class, 'komentar']);
 
 // API-33..35, SRS-38 — Pemetaan Sub-kategori PDO pada versi Berlaku (FR-PDO-06, K-39).
+Route::get('/pemetaan/draf', [PemetaanController::class, 'draf']);
+Route::put('/pemetaan/draf', [PemetaanController::class, 'simpanDraf']);
 Route::get('/pemetaan', [PemetaanController::class, 'index']);
 Route::get('/pemetaan/baris/{id}/dampak', [PemetaanController::class, 'dampak'])->whereUuid('id');
 Route::put('/pemetaan/baris/{id}', [PemetaanController::class, 'pindahkan'])->whereUuid('id');
