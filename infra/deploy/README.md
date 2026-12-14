@@ -29,6 +29,11 @@ skrip yang dipakai selalu sama dengan commit yang dirilis.
 | Basis data & cache | kontainer `rkap-db` (postgres:16) dan `rkap-redis` pada jaringan yang sama |
 | Penyimpanan berkas | kontainer `rkap-minio` (volume `rkap-minio-data`, bucket `rkap`), hanya di jaringan `rkap-private` dan loopback host `59000`/`59001`. Dipakai impor Excel dan ekspor; tanpa ini unggahan gagal **diam-diam**, karena `Storage::put()` mengembalikan `false` alih-alih melempar galat. Seperti `rkap-db` dan `rkap-redis`, kontainer ini tidak dikelola skrip rilis. |
 
+**Batas unggah impor Excel.** API menerima berkas hingga 10 MiB (`UnggahImporRequest`), dan gambar API
+mengatur `upload_max_filesize=10M`/`post_max_size=12M`. Blok nginx `rkap.barumun-plantation.com` juga
+wajib `client_max_body_size 12m;` — bawaan nginx 1 MB menolak workbook RKAP 2027 (1–5 MB) dengan HTTP 413
+sebelum sampai ke API, dan layar Impor hanya menampilkan "Layanan RKAP tidak tersedia." (versi lama).
+
 Gambar API dibangun dari [`apps/api/Dockerfile`](../../apps/api/Dockerfile) (PHP 8.4 + Apache).
 **Build dilakukan di GitHub, bukan di server**: server hanya punya sisa RAM ±0,9 GB, dan PHP-nya 8.3
 sedangkan RKAP butuh 8.4. Gambar dikirim lewat `docker save | ssh … docker load`, hasil build web
