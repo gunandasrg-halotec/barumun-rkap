@@ -7,6 +7,7 @@ import { formatAngka, formatRupiah } from './format'
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  window.sessionStorage.clear()
   window.history.replaceState(null, '', '/')
 })
 
@@ -72,6 +73,22 @@ it('API-01/02/03: formulir masuk memuat profil bearer dan Keluar mencabut sesi',
   expect(request).toHaveBeenCalledWith('/api/v1/auth/logout', expect.objectContaining({
     method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer token-uji' }),
   }))
+})
+
+// Memuat ulang halaman tidak meminta login lagi selama tab masih terbuka; Keluar menghapus sesi tab.
+it('API-01: sesi bertahan saat halaman dimuat ulang dan hilang setelah Keluar', async () => {
+  buatApi()
+  render(<App />)
+  await masuk()
+  cleanup()
+  render(<App />)
+  expect(await screen.findByRole('navigation', { name: 'Navigasi utama' })).toBeTruthy()
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Keluar' }))
+  expect(await screen.findByRole('heading', { name: 'Masuk ke RKAP' })).toBeTruthy()
+  expect(window.sessionStorage.getItem('rkap.sesi')).toBeNull()
+  cleanup()
+  render(<App />)
+  expect(screen.getByRole('heading', { name: 'Masuk ke RKAP' })).toBeTruthy()
 })
 
 it('API-01: galat kredensial tampil tanpa membuka aplikasi', async () => {

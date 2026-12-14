@@ -61,12 +61,32 @@ function ruteAktif() {
   return window.location.hash.slice(2) || 'dasbor'
 }
 
+const KUNCI_SESI = 'rkap.sesi'
+
+function bacaSesi(): Sesi | null {
+  try {
+    const sesi = JSON.parse(window.sessionStorage.getItem(KUNCI_SESI) ?? 'null') as Sesi | null
+    return sesi && typeof sesi.token === 'string' && typeof sesi.peran === 'string' && Array.isArray(sesi.unit) ? sesi : null
+  } catch {
+    return null
+  }
+}
+
+function simpanSesi(sesi: Sesi | null) {
+  try {
+    if (sesi) window.sessionStorage.setItem(KUNCI_SESI, JSON.stringify(sesi))
+    else window.sessionStorage.removeItem(KUNCI_SESI)
+  } catch { /* penyimpanan diblokir peramban: sesi tetap di memori saja */ }
+}
+
 // SRS-04, NFR-02, NFR-08, API-01..03
 export function App() {
   const [rute, kodeUnit] = useSyncExternalStore(langgananRute, ruteAktif).split('/')
   const [pilihanTahun, aturTahun] = useState('')
-  // Token hanya berada dalam memori; memuat ulang halaman meminta login kembali.
-  const [sesi, aturSesi] = useState<Sesi | null>(null)
+  // Sesi disimpan di sessionStorage tab ini: bertahan saat halaman dimuat ulang, hilang saat tab
+  // ditutup atau keluar. Token kedaluwarsa (8 jam, SRS-05) tetap dijawab 401 → kembali ke login.
+  const [sesi, aturSesiMemori] = useState<Sesi | null>(bacaSesi)
+  const aturSesi = useCallback((baru: Sesi | null) => { simpanSesi(baru); aturSesiMemori(baru) }, [])
   const [pesanMasuk, aturPesanMasuk] = useState('')
   const [keluarBerjalan, aturKeluarBerjalan] = useState(false)
   const [pilihanVersi, aturPilihanVersi] = useState<{ tahun: string; id: string }>()
@@ -76,7 +96,7 @@ export function App() {
     aturPesanMasuk('Sesi tidak berlaku. Silakan masuk kembali.')
     aturSesi(null)
     aturPilihanVersi(undefined)
-  }, [])
+  }, [aturSesi])
 
   const tahunApi = useDataAnggaran<{ tahun: number; status: string }[]>(sesi ? '/tahun' : null, sesi?.token ?? '', kedaluwarsa)
   const opsiTahun = tahunApi.data ?? []
