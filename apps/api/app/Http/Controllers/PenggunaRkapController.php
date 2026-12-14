@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Auth\Peran;
 use App\Http\ApiResponse;
-use App\Models\AuditLog;
 use App\Models\PenggunaSesi;
 use App\Otorisasi\AksesRkap;
+use App\Services\AuditLog;
 use App\Services\KonteksRkap;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
