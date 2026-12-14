@@ -363,3 +363,17 @@ melakukan perhitungan tersebut.
 
 → Mockup `#/kalender`, `#/harga`; PRD (peran Manajer Keuangan, BR-HRG-01, FR-DAT-06, FR-DAT-09); SRS ENT-14 disunting
 di tempat. Versi tidak naik (K-16).
+
+**K-44 — TBM I Sosa dianggarkan di unit SS; proyek SS-RPL berakhir 31 Desember 2026 (2026-12-14).**
+
+Ditetapkan pemilik produk.
+
+1. Pemeliharaan **TBM I** Sosa (blok tanam 2026, 30 ha) dan **pemeliharaan kacangan** (mucuna) di areal itu dianggarkan
+   di **unit SS**, pusat biaya Pemeliharaan TBM I (CAPEX, pos C1), bukan di proyek SS-RPL.
+2. **Proyek tanam ulang SS-RPL berakhir 31 Desember 2026.** RKAP 2027 tidak memuat anggaran SS-RPL.
+3. Berkas RKAP Sosa 2027 (Produksi, TM, TBM I) memakai templat kebun yang sama dengan KP, BN, dan JM. Hasil
+   pemeriksaan berkas Sosa 14 Des 2026 (penghambat impor, kesalahan rumus, biaya salah tempat) dicatat di backlog
+   Sprint 2 S2-25.
+
+→ Tidak mengubah mockup, PRD, atau SRS: unit SS sudah memiliki pusat biaya TBM I (SRS-09), dan aturan unit penghasil
+TBS (K-41) tetap. Versi tidak naik (K-16).
