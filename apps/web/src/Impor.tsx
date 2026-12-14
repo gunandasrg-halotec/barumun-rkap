@@ -109,13 +109,17 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
   // Alasan sebuah jenis tidak dapat dipilih ditampilkan di label opsinya, supaya pilihan yang abu-abu
   // tidak membingungkan penyusun (FR-IMP-01, K-12, K-41).
   // Impor dilakukan per bagian supaya prosesnya singkat dan kesalahan cukup diperbaiki di bagian itu;
-  // workbook 2027 utuh (`excel_kebun_2027`) hanya untuk perintah migrasi `rkap:impor-data-sumber`.
-  const pilihanJenis: { id: string; nama: string; isi: string; alasan?: string }[] = templat.map(([id, nama, isi, aktif]) => ({
+  // Berkas RKAP 2027 yang masih berformat lama (mis. satu lembar "Produksi 27") tetap dapat diunggah
+  // per bagian lewat `excel_kebun_2027`: lembarnya dikenali dari nama, bukan dari header baris 1.
+  const pilihanJenis: { id: string; nama: string; isi: string; alasan?: string }[] = [...templat.map(([id, nama, isi, aktif]) => ({
     id, nama, isi,
     alasan: aktif === false ? 'templat menyusul (K-12)'
       : id === 'biaya_umum' ? (bolehBiayaUmum ? undefined : 'khusus Manajer Keuangan')
         : unitTernak && id !== 'ternak' ? 'tidak berlaku untuk unit ternak' : undefined,
-  }))
+  })), {
+    id: 'excel_kebun_2027', nama: 'Excel kebun 2027 (format lama)',
+    isi: 'Berkas RKAP 2027 format lama; lembar dikenali dari namanya, mis. "Produksi 27"',
+  }]
   const jenisAwal = (unitTernak ? 'ternak' : pilihanJenis.find(p => !p.alasan)?.id) ?? ''
   // Pilihan jenis berlaku untuk unit tempat ia dipilih; ganti unit kembali ke bawaan unit itu.
   const [pilihan, setPilihan] = useState<{ unitId: string; jenis: string }>()

@@ -53,7 +53,9 @@ it('FR-IMP-01, K-12, K-41: impor per bagian; jenis yang tidak dapat dipilih meny
   const pilih = await screen.findByLabelText('Jenis templat') as HTMLSelectElement
   const opsi = (nama: RegExp) => within(pilih).getByRole('option', { name: nama }) as HTMLOptionElement
   expect(pilih.value).toBe('produksi')
-  expect(within(pilih).queryByRole('option', { name: /Excel|Areal/ })).toBeNull()
+  expect(within(pilih).queryByRole('option', { name: /Areal/ })).toBeNull()
+  // Berkas 2027 format lama (mis. lembar "Produksi 27") tetap dapat diunggah per bagian.
+  expect(opsi(/^Excel kebun 2027 \(format lama\)$/).disabled).toBe(false)
   expect(screen.getByText('Histori bulanan, target kg/ha, BJR, sebaran')).toBeTruthy()
   expect(opsi(/^Head Office — templat menyusul \(K-12\)$/).disabled).toBe(true)
   expect(opsi(/^Traksi & kendaraan — templat menyusul/).disabled).toBe(true)
@@ -63,7 +65,7 @@ it('FR-IMP-01, K-12, K-41: impor per bagian; jenis yang tidak dapat dipilih meny
   expect(screen.getByText('Biaya panen dan alat panen')).toBeTruthy()
 })
 
-it('S2-23, K-41: unit ternak dapat memilih templat Ternak dan Gaji & Biaya Umum saja', async () => {
+it('S2-23, K-41: unit ternak dapat memilih templat Ternak, Gaji & Biaya Umum, dan format lama 2027', async () => {
   const ternak = { id: 'trn', unit_kode: 'KP-Ternak', kebun_kode: 'Kota Pinang', jenis: 'ternak' }
   setup({ 'GET /versi/v1/unit/trn/impor/status': { ...statusDasar, unit_kode: 'KP-Ternak', jenis: 'ternak' } },
     'MANAJER_KEUANGAN', { ...daftar, unit: [ternak] })
@@ -73,6 +75,7 @@ it('S2-23, K-41: unit ternak dapat memilih templat Ternak dan Gaji & Biaya Umum 
   expect(opsi(/^Ternak$/).disabled).toBe(false)
   expect(opsi(/^Gaji & Biaya Umum$/).disabled).toBe(false)
   expect(opsi(/^Panen — tidak berlaku untuk unit ternak$/).disabled).toBe(true)
+  expect(opsi(/^Excel kebun 2027 \(format lama\)$/).disabled).toBe(false)
 })
 
 it('API-41..44, JOB-01: multipart, pratinjau, koreksi, konfirmasi dan simpan', async () => {
