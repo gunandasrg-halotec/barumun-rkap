@@ -95,6 +95,7 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
   const [batch, setBatch] = useState<Batch>()
   const [pesan, setPesan] = useState('')
   const [sibuk, setSibuk] = useState(false)
+  const [namaBerkas, setNamaBerkas] = useState('')
   const [status, setStatus] = useState('')
   const [ulang, setUlang] = useState(0)
   const [pilihBatal, setPilihBatal] = useState(false)
@@ -156,7 +157,7 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
     return jalankan(async () => { setBatch(await api<Batch>(jalurBatch(id), { token })); k.setTab('berjalan') })
   }
   function unggah(data: FormData) {
-    return jalankan(async () => { setBatch(await api<Batch>(jalur, { metode: 'POST', token, data })); setPilihBatal(false) })
+    return jalankan(async () => { setBatch(await api<Batch>(jalur, { metode: 'POST', token, data })); setPilihBatal(false); setNamaBerkas('') })
   }
 
   if (k.tab === 'templat') return null
@@ -174,7 +175,8 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
               <label>Jenis templat<select name="jenis_templat" value={jenis} onChange={e => setPilihan({ unitId, jenis: e.target.value })}>
                 {pilihanJenis.map(p => <option key={p.id} value={p.id} disabled={Boolean(p.alasan)}>{p.alasan ? `${p.nama} — ${p.alasan}` : p.nama}</option>)}
               </select></label>
-              <label>Berkas Excel<input name="berkas" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required /></label>
+              <label className="berkas-excel">Berkas Excel<input name="berkas" type="file" aria-label="Berkas Excel" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required
+                onChange={e => setNamaBerkas(e.target.files?.[0]?.name ?? '')} /><span className="berkas-nama">{namaBerkas || 'Pilih berkas…'}</span></label>
             </div>
             {keteranganJenis && <p className="catatan-data">{keteranganJenis}</p>}
             <button type="submit" className="tombol-utama">{sibuk ? 'Memproses…' : 'Unggah berkas'}</button>

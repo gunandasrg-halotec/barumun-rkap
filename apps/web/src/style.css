@@ -319,3 +319,9 @@ body.presentasi-aktif { overflow: hidden; }
 .catatan-data .tautan-harga { font-weight: 600; text-decoration: underline; }
 /* S2-07: baris keadaan kosong pada pohon anggaran — ajakan mengisi, bukan angka. */
 .kosong-anggaran { color: #475569; font-size: 12.5px; }
+
+/* Nama berkas saja: tombol bawaan peramban ("Choose File") disembunyikan, input tetap dapat difokus. */
+.berkas-excel { position: relative; }
+.berkas-excel input[type=file] { position: absolute; inset: auto 0 0 0; height: 44px; opacity: 0; cursor: pointer; }
+.berkas-nama { display: block; padding: 10px 12px; border: 1px solid var(--garis); border-radius: 9px; background: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.berkas-excel:focus-within .berkas-nama { outline: 2px solid #1d5fd1; }
