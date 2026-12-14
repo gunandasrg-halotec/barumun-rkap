@@ -28,10 +28,10 @@ const batch = {
 const statusDasar = { unit_kode: 'KP', jenis: 'kebun', batch_tertunda: [], pusat_biaya: [
   { kode: 'TM', nama: 'Pemeliharaan TM', status: 'kosong', baris: 0, baris_impor: 0, total: '0', impor: null }] }
 
-function setup(jawaban: Record<string, unknown>, peran = 'MANAJER_KEBUN') {
+function setup(jawaban: Record<string, unknown>, peran = 'MANAJER_KEBUN', dataDaftar: unknown = daftar) {
   const panggilan = vi.fn(async (jalur: string, init: RequestInit) => {
     const k = `${init.method || 'GET'} ${jalur.slice(7)}`
-    if (k === `GET ${daftarJalur}`) return Response.json({ success: true, data: daftar })
+    if (k === `GET ${daftarJalur}`) return Response.json({ success: true, data: dataDaftar })
     if (k === `GET ${koleksi}/status` && !(k in jawaban)) return Response.json({ success: true, data: statusDasar })
     if (!(k in jawaban)) throw new Error(`Permintaan tak terduga: ${k}`)
     const hasil = jawaban[k]
@@ -46,6 +46,33 @@ const pilihBerkas = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.upload(await screen.findByLabelText('Berkas Excel'), new File(['uji'], 'rk.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
   fireEvent.submit(screen.getByRole('button', { name: 'Unggah berkas' }).closest('form')!)
 }
+
+it('FR-IMP-01/02, K-12, K-41: jenis yang tidak dapat dipilih menyebut alasannya, dan jenis terpilih dijelaskan', async () => {
+  setup({})
+  const user = userEvent.setup()
+  const pilih = await screen.findByLabelText('Jenis templat') as HTMLSelectElement
+  const opsi = (nama: RegExp) => within(pilih).getByRole('option', { name: nama }) as HTMLOptionElement
+  expect(pilih.value).toBe('excel_kebun_2027')
+  expect(screen.getByText(/Semua lembar yang dikenal dibaca sekaligus/)).toBeTruthy()
+  expect(opsi(/^Head Office — templat menyusul \(K-12\)$/).disabled).toBe(true)
+  expect(opsi(/^Traksi & kendaraan — templat menyusul/).disabled).toBe(true)
+  expect(opsi(/^Gaji & Biaya Umum — khusus Manajer Keuangan$/).disabled).toBe(true)
+  expect(opsi(/^Panen$/).disabled).toBe(false)
+  await user.selectOptions(pilih, 'panen')
+  expect(screen.getByText('Biaya panen dan alat panen')).toBeTruthy()
+})
+
+it('S2-23, K-41: unit ternak dapat memilih Excel kebun 2027 dan Gaji & Biaya Umum saja', async () => {
+  const ternak = { id: 'trn', unit_kode: 'KP-Ternak', kebun_kode: 'Kota Pinang', jenis: 'ternak' }
+  setup({ 'GET /versi/v1/unit/trn/impor/status': { ...statusDasar, unit_kode: 'KP-Ternak', jenis: 'ternak' } },
+    'MANAJER_KEUANGAN', { ...daftar, unit: [ternak] })
+  const pilih = await screen.findByLabelText('Jenis templat') as HTMLSelectElement
+  const opsi = (nama: RegExp) => within(pilih).getByRole('option', { name: nama }) as HTMLOptionElement
+  expect(pilih.value).toBe('biaya_umum')
+  expect(opsi(/^Excel RKAP kebun 2027/).disabled).toBe(false)
+  expect(opsi(/^Gaji & Biaya Umum$/).disabled).toBe(false)
+  expect(opsi(/^Ternak — tidak berlaku untuk unit ternak$/).disabled).toBe(true)
+})
 
 it('API-41..44, JOB-01: multipart, pratinjau, koreksi, konfirmasi dan simpan', async () => {
   const panggilan = setup({
