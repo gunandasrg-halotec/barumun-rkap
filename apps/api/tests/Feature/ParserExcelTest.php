@@ -18,7 +18,7 @@ final class ParserExcelTest extends TestCase
         $folder = base_path('../../DOCS/data');
         $files = glob($folder.'/RKAP*.xlsx');
         $waktu = microtime(true);
-        self::assertCount(11, $files);
+        self::assertCount(14, $files);
         $pemetaan = [];
         foreach ($files as $berkas) {
             $hasil = $parser->baca($berkas, 'excel_kebun_2027');
@@ -58,6 +58,30 @@ final class ParserExcelTest extends TestCase
             $aktual = array_filter($pemetaan["RKAP Produksi {$nama}.xlsx"], fn ($baris) => ! $baris['data_mentah']['hanya_pratinjau']);
             self::assertCount($jumlah, $aktual);
         }
+
+        // S2-25, K-44 — berkas Sosa revisi 14 Des 2026: blok 2027 terbaca sebagai rencana, dan
+        // total per pusat biaya sama dengan lembar Excel (TBM I masuk pusat biaya TBM1 unit SS).
+        $rencanaSosa = array_values(array_filter($pemetaan['RKAP Produksi Sosa Tahun  2027.xlsx'],
+            fn ($baris) => ($baris['data_mentah']['tahun'] ?? null) === 2027));
+        self::assertCount(12, $rencanaSosa);
+        foreach ($rencanaSosa as $baris) {
+            self::assertTrue($baris['data_mentah']['rencana_excel'], 'Produksi Sosa baris '.$baris['baris_excel']);
+        }
+        self::assertSame(1_262_267, (int) round(array_sum(array_map(fn ($baris) => (float) $baris['data_mentah']['kg'], $rencanaSosa))));
+        $totalSosa = [];
+        foreach (['RKAP TM Sosa Tahun  2027.xlsx', 'RKAP TBM I  Sosa Tahun  2027.xlsx'] as $nama) {
+            foreach ($pemetaan[$nama] as $baris) {
+                $m = $baris['data_mentah'];
+                if (isset($m['pusat_biaya_kode']) && is_numeric($m['total'] ?? null)) {
+                    // Total Excel disimpan per baris dalam dua desimal (seperti total_excel di batch impor).
+                    $totalSosa[$m['pusat_biaya_kode']] = ($totalSosa[$m['pusat_biaya_kode']] ?? 0) + round((float) $m['total'], 2);
+                }
+            }
+        }
+        self::assertSame(
+            ['TM' => 1_064_348_216, 'PNN' => 390_558_538, 'ANG' => 388_586_495, 'TBM1' => 310_531_043],
+            array_map(fn ($total) => (int) round($total), $totalSosa),
+        );
 
         foreach ($pemetaan as $nama => $baris) {
             foreach ($baris as $row) {
