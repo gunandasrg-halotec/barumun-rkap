@@ -83,13 +83,30 @@ function Produksi(k:Konteks) {
           <h3>Sebaran bulanan (100%)</h3><div className="bidang-data">{bulan.map((b,i)=><label key={b}>{b}<input name={`sebaran-${i}`} type="number" min={0} max={100} step="any" required defaultValue={nilaiIsian(daftar.find(r=>r.bulan===i+1)?.sebaran_persen ?? data.sebaran_default?.[i] ?? 0)}/></label>)}</div>
         </FormAnggaran>}
         {!k.bolehUbah && <p>Target: {angka(data.target_kg_ha)} kg/ha · BJR: {angka(data.bjr)} kg/tandan</p>}
-        <h3 className="mt-4 font-bold">Histori produksi (kg)</h3>{!data.histori?.length ? <p>Belum ada histori.</p> : <ul>{data.histori.map(h=><li key={`${h.tahun}:${h.bulan}`}>{h.tahun} {h.bulan ? bulan[h.bulan-1] : ''}: {angka(h.kg)} kg</li>)}</ul>}
       </section>
     </div>
+    <HistoriProduksi histori={data.histori ?? []} />
     {/* S2-09: ringkasan pendapatan unit dan jalan masuk ke pendapatan lain-lain. */}
     <Pendapatan {...k} p1={data.pendapatan_setahun ?? k.unit.pendapatan ?? null} />
     <ProduksiVsRealisasi {...k} />
   </>
+}
+
+/** Histori produksi: baris = tahun, kolom = bulan, supaya bulan yang sama antartahun mudah dibandingkan. */
+export function HistoriProduksi({ histori }: { histori: { tahun: number; bulan?: number; kg: Bilangan }[] }) {
+  const tahun = [...new Set(histori.map(h => h.tahun))].sort((a, b) => a - b)
+  const sel = (t: number, b: number) => histori.find(h => h.tahun === t && h.bulan === b)?.kg
+  // Total memakai baris tahunan (tanpa bulan) bila ada; selain itu jumlah bulan yang tersedia.
+  const total = (t: number) => histori.find(h => h.tahun === t && !h.bulan)?.kg
+    ?? histori.filter(h => h.tahun === t && h.bulan).reduce((n, h) => n + Number(h.kg ?? 0), 0)
+  return <section className="kartu"><h2>Histori produksi (kg)</h2>
+    {!tahun.length ? <p>Belum ada histori.</p> : <div className="tabel-data"><table>
+      <thead><tr><th scope="col">Tahun</th>{bulan.map(b => <th key={b} scope="col">{b}</th>)}<th scope="col">Total</th></tr></thead>
+      <tbody>{tahun.map(t => <tr key={t}><th scope="row">{t}</th>
+        {bulan.map((b, i) => { const kg = sel(t, i + 1); return <td key={b} className="angka-anggaran">{angka(kg)}</td> })}
+        <td className="angka-anggaran"><strong>{angka(total(t))}</strong></td></tr>)}</tbody>
+    </table></div>}
+  </section>
 }
 
 type Biaya = { kelompok:{kelompok_no:number;nama:string;pusat_biaya_kode:string;item:{id:string;jabatan?:string;uraian:string;subkategori_ref?:string;bulan:Bilangan[];total:Bilangan}[]}[]; total:Bilangan; gaji?:Bilangan; umum?:Bilangan }
