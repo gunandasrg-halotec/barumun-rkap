@@ -15,14 +15,16 @@ final class AksesRkap
 
         return match ($aksi) {
             'baca' => $diCakupan,
+            // Staff Agronomi (peran tambahan RKAP, keputusan pemilik produk 2026-12-14) berwenang sama
+            // dengan Manajer Kebun pada unit yang ditetapkan Admin RKAP, kecuali memberi persetujuan.
             'susun', 'impor', 'usul-revisi' => $diCakupan
-                && in_array($peran, ['MANAJER_KEBUN', 'MANAJER_KEUANGAN'], true),
-            'areal', 'rkb', 'norma' => $diCakupan && $peran === 'MANAJER_KEBUN',
+                && in_array($peran, ['MANAJER_KEBUN', 'STAFF_AGRONOMI', 'MANAJER_KEUANGAN'], true),
+            'areal', 'rkb', 'norma' => $diCakupan && in_array($peran, ['MANAJER_KEBUN', 'STAFF_AGRONOMI'], true),
             // 'pemetaan' (K-39, FR-PDO-06): memindahkan sub-kategori PDO sebuah baris
             // anggaran pada versi Berlaku. Tidak mengubah nilai anggaran (BR-PGU-05).
             'harga', 'asumsi', 'ho', 'biaya-umum', 'investasi', 'ajukan', 'revisi', 'pemetaan' => $peran === 'MANAJER_KEUANGAN',
             'setujui', 'tolak' => in_array($peran, ['DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true),
-            'satuan', 'templat', 'pos-anggaran' => $peran === 'ADMIN',
+            'satuan', 'templat', 'pos-anggaran', 'pengguna' => $peran === 'ADMIN',
             'pengaturan', 'lihat-status-integrasi' => in_array($peran, ['ADMIN', 'MANAJER_KEUANGAN'], true),
             default => false,
         };

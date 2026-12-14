@@ -84,11 +84,11 @@ export function TautanHargaTbs({ kebun, peran }: { kebun: readonly string[]; per
 }
 
 /** Peran yang menyusun RKAP; selain ini layar penyusunan hanya dapat dibaca (FR-RKP-04). */
-export const PERAN_PENYUSUN = ['MANAJER_KEUANGAN', 'MANAJER_KEBUN']
+export const PERAN_PENYUSUN = ['MANAJER_KEUANGAN', 'MANAJER_KEBUN', 'STAFF_AGRONOMI']
 /** Status versi yang masih boleh disunting (SRS-11, ERR-RKP-01). */
 export const STATUS_TERBUKA = ['draf', 'dikembalikan']
 const NAMA_PERAN: Record<string, string> = {
-  ADMIN: 'Admin', MANAJER_KEUANGAN: 'Manajer Keuangan', MANAJER_KEBUN: 'Manajer Kebun',
+  ADMIN: 'Admin', MANAJER_KEUANGAN: 'Manajer Keuangan', MANAJER_KEBUN: 'Manajer Kebun', STAFF_AGRONOMI: 'Staf Agronomi',
   DIREKTUR_OPERASIONAL: 'Direktur Operasional', DIREKTUR_KEUANGAN: 'Direktur Keuangan',
   STAFF_KEUANGAN: 'Staf Keuangan', STAFF_PURCHASING: 'Staf Purchasing', AUDITOR: 'Auditor',
 }
@@ -100,7 +100,7 @@ export const namaPeran = (peran: string) => NAMA_PERAN[peran] ?? peran.replaceAl
  */
 export function alasanTakDapatMenyunting(peran: string, statusVersi: string): string | null {
   if (!PERAN_PENYUSUN.includes(peran))
-    return `Anda masuk sebagai ${namaPeran(peran)} — penyusunan dilakukan Manajer Keuangan/Manajer Kebun.`
+    return `Anda masuk sebagai ${namaPeran(peran)} — penyusunan dilakukan Manajer Keuangan/Manajer Kebun/Staf Agronomi.`
   if (!STATUS_TERBUKA.includes(statusVersi))
     return `Versi sudah diajukan (${statusVersi}) — rincian hanya dapat diubah pada versi draf atau yang dikembalikan.`
   return null

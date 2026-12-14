@@ -73,7 +73,7 @@ final class AnggaranTahunan
         if ($berlaku) {
             return [$berlaku, null];
         }
-        if (! in_array($request->user()->peran, ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true)) {
+        if (! in_array($request->user()->peran, ['MANAJER_KEBUN', 'STAFF_AGRONOMI', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true)) {
             return [null, null];
         }
         $draf = $query()->where('v.status', 'draf')

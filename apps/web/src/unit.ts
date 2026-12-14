@@ -27,6 +27,12 @@ export const kebunPenghasilTbs = (kebun: { units: { code: string; is_active?: bo
 export const BUKAN_UNIT_RKAP = ['SS-RPL']
 export const dipakaiRkap = (kode: string) => !BUKAN_UNIT_RKAP.includes(kode.trim().toUpperCase())
 
+/**
+ * Peran yang mengisi data agronomi dan menyusun anggaran unit seperti Manajer Kebun. Staff Agronomi
+ * adalah peran tambahan RKAP (tidak ada di PDO), terikat unit yang ditetapkan Admin RKAP.
+ */
+export const PERAN_AGRONOMI = ['MANAJER_KEBUN', 'STAFF_AGRONOMI']
+
 /** Peran PDO yang berkedudukan di HO dan berakses semua unit (sama dengan `Peran::punyaAksesSemuaUnit`). */
 export const PERAN_SEMUA_UNIT = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN',
   'ADMIN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING']

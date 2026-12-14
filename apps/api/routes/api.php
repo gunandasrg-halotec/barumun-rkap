@@ -7,6 +7,7 @@ use App\Http\Controllers\IntegrasiController;
 use App\Http\Controllers\MasterDasarController;
 use App\Http\Controllers\MekariController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\PenggunaRkapController;
 use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RevisiRkapController;
 use App\Http\Middleware\SegarkanSesi;
@@ -46,6 +47,10 @@ Route::middleware(['auth:sanctum', SegarkanSesi::class])->group(function (): voi
     }
     Route::get('/pengaturan', [PengaturanController::class, 'index']);
     Route::put('/pengaturan/{kunci}', [PengaturanController::class, 'simpan']);
+    // Peran tambahan RKAP (Staff Agronomi), dikelola Admin RKAP.
+    Route::get('/pengguna-rkap', [PenggunaRkapController::class, 'index']);
+    Route::put('/pengguna-rkap', [PenggunaRkapController::class, 'simpan']);
+    Route::delete('/pengguna-rkap/{id}', [PenggunaRkapController::class, 'hapus'])->whereUuid('id');
     Route::get('/mekari/pemetaan', [MekariController::class, 'baca']);
     Route::put('/mekari/pemetaan', [MekariController::class, 'simpan']);
     require __DIR__.'/budget.php';

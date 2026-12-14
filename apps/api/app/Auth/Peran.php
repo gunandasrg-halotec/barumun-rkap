@@ -14,6 +14,11 @@ enum Peran: string
     case Kerani = 'KERANI';
     case StaffKeuangan = 'STAFF_KEUANGAN';
     case StaffPurchasing = 'STAFF_PURCHASING';
+    /** Peran khusus RKAP, tidak ada di PDO. Diberikan Admin RKAP lewat tabel `peran_rkap`. */
+    case StaffAgronomi = 'STAFF_AGRONOMI';
+
+    /** Peran yang boleh diberikan Admin RKAP sebagai peran tambahan (tidak berasal dari PDO). */
+    public const PERAN_TAMBAHAN_RKAP = ['STAFF_AGRONOMI'];
 
     /**
      * Peran yang di PDO berkedudukan di HO tidak terikat satu kebun, jadi PDO tidak mengirim

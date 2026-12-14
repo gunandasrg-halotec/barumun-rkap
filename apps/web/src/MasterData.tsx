@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { PERAN_AGRONOMI } from './unit'
 import { KalenderKerja, lintasUnit, useData, useSimpan, StatusData, Tabel, type Konteks, type Referensi } from './DataDasar'
 import { formatAngka, formatRupiah, nilaiIsian } from './format'
 import { kebunPenghasilTbs, penghasilTbs } from './unit'
@@ -134,7 +135,7 @@ function NormaUnit({ konteks, jalur, unit, data, bahan, kegiatan, satuan }: {
   const [edit, ubahEdit] = useState<Norma | 'baru' | null>(null)
   const [galat, aturGalat] = useState('')
   const simpan = useSimpan(konteks, () => { data.muatUlang(); ubahEdit(null) })
-  const boleh = konteks.sesi.peran === 'MANAJER_KEBUN' && (lintasUnit(konteks.sesi.peran) || konteks.sesi.unit.includes(unit))
+  const boleh = PERAN_AGRONOMI.includes(konteks.sesi.peran) && (lintasUnit(konteks.sesi.peran) || konteks.sesi.unit.includes(unit))
   type RingkasBlok = { blok: { id: string; kode_blok: string; aktif: boolean }[] }
   const blok = useData<RingkasBlok>(`/tahun/${konteks.tahun}/areal?unit=${encodeURIComponent(unit)}`, konteks)
   return <>

@@ -9,6 +9,7 @@ import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } 
 import { Galat, useDataAnggaran } from './anggaranBersama'
 import { PemetaanMekari } from './PemetaanMekari'
 import { PemetaanSubkategori } from './PemetaanSubkategori'
+import { PanelPenggunaRkap } from './PenggunaRkap'
 import { PanelAreal } from './DataDasar'
 import { PanelHarga, PanelKalender, PanelKegiatan } from './MasterData'
 import { FormMasuk, PanelIntegrasi, RingkasanProfil } from './Akses'
@@ -48,6 +49,8 @@ const navigasi = [
 const ruteTersembunyi = [{ id: 'umum', ikon: '▥', nama: 'Gaji & Biaya Umum' }]
 // API-06: pembatasan di web hanya untuk navigasi; API tetap memeriksa peran.
 const menuIntegrasi = { id: 'integrasi', ikon: '⇄', nama: 'Status Integrasi' }
+// Peran tambahan RKAP (Staff Agronomi): hanya Admin.
+const menuPengguna = { id: 'pengguna', ikon: '☺', nama: 'Pengguna RKAP' }
 
 function langgananRute(ubah: () => void) {
   window.addEventListener('hashchange', ubah)
@@ -110,7 +113,8 @@ export function App() {
   const labelSide = sembunyiSide ? 'Tampilkan menu' : 'Sembunyikan menu'
 
   const menu = ['ADMIN', 'MANAJER_KEUANGAN'].includes(sesi.peran)
-    ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'}] }] : navigasi
+    ? [...navigasi, { grup: 'Integrasi', menu: [menuIntegrasi, {id:'mekari', ikon:'⇄', nama:'Pemetaan Mekari'},
+      ...(sesi.peran === 'ADMIN' ? [menuPengguna] : [])] }] : navigasi
   const daftarMenu = [...menu.flatMap(({ menu }) => menu), ...ruteTersembunyi]
   const aktif = daftarMenu.find(({ id }) => id === rute) ?? daftarMenu[0]
   const PanelData = { areal: PanelAreal, harga: PanelHarga, kegiatan: PanelKegiatan }[aktif.id]
@@ -190,12 +194,13 @@ export function App() {
           {sesi.peran === 'MANAJER_KEUANGAN' && tahunApi.data && (aktif.id === 'rkap' || (!tahun && aktif.id === 'dasbor')) &&
             <BukaTahun daftar={opsiTahun} token={sesi.token} kedaluwarsa={kedaluwarsa} dibuka={baru=>{aturTahun(baru); tahunApi.muat()}}/>}
 
-          {!tahun && aktif.id !== 'integrasi' ? <section className="kartu">{tahunApi.galat ? <Galat pesan={tahunApi.galat}/> : tahunApi.data ? 'Belum ada tahun anggaran.' : 'Memuat tahun anggaran…'}</section> : aktif.id === 'pdo' ? (
+          {!tahun && !['integrasi', 'pengguna'].includes(aktif.id) ? <section className="kartu">{tahunApi.galat ? <Galat pesan={tahunApi.galat}/> : tahunApi.data ? 'Belum ada tahun anggaran.' : 'Memuat tahun anggaran…'}</section> : aktif.id === 'pdo' ? (
             <section className="kartu" aria-labelledby="pdo-di-aplikasi-sumber">
               <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>
               <p>RKAP menyediakan pagu dari versi yang berlaku. Buka aplikasi PDO untuk membuat pengajuan dan melihat pengecekan pagu.</p>
             </section>
-          ) : aktif.id === 'mekari' ? <PemetaanMekari sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'kalender' ? (
+          ) : aktif.id === 'mekari' ? <PemetaanMekari sesi={sesi} kedaluwarsa={kedaluwarsa} /> 
+          : aktif.id === 'pengguna' ? <PanelPenggunaRkap sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'kalender' ? (
             // S2-10: `#/kalender/<kebun>` membuka layar ini langsung pada isian harga kebun itu.
             <PanelKalender key={`kalender:${tahun}:${kodeUnit ?? ''}`} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} kodeKebun={kodeUnit} />
           ) : PanelData ? (

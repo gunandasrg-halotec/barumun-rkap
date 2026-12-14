@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { api } from './api'
 import { angka, bulan, FormAnggaran, Galat, Statistik, TautanHargaTbs, useDataAnggaran, type Angka, type Konteks, type Unit } from './anggaranBersama'
 import { ProduksiVsRealisasi } from './Laporan'
+import { PERAN_AGRONOMI } from './unit'
 import { PanelNominalBulanan } from './NominalBulanan'
 import { nilaiIsian } from './format'
 
@@ -231,7 +232,7 @@ export function PanelRkb(k: Konteks) {
             {data.realisasi.map(r=><tr key={r.rkp_id}><th>{r.pekerjaan}</th><td>{r.blok ?? '—'}</td><td>{r.periode}</td><td>{angka(r.target)}</td><td>{angka(r.realisasi)} {r.satuan}</td><td>{angka(r.pct_tercapai)}</td><td>{angka(r.hk_realisasi)}</td></tr>)}
           </tbody></table></div>}
       </>}
-      {k.bolehUbah && k.peran==='MANAJER_KEBUN' && <FormAnggaran kedaluwarsa={k.kedaluwarsa} kirim={async f=>{
+      {k.bolehUbah && PERAN_AGRONOMI.includes(k.peran) && <FormAnggaran kedaluwarsa={k.kedaluwarsa} kirim={async f=>{
         const baru={kegiatan_id:string(f,'kegiatan_id'),blok_ref:string(f,'blok_ref'),bulan:Number(f.get('bulan')),volume:Number(f.get('volume'))}
         const tanpa=baris.filter(b=>!(b.kegiatan_id===baru.kegiatan_id && b.blok_ref===baru.blok_ref && b.bulan===baru.bulan))
         await api(jalur,{metode:'PUT',token:k.token,data:{baris:[...tanpa,baru]}});muat()

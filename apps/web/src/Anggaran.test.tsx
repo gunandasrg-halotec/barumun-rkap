@@ -138,7 +138,7 @@ it('S2-07: unit kosong terbuka sendiri dan tiap kelompok menawarkan form atau im
 
 it('S2-07: peran bukan penyusun diberi tahu alasannya, tanpa tombol tambah', async () => {
   setup('unit', {'GET /versi/v0/unit?tahun=2027':daftar,'GET /versi/v1/unit/kp/pohon?bulan=1':pohonKosong}, 'KP', 'DIREKTUR_KEUANGAN')
-  expect(await screen.findByText('Anda masuk sebagai Direktur Keuangan — penyusunan dilakukan Manajer Keuangan/Manajer Kebun.')).toBeTruthy()
+  expect(await screen.findByText('Anda masuk sebagai Direktur Keuangan — penyusunan dilakukan Manajer Keuangan/Manajer Kebun/Staf Agronomi.')).toBeTruthy()
   expect(await screen.findByText(/Belum ada rincian/)).toBeTruthy()
   expect(screen.queryByRole('button',{name:'＋ Tambah rincian'})).toBeNull()
 })

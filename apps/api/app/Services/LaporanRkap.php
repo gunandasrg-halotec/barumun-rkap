@@ -25,7 +25,7 @@ final class LaporanRkap
         if ($versi) {
             return $this->anggaran->daftar($request, $versi->id);
         }
-        if (in_array($request->user()->peran, ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true)) {
+        if (in_array($request->user()->peran, ['MANAJER_KEBUN', 'STAFF_AGRONOMI', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true)) {
             $draf = DB::table('rkap_versi as v')->join('tahun_anggaran as t', 't.id', '=', 'v.tahun_anggaran_id')
                 ->where('t.tahun', $tahun)->where('v.status', 'draf')->orderByDesc('v.created_at')->orderByDesc('v.id')->value('v.id');
             if ($draf !== null) {

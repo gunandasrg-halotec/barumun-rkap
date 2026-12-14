@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, GalatApi, unduhTemplat, type Sesi } from './api'
-import { angka, Galat, useDataAnggaran, type Angka, type Unit } from './anggaranBersama'
+import { angka, Galat, PERAN_PENYUSUN, useDataAnggaran, type Angka, type Unit } from './anggaranBersama'
 
 type Konteks = { sesi: Sesi; tahun: string; kedaluwarsa: () => void; kodeUnit?: string; versi?: string }
 type Temuan = { id: string; impor_baris_id: string | null; tingkat: 'galat' | 'peringatan'; kode: string; pesan: string; dikonfirmasi_pada: string | null }
@@ -50,7 +50,7 @@ function Tabel({ kolom, anak }: { kolom: string[]; anak: React.ReactNode }) {
 export function PanelImpor(k: Konteks) {
   const [tab, setTab] = useState('berjalan')
   const daftar = useDataAnggaran<Daftar>(`/versi/${encodeURIComponent(k.versi ?? 'v0')}/unit?tahun=${encodeURIComponent(k.tahun)}`, k.sesi.token, k.kedaluwarsa)
-  const penyusun = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN'].includes(k.sesi.peran)
+  const penyusun = PERAN_PENYUSUN.includes(k.sesi.peran)
   return <div className="tumpuk-data impor">
     <p className="sub-impor">Unggah → validasi → hitung ulang → pratinjau → simpan</p>
     {/* S2-07: impor adalah pengisian data awal; sesudahnya angka diubah lewat form di pohon anggaran. */}
