@@ -97,6 +97,24 @@ it('S2-10: Produksi & Pendapatan menautkan ke isian harga TBS kebun tanpa harga'
   expect(screen.queryByRole('link', { name: /Tetapkan harga TBS/ })).toBeNull()
 })
 
+// Histori produksi: baris tahun, kolom bulan, agar bulan yang sama antartahun dapat dibandingkan.
+it('histori produksi tampil sebagai tabel tahun × bulan dengan total', async () => {
+  setup('produksi', { 'GET /versi/v0/unit?tahun=2027': daftar,
+    'GET /versi/v1/unit/kp/produksi': { bulan: [], harga_tbs: '2000', histori: [
+      { tahun: 2023, bulan: 1, kg: 187180 }, { tahun: 2023, bulan: 2, kg: 142130 },
+      { tahun: 2024, bulan: 2, kg: 137035 } ] },
+    'GET /versi/v1/unit/kp/nominal/PDL': pdl })
+  const judul = await screen.findByRole('heading', { name: 'Histori produksi (kg)' })
+  const tabel = within(judul.closest('section')!).getByRole('table')
+  const baris = within(tabel).getAllByRole('row')
+  expect(within(baris[0]).getAllByRole('columnheader').map(c => c.textContent)).toEqual(
+    ['Tahun', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des', 'Total'])
+  expect(within(baris[1]).getByRole('rowheader').textContent).toBe('2023')
+  expect(within(baris[1]).getAllByRole('cell').map(c => c.textContent).slice(0, 2)).toEqual(['187.180', '142.130'])
+  expect(within(baris[1]).getAllByRole('cell').at(-1)!.textContent).toBe('329.310')
+  expect(within(baris[2]).getAllByRole('cell')[1].textContent).toBe('137.035')
+})
+
 // S2-24, K-41, BR-TRK-01: Gaji & Biaya Umum berlaku untuk kebun dan unit ternak, bukan HO
 // (templatnya belum ada, K-12) dan bukan proyek; pos anggarannya berbeda menurut jenis unit.
 it('S2-24: pilihan unit Gaji & Biaya Umum dan keterangan pos per jenis unit', async () => {
