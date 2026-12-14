@@ -54,7 +54,7 @@ it('FR-IMP-01: satu jenis untuk berkas RKAP kebun 2027; Gaji & Biaya Umum khusus
   expect(pilih.value).toBe('excel_kebun_2027')
   expect(within(pilih).getAllByRole('option')).toHaveLength(2)
   expect(opsi(/^RKAP Kebun 2027 \(Produksi & Biaya\)$/).disabled).toBe(false)
-  expect(opsi(/^RKAP Biaya Umum — khusus Manajer Keuangan$/).disabled).toBe(true)
+  expect(opsi(/^RKAP Kebun 2027 \(Biaya Umum\) — khusus Manajer Keuangan$/).disabled).toBe(true)
   expect(screen.getByText(/lembar dikenali dari namanya/)).toBeTruthy()
 })
 

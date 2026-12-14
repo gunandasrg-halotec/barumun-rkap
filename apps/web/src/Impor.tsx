@@ -113,7 +113,7 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
     id: 'excel_kebun_2027', nama: 'RKAP Kebun 2027 (Produksi & Biaya)',
     isi: 'Berkas RKAP 2027 dari kebun; lembar dikenali dari namanya, mis. "Produksi 27" atau "RKAP Pemel TM"',
   }, {
-    id: 'biaya_umum', nama: 'RKAP Biaya Umum', isi: '15 kelompok, nominal per bulan',
+    id: 'biaya_umum', nama: 'RKAP Kebun 2027 (Biaya Umum)', isi: '15 kelompok, nominal per bulan',
     alasan: bolehBiayaUmum ? undefined : 'khusus Manajer Keuangan',
   }]
   const jenisAwal = 'excel_kebun_2027'
