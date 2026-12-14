@@ -1,5 +1,9 @@
 # Permintaan pembetulan workbook RKAP 2027 — satuan
 
+> **TIDAK BERLAKU — jangan dikirim ke unit.** Pemilik produk memutuskan 14 Des 2026 bahwa ke-12 baris ini
+> tidak diimpor dan diinput ulang oleh unit lewat form di aplikasi. Lihat `Runbook_S2-23_Impor_Data_Awal_2027.md`
+> §3A. Dokumen ini dipertahankan sebagai catatan alasan teknis tiap baris.
+
 **Untuk** : Unit KP, Unit BN, Unit JM · **Dari** : Pemilik produk Aplikasi RKAP
 **Tanggal** : 2026-12-08 · **Diharapkan selesai** : bersama pengiriman templat X-04 (14–18 Des 2026)
 **Acuan** : `ERR-IMP-03` · `BR-HRG-03` · rincian dan buktinya di

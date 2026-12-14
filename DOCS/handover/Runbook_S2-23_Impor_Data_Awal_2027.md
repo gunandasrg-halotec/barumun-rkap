@@ -44,7 +44,7 @@ yang membuat kelengkapan KP 0% (S2-21).
 | 5 | **Master bahan** terisi | ✅ **26 baris di produksi**; 10 di antaranya belum punya harga | — |
 | 6 | **Master kegiatan** terisi (+ `pos_anggaran_default`) | ✅ **34 baris di produksi**, dimuat 8 Des oleh ADMIN (`dibuat=34 gagal=0`). Diperiksa sesudahnya: tidak ada `pos_anggaran_default` kosong, tidak ada baris nonaktif, seluruh `satuan_basis` cocok ke master satuan. Sebaran pos A1 2 · A2 3 · A3 2 · A4 4 · A5 1 · C1 13 · C2 6 · T 3 | — |
 | 6a | **Harga bahan per kebun** | ✅ **bekerja sebagaimana mestinya** — `harga_satuan` berkolom `kebun_ref` dan diisi dari workbook kebun itu sendiri saat impor disimpan. Baris yang ada baru KP karena baru impor KP yang pernah disimpan | — |
-| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ⏳ **diputuskan 8 Des, lihat §6B** — batu padas tetap **M3** (baris `Trip` menggabungkan ongkos angkut; akan dipecah unit KP). 4 baris karena kolom `satuan kebutuhan` kosong (`issues/Isu_Arsitek_Satuan_Kebutuhan_Kosong_Dibaca_Beda.md`), 3 baris sel Excel salah label. Semuanya kini pembetulan workbook oleh unit | Unit KP, BN, JM |
+| 7 | Sembilan baris "satuan tarif Excel ≠ satuan harga master" diputuskan | ✅ **diselesaikan 14 Des dengan cara lain** — ke-12 baris bersatuan bermasalah (§6B) **tidak diimpor**; unit menginput ulang lewat form. Tidak ada pembetulan workbook (§3A) | — |
 | 7a | Sepuluh baris "satuan tidak dikenal" | ✅ **selesai 8 Des** — EKOR, GONI, KANDANG ditambahkan, `Tdn`/`Liter/Ha`/`Kg/Ha` jadi sinonim, `Premi` → **ORANG** (premi = upah), Minyak Gemuk → **KG**. Tidak ada satuan baru selain ketiga di atas; §6B perkara A | — |
 | 8 | Referensi sub-kategori PDO aktif | ❓ lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai), jadi angkanya tidak mewakili; di produksi API menjangkau `mcp-pdo` lewat `JARINGAN_TAMBAHAN` | Tim PDO / ADMIN |
 | 9 | Pengguna `--sebagai` sungguhan yang pernah masuk | ✅ ada Manajer Keuangan sungguhan di produksi; dipakai pada gladi §6A | — |
@@ -104,6 +104,90 @@ Yang **belum** diizinkan: impor ke **produksi**. Langkah 4.6 mensyaratkan perset
 rekonsiliasi hasil impor staging yang sesungguhnya (total pohon anggaran vs Excel), bukan atas tabel ini.
 Tabel ini berasal dari parser + CALC-01, sehingga belum memuat pengaruh penyeragaman harga master
 (`ERR-IMP-12`, K-07) yang hanya terlihat bila master harga terisi.
+
+---
+
+## 3A. Revisi 14 Des 2026 — 12 baris bersatuan bermasalah **tidak diimpor**
+
+Pemilik produk memutuskan 14 Des: data bermasalah **dilupakan dari impor**, dan unit **menginput ulang lewat
+form di aplikasi**. Jadi permintaan pembetulan workbook
+(`Permintaan_Pembetulan_Workbook_RKAP_2027_2026-12-08.md`) **tidak lagi dikirim**.
+
+Impor tidak punya cara mengecualikan baris: `AlurImpor::simpan` menolak batch yang masih punya satu
+temuan bertingkat galat, dan `konfirmasi` hanya menerima peringatan. Maka dibuat **salinan kerja**
+workbook dengan ke-12 baris dikosongkan (kolom B–N), disimpan di `Claude outputs/sprint2-s223/salinan_kerja/`
+di mesin pemilik produk (tidak di repositori), dan dipakai lewat `--dir=`:
+
+```bash
+php artisan rkap:impor-data-sumber --sebagai=<email> --unit=KP --dir=<folder salinan_kerja>
+```
+
+`DOCS/data` **tidak diubah**. Sebelum dikosongkan, tiap baris dicek dulu cocok dengan uraian yang
+diharapkan; satu saja tidak cocok, pembuatan salinan berhenti.
+
+### Nilai yang dikecualikan (total Excel per baris)
+
+| Unit | Berkas | Baris | Uraian | Pusat biaya | Rp |
+| :--- | :--- | ---: | :--- | :--- | ---: |
+| KP | TM KP | r17 | Bahan : Batu Padas | TM | 62.400.000 |
+| KP | RKAP Angkutan (TM KP) | r43 | Minyak Gemuk | ANG | 4.200.000 |
+| KP | TBM III KP | r17 | Bahan : Batu Padas | TBM3 | 5.200.000 |
+| KP | TBM III KP | r41 | − Round up | TBM3 | 1.746.816 |
+| KP | TBM III KP | r42 | − Mantab/Perekat | TBM3 | 65.506 |
+| BN | TBM II BN | r36 | − Round up | TBM2 | 1.459.200 |
+| BN | TBM II BN | r37 | − Mantab | TBM2 | 54.720 |
+| BN | TBM II BN | r39 | Premi Poding Semprot | TBM2 | 548.520 |
+| BN | TBM II BN | r93 | Bahan : Decis | TBM2 | 8.120.000 |
+| BN | TM Binanga | r33 | − Metsul | TM | 215.010 |
+| JM | TM JM | r31 | − Metsul | TM | 189.450 |
+| JM | TM JM | r38 | Premi Poding | TM | 568.350 |
+| | | | **Jumlah** | | **84.767.572** |
+
+Per unit: KP **73.612.322** · BN **10.397.450** · JM **757.800**. Batu padas saja Rp67,6 juta (80%).
+
+### Tabel rekonsiliasi revisi (untuk persetujuan kedua)
+
+Dry run di lingkungan uji 14 Des, dari salinan kerja. Kolom *Total Excel semula* adalah tabel §3 yang
+sudah Anda setujui; selisih terhadap kolom berikutnya **persis sama** dengan nilai yang dikecualikan di
+atas — tidak ada angka lain yang bergeser.
+
+| Unit | Pusat biaya | Total Excel semula | Dikecualikan | Total Excel salinan kerja | Total hitung | Selisih |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| KP | TM | 2.203.101.670 | 62.400.000 | 2.140.701.670 | 2.140.701.671 | 0 |
+| KP | PNN | 710.902.635 | 0 | 710.902.635 | 710.902.635 | 0 |
+| KP | ANG | 611.405.920 | 4.200.000 | 607.205.920 | 607.205.920 | 0 |
+| KP | TBM2 | 117.058.272 | 0 | 117.058.272 | 117.058.272 | 0 |
+| KP | TBM3 | 702.344.717 | 7.012.322 | 695.332.396 | 695.332.396 | 0 |
+| KP | BIB | 130.890.803 | 0 | 130.890.803 | 130.890.803 | 0 |
+| BN | TM | 594.943.080 | 215.010 | 594.728.070 | 581.373.560 | **−13.354.510** |
+| BN | PNN | 205.155.949 | 0 | 205.155.949 | 205.155.949 | 0 |
+| BN | ANG | 186.964.000 | 0 | 186.964.000 | 186.964.000 | 0 |
+| BN | TBM2 | 436.007.058 | 10.182.440 | 425.824.618 | 425.824.618 | 0 |
+| JM | TM | 432.621.148 | 757.800 | 431.863.348 | 417.653.998 | **−14.209.350** |
+| JM | PNN | 148.788.128 | 0 | 148.788.128 | 148.788.128 | 0 |
+| JM | ANG | 79.490.000 | 0 | 79.490.000 | 79.490.000 | 0 |
+| KP-Ternak | TRN | 257.680.000 | 0 | 257.680.000 | 257.680.000 | 0 |
+
+Dua selisih yang tampak (BN TM −13,35 juta, JM TM −14,21 juta) **bukan cacat salinan kerja**: itulah
+dua baris Rock Phosphate berlabel Dolomit yang belum dipetakan. Setelah dipetakan di layar Impor Excel
+(§4.3) keduanya kembali ke −3.368.490 dan −5.410.450, yaitu total Dolomit yang diketik tangan di Excel
+(§6A temuan 2).
+
+### Yang masih tersisa di batch (14 Des)
+
+| Kode | Tingkat | Jumlah | Penyelesaian |
+| :--- | :--- | ---: | :--- |
+| `ERR-IMP-03` | galat | **0** | selesai — penghalang satuan hilang |
+| `ERR-IMP-10` / `-11` / `-12` | peringatan | 2 / 2 / 2 | dua baris Rock Phosphate; dipetakan di layar (§4.3) |
+| `ERR-IMP-13` | peringatan | 7 | total Dolomit diketik tangan; terima angka hitung ulang |
+| `FR-IMP-08` | peringatan | 36 | konfirmasi penggantian rencana produksi unit |
+| `ERR-IMP-14` | **galat** | **543** | sub-kategori PDO tidak dapat ditentukan — **lihat catatan** |
+
+**Catatan `ERR-IMP-14`.** Ini kini satu-satunya galat yang menahan penyimpanan, dan angkanya **tidak
+mewakili produksi**: lingkungan uji memakai `MCP_FAKE` (39 referensi, 0 aturan terpakai). Di produksi,
+usulan sub-kategori memakai referensi PDO sungguhan dan `peta_subkategori_pdo.json`, sehingga sebagian
+besar baris seharusnya terusulkan sendiri. Berapa yang tersisa untuk dipetakan manusia hanya terlihat
+pada dry run di produksi, yang belum dijalankan.
 
 ---
 
@@ -559,22 +643,23 @@ sekalian dengan X-04 (14–18 Des).
 
 ## 7. Ringkasan: apa yang menghalangi S2-23 hari ini
 
-1. **Satuan — 12 baris `ERR-IMP-03` yang tersisa** (§6B). Sesudah tiga keputusan 8 Des (tidak ada satuan
-   PREMI; batu padas tetap M3; Minyak Gemuk KG), **tidak ada lagi pekerjaan master dan tidak ada lagi
-   keputusan yang tertunda**: seluruh 12 baris adalah pembetulan sel workbook oleh unit KP, BN, dan JM,
-   dan tidak satu pun mengubah total. **Tidak dapat diselesaikan di layar Impor Excel** — `ERR-IMP-03`
-   bertingkat galat dan `pemetaan_manual` tidak menerima satuan.
+1. ~~Satuan — 12 baris `ERR-IMP-03`~~ **Selesai 14 Des** — baris-baris itu tidak diimpor (§3A) dan
+   `ERR-IMP-03` kini **nol** di semua unit. Unit menginput ulang lewat form; nilai yang dilepas Rp84,77 juta
+   (KP 73,61 · BN 10,40 · JM 0,76 juta), 80% di antaranya batu padas.
 2. **Gaji & Biaya Umum** — menunggu X-04 (14–18 Des).
+3. **`ERR-IMP-14` — sub-kategori PDO** (§3A): 543 baris bergalat di lingkungan uji, **tidak mewakili produksi**.
+   Jumlah yang sungguh tersisa hanya terlihat pada dry run di produksi.
 
-Tidak satu pun memerlukan perubahan kode. Enam penghalang sudah hilang, semuanya 8 Des: **jalur impor
-unit ternak**, **persetujuan tabel rekonsiliasi** (§3), **lingkungan uji** (pilihan A, §6A), **identitas
-baris Dolomit Rp147.500** → Rock Phosphate (§6A temuan 2, pemetaannya di §4.3), **master satuan**
-(27 → 30 baris, §6B), dan **master kegiatan** (0 → 34 baris di produksi, §6A temuan 3).
+Tidak satu pun memerlukan perubahan kode. Penghalang yang sudah hilang: **jalur impor unit ternak**,
+**persetujuan tabel rekonsiliasi** (§3), **lingkungan uji** (pilihan A, §6A), **identitas baris Dolomit
+Rp147.500** → Rock Phosphate (§6A temuan 2, pemetaannya di §4.3), **master satuan** (27 → 30 baris, §6B),
+**master kegiatan** (0 → 34 baris di produksi, §6A temuan 3), dan **12 baris bersatuan bermasalah**
+(dikeluarkan dari impor, §3A).
 
-Butir 1 kini satu-satunya yang menahan impor, dan sebarannya jelas. **KP-Ternak sudah bersih** — tiga
-baris satuannya selesai 8 Des, totalnya nol selisih, dan master kegiatan yang dibutuhkan validasi unit
-sudah ada — jadi dapat disimpan lebih dulu bila pemilik produk menghendaki. **KP, BN, dan JM masih
-tertahan**: Batu padas dan Minyak Gemuk di berkas KP, Round up/Mantab di TBM II BN dan TBM III KP,
-Metsul di TM BN dan TM JM, Decis di TBM II BN. Permintaan pembetulannya sudah disusun lengkap dengan
-nomor sel di `handover/Permintaan_Pembetulan_Workbook_RKAP_2027_2026-12-08.md`, tinggal dikirim bersama
-X-04.
+**Yang dapat berjalan sekarang.** KP-Ternak lengkap dan nol selisih. KP, BN, dan JM kini tidak lagi
+tertahan satuan: dengan salinan kerja (§3A), sisanya hanya pemetaan dua baris Rock Phosphate dan
+`ERR-IMP-14` di layar. Persetujuan **kedua** atas tabel rekonsiliasi revisi §3A masih diperlukan sebelum
+`--simpan` di produksi.
+
+> **Permintaan pembetulan workbook tidak berlaku.** `Permintaan_Pembetulan_Workbook_RKAP_2027_2026-12-08.md`
+> dibuat 8 Des sebelum keputusan 14 Des; tidak dikirim ke unit.
