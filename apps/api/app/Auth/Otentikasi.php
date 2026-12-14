@@ -83,13 +83,14 @@ final class Otentikasi
         }
 
         $fake = PenggunaFake::find($sesi->pdo_user_id);
-        if ($fake === null || ! $fake->aktif || Peran::tryFrom($fake->peran) === null) {
+        $identitas = $fake ? self::terapkanPeranRkap($fake->identitas()) : null;
+        if ($fake === null || ! $fake->aktif || Peran::tryFrom($identitas['peran']) === null) {
             $sesi->tokens()->delete();
 
             return false;
         }
 
-        $sesi->update([...$fake->identitas(), 'diperbarui_pada' => now()]);
+        $sesi->update([...$identitas, 'diperbarui_pada' => now()]);
 
         return true;
     }
@@ -101,11 +102,12 @@ final class Otentikasi
         if ($fake === null || strlen($password) > 72 || ! Hash::check($password, $fake->kata_sandi)) {
             throw $this->kredensialSalah();
         }
-        if (! $fake->aktif || Peran::tryFrom($fake->peran) === null) {
+        $identitas = self::terapkanPeranRkap($fake->identitas());
+        if (! $fake->aktif || Peran::tryFrom($identitas['peran']) === null) {
             throw $this->aksesDitolak();
         }
 
-        return [$fake->id, $fake->identitas()];
+        return [$fake->id, $identitas];
     }
 
     private function klienPdo(): PendingRequest
@@ -178,16 +180,36 @@ final class Otentikasi
         if ($validator->fails()) {
             throw $this->pdoTidakTersedia();
         }
-        if (! $data['is_active'] || Peran::tryFrom($data['role_code']) === null) {
-            throw $this->aksesDitolak();
-        }
-
-        return [strtolower($data['id']), [
+        $identitas = self::terapkanPeranRkap([
             'nama' => $data['name'],
             'email' => $data['email'],
             'peran' => $data['role_code'],
             'unit_refs' => array_values(array_unique(array_map('strtolower', $data['unit_ids']))),
-        ]];
+        ]);
+        if (! $data['is_active'] || Peran::tryFrom($identitas['peran']) === null) {
+            throw $this->aksesDitolak();
+        }
+
+        return [strtolower($data['id']), $identitas];
+    }
+
+    /**
+     * Peran tambahan RKAP (Staff Agronomi). Login tetap lewat akun PDO; bila Admin RKAP menetapkan
+     * peran tambahan untuk email ini, RKAP memakai peran dan unit dari `peran_rkap`, bukan dari PDO.
+     * Akun PDO yang dinonaktifkan tetap ditolak.
+     *
+     * @param  array{nama: string, email: string, peran: string, unit_refs: list<string>}  $identitas
+     * @return array{nama: string, email: string, peran: string, unit_refs: list<string>}
+     */
+    public static function terapkanPeranRkap(array $identitas): array
+    {
+        $baris = DB::table('peran_rkap')->where('email', strtolower($identitas['email']))->first();
+        if ($baris === null || ! in_array($baris->peran, Peran::PERAN_TAMBAHAN_RKAP, true)) {
+            return $identitas;
+        }
+
+        return [...$identitas, 'peran' => $baris->peran,
+            'unit_refs' => array_values(array_map('strtolower', json_decode($baris->unit_refs, true) ?: []))];
     }
 
     private function kredensialSalah(): HttpResponseException

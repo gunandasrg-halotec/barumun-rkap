@@ -7,7 +7,9 @@ use App\Models\PenggunaSesi;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
@@ -228,6 +230,54 @@ final class OtentikasiTest extends TestCase
     {
         config(['rkap_auth.driver' => 'fake', 'rkap_auth.fake_password' => self::PASSWORD]);
         self::assertSame(0, Artisan::call('rkap:seed-auth'));
+    }
+
+    // Peran tambahan RKAP: hanya Admin yang mengelola, dan hanya peran tambahan yang dikenal.
+    public function test_peran_tambahan_dikelola_admin_rkap(): void
+    {
+        $admin = $this->tokenSesi('ADMIN', 'admin@rkap.test');
+        $this->putJson('/api/v1/pengguna-rkap', ['email' => self::EMAIL, 'peran' => 'MANAJER_KEUANGAN'], $admin)
+            ->assertUnprocessable();
+        $this->putJson('/api/v1/pengguna-rkap', ['email' => strtoupper(self::EMAIL), 'nama' => 'Staf Agronomi',
+            'peran' => 'STAFF_AGRONOMI'], $admin)->assertOk()->assertJsonPath('data.email', self::EMAIL);
+        $id = $this->getJson('/api/v1/pengguna-rkap', $admin)->assertOk()->assertJsonCount(1, 'data')->json('data.0.id');
+        $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'peran_rkap', 'aksi' => 'buat']);
+
+        // Guard Sanctum menyimpan pengguna antar-request dalam satu uji; lupakan sebelum ganti token.
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/v1/pengguna-rkap', $this->tokenSesi('MANAJER_KEUANGAN', 'mk@rkap.test'))->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->deleteJson('/api/v1/pengguna-rkap/'.$id, [], $admin)->assertOk();
+        $this->assertDatabaseCount('peran_rkap', 0);
+    }
+
+    // Login tetap lewat akun PDO; peran PDO apa pun diganti Staff Agronomi yang berakses semua unit.
+    public function test_login_pdo_memakai_peran_tambahan_rkap(): void
+    {
+        $this->peranTambahan();
+        $this->pdo(['role_code' => 'PERAN_LAIN_PDO']);
+        $this->masuk()->assertOk()->assertJsonPath('data.peran', 'STAFF_AGRONOMI')->assertJsonPath('data.unit', []);
+    }
+
+    public function test_peran_tambahan_tidak_menghidupkan_akun_pdo_nonaktif(): void
+    {
+        $this->peranTambahan();
+        $this->pdo(['is_active' => false]);
+        $this->masuk()->assertForbidden();
+    }
+
+    private function peranTambahan(): void
+    {
+        DB::table('peran_rkap')->insert(['id' => (string) Str::uuid(), 'email' => self::EMAIL, 'peran' => 'STAFF_AGRONOMI',
+            'unit_refs' => json_encode([]), 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    private function tokenSesi(string $peran, string $email): array
+    {
+        $sesi = PenggunaSesi::create(['pdo_user_id' => (string) Str::uuid(), 'nama' => $peran, 'email' => $email,
+            'peran' => $peran, 'unit_refs' => [], 'diperbarui_pada' => now()]);
+
+        return ['Authorization' => 'Bearer '.$sesi->createToken('RKAP PDO', expiresAt: now()->addHours(8))->plainTextToken];
     }
 
     private function masuk(): TestResponse

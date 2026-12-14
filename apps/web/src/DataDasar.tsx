@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { api, apiDenganMeta, GalatApi, type Sesi, type SumberBasi } from './api'
 import { formatAngka, nilaiIsian } from './format'
+import { PERAN_AGRONOMI } from './unit'
 
 export type Konteks = { tahun: string; sesi: Sesi; kedaluwarsa: () => void }
 export type Unit = { id: string; code: string; name: string; is_active: boolean }
 export type Referensi = { unit: Unit[]; kebun: { id: string; code: string; name: string; units: Unit[] }[] }
 // Peran berkedudukan HO tidak terikat satu kebun, jadi PDO tidak mengirim unit untuk mereka (X-07).
-export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING'].includes(peran)
+export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING', 'STAFF_AGRONOMI'].includes(peran)
 
 export function useData<T>(jalur: string | null, { sesi, kedaluwarsa }: { sesi: Pick<Sesi, 'token'>; kedaluwarsa: () => void }) {
   const [versi, ubahVersi] = useState(0)
@@ -102,7 +103,7 @@ function ArealUnit({ konteks, unit }: { konteks: Konteks; unit: Unit }) {
   const jalur = `/tahun/${tahun}/areal`
   const data = useData<Areal>(`${jalur}?unit=${encodeURIComponent(unit.id)}`, konteks)
   const simpan = useSimpan(konteks, data.muatUlang)
-  const bolehUbah = sesi.peran === 'MANAJER_KEBUN' && (lintasUnit(sesi.peran) || sesi.unit.includes(unit.id))
+  const bolehUbah = PERAN_AGRONOMI.includes(sesi.peran) && (lintasUnit(sesi.peran) || sesi.unit.includes(unit.id))
   return <>
     <StatusData {...data} /><StatusData galat={simpan.galat} />
     {simpan.pesan && <p role="status">{simpan.pesan}</p>}
