@@ -47,13 +47,14 @@ const pilihBerkas = async (user: ReturnType<typeof userEvent.setup>) => {
   fireEvent.submit(screen.getByRole('button', { name: 'Unggah berkas' }).closest('form')!)
 }
 
-it('FR-IMP-01/02, K-12, K-41: jenis yang tidak dapat dipilih menyebut alasannya, dan jenis terpilih dijelaskan', async () => {
+it('FR-IMP-01, K-12, K-41: impor per bagian; jenis yang tidak dapat dipilih menyebut alasannya, dan jenis terpilih dijelaskan', async () => {
   setup({})
   const user = userEvent.setup()
   const pilih = await screen.findByLabelText('Jenis templat') as HTMLSelectElement
   const opsi = (nama: RegExp) => within(pilih).getByRole('option', { name: nama }) as HTMLOptionElement
-  expect(pilih.value).toBe('excel_kebun_2027')
-  expect(screen.getByText(/Semua lembar yang dikenal dibaca sekaligus/)).toBeTruthy()
+  expect(pilih.value).toBe('areal')
+  expect(within(pilih).queryByRole('option', { name: /Excel/ })).toBeNull()
+  expect(screen.getByText('Blok dan fase; luas non-tanaman')).toBeTruthy()
   expect(opsi(/^Head Office — templat menyusul \(K-12\)$/).disabled).toBe(true)
   expect(opsi(/^Traksi & kendaraan — templat menyusul/).disabled).toBe(true)
   expect(opsi(/^Gaji & Biaya Umum — khusus Manajer Keuangan$/).disabled).toBe(true)
@@ -62,16 +63,16 @@ it('FR-IMP-01/02, K-12, K-41: jenis yang tidak dapat dipilih menyebut alasannya,
   expect(screen.getByText('Biaya panen dan alat panen')).toBeTruthy()
 })
 
-it('S2-23, K-41: unit ternak dapat memilih Excel kebun 2027 dan Gaji & Biaya Umum saja', async () => {
+it('S2-23, K-41: unit ternak dapat memilih templat Ternak dan Gaji & Biaya Umum saja', async () => {
   const ternak = { id: 'trn', unit_kode: 'KP-Ternak', kebun_kode: 'Kota Pinang', jenis: 'ternak' }
   setup({ 'GET /versi/v1/unit/trn/impor/status': { ...statusDasar, unit_kode: 'KP-Ternak', jenis: 'ternak' } },
     'MANAJER_KEUANGAN', { ...daftar, unit: [ternak] })
   const pilih = await screen.findByLabelText('Jenis templat') as HTMLSelectElement
   const opsi = (nama: RegExp) => within(pilih).getByRole('option', { name: nama }) as HTMLOptionElement
-  expect(pilih.value).toBe('biaya_umum')
-  expect(opsi(/^Excel RKAP kebun 2027/).disabled).toBe(false)
+  expect(pilih.value).toBe('ternak')
+  expect(opsi(/^Ternak$/).disabled).toBe(false)
   expect(opsi(/^Gaji & Biaya Umum$/).disabled).toBe(false)
-  expect(opsi(/^Ternak — tidak berlaku untuk unit ternak$/).disabled).toBe(true)
+  expect(opsi(/^Panen — tidak berlaku untuk unit ternak$/).disabled).toBe(true)
 })
 
 it('API-41..44, JOB-01: multipart, pratinjau, koreksi, konfirmasi dan simpan', async () => {
@@ -96,7 +97,7 @@ it('API-41..44, JOB-01: multipart, pratinjau, koreksi, konfirmasi dan simpan', a
   expect(screen.getByText('Urea')).toBeTruthy()
   const unggah = panggilan.mock.calls.find(([, init]) => init.method === 'POST')![1]
   expect(unggah.body).toBeInstanceOf(FormData)
-  expect((unggah.body as FormData).get('jenis_templat')).toBe('excel_kebun_2027')
+  expect((unggah.body as FormData).get('jenis_templat')).toBe('areal')
   expect((unggah.body as FormData).get('berkas')).toBeInstanceOf(File)
   expect(new Headers(unggah.headers).has('Content-Type')).toBe(false)
   const simpan = screen.getByRole('button', { name: 'Simpan ke RKAP KP' }) as HTMLButtonElement

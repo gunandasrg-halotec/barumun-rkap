@@ -42,9 +42,10 @@ final class AlurImpor
                 // biaya TRN. Baris lembar kebun yang ikut terbawa tetap tertolak satu per satu
                 // oleh ERR-IMP-01 "Pusat biaya tidak sesuai dengan unit tujuan" di
                 // `PengolahanImpor::pratinjau`, karena unit ternak tidak punya pusat biaya itu.
-                // Templat teknis lain (tm, tbm, bibitan, …) tetap hanya untuk unit kebun (SRS-09).
+                // Templat baku Ternak juga memetakan ke TRN, sehingga unit ternak dapat mengimpor
+                // per bagian. Templat teknis lain (tm, tbm, bibitan, …) tetap hanya untuk unit kebun (SRS-09).
                 abort_unless($konteks->jenis === 'kebun'
-                    || (in_array($jenis, ['biaya_umum', 'excel_kebun_2027'], true) && $konteks->jenis === 'ternak'), 422);
+                    || (in_array($jenis, ['biaya_umum', 'ternak', 'excel_kebun_2027'], true) && $konteks->jenis === 'ternak'), 422);
                 $oleh = $request->user()->pdo_user_id;
                 $kolom = KonteksRkap::kolom($oleh);
                 $hash = hash_file('sha256', $berkas->getRealPath());

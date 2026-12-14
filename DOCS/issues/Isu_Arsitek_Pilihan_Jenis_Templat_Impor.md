@@ -8,13 +8,16 @@ Pengguna bertanya kenapa sebagian pilihan *Jenis templat* tampil abu-abu, dan ap
 dropdown jenis templat, jadi aplikasi menambahkannya tanpa acuan (K-40).
 
 ## Perubahan di aplikasi
+- **Impor di layar dilakukan per bagian** (keputusan pemilik produk, 2026-12-14): opsi
+  "Excel kebun 2027 (format lama)" dihapus dari dropdown, supaya proses impor singkat dan kesalahan
+  cukup diperbaiki di bagian yang salah. API tetap menerima `excel_kebun_2027` untuk perintah migrasi
+  `rkap:impor-data-sumber` (S2-23); FR-IMP-02 kini hanya berlaku lewat jalur itu.
 - Opsi yang tidak dapat dipilih menyebut alasannya di labelnya:
   *templat menyusul (K-12)* untuk Traksi, Investasi & tanam ulang, Head Office;
-  *khusus Manajer Keuangan* untuk Gaji & Biaya Umum; *tidak berlaku untuk unit ternak* untuk templat teknis.
-- Label "Excel kebun 2027 (format lama)" menjadi "Excel RKAP kebun 2027 — format lama, semua lembar".
-- Di bawah dropdown tampil keterangan isi jenis terpilih (untuk format lama: daftar lembar yang dibaca).
-- Perbaikan: unit ternak kini dapat memilih Excel kebun 2027 di layar, sesuai `AlurImpor::unggah`
-  (diterima sejak 8 Des, lihat `Isu_Impor_Unit_Ternak_Belum_Punya_Jalur_Excel.md`); sebelumnya opsi itu mati.
+  *khusus Manajer Keuangan* untuk Gaji & Biaya Umum; *tidak berlaku untuk unit ternak* untuk templat teknis kebun.
+- Di bawah dropdown tampil keterangan isi jenis terpilih.
+- Unit ternak kini menerima templat baku **Ternak** (pusat biaya TRN) selain Gaji & Biaya Umum, agar
+  tetap dapat mengimpor per bagian tanpa workbook 2027 (`AlurImpor::unggah`).
 
 ## Usulan untuk arsitek
-Tambahkan dropdown jenis templat beserta alasan opsi nonaktif dan keterangannya ke mockup layar Impor.
+Tambahkan dropdown jenis templat (per bagian, tanpa format lama) beserta alasan opsi nonaktif dan keterangannya ke mockup layar Impor; sesuaikan FR-IMP-02/SRS-27 bahwa format lama hanya untuk migrasi lewat perintah.
