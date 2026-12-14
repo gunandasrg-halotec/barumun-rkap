@@ -251,8 +251,10 @@ final class ImporDataSumberTest extends TestCase
 
         [$kode, $keluaran] = $this->jalankan($argumen + ['--tanpa-peta' => true]);
         self::assertSame(self::SUKSES, $kode, $keluaran);
-        $tanpaPeta = DB::table('impor_temuan')->where('kode', 'ERR-IMP-14')->count();
-        self::assertGreaterThan(50, $tanpaPeta, 'tanpa peta, baris menunggu pilihan sub-kategori');
+        self::assertSame(0, DB::table('impor_temuan')->where('kode', 'ERR-IMP-14')->count(), 'pemetaan PDO tidak memblokir impor');
+        $tanpaPeta = DB::table('impor_baris')->whereRaw("hasil_pemetaan->>'subkategori_nama' is null")
+            ->whereRaw("hasil_pemetaan->>'jenis' is distinct from 'produksi_rencana'")->count();
+        self::assertGreaterThan(50, $tanpaPeta, 'tanpa peta, baris dibiarkan tanpa sub-kategori');
 
         // Aturan sengaja hanya mencakup bahan TM; baris upah TM harus tersisa sebagai laporan.
         $peta = tempnam(sys_get_temp_dir(), 'peta').'.json';
@@ -268,7 +270,8 @@ final class ImporDataSumberTest extends TestCase
         self::assertStringContainsString('TM · ', $keluaran);
 
         $batch = DB::table('impor_batch')->where('status', 'divalidasi')->value('id');
-        $sisa = DB::table('impor_temuan')->where('batch_id', $batch)->where('kode', 'ERR-IMP-14')->count();
+        $sisa = DB::table('impor_baris')->where('batch_id', $batch)->whereRaw("hasil_pemetaan->>'subkategori_nama' is null")
+            ->whereRaw("hasil_pemetaan->>'jenis' is distinct from 'produksi_rencana'")->count();
         self::assertLessThan($tanpaPeta, $sisa, 'usulan harus mengurangi baris tanpa sub-kategori');
         self::assertGreaterThan(0, DB::table('impor_baris')->where('batch_id', $batch)
             ->whereRaw("hasil_pemetaan->>'subkategori_nama' = 'PEMELIHARAAN TM'")->count());
