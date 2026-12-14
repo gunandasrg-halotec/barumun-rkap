@@ -108,12 +108,12 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
   const bolehBiayaUmum = k.sesi.peran === 'MANAJER_KEUANGAN'
   // FR-IMP-01: satu jenis untuk berkas RKAP kebun 2027 (produksi, areal, TM, TBM, panen, angkutan,
   // bibitan, ternak); lembarnya dikenali dari nama (config impor_excel.lembar_2027), jadi berkas boleh
-  // berisi satu bagian saja atau beberapa sekaligus. Gaji & Biaya Umum memakai format tersendiri.
+  // berisi satu bagian saja atau beberapa sekaligus. Biaya Umum memakai format tersendiri; HO menyusul.
   const pilihanJenis: { id: string; nama: string; isi: string; alasan?: string }[] = [{
-    id: 'excel_kebun_2027', nama: 'RKAP kebun 2027 (produksi & biaya)',
+    id: 'excel_kebun_2027', nama: 'RKAP Kebun 2027 (Produksi & Biaya)',
     isi: 'Berkas RKAP 2027 dari kebun; lembar dikenali dari namanya, mis. "Produksi 27" atau "RKAP Pemel TM"',
   }, {
-    id: 'biaya_umum', nama: 'Gaji & Biaya Umum', isi: '15 kelompok, nominal per bulan',
+    id: 'biaya_umum', nama: 'RKAP Biaya Umum', isi: '15 kelompok, nominal per bulan',
     alasan: bolehBiayaUmum ? undefined : 'khusus Manajer Keuangan',
   }]
   const jenisAwal = 'excel_kebun_2027'
