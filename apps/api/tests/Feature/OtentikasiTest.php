@@ -232,19 +232,14 @@ final class OtentikasiTest extends TestCase
         self::assertSame(0, Artisan::call('rkap:seed-auth'));
     }
 
-    // Peran tambahan RKAP: hanya Admin yang mengelola; peran dan unit divalidasi (SS-RPL bukan unit RKAP, K-44).
+    // Peran tambahan RKAP: hanya Admin yang mengelola, dan hanya peran tambahan yang dikenal.
     public function test_peran_tambahan_dikelola_admin_rkap(): void
     {
-        config(['mcp.fake' => true]);
         $admin = $this->tokenSesi('ADMIN', 'admin@rkap.test');
-        $ssRpl = collect(json_decode(file_get_contents(base_path('tests/Fixtures/mcp/barumun-pdo/list_units.json')), true))
-            ->firstWhere('code', 'SS-RPL')['id'];
-        $this->putJson('/api/v1/pengguna-rkap', ['email' => self::EMAIL, 'peran' => 'MANAJER_KEUANGAN', 'unit_refs' => [self::UNIT_KP]], $admin)
-            ->assertUnprocessable();
-        $this->putJson('/api/v1/pengguna-rkap', ['email' => self::EMAIL, 'peran' => 'STAFF_AGRONOMI', 'unit_refs' => [$ssRpl]], $admin)
+        $this->putJson('/api/v1/pengguna-rkap', ['email' => self::EMAIL, 'peran' => 'MANAJER_KEUANGAN'], $admin)
             ->assertUnprocessable();
         $this->putJson('/api/v1/pengguna-rkap', ['email' => strtoupper(self::EMAIL), 'nama' => 'Staf Agronomi',
-            'peran' => 'STAFF_AGRONOMI', 'unit_refs' => [self::UNIT_KP]], $admin)->assertOk()->assertJsonPath('data.email', self::EMAIL);
+            'peran' => 'STAFF_AGRONOMI'], $admin)->assertOk()->assertJsonPath('data.email', self::EMAIL);
         $id = $this->getJson('/api/v1/pengguna-rkap', $admin)->assertOk()->assertJsonCount(1, 'data')->json('data.0.id');
         $this->assertDatabaseHas('audit_log', ['objek_jenis' => 'peran_rkap', 'aksi' => 'buat']);
 
@@ -253,12 +248,12 @@ final class OtentikasiTest extends TestCase
         $this->assertDatabaseCount('peran_rkap', 0);
     }
 
-    // Login tetap lewat akun PDO; peran PDO apa pun diganti Staff Agronomi dengan unit dari RKAP.
+    // Login tetap lewat akun PDO; peran PDO apa pun diganti Staff Agronomi yang berakses semua unit.
     public function test_login_pdo_memakai_peran_tambahan_rkap(): void
     {
         $this->peranTambahan();
         $this->pdo(['role_code' => 'PERAN_LAIN_PDO']);
-        $this->masuk()->assertOk()->assertJsonPath('data.peran', 'STAFF_AGRONOMI')->assertJsonPath('data.unit', [self::UNIT_KP]);
+        $this->masuk()->assertOk()->assertJsonPath('data.peran', 'STAFF_AGRONOMI')->assertJsonPath('data.unit', []);
     }
 
     public function test_peran_tambahan_tidak_menghidupkan_akun_pdo_nonaktif(): void
@@ -271,7 +266,7 @@ final class OtentikasiTest extends TestCase
     private function peranTambahan(): void
     {
         DB::table('peran_rkap')->insert(['id' => (string) Str::uuid(), 'email' => self::EMAIL, 'peran' => 'STAFF_AGRONOMI',
-            'unit_refs' => json_encode([self::UNIT_KP]), 'created_at' => now(), 'updated_at' => now()]);
+            'unit_refs' => json_encode([]), 'created_at' => now(), 'updated_at' => now()]);
     }
 
     private function tokenSesi(string $peran, string $email): array

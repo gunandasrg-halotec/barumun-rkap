@@ -37,7 +37,7 @@ final class SeedAuthFake extends Command
                 $email = strtolower(str_replace('_', '.', $peran->value)).'@rkap.test';
                 $unit = match ($peran) {
                     Peran::ManajerKebun => ['00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000003'],
-                    Peran::AsistenKebun, Peran::Kerani, Peran::StaffKeuangan, Peran::StaffPurchasing, Peran::StaffAgronomi => ['00000000-0000-4000-8000-000000000001'],
+                    Peran::AsistenKebun, Peran::Kerani, Peran::StaffKeuangan, Peran::StaffPurchasing => ['00000000-0000-4000-8000-000000000001'],
                     default => [],
                 };
                 PenggunaFake::query()->updateOrCreate(['email' => $email], [

@@ -30,7 +30,9 @@ enum Peran: string
     {
         return match ($this) {
             self::ManajerKebun, self::ManajerKeuangan, self::DirekturOperasional, self::DirekturKeuangan,
-            self::Admin, self::StaffKeuangan, self::StaffPurchasing => true,
+            self::Admin, self::StaffKeuangan, self::StaffPurchasing,
+            // Staff Agronomi berakses semua unit seperti Manajer Kebun (keputusan pemilik produk 2026-12-14).
+            self::StaffAgronomi => true,
             default => false,
         };
     }

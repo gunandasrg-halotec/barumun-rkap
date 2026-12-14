@@ -29,10 +29,10 @@ export const dipakaiRkap = (kode: string) => !BUKAN_UNIT_RKAP.includes(kode.trim
 
 /**
  * Peran yang mengisi data agronomi dan menyusun anggaran unit seperti Manajer Kebun. Staff Agronomi
- * adalah peran tambahan RKAP (tidak ada di PDO), terikat unit yang ditetapkan Admin RKAP.
+ * adalah peran tambahan RKAP (tidak ada di PDO), berakses semua unit seperti Manajer Kebun.
  */
 export const PERAN_AGRONOMI = ['MANAJER_KEBUN', 'STAFF_AGRONOMI']
 
 /** Peran PDO yang berkedudukan di HO dan berakses semua unit (sama dengan `Peran::punyaAksesSemuaUnit`). */
 export const PERAN_SEMUA_UNIT = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN',
-  'ADMIN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING']
+  'ADMIN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING', 'STAFF_AGRONOMI']

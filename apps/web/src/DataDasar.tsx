@@ -7,7 +7,7 @@ export type Konteks = { tahun: string; sesi: Sesi; kedaluwarsa: () => void }
 export type Unit = { id: string; code: string; name: string; is_active: boolean }
 export type Referensi = { unit: Unit[]; kebun: { id: string; code: string; name: string; units: Unit[] }[] }
 // Peran berkedudukan HO tidak terikat satu kebun, jadi PDO tidak mengirim unit untuk mereka (X-07).
-export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING'].includes(peran)
+export const lintasUnit = (peran: string) => ['ADMIN', 'MANAJER_KEBUN', 'MANAJER_KEUANGAN', 'DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN', 'STAFF_KEUANGAN', 'STAFF_PURCHASING', 'STAFF_AGRONOMI'].includes(peran)
 
 export function useData<T>(jalur: string | null, { sesi, kedaluwarsa }: { sesi: Pick<Sesi, 'token'>; kedaluwarsa: () => void }) {
   const [versi, ubahVersi] = useState(0)

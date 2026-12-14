@@ -31,11 +31,11 @@ final class AksesRkapTest extends TestCase
         self::assertTrue(AksesRkap::boleh($admin, 'pengaturan'));
         self::assertFalse(AksesRkap::boleh($admin, 'susun', 'unit-1'));
 
-        // Staff Agronomi (peran tambahan RKAP): wewenang Manajer Kebun pada unitnya, tanpa persetujuan.
+        // Staff Agronomi (peran tambahan RKAP): wewenang Manajer Kebun di semua unit, tanpa persetujuan.
         $agronomi = $this->pengguna('STAFF_AGRONOMI');
         foreach (['susun', 'impor', 'usul-revisi', 'areal', 'rkb', 'norma'] as $aksi) {
             self::assertTrue(AksesRkap::boleh($agronomi, $aksi, 'unit-1'), $aksi);
-            self::assertFalse(AksesRkap::boleh($agronomi, $aksi, 'unit-2'), $aksi.' di luar unit');
+            self::assertTrue(AksesRkap::boleh($agronomi, $aksi, 'unit-2'), $aksi.' unit lain');
         }
         foreach (['setujui', 'tolak', 'ajukan', 'harga', 'pengguna'] as $aksi) {
             self::assertFalse(AksesRkap::boleh($agronomi, $aksi, 'unit-1'), $aksi);
