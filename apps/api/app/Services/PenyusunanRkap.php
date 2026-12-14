@@ -255,6 +255,10 @@ final class PenyusunanRkap
         }
 
         return ['unit' => (array) $u, 'pusat_biaya' => $pusat, 'pos_anggaran' => self::posDariPohon($pusat),
+            // S2-21, FR-IMP-02: berkas impor yang berhenti di pratinjau/konfirmasi ditandai di
+            // pohon anggaran, karena angkanya belum masuk dan unit tidak akan pernah lengkap.
+            'batch_tertunda' => DB::table('impor_batch')->where('rkap_unit_id', $u->id)
+                ->whereIn('status', ['diunggah', 'divalidasi'])->count(),
             ...RingkasanAnggaran::agregat($pusat)];
     }
 

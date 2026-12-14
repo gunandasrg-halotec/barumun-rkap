@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BiayaUmumController;
+use App\Http\Controllers\KelompokKegiatanController;
 use App\Http\Controllers\NominalBulananController;
 use App\Http\Controllers\PosAnggaranController;
 use App\Http\Controllers\ProduksiRkbController;
@@ -22,6 +23,10 @@ Route::prefix('versi/{versi}/unit/{unit}')->group(function (): void {
 // API-71
 Route::get('kelompok/{id}/pos-anggaran', [PosAnggaranController::class, 'baca'])->whereUuid('id');
 Route::put('kelompok/{id}/pos-anggaran', [PosAnggaranController::class, 'simpan'])->whereUuid('id');
+// API-72, K-42: kelompok kegiatan lewat layar, dipilih dari master kegiatan.
+Route::get('pusat-biaya/{id}/kegiatan-tersedia', [KelompokKegiatanController::class, 'tersedia'])->whereUuid('id');
+Route::post('pusat-biaya/{id}/kelompok', [KelompokKegiatanController::class, 'buat'])->whereUuid('id');
+Route::delete('kelompok/{id}', [KelompokKegiatanController::class, 'hapus'])->whereUuid('id');
 Route::post('versi/{versi}/proyek', [ProyekWbdController::class, 'buat'])->whereUuid('versi');
 Route::get('proyek/{id}/wbd', [ProyekWbdController::class, 'baca'])->whereUuid('id');
 Route::put('proyek/{id}/wbd', [ProyekWbdController::class, 'simpan'])->whereUuid('id');

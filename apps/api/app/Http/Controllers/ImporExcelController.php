@@ -7,6 +7,8 @@ use App\Http\Requests\KonfirmasiImporRequest;
 use App\Http\Requests\UnggahImporRequest;
 use App\Services\AlurImpor;
 use App\Services\Impor\TemplatExcel;
+use App\Services\KonteksRkap;
+use App\Services\StatusImporUnit;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -30,6 +32,12 @@ final class ImporExcelController
     public function riwayat(Request $request, string $versi, string $unit): JsonResponse
     {
         return ApiResponse::success($this->alur->riwayat($request, $versi, $unit));
+    }
+
+    /** S2-21, FR-IMP-01..03: status pengisian tiap pusat biaya unit ini. */
+    public function status(Request $request, string $versi, string $unit, StatusImporUnit $status): JsonResponse
+    {
+        return ApiResponse::success($status->untukUnit(KonteksRkap::unit($request, $versi, $unit)));
     }
 
     public function pratinjau(Request $request, string $batch): JsonResponse

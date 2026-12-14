@@ -53,6 +53,8 @@ export function PanelImpor(k: Konteks) {
   const penyusun = ['MANAJER_KEBUN', 'MANAJER_KEUANGAN'].includes(k.sesi.peran)
   return <div className="tumpuk-data impor">
     <p className="sub-impor">Unggah → validasi → hitung ulang → pratinjau → simpan</p>
+    {/* S2-07: impor adalah pengisian data awal; sesudahnya angka diubah lewat form di pohon anggaran. */}
+    <p className="catatan-data">Impor dipakai untuk data awal; perubahan selanjutnya lewat form.</p>
     <nav aria-label="Bagian impor Excel" className="tab-data">
       {[['berjalan', 'Impor berjalan'], ['riwayat', 'Riwayat impor'], ['templat', 'Templat']].map(([id, nama]) =>
         <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{nama}</button>)}
@@ -167,6 +169,8 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
       <Galat pesan={pesan} />
       {status && <p role="status">{status}</p>}
     </section>
+    {/* S2-21: daftar pusat biaya yang diharapkan beserta statusnya, sebelum tahap impor. */}
+    {k.tab === 'berjalan' && unitId && <StatusPusatBiaya key={`status:${jalur}`} jalur={jalur} token={token} kedaluwarsa={kedaluwarsa} buka={buka} sibuk={sibuk} />}
     {k.tab === 'riwayat' && unitId && <Riwayat key={jalur} jalur={jalur} token={token} kedaluwarsa={kedaluwarsa} buka={buka} sibuk={sibuk} />}
     {k.tab === 'berjalan' && <ol className="langkah-impor" aria-label="Tahap impor">
       {['Pilih unit & jenis', 'Unggah berkas', 'Validasi & hitung ulang', 'Pratinjau & konfirmasi', 'Simpan'].map((nama, i) => {
@@ -200,13 +204,57 @@ function ImporUnit(k: Konteks & { tab: string; setTab: (tab: string) => void; da
   </>
 }
 
+type StatusPusat = {
+  kode: string; nama: string; status: 'kosong' | 'form' | 'diimpor' | 'batch_tertunda'
+  baris: number; baris_impor: number; total: Angka
+  impor: { nama_berkas: string | null; pada: string | null; total: Angka } | null
+}
+type StatusUnit = { unit_kode: string; jenis: string; pusat_biaya: StatusPusat[]
+  batch_tertunda: { id: string; nama_berkas: string; status: string; pada: string }[] }
+
+const tanggal = (nilai?: string | null) => nilai ? new Date(nilai).toLocaleDateString('id-ID') : '—'
+
+/**
+ * S2-21, FR-IMP-01..03, FR-RKP-01, SRS-09 — bagian mana dari unit ini yang belum diimpor.
+ *
+ * Statusnya terhubung dengan kolom *Kelengkapan* (S2-01): selama ada batch yang berhenti di
+ * pratinjau atau konfirmasi, unit tidak pernah dihitung lengkap.
+ */
+function StatusPusatBiaya(k: { jalur: string; token: string; kedaluwarsa: () => void; buka: (id: string) => Promise<void>; sibuk: boolean }) {
+  const { data, galat } = useDataAnggaran<StatusUnit>(`${k.jalur}/status`, k.token, k.kedaluwarsa)
+  const label = (p: StatusPusat) => p.status === 'batch_tertunda' ? 'Batch belum disimpan'
+    : p.status === 'diimpor' ? `Diimpor ${tanggal(p.impor?.pada)} · ${p.impor?.nama_berkas ?? '—'}`
+      : p.status === 'form' ? 'Diisi lewat form' : 'Belum ada data'
+  return <section className="kartu">
+    <div className="bar-data"><h2>Status pengisian per pusat biaya</h2></div>
+    <Galat pesan={galat} />
+    {!data && !galat && <p role="status">Memuat status pengisian…</p>}
+    {data && <>
+      {data.batch_tertunda.length > 0 && <p className="catatan-data">{data.batch_tertunda.length} batch belum disimpan
+        untuk {data.unit_kode}. Selama belum disimpan atau dibatalkan, angkanya belum masuk RKAP dan unit ini
+        tidak pernah dihitung lengkap.{' '}
+        {data.batch_tertunda.map(b => <button key={b.id} className="tautan-impor" type="button" disabled={k.sibuk}
+          onClick={() => void k.buka(b.id)}>{b.nama_berkas}</button>)
+          .flatMap((t, i) => i === 0 ? [t] : [<span key={`p${i}`}> · </span>, t])}</p>}
+      <Tabel kolom={['Pusat biaya', 'Status', 'Baris', 'Total']} anak={data.pusat_biaya.map(p => <tr key={p.kode}
+        className={p.status === 'kosong' || p.status === 'batch_tertunda' ? 'baris-disorot' : undefined}>
+        <th scope="row">{p.nama}</th><td>{label(p)}</td>
+        <td className="angka-anggaran">{p.baris ? angka(p.baris) : '—'}</td>
+        <td className="angka-anggaran">{p.baris ? angka(p.total, true) : '—'}</td></tr>)} />
+      <p>Daftar pusat biaya mengikuti jenis unit; bagian yang belum ada datanya dapat diimpor atau diisi lewat form.</p>
+    </>}
+  </section>
+}
+
 function Riwayat(k: { jalur: string; token: string; kedaluwarsa: () => void; buka: (id: string) => Promise<void>; sibuk: boolean }) {
   const { data, galat } = useDataAnggaran<Batch[]>(k.jalur, k.token, k.kedaluwarsa)
   return <section className="kartu"><Galat pesan={galat} />{!data && !galat && <p role="status">Memuat riwayat…</p>}
     {data && (data.length ? <Tabel kolom={['Waktu', 'Unit', 'Berkas', 'Oleh', 'Baris', 'Hasil']} anak={data.map(b => <tr key={b.id}>
       <td>{b.pada ? new Date(b.pada).toLocaleString('id-ID') : '—'}</td><td>{b.unit_kode}</td>
       <th scope="row"><button className="tautan-impor" type="button" disabled={k.sibuk} onClick={() => k.buka(b.id)}>{b.nama_berkas}</button></th>
-      <td>{b.oleh_nama || b.oleh}</td><td>{angka(b.ringkasan?.jumlah_baris)}</td><td>{statusBatch[b.status]}</td></tr>)} /> : <p>Belum ada riwayat untuk unit ini.</p>)}
+      <td>{b.oleh_nama || b.oleh}</td><td>{angka(b.ringkasan?.jumlah_baris)}</td>
+      {/* S2-21: batch yang berhenti di pratinjau/konfirmasi ditandai jelas, bukan hanya status mentahnya. */}
+      <td>{statusBatch[b.status]}{['diunggah', 'divalidasi'].includes(b.status) && <b> · belum disimpan</b>}</td></tr>)} /> : <p>Belum ada riwayat untuk unit ini.</p>)}
   </section>
 }
 
