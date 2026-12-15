@@ -30,3 +30,17 @@ it('menolak peran selain Manajer/Staff Keuangan', () => {
   render(<PanelPemetaan tahun="2027" sesi={sesi('MANAJER_KEBUN')} kedaluwarsa={vi.fn()} />)
   expect(screen.getByText(/hanya untuk Manajer Keuangan dan Staff Keuangan/)).toBeTruthy()
 })
+
+it('filter per pusat biaya menimpa filter global hanya untuk satu kelompok', async () => {
+  const data = { ...layar, pusat_biaya: [{ ...layar.pusat_biaya[0], baris: [
+    ...layar.pusat_biaya[0].baris,
+    { id: 'b2', unit_kode: 'KP', kelompok: 'Pupuk', uraian: 'Dolomit', subkategori_ref: 'sub-1', subkategori_nama: 'PEMELIHARAAN TM' }] }] }
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ success: true, data })))
+  render(<PanelPemetaan tahun="2027" sesi={sesi('STAFF_KEUANGAN')} kedaluwarsa={vi.fn()} />)
+  await screen.findByText(/Tanaman Menghasilkan/)
+  expect(screen.queryByText('Dolomit')).toBeNull()
+  const filter = screen.getAllByLabelText(/Tampilkan hanya item yang belum dipetakan/)
+  expect(filter).toHaveLength(2)
+  await userEvent.click(filter[1])
+  expect(screen.getByText('Dolomit')).toBeTruthy()
+})
