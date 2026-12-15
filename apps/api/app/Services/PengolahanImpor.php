@@ -208,9 +208,9 @@ final class PengolahanImpor
             $ref = $pemetaan[$i]['subkategori_ref'] ?? $d['subkategori_ref'] ?? $default;
             $m['subkategori_ref'] = $sub[$ref]['id'] ?? null;
             $m['subkategori_nama'] = $sub[$ref]['name'] ?? null;
-            if (! $m['subkategori_ref']) {
-                $temu($i, 'ERR-IMP-14', 'Pilih sub-kategori PDO aktif untuk baris ini.');
-            }
+            // Pemetaan sub-kategori PDO tidak memblokir impor (penyusun impor belum tentu mengenalnya).
+            // Baris tanpa pemetaan tersimpan kosong, dilengkapi di menu Pemetaan Sub-kategori PDO, dan
+            // ValidasiRkap menahan pengajuan selama masih ada yang kosong (SRS-33).
             $hasil[$i]['hasil_pemetaan'] = $m;
         }
 

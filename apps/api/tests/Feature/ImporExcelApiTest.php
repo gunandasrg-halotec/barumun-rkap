@@ -121,9 +121,8 @@ final class ImporExcelApiTest extends TestCase
             ->assertJsonPath('data.status', 'divalidasi')->assertJsonPath('data.baris.0.total_hitung', '100.00')->json('data');
         $id = $batch['id'];
         $baris = $batch['baris'][0]['id'];
-        $blokir = collect($batch['temuan'])->firstWhere('kode', 'ERR-IMP-14')['id'];
+        self::assertNull(collect($batch['temuan'])->firstWhere('kode', 'ERR-IMP-14'), 'pemetaan PDO tidak memblokir impor');
         $this->postJson("/api/v1/impor/{$id}/simpan", [], $akun)->assertUnprocessable()->assertJsonPath('error.code', 'ERR-IMP-00');
-        $this->postJson("/api/v1/impor/{$id}/konfirmasi", ['temuan_ids' => [$blokir]], $akun)->assertUnprocessable();
         $batch = $this->postJson("/api/v1/impor/{$id}/konfirmasi", ['pemetaan' => [
             ['impor_baris_id' => $baris, 'subkategori_ref' => self::SUBKATEGORI],
         ]], $akun)->assertOk()->assertJsonPath('data.baris.0.id', $baris)->json('data');
