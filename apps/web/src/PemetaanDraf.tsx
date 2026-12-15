@@ -71,10 +71,12 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
       <h2>Pemetaan Sub-kategori PDO — Draft {tahun}</h2>
       <p>Pemetaan dilakukan per kebun dan dikelompokkan per pusat biaya. Pilih baris, pilih sub-kategori PDO, lalu terapkan.
         Baris yang masih kosong menahan pengajuan RKAP.</p>
-      {layar && <label>Kebun <select value={layar.kebun ?? ''} onChange={e => setKebun(e.target.value)}>
-        {layar.kebun_daftar.map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
-      <label className="filter-pemetaan"><input type="checkbox" checked={hanyaBelum}
-        onChange={e => { setHanyaBelum(e.target.checked); setHanyaBelumPer({}) }} /> Tampilkan hanya item yang belum dipetakan <small>(semua kategori)</small></label>
+      <div className="filter-bar-pemetaan">
+        {layar && <label className="pilih-kebun">Kebun <select value={layar.kebun ?? ''} onChange={e => setKebun(e.target.value)}>
+          {layar.kebun_daftar.map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
+        <label className="filter-pemetaan"><input type="checkbox" checked={hanyaBelum}
+          onChange={e => { setHanyaBelum(e.target.checked); setHanyaBelumPer({}) }} /> Tampilkan hanya item yang belum dipetakan <small>(semua kategori)</small></label>
+      </div>
       {galat ? <p role="alert">{galat}</p> : null}
       <p role="status">{pesan}</p>
     </section>
