@@ -33,7 +33,9 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
   const [galat, setGalat] = useState(''), [pesan, setPesan] = useState('')
   const [pilih, setPilih] = useState<Record<string, boolean>>({})
   const [tujuan, setTujuan] = useState<Record<string, string>>({})
+  // Filter global berlaku untuk semua pusat biaya; filter per pusat biaya menimpanya hanya untuk satu kelompok.
   const [hanyaBelum, setHanyaBelum] = useState(true)
+  const [hanyaBelumPer, setHanyaBelumPer] = useState<Record<string, boolean>>({})
   const [sibuk, setSibuk] = useState(false)
   const [muatUlang, setMuatUlang] = useState(0)
 
@@ -66,18 +68,24 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
         Baris yang masih kosong menahan pengajuan RKAP.</p>
       {layar && <label>Kebun <select value={layar.kebun ?? ''} onChange={e => setKebun(e.target.value)}>
         {layar.kebun_daftar.map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
-      {' '}<label><input type="checkbox" checked={hanyaBelum} onChange={e => setHanyaBelum(e.target.checked)} /> Hanya yang belum dipetakan</label>
+      <label className="filter-pemetaan"><input type="checkbox" checked={hanyaBelum}
+        onChange={e => { setHanyaBelum(e.target.checked); setHanyaBelumPer({}) }} /> Tampilkan hanya item yang belum dipetakan <small>(semua kategori)</small></label>
       {galat ? <p role="alert">{galat}</p> : null}
       <p role="status">{pesan}</p>
     </section>
     {!layar && !galat ? <section className="kartu"><p role="status">Memuat…</p></section> : null}
     {layar?.pusat_biaya.map(pb => {
-      const tampil = pb.baris.filter(b => !hanyaBelum || !b.subkategori_ref)
-      const terpilih = pb.baris.filter(b => pilih[b.id]).length
       const kode = pb.pusat_biaya_kode
+      const hanyaBelumIni = hanyaBelumPer[kode] ?? hanyaBelum
+      const tampil = pb.baris.filter(b => !hanyaBelumIni || !b.subkategori_ref)
+      const terpilih = pb.baris.filter(b => pilih[b.id]).length
       return <section className="kartu" key={kode}>
-        <h3>{pb.pusat_biaya_kode} — {pb.pusat_biaya} <small>({pb.belum} dari {pb.jumlah} baris belum dipetakan)</small></h3>
-        {tampil.length === 0 ? <p>Semua baris sudah dipetakan.</p> : <>
+        <div className="kepala-pemetaan">
+          <h3>{pb.pusat_biaya_kode} — {pb.pusat_biaya} <small>({pb.belum} dari {pb.jumlah} baris belum dipetakan)</small></h3>
+          <label className="filter-pemetaan"><input type="checkbox" checked={hanyaBelumIni}
+            onChange={e => setHanyaBelumPer(s => ({ ...s, [kode]: e.target.checked }))} /> Tampilkan hanya item yang belum dipetakan</label>
+        </div>
+        {tampil.length === 0 ? <p>{hanyaBelumIni ? 'Semua baris sudah dipetakan.' : 'Tidak ada baris.'}</p> : <>
           <div className="bar-data">
             <button type="button" className="tombol-data" onClick={() => setPilih(s => ({ ...s, ...Object.fromEntries(tampil.map(b => [b.id, true])) }))}>Pilih semua yang tampil</button>
             <select aria-label={`Sub-kategori untuk ${kode}`} value={tujuan[kode] ?? ''} onChange={e => setTujuan(s => ({ ...s, [kode]: e.target.value }))}>
@@ -87,11 +95,11 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
             <button type="button" className="tombol-data" disabled={sibuk || !terpilih || !tujuan[kode]} onClick={() => void terapkan(kode)}>
               Terapkan ke {terpilih} baris</button>
           </div>
-          <table><thead><tr><th /><th>Unit</th><th>Kelompok</th><th>Uraian</th><th>Sub-kategori PDO</th></tr></thead><tbody>
+          <div className="tabel-data tabel-pemetaan"><table><thead><tr><th /><th>Unit</th><th>Kelompok</th><th>Uraian</th><th>Sub-kategori PDO</th></tr></thead><tbody>
             {tampil.map(b => <tr key={b.id}>
               <td><input type="checkbox" aria-label={`Pilih ${b.uraian}`} checked={!!pilih[b.id]} onChange={e => setPilih(s => ({ ...s, [b.id]: e.target.checked }))} /></td>
               <td>{b.unit_kode}</td><td>{b.kelompok}</td><td>{b.uraian}</td><td>{b.subkategori_nama ?? '—'}</td></tr>)}
-          </tbody></table></>}
+          </tbody></table></div></>}
       </section>
     })}
   </>
