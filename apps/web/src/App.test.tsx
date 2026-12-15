@@ -147,7 +147,7 @@ it('SRS-04: navigasi dan tahun tanpa kode PRD', async () => {
   expect(screen.queryByText('FR-DAT-06')).toBeNull()
 })
 
-it('NFR-09, FR-PDO-03: peta layar tidak tampil dan form tetap di aplikasi PDO', async () => {
+it('NFR-09, FR-PDO-03: peta layar tidak tampil dan Form PDO + Pagu tampil sebagai pratinjau baca-saja', async () => {
   buatApi()
   render(<App />)
   const pengguna = await masuk()
@@ -155,8 +155,8 @@ it('NFR-09, FR-PDO-03: peta layar tidak tampil dan form tetap di aplikasi PDO', 
   expect(within(navigasi).queryByText('Dokumen')).toBeNull()
   expect(within(navigasi).queryByRole('link', { name: 'Peta Layar ↔ PRD' })).toBeNull()
   await pengguna.click(within(navigasi).getByRole('link', { name: /Form PDO \+ Pagu/ }))
-  expect(await screen.findByRole('heading', { name: 'Pengajuan dana dilakukan di aplikasi PDO' })).toBeTruthy()
-  expect(screen.queryByRole('form')).toBeNull()
+  expect(await screen.findByLabelText('Periode PDO')).toBeTruthy()
+  expect(screen.getByText(/pengajuan diisi dan diajukan di aplikasi PDO/)).toBeTruthy()
 })
 
 it('NFR-02: angka dan Rupiah memakai locale id-ID tanpa desimal Rupiah', () => {
