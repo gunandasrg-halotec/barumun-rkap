@@ -48,7 +48,7 @@ final class PemetaanSubkategori
                 $subkategori,
                 fn (array $sub): bool => ! in_array($sub['id'], $berpagu, true),
             )),
-            'baris' => $this->baris($rkapUnit->id),
+            'baris' => $this->baris($rkapUnit->id, collect($subkategori)->pluck('category.name', 'id')),
         ];
     }
 
@@ -117,7 +117,7 @@ final class PemetaanSubkategori
     }
 
     /** @return array<int,array<string,mixed>> */
-    private function baris(string $rkapUnitId): array
+    private function baris(string $rkapUnitId, \Illuminate\Support\Collection $kategoriDari): array
     {
         return DB::table('baris_rincian as b')
             ->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
@@ -128,7 +128,8 @@ final class PemetaanSubkategori
             ->orderBy('p.kode')->orderBy('g.nama')->orderBy('b.uraian')
             ->selectRaw('b.id, p.kode as pusat_biaya_kode, p.nama as pusat_biaya, g.nama as kelompok, b.uraian,'
                 .' b.subkategori_ref, b.subkategori_nama, COALESCE(SUM(m.nilai), 0) as setahun')
-            ->get()->map(fn (object $r): array => [...(array) $r, 'setahun' => (int) $r->setahun])->all();
+            ->get()->map(fn (object $r): array => [...(array) $r, 'setahun' => (int) $r->setahun,
+                'kategori_nama' => $r->subkategori_ref ? ($kategoriDari[$r->subkategori_ref] ?? null) : null])->all();
     }
 
     /** @return array{0:object,1:object,2:object} */

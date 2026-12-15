@@ -41,6 +41,7 @@ final class PemetaanSubkategoriTest extends TestCase
             ->assertJsonPath('data.baris.0.id', $baris)
             ->assertJsonPath('data.baris.0.setahun', 120)
             ->json('data');
+        self::assertArrayHasKey('kategori_nama', $layar['baris'][0]);
         self::assertContains(self::BARU, array_column($layar['belum_dianggarkan'], 'id'));
         self::assertNotContains(self::LAMA, array_column($layar['belum_dianggarkan'], 'id'));
 
