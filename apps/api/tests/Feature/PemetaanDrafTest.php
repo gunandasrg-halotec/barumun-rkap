@@ -34,6 +34,8 @@ final class PemetaanDrafTest extends TestCase
             ->assertOk()->assertJsonPath('data.kebun', 'KP')->json('data');
         $tm = collect($layar['pusat_biaya'])->firstWhere('pusat_biaya_kode', 'TM');
         self::assertSame(1, $tm['belum']);
+        self::assertArrayHasKey('kategori_nama', $layar['subkategori'][0]);
+        self::assertArrayHasKey('kategori_nama', $tm['baris'][0]);
         self::assertSame($baris, $tm['baris'][0]['id']);
 
         $this->putJson('/api/v1/pemetaan/draf', ['baris' => [$baris], 'subkategori_ref' => self::BARU], $this->token('STAFF_KEUANGAN'))

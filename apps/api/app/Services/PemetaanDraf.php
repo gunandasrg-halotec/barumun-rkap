@@ -51,6 +51,10 @@ final class PemetaanDraf
                 'p.kode as pusat_kode', 'p.nama as pusat_nama', 'g.nama as kelompok', 'g.pos_anggaran_kode')->get()
             ->reject(fn (object $r): bool => PosAnggaran::pendapatan($r->pos_anggaran_kode));
 
+        // Nama sub-kategori bisa sama di kategori PDO berbeda; kategori ikut dikirim supaya layar membedakannya.
+        $subkategori = $this->subkategoriAktif();
+        $kategoriDari = collect($subkategori)->pluck('kategori_nama', 'id');
+
         $kelompok = $baris->groupBy('pusat_kode')->map(fn ($rows, $kode): array => [
             'pusat_biaya_kode' => $kode,
             'pusat_biaya' => $rows->first()->pusat_nama,
@@ -59,6 +63,7 @@ final class PemetaanDraf
             'baris' => $rows->map(fn (object $r): array => [
                 'id' => $r->id, 'unit_kode' => $r->unit_kode, 'kelompok' => $r->kelompok, 'uraian' => $r->uraian,
                 'subkategori_ref' => $r->subkategori_ref, 'subkategori_nama' => $r->subkategori_nama,
+                'kategori_nama' => $r->subkategori_ref ? ($kategoriDari[$r->subkategori_ref] ?? null) : null,
             ])->values()->all(),
         ])->values()->all();
 
@@ -66,7 +71,7 @@ final class PemetaanDraf
             'versi' => (array) $versi,
             'kebun' => $kebun,
             'kebun_daftar' => $daftar,
-            'subkategori' => $this->subkategoriAktif(),
+            'subkategori' => $subkategori,
             'pusat_biaya' => $kelompok,
         ];
     }
@@ -121,10 +126,13 @@ final class PemetaanDraf
         });
     }
 
-    /** @return array<int,array{id:string,name:string}> */
+    /** @return array<int,array{id:string,name:string,kategori_id:string,kategori_nama:string}> */
     private function subkategoriAktif(): array
     {
-        return array_values(array_map(fn (array $s): array => ['id' => $s['id'], 'name' => $s['name']],
+        return array_values(array_map(fn (array $s): array => [
+            'id' => $s['id'], 'name' => $s['name'],
+            'kategori_id' => $s['category']['id'], 'kategori_nama' => $s['category']['name'],
+        ],
             $this->mcp->panggil('list_subcategories', ['include_inactive' => false])['data']));
     }
 

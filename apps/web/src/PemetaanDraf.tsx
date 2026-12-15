@@ -4,8 +4,8 @@ import { PemetaanSubkategori } from './PemetaanSubkategori'
 
 // FR-IMP-05, FR-PDO-06 — pemetaan sub-kategori PDO pada versi draf, per kebun dan per pusat biaya
 // (TM, TBM, dst). Impor tidak memeriksa pemetaan; layar ini melengkapinya sebelum pengajuan.
-type Sub = { id: string; name: string }
-type Baris = { id: string; unit_kode: string; kelompok: string; uraian: string; subkategori_ref: string | null; subkategori_nama: string | null }
+type Sub = { id: string; name: string; kategori_id: string; kategori_nama: string }
+type Baris = { id: string; unit_kode: string; kelompok: string; uraian: string; subkategori_ref: string | null; subkategori_nama: string | null; kategori_nama: string | null }
 type Pusat = { pusat_biaya_kode: string; pusat_biaya: string; jumlah: number; belum: number; baris: Baris[] }
 type Layar = { versi: { id: string; kode: string; status: string }; kebun: string | null; kebun_daftar: string[]; subkategori: Sub[]; pusat_biaya: Pusat[] }
 
@@ -33,6 +33,8 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
   const [galat, setGalat] = useState(''), [pesan, setPesan] = useState('')
   const [pilih, setPilih] = useState<Record<string, boolean>>({})
   const [tujuan, setTujuan] = useState<Record<string, string>>({})
+  // Nama sub-kategori bisa kembar di kategori berbeda: pilih kategori dulu, baru sub-kategorinya.
+  const [kategoriPilih, setKategoriPilih] = useState<Record<string, string>>({})
   // Filter global berlaku untuk semua pusat biaya; filter per pusat biaya menimpanya hanya untuk satu kelompok.
   const [hanyaBelum, setHanyaBelum] = useState(true)
   const [hanyaBelumPer, setHanyaBelumPer] = useState<Record<string, boolean>>({})
@@ -61,6 +63,9 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
     } catch (e) { tangani(e) } finally { setSibuk(false) }
   }
 
+  const kategori = [...new Map((layar?.subkategori ?? []).map(x => [x.kategori_id, x.kategori_nama])).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1]))
+
   return <>
     <section className="kartu">
       <h2>Pemetaan Sub-kategori PDO — Draft {tahun}</h2>
@@ -88,17 +93,22 @@ function PemetaanDraf({ tahun, kodeUnit, sesi, kedaluwarsa }: Props) {
         {tampil.length === 0 ? <p>{hanyaBelumIni ? 'Semua baris sudah dipetakan.' : 'Tidak ada baris.'}</p> : <>
           <div className="bar-data">
             <button type="button" className="tombol-data" onClick={() => setPilih(s => ({ ...s, ...Object.fromEntries(tampil.map(b => [b.id, true])) }))}>Pilih semua yang tampil</button>
-            <select aria-label={`Sub-kategori untuk ${kode}`} value={tujuan[kode] ?? ''} onChange={e => setTujuan(s => ({ ...s, [kode]: e.target.value }))}>
-              <option value="">Pilih sub-kategori PDO…</option>
-              {layar.subkategori.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <select aria-label={`Kategori PDO untuk ${kode}`} value={kategoriPilih[kode] ?? ''}
+              onChange={e => { setKategoriPilih(s => ({ ...s, [kode]: e.target.value })); setTujuan(s => ({ ...s, [kode]: '' })) }}>
+              <option value="">Pilih kategori PDO…</option>
+              {kategori.map(([id, nama]) => <option key={id} value={id}>{nama}</option>)}
             </select>
+            {kategoriPilih[kode] ? <select aria-label={`Sub-kategori untuk ${kode}`} value={tujuan[kode] ?? ''} onChange={e => setTujuan(s => ({ ...s, [kode]: e.target.value }))}>
+              <option value="">Pilih sub-kategori PDO…</option>
+              {layar.subkategori.filter(x => x.kategori_id === kategoriPilih[kode]).map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+            </select> : null}
             <button type="button" className="tombol-data" disabled={sibuk || !terpilih || !tujuan[kode]} onClick={() => void terapkan(kode)}>
               Terapkan ke {terpilih} baris</button>
           </div>
-          <div className="tabel-data tabel-pemetaan"><table><thead><tr><th /><th>Unit</th><th>Kelompok</th><th>Uraian</th><th>Sub-kategori PDO</th></tr></thead><tbody>
+          <div className="tabel-data tabel-pemetaan"><table><thead><tr><th /><th>Unit</th><th>Kelompok</th><th>Uraian</th><th>Kategori PDO</th><th>Sub-kategori PDO</th></tr></thead><tbody>
             {tampil.map(b => <tr key={b.id}>
               <td><input type="checkbox" aria-label={`Pilih ${b.uraian}`} checked={!!pilih[b.id]} onChange={e => setPilih(s => ({ ...s, [b.id]: e.target.checked }))} /></td>
-              <td>{b.unit_kode}</td><td>{b.kelompok}</td><td>{b.uraian}</td><td>{b.subkategori_nama ?? '—'}</td></tr>)}
+              <td>{b.unit_kode}</td><td>{b.kelompok}</td><td>{b.uraian}</td><td>{b.kategori_nama ?? '—'}</td><td>{b.subkategori_nama ?? '—'}</td></tr>)}
           </tbody></table></div></>}
       </section>
     })}

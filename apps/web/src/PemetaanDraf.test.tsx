@@ -8,9 +8,10 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 const sesi = (peran: string) => ({ token: 'uji', peran, pengguna: { id: 'a', nama: 'A', email: 'a@uji.id' }, unit: [] })
 const layar = {
   versi: { id: 'v1', kode: 'v0', status: 'draf' }, kebun: 'KP', kebun_daftar: ['KP'],
-  subkategori: [{ id: 'sub-1', name: 'PEMELIHARAAN TM' }],
+  subkategori: [{ id: 'sub-1', name: 'PEMELIHARAAN TM', kategori_id: 'k1', kategori_nama: 'PEMBELIAN BAHAN/BARANG' },
+    { id: 'sub-2', name: 'PEMELIHARAAN TM', kategori_id: 'k2', kategori_nama: 'PEMELIHARAAN/BHL' }],
   pusat_biaya: [{ pusat_biaya_kode: 'TM', pusat_biaya: 'Tanaman Menghasilkan', jumlah: 1, belum: 1,
-    baris: [{ id: 'b1', unit_kode: 'KP', kelompok: 'Pupuk', uraian: 'Urea', subkategori_ref: null, subkategori_nama: null }] }],
+    baris: [{ id: 'b1', unit_kode: 'KP', kelompok: 'Pupuk', uraian: 'Urea', subkategori_ref: null, subkategori_nama: null, kategori_nama: null }] }],
 }
 
 // FR-IMP-05: pemetaan massal per kebun dan pusat biaya pada versi draf.
@@ -20,6 +21,8 @@ it('memetakan baris terpilih per pusat biaya', async () => {
   render(<PanelPemetaan tahun="2027" sesi={sesi('STAFF_KEUANGAN')} kedaluwarsa={vi.fn()} />)
   await screen.findByText(/Tanaman Menghasilkan/)
   await userEvent.click(screen.getByLabelText('Pilih Urea'))
+  expect(screen.queryByLabelText('Sub-kategori untuk TM')).toBeNull()
+  await userEvent.selectOptions(screen.getByLabelText('Kategori PDO untuk TM'), 'k1')
   await userEvent.selectOptions(screen.getByLabelText('Sub-kategori untuk TM'), 'sub-1')
   await userEvent.click(screen.getByText('Terapkan ke 1 baris'))
   const put = (fetch.mock.calls as unknown as [string, RequestInit][]).find(([, o]) => o?.method === 'PUT')
@@ -34,7 +37,7 @@ it('menolak peran selain Manajer/Staff Keuangan', () => {
 it('filter per pusat biaya menimpa filter global hanya untuk satu kelompok', async () => {
   const data = { ...layar, pusat_biaya: [{ ...layar.pusat_biaya[0], baris: [
     ...layar.pusat_biaya[0].baris,
-    { id: 'b2', unit_kode: 'KP', kelompok: 'Pupuk', uraian: 'Dolomit', subkategori_ref: 'sub-1', subkategori_nama: 'PEMELIHARAAN TM' }] }] }
+    { id: 'b2', unit_kode: 'KP', kelompok: 'Pupuk', uraian: 'Dolomit', subkategori_ref: 'sub-1', subkategori_nama: 'PEMELIHARAAN TM', kategori_nama: 'PEMBELIAN BAHAN/BARANG' }] }] }
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ success: true, data })))
   render(<PanelPemetaan tahun="2027" sesi={sesi('STAFF_KEUANGAN')} kedaluwarsa={vi.fn()} />)
   await screen.findByText(/Tanaman Menghasilkan/)
