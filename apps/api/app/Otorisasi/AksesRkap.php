@@ -22,6 +22,8 @@ final class AksesRkap
             'areal', 'rkb', 'norma' => $diCakupan && in_array($peran, ['MANAJER_KEBUN', 'STAFF_AGRONOMI'], true),
             // 'pemetaan' (K-39, FR-PDO-06): memindahkan sub-kategori PDO sebuah baris
             // anggaran pada versi Berlaku. Tidak mengubah nilai anggaran (BR-PGU-05).
+            // 'pemetaan-draf' (FR-IMP-05): melengkapi sub-kategori PDO pada versi draf per kebun.
+            'pemetaan-draf' => in_array($peran, ['MANAJER_KEUANGAN', 'STAFF_KEUANGAN'], true),
             'harga', 'asumsi', 'ho', 'biaya-umum', 'investasi', 'ajukan', 'revisi', 'pemetaan' => $peran === 'MANAJER_KEUANGAN',
             'setujui', 'tolak' => in_array($peran, ['DIREKTUR_OPERASIONAL', 'DIREKTUR_KEUANGAN'], true),
             'satuan', 'templat', 'pos-anggaran', 'pengguna' => $peran === 'ADMIN',
