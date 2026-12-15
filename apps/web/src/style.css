@@ -337,3 +337,7 @@ body.presentasi-aktif { overflow: hidden; }
 .tabel-pemetaan th:first-child, .tabel-pemetaan td:first-child { width: 36px; text-align: center; }
 .tabel-pemetaan td:last-child { color: var(--redup); }
 .bar-data select { min-width: 260px; flex: 1 1 260px; max-width: 420px; border: 1px solid var(--garis); border-radius: 9px; padding: 7px 10px; background: #fff; }
+
+.filter-bar-pemetaan { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 32px; margin-top: 12px; }
+.pilih-kebun { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.pilih-kebun select { min-width: 180px; border: 1px solid var(--garis); border-radius: 9px; padding: 7px 10px; background: #fff; }

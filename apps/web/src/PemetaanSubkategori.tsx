@@ -4,10 +4,10 @@ import { formatRupiah } from './format'
 
 // FR-PDO-06, BR-PGU-05, SRS-38, K-39 — menyambungkan sub-kategori PDO ke anggaran
 // pada versi Berlaku. Memindahkan pagu, tidak pernah menciptakannya.
-type Subkategori = { id: string; name: string }
+type Subkategori = { id: string; name: string; category: { id: string; name: string } }
 type Baris = {
   id: string; pusat_biaya: string; kelompok: string; uraian: string
-  subkategori_ref: string | null; subkategori_nama: string | null; setahun: number
+  subkategori_ref: string | null; subkategori_nama: string | null; kategori_nama: string | null; setahun: number
 }
 type Layar = {
   versi: { id: string; kode: string; disahkan_pada: string }
@@ -26,6 +26,7 @@ export function PemetaanSubkategori(
 ) {
   const [layar, setLayar] = useState<Layar | null>(null)
   const [tujuan, setTujuan] = useState('')
+  const [kategori, setKategori] = useState('')
   const [barisId, setBarisId] = useState('')
   const [dampak, setDampak] = useState<Dampak | null>(null)
   const [alasan, setAlasan] = useState('')
@@ -75,6 +76,10 @@ export function PemetaanSubkategori(
   }
 
   const baris = layar?.baris.find(b => b.id === barisId)
+  // Nama sub-kategori bisa kembar di kategori berbeda: pilih kategori dulu, baru daftar sub-kategorinya muncul.
+  const kategoriDaftar = [...new Map((layar?.belum_dianggarkan ?? []).map(x => [x.category.id, x.category.name])).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1]))
+  const subTampil = (layar?.belum_dianggarkan ?? []).filter(x => x.category.id === kategori)
 
   return <>
     <section className="kartu">
@@ -93,23 +98,30 @@ export function PemetaanSubkategori(
       {!layar ? <p role="status">Memuat…</p>
         : layar.belum_dianggarkan.length === 0
           ? <p>Semua sub-kategori PDO aktif sudah tersambung ke anggaran unit ini.</p>
-          : <table><thead><tr><th>Sub-kategori PDO</th><th>Tindakan</th></tr></thead><tbody>
-            {layar.belum_dianggarkan.map(s => <tr key={s.id}>
-              <td>{s.name}</td>
-              <td><button disabled={sibuk} aria-pressed={tujuan === s.id}
-                onClick={() => { setTujuan(s.id); setBarisId(''); setDampak(null) }}>Sambungkan…</button></td>
-            </tr>)}
-          </tbody></table>}
+          : <>
+            <label>Kategori PDO <select aria-label="Kategori PDO" value={kategori}
+              onChange={e => { setKategori(e.target.value); setTujuan(''); setBarisId(''); setDampak(null) }}>
+              <option value="">Pilih kategori PDO…</option>
+              {kategoriDaftar.map(([id, nama]) => <option key={id} value={id}>{nama}</option>)}
+            </select></label>
+            {kategori ? <table><thead><tr><th>Kategori PDO</th><th>Sub-kategori PDO</th><th>Tindakan</th></tr></thead><tbody>
+              {subTampil.map(s => <tr key={s.id}>
+                <td>{s.category.name}</td><td>{s.name}</td>
+                <td><button disabled={sibuk} aria-pressed={tujuan === s.id}
+                  onClick={() => { setTujuan(s.id); setBarisId(''); setDampak(null) }}>Sambungkan…</button></td>
+              </tr>)}
+            </tbody></table> : null}
+          </>}
     </section>
 
     <section className="kartu">
       <h3>Baris anggaran unit {unit}</h3>
       <p>{tujuan ? 'Pilih baris anggaran yang biayanya memang untuk sub-kategori tujuan.' : 'Pilih dulu sub-kategori tujuan di atas.'}</p>
       <table><thead><tr><th>Pusat biaya</th><th>Kelompok</th><th>Uraian</th><th>Anggaran setahun</th>
-        <th>Sub-kategori PDO sekarang</th><th>Aksi</th></tr></thead><tbody>
+        <th>Kategori PDO sekarang</th><th>Sub-kategori PDO sekarang</th><th>Aksi</th></tr></thead><tbody>
         {layar?.baris.map(b => <tr key={b.id}>
           <td>{b.pusat_biaya}</td><td>{b.kelompok}</td><td>{b.uraian}</td>
-          <td>{formatRupiah(b.setahun)}</td><td>{b.subkategori_nama ?? '—'}</td>
+          <td>{formatRupiah(b.setahun)}</td><td>{b.kategori_nama ?? '—'}</td><td>{b.subkategori_nama ?? '—'}</td>
           <td><button disabled={sibuk || !tujuan} aria-pressed={barisId === b.id}
             onClick={() => { setBarisId(b.id); setDampak(null) }}>Pindahkan</button></td>
         </tr>)}

@@ -9,10 +9,10 @@ const sesi = { token: 'uji', peran: 'MANAJER_KEUANGAN', pengguna: { id: 'a', nam
 const layar = {
   versi: { id: 'v1', kode: 'v0', disahkan_pada: '2026-12-01T00:00:00Z' },
   unit: { id: 'u1', unit_ref: 'kp', unit_kode: 'KP' },
-  belum_dianggarkan: [{ id: 'sub-bantuan', name: 'BIAYA UMUM › BANTUAN' }],
+  belum_dianggarkan: [{ id: 'sub-bantuan', name: 'BIAYA UMUM › BANTUAN', category: { id: 'k1', name: 'BIAYA UMUM' } }],
   baris: [{
     id: '11111111-1111-4111-8111-111111111111', pusat_biaya: 'Biaya Umum', kelompok: '8. Iuran & sumbangan',
-    uraian: 'Sumbangan masyarakat', subkategori_ref: 'sub-lain', subkategori_nama: 'BIAYA UMUM › LAIN-LAIN',
+    uraian: 'Sumbangan masyarakat', subkategori_ref: 'sub-lain', subkategori_nama: 'BIAYA UMUM › LAIN-LAIN', kategori_nama: 'BIAYA UMUM',
     setahun: 18400000,
   }],
 }
@@ -31,6 +31,7 @@ it('mengirim baris, sub-kategori tujuan, dan alasan — bukan angka pagu dari kl
   vi.stubGlobal('fetch', fetch)
   render(<PemetaanSubkategori tahun="2027" kodeUnit="KP" sesi={sesi} kedaluwarsa={vi.fn()} />)
 
+  await userEvent.selectOptions(await screen.findByLabelText('Kategori PDO'), 'k1')
   await screen.findByText('BIAYA UMUM › BANTUAN')
   await userEvent.click(screen.getByText('Sambungkan…'))
   await userEvent.click(screen.getByText('Pindahkan'))
