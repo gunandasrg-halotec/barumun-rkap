@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -80,7 +81,7 @@ final class KosongkanUnit extends Command
         return self::SUCCESS;
     }
 
-    /** @return array<string, \Illuminate\Database\Query\Builder> */
+    /** @return array<string, Builder> */
     private function kueri(array $ids, array $refs): array
     {
         return [
