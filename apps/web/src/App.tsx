@@ -3,6 +3,7 @@ import { BukaTahun } from './BukaTahun'
 import { PanelAnggaran } from './Anggaran'
 import { PanelImpor } from './Impor'
 import { PanelDasbor, PanelSerapan } from './Laporan'
+import { PanelFormPdo } from './FormPdo'
 import { PanelAnggaranTahunan } from './AnggaranTahunan'
 import { PanelArusKas } from './ArusKas'
 import { aksesPersetujuan, labelStatusVersi, PanelPersetujuan, type VersiRkap } from './Persetujuan'
@@ -218,10 +219,7 @@ export function App() {
             <BukaTahun daftar={opsiTahun} token={sesi.token} kedaluwarsa={kedaluwarsa} dibuka={baru=>{aturTahun(baru); tahunApi.muat()}}/>}
 
           {!tahun && !['integrasi', 'pengguna'].includes(aktif.id) ? <section className="kartu">{tahunApi.galat ? <Galat pesan={tahunApi.galat}/> : tahunApi.data ? 'Belum ada tahun anggaran.' : 'Memuat tahun anggaran…'}</section> : aktif.id === 'pdo' ? (
-            <section className="kartu" aria-labelledby="pdo-di-aplikasi-sumber">
-              <h2 id="pdo-di-aplikasi-sumber">Pengajuan dana dilakukan di aplikasi PDO</h2>
-              <p>RKAP menyediakan pagu dari versi yang berlaku. Buka aplikasi PDO untuk membuat pengajuan dan melihat pengecekan pagu.</p>
-            </section>
+            <PanelFormPdo key={tahun} tahun={tahun} sesi={sesi} kedaluwarsa={kedaluwarsa} />
           ) : aktif.id === 'mekari' ? <PemetaanMekari sesi={sesi} kedaluwarsa={kedaluwarsa} /> 
           : aktif.id === 'pengguna' ? <PanelPenggunaRkap sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'integrasi' ? <PanelIntegrasi sesi={sesi} kedaluwarsa={kedaluwarsa} /> : aktif.id === 'kalender' ? (
             // S2-10: `#/kalender/<kebun>` membuka layar ini langsung pada isian harga kebun itu.
