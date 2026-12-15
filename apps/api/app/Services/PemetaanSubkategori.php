@@ -7,6 +7,7 @@ use App\Integrasi\McpClient;
 use App\Otorisasi\AksesRkap;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -117,7 +118,7 @@ final class PemetaanSubkategori
     }
 
     /** @return array<int,array<string,mixed>> */
-    private function baris(string $rkapUnitId, \Illuminate\Support\Collection $kategoriDari): array
+    private function baris(string $rkapUnitId, Collection $kategoriDari): array
     {
         return DB::table('baris_rincian as b')
             ->join('kelompok_kegiatan as g', 'g.id', '=', 'b.kelompok_id')
