@@ -189,11 +189,13 @@ const bulanNama = new Intl.DateTimeFormat('id-ID', { month: 'long', timeZone: 'U
 // FR-DAT-08, API-15, MCP-06, BR-PRD-02
 export function KalenderKerja({ konteks, unit }: { konteks: Konteks; unit?: Unit }) {
   const { tahun, sesi } = konteks
+  const [segarkan, aturSegarkan] = useState(false)
   const data = useData<{
     hari_libur: { tanggal: string; nama: string; jenis: string }[]
     bulan: { bulan: number; hari_kalender: number; minggu: number; hari_libur: number; hari_efektif: number }[]
-  }>(unit || lintasUnit(sesi.peran) ? `/tahun/${tahun}/kalender${unit ? `?unit=${encodeURIComponent(unit.id)}` : ''}` : null, konteks)
-  return <section className="kartu min-w-0"><h2>Kalender kerja</h2><p>Hari libur dibaca dari Aplikasi Panen. Hari efektif dihitung oleh API.</p>
+  }>(unit || lintasUnit(sesi.peran) ? `/tahun/${tahun}/kalender${[unit && `unit=${encodeURIComponent(unit.id)}`, segarkan && 'segarkan=1'].filter(Boolean).map((q, i) => `${i ? '&' : '?'}${q}`).join('')}` : null, konteks)
+  return <section className="kartu min-w-0"><h2>Kalender kerja</h2><p>Hari libur dibaca dari Aplikasi Panen. Hari efektif dihitung oleh API. Data disimpan 1 hari; bila hari libur baru diinput di Aplikasi Panen, muat ulang.</p>
+    <button type="button" disabled={data.memuat} onClick={() => { aturSegarkan(true); data.muatUlang() }}>Muat ulang dari Aplikasi Panen</button>
     <StatusData {...data} />
     {data.data && <Tabel nama="Hari kerja efektif" kolom={['Bulan', 'Hari', 'Minggu', 'Libur (tanggal)', 'Efektif']} anak={data.data.bulan.map(b =>
       <tr key={b.bulan}><th scope="row">{bulanNama.format(new Date(Date.UTC(Number(tahun), b.bulan - 1, 1)))}</th><td>{b.hari_kalender}</td><td>{b.minggu}</td>
