@@ -66,13 +66,13 @@ final class ArealKalenderController
 
     public function kalender(Request $request, int $tahun): JsonResponse
     {
-        $nilai = $request->validate(['unit' => 'sometimes|required|uuid']);
+        $nilai = $request->validate(['unit' => 'sometimes|required|uuid', 'segarkan' => 'sometimes|boolean']);
         $unit = isset($nilai['unit']) ? strtolower($nilai['unit']) : null;
         if ($unit !== null) {
             $this->unit($request, $unit);
         }
         TahunAnggaran::idUntuk($tahun);
-        $hasil = $this->mcp->panggilPanen('list_hari_libur', ['tahun' => $tahun]);
+        $hasil = $this->mcp->panggilPanen('list_hari_libur', ['tahun' => $tahun], $request->boolean('segarkan'));
 
         return $this->respons([
             'hari_libur' => $hasil['data'],
